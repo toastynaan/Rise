@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/melee_hitbox.gd" id="1_5468l"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_umnxk"]
+size = Vector3(0.4, 1, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iapv1"]
+albedo_color = Color(0.7176471, 0.54901963, 1, 1)
+emission_enabled = true
+emission = Color(0.7176471, 0.54901963, 1, 1)
+emission_energy_multiplier = 2.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_ftw63"]
+size = Vector3(0.07, 0.3, 1.1)
+
+[node name="OrbitingBlade" type="Area3D" unique_id=890517015]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_5468l")
+target_layers = 16
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2053553044]
+shape = SubResource("BoxShape3D_umnxk")
+
+[node name="PlaceholderBlade" type="MeshInstance3D" parent="." unique_id=1394373308]
+material_override = SubResource("StandardMaterial3D_iapv1")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ftw63")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=1694496509]
+light_color = Color(0.7176471, 0.54901963, 1, 1)
+light_energy = 0.8
+omni_range = 3.0

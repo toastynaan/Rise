@@ -1,0 +1,361 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/graybox_floor.tres" id="1_ygmid"]
+[ext_resource type="Material" path="res://assets/materials/graybox_wall.tres" id="2_whiu7"]
+[ext_resource type="Material" path="res://assets/materials/graybox_glade.tres" id="3_86bjw"]
+[ext_resource type="Material" path="res://assets/materials/graybox_spirit_stone.tres" id="4_pdd0x"]
+[ext_resource type="Material" path="res://assets/materials/graybox_structure.tres" id="5_430lt"]
+[ext_resource type="Material" path="res://assets/materials/graybox_walkable.tres" id="6_hp8hg"]
+[ext_resource type="Material" path="res://assets/materials/graybox_blocked.tres" id="7_v40jc"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="8_vctmf"]
+[ext_resource type="Script" path="res://scripts/world/test_enemy_spawner.gd" id="9_430lt"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/grunt.tscn" id="10_hp8hg"]
+[ext_resource type="Script" path="res://scripts/world/restart_on_player_death.gd" id="11_v40jc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="12_vctmf"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="13_hp8hg"]
+
+[sub_resource type="Environment" id="Environment_uj8qj"]
+background_mode = 1
+background_color = Color(0.015686275, 0.03137255, 0.05882353, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.12156863, 0.2901961, 0.36078432, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.023529412, 0.07058824, 0.09803922, 1)
+fog_density = 0.022
+
+[node name="GrayboxArena" type="Node3D" unique_id=630006864]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1328540584]
+environment = SubResource("Environment_uj8qj")
+
+[node name="MoonLight" type="DirectionalLight3D" parent="." unique_id=1419428977]
+transform = Transform3D(0.7880108, 0.48514786, -0.37903908, 0, 0.6156615, 0.7880107, 0.6156615, -0.62096095, 0.4851479, 0, 0, 0)
+light_color = Color(0.49803922, 0.8156863, 0.9098039, 1)
+light_energy = 0.55
+shadow_enabled = true
+
+[node name="AccentLights" type="Node3D" parent="." unique_id=1139549430]
+
+[node name="CenterGlow" type="SpotLight3D" parent="AccentLights" unique_id=1469197758]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 10, 0)
+light_color = Color(1, 0.8901961, 0.6039216, 1)
+light_energy = 9.0
+shadow_enabled = true
+spot_range = 16.0
+spot_angle = 40.0
+spot_angle_attenuation = 0.6
+
+[node name="SlopeGlow" type="OmniLight3D" parent="AccentLights" unique_id=975734087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -20)
+light_color = Color(0.37254903, 0.9411765, 0.84705883, 1)
+light_energy = 3.0
+omni_range = 14.0
+
+[node name="StepGlow" type="OmniLight3D" parent="AccentLights" unique_id=601003023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4, 0)
+light_color = Color(1, 0.5411765, 0.36078432, 1)
+light_energy = 3.0
+omni_range = 12.0
+
+[node name="CorridorGlow" type="OmniLight3D" parent="AccentLights" unique_id=1986268139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 2.2, 0)
+light_color = Color(0.84705883, 0.40784314, 1, 1)
+light_energy = 1.6
+omni_range = 9.0
+
+[node name="Geometry" type="CSGCombiner3D" parent="." unique_id=479228221]
+use_collision = true
+collision_mask = 0
+
+[node name="Floor" type="CSGBox3D" parent="Geometry" unique_id=825791039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+size = Vector3(48, 1, 48)
+material = ExtResource("1_ygmid")
+
+[node name="WallNorth" type="CSGBox3D" parent="Geometry" unique_id=1801559725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -24.5)
+size = Vector3(50, 5, 1)
+material = ExtResource("2_whiu7")
+
+[node name="WallSouth" type="CSGBox3D" parent="Geometry" unique_id=1651533290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 24.5)
+size = Vector3(50, 5, 1)
+material = ExtResource("2_whiu7")
+
+[node name="WallWest" type="CSGBox3D" parent="Geometry" unique_id=1241430752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 2.5, 0)
+size = Vector3(1, 5, 48)
+material = ExtResource("2_whiu7")
+
+[node name="WallEast" type="CSGBox3D" parent="Geometry" unique_id=1735313715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 2.5, 0)
+size = Vector3(1, 5, 48)
+material = ExtResource("2_whiu7")
+
+[node name="CenterDais" type="CSGCylinder3D" parent="Geometry" unique_id=1068852608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+radius = 5.0
+height = 0.1
+sides = 48
+material = ExtResource("3_86bjw")
+
+[node name="StandingStone1" type="CSGCylinder3D" parent="Geometry" unique_id=155292613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, -8)
+radius = 0.55
+height = 4.0
+material = ExtResource("4_pdd0x")
+
+[node name="StandingStone2" type="CSGCylinder3D" parent="Geometry" unique_id=63929643]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, -8)
+radius = 0.55
+height = 4.0
+material = ExtResource("4_pdd0x")
+
+[node name="StandingStone3" type="CSGCylinder3D" parent="Geometry" unique_id=1720232411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2, 8)
+radius = 0.55
+height = 4.0
+material = ExtResource("4_pdd0x")
+
+[node name="StandingStone4" type="CSGCylinder3D" parent="Geometry" unique_id=1307365178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 8)
+radius = 0.55
+height = 4.0
+material = ExtResource("4_pdd0x")
+
+[node name="SlopePlatform" type="CSGBox3D" parent="Geometry" unique_id=43347592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -21)
+size = Vector3(20, 2, 6)
+material = ExtResource("5_430lt")
+
+[node name="Ramp15" type="CSGBox3D" parent="Geometry" unique_id=1392558142]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.25881904, 0, 0.25881904, 0.9659258, -7.5, 0.80681485, -14.319713)
+size = Vector3(3, 0.4, 7.7274065)
+material = ExtResource("6_hp8hg")
+
+[node name="Ramp30" type="CSGBox3D" parent="Geometry" unique_id=659000844]
+transform = Transform3D(1, 0, 0, 0, 0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0.8267949, -16.36795)
+size = Vector3(3, 0.4, 4)
+material = ExtResource("6_hp8hg")
+
+[node name="Ramp50" type="CSGBox3D" parent="Geometry" unique_id=1779710567]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, -0.76604444, 0, 0.76604444, 0.64278764, 7.5, 0.87144244, -17.31411)
+size = Vector3(3, 0.4, 2.6108146)
+material = ExtResource("7_v40jc")
+
+[node name="StepPlatform" type="CSGBox3D" parent="Geometry" unique_id=1653214762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0.6, 0)
+size = Vector3(6, 1.2, 16)
+material = ExtResource("5_430lt")
+
+[node name="Stairs10cm_Step01" type="CSGBox3D" parent="Geometry" unique_id=60150188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0.05, -5.5)
+size = Vector3(4.8, 0.1, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step02" type="CSGBox3D" parent="Geometry" unique_id=1293967333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.1, -5.5)
+size = Vector3(4.4, 0.2, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step03" type="CSGBox3D" parent="Geometry" unique_id=745972422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.15, -5.5)
+size = Vector3(4, 0.3, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step04" type="CSGBox3D" parent="Geometry" unique_id=1863154645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.2, 0.2, -5.5)
+size = Vector3(3.6, 0.4, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step05" type="CSGBox3D" parent="Geometry" unique_id=1037351879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 0.25, -5.5)
+size = Vector3(3.2, 0.5, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step06" type="CSGBox3D" parent="Geometry" unique_id=1401645655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 0.3, -5.5)
+size = Vector3(2.8, 0.6, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step07" type="CSGBox3D" parent="Geometry" unique_id=495137931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0.35, -5.5)
+size = Vector3(2.4, 0.7, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step08" type="CSGBox3D" parent="Geometry" unique_id=886337464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.4, -5.5)
+size = Vector3(2, 0.8, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step09" type="CSGBox3D" parent="Geometry" unique_id=1323324477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 0.45, -5.5)
+size = Vector3(1.6, 0.9, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step10" type="CSGBox3D" parent="Geometry" unique_id=305323096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.5, -5.5)
+size = Vector3(1.2, 1, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step11" type="CSGBox3D" parent="Geometry" unique_id=109488620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.55, -5.5)
+size = Vector3(0.8, 1.1, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs10cm_Step12" type="CSGBox3D" parent="Geometry" unique_id=680107310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8, 0.6, -5.5)
+size = Vector3(0.4, 1.2, 3)
+material = ExtResource("6_hp8hg")
+
+[node name="Stairs20cm_Step01" type="CSGBox3D" parent="Geometry" unique_id=1039049018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0.1, 0)
+size = Vector3(3, 0.2, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs20cm_Step02" type="CSGBox3D" parent="Geometry" unique_id=1743700011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.75, 0.2, 0)
+size = Vector3(2.5, 0.4, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs20cm_Step03" type="CSGBox3D" parent="Geometry" unique_id=1196220684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0.3, 0)
+size = Vector3(2, 0.6, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs20cm_Step04" type="CSGBox3D" parent="Geometry" unique_id=1478495085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.25, 0.4, 0)
+size = Vector3(1.5, 0.8, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs20cm_Step05" type="CSGBox3D" parent="Geometry" unique_id=379900978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0.5, 0)
+size = Vector3(1, 1, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs20cm_Step06" type="CSGBox3D" parent="Geometry" unique_id=1083930478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.75, 0.6, 0)
+size = Vector3(0.5, 1.2, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs40cm_Step01" type="CSGBox3D" parent="Geometry" unique_id=403983582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.1, 0.2, 5.5)
+size = Vector3(1.8, 0.4, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs40cm_Step02" type="CSGBox3D" parent="Geometry" unique_id=1519930552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.4, 0.4, 5.5)
+size = Vector3(1.2, 0.8, 3)
+material = ExtResource("7_v40jc")
+
+[node name="Stairs40cm_Step03" type="CSGBox3D" parent="Geometry" unique_id=1803456484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.7, 0.6, 5.5)
+size = Vector3(0.6, 1.2, 3)
+material = ExtResource("7_v40jc")
+
+[node name="CorridorWallNorth" type="CSGBox3D" parent="Geometry" unique_id=1951441200]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.75, -1.75)
+size = Vector3(10, 3.5, 0.5)
+material = ExtResource("2_whiu7")
+
+[node name="CorridorWallSouth" type="CSGBox3D" parent="Geometry" unique_id=2061201104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 1.75, 1.75)
+size = Vector3(10, 3.5, 0.5)
+material = ExtResource("2_whiu7")
+
+[node name="CorridorRoof" type="CSGBox3D" parent="Geometry" unique_id=1920567877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 3.75, 0)
+size = Vector3(10, 0.5, 4)
+material = ExtResource("2_whiu7")
+
+[node name="Labels" type="Node3D" parent="." unique_id=1041523653]
+
+[node name="LabelRamp15" type="Label3D" parent="Labels" unique_id=731296062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 3.6, -18)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "15° slope"
+font_size = 72
+outline_size = 16
+
+[node name="LabelRamp30" type="Label3D" parent="Labels" unique_id=290166797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, -18)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "30° slope"
+font_size = 72
+outline_size = 16
+
+[node name="LabelRamp50" type="Label3D" parent="Labels" unique_id=1268280783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 3.8, -18)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "50° slope
+(too steep)"
+font_size = 72
+outline_size = 16
+
+[node name="LabelStairs10" type="Label3D" parent="Labels" unique_id=77272384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.6, -5.5)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "10 cm steps"
+font_size = 72
+outline_size = 16
+
+[node name="LabelStairs20" type="Label3D" parent="Labels" unique_id=314223628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.6, 0)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "20 cm steps"
+font_size = 72
+outline_size = 16
+
+[node name="LabelStairs40" type="Label3D" parent="Labels" unique_id=1180179805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.6, 5.5)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "40 cm steps"
+font_size = 72
+outline_size = 16
+
+[node name="LabelCorridor" type="Label3D" parent="Labels" unique_id=1106506598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 4.6, 0)
+pixel_size = 0.006
+billboard = 1
+modulate = Color(1, 0.9019608, 0.65882355, 1)
+outline_modulate = Color(0.043137256, 0.0627451, 0.1254902, 1)
+text = "Camera test:
+corridor"
+font_size = 72
+outline_size = 16
+
+[node name="Player" parent="." unique_id=1146313750 instance=ExtResource("8_vctmf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 3)
+
+[node name="EnemySpawner" type="Marker3D" parent="." unique_id=567894674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -10)
+script = ExtResource("9_430lt")
+enemy_scene = ExtResource("10_hp8hg")
+
+[node name="RestartOnPlayerDeath" type="Node" parent="." unique_id=443630287]
+script = ExtResource("11_v40jc")
+
+[node name="HUD" parent="." unique_id=1837328263 instance=ExtResource("12_vctmf")]
+
+[node name="LevelUpScreen" parent="." unique_id=1815022260 instance=ExtResource("13_hp8hg")]

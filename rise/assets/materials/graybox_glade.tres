@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/graybox_grid.gdshader" id="1_ylvmq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ylvmq")
+shader_parameter/base_color = Color(0.41568628, 0.4509804, 0.2509804, 1)
+shader_parameter/line_color = Color(0.7019608, 0.72156864, 0.40784314, 1)
+shader_parameter/cell_size = null
+shader_parameter/line_width = null
+shader_parameter/roughness = null

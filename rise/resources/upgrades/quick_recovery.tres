@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_effect.gd" id="1_opigu"]
+[ext_resource type="Script" path="res://scripts/progression/modify_value_effect.gd" id="2_fd3oi"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="3_t4qt3"]
+
+[sub_resource type="Resource" id="Resource_ocovo"]
+script = ExtResource("2_fd3oi")
+target_node = NodePath("Combat/MeleeAttacker")
+property = &"recovery_multiplier"
+operation = 1
+amount = 0.8
+
+[resource]
+script = ExtResource("3_t4qt3")
+id = &"quick_recovery"
+display_name = "Quick Recovery"
+description = "Sword attacks recover 20% faster."
+tags = Array[StringName]([&"martial"])
+max_stacks = 3
+effects = Array[ExtResource("1_opigu")]([SubResource("Resource_ocovo")])

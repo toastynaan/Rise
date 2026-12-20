@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/level_up_screen.gd" id="1_mv3nv"]
+[ext_resource type="PackedScene" path="res://scenes/ui/upgrade_card.tscn" id="2_ayrrr"]
+
+[node name="LevelUpScreen" type="CanvasLayer" unique_id=1815022260]
+process_mode = 3
+layer = 10
+script = ExtResource("1_mv3nv")
+card_scene = ExtResource("2_ayrrr")
+
+[node name="Panel" type="Control" parent="." unique_id=1666092530]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Panel" unique_id=1905213669]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015686275, 0.03137255, 0.05882353, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Panel" unique_id=150071157]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Center" unique_id=1151754546]
+layout_mode = 2
+theme_override_constants/separation = 44
+
+[node name="Title" type="Label" parent="Panel/Center/Rows" unique_id=127302378]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+text = "Level up!  Choose an upgrade"
+horizontal_alignment = 1
+
+[node name="CardRow" type="HBoxContainer" parent="Panel/Center/Rows" unique_id=968235533]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1

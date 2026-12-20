@@ -1,0 +1,278 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_dovo2"]
+[ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2_007i1"]
+[ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="2_gmlin"]
+[ext_resource type="Script" path="res://scripts/combat/melee_hitbox.gd" id="2_je7p5"]
+[ext_resource type="Script" path="res://scripts/player/player_facing.gd" id="2_kvlxm"]
+[ext_resource type="Script" path="res://scripts/feedback/sword_swing_visual.gd" id="3_fm80t"]
+[ext_resource type="Script" path="res://scripts/player/player_dodge.gd" id="3_gmlin"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="6_gx1jg"]
+[ext_resource type="Script" path="res://scripts/player/player_walk.gd" id="7_6cv16"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="7_ugbui"]
+[ext_resource type="Script" path="res://scripts/player/player_combat.gd" id="8_fcs02"]
+[ext_resource type="Resource" path="res://resources/weapons/hollow_sword.tres" id="9_myrg7"]
+[ext_resource type="Script" path="res://scripts/combat/melee_attacker.gd" id="10_kvlxm"]
+[ext_resource type="Script" path="res://scripts/feedback/hit_flash.gd" id="11_uf5tr"]
+[ext_resource type="Script" path="res://scripts/player/player_jump.gd" id="13_uf5tr"]
+[ext_resource type="Script" path="res://scripts/player/player_ability.gd" id="14_lgqa7"]
+[ext_resource type="Resource" path="res://resources/abilities/ground_slam.tres" id="15_8ydkj"]
+[ext_resource type="Script" path="res://scripts/feedback/ground_slam_visual.gd" id="16_3j4b4"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/orbiting_blades.tscn" id="17_yj68g"]
+[ext_resource type="Script" path="res://scripts/player/player_targeting.gd" id="20_6cv16"]
+[ext_resource type="Script" path="res://scripts/progression/experience.gd" id="21_j4nxn"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_manager.gd" id="22_28m0y"]
+[ext_resource type="Resource" path="res://resources/upgrades/upgrade_pool.tres" id="23_uniwh"]
+[ext_resource type="Script" path="res://scripts/progression/heal_on_kill.gd" id="24_iqsei"]
+[ext_resource type="Script" path="res://scripts/player/player_death.gd" id="25_j4nxn"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lvxji"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p47bc"]
+albedo_color = Color(0.9098039, 0.8745098, 0.78431374, 1)
+roughness = 0.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_75vfm"]
+radius = 0.3
+height = 1.25
+
+[sub_resource type="SphereMesh" id="SphereMesh_0owmy"]
+radius = 0.24
+height = 0.48
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qek5x"]
+albedo_color = Color(0.8235294, 0.27058825, 0.18431373, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5gtgg"]
+top_radius = 0.3
+bottom_radius = 0.36
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h17s1"]
+albedo_color = Color(0.47843137, 0.9607843, 0.8784314, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.47843137, 0.9607843, 0.8784314, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_je7p5"]
+size = Vector3(0.3, 0.07, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fm80t"]
+albedo_color = Color(0.8235294, 0.27058825, 0.18431373, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_gx1jg"]
+size = Vector3(0.24, 0.55, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lgqa7"]
+size = Vector3(2.2, 1.4, 1.9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8ydkj"]
+albedo_color = Color(0.8117647, 0.9137255, 0.93333334, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.8117647, 0.9137255, 0.93333334, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_3j4b4"]
+size = Vector3(0.1, 0.04, 1.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yj68g"]
+albedo_color = Color(0.7882353, 0.63529414, 0.2901961, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_ioxgp"]
+size = Vector3(0.34, 0.07, 0.07)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ugbui"]
+radius = 0.25
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_cnsyf"]
+radius = 0.45
+height = 1.8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ioxgp"]
+height = 2.4
+radius = 3.5
+
+[sub_resource type="TorusMesh" id="TorusMesh_cnsyf"]
+inner_radius = 0.82
+rings = 48
+ring_segments = 6
+
+[node name="Player" type="CharacterBody3D" unique_id=1146313750 groups=["player"]]
+collision_layer = 2
+collision_mask = 5
+floor_constant_speed = true
+floor_snap_length = 0.3
+script = ExtResource("1_dovo2")
+
+[node name="Input" type="Node" parent="." unique_id=273054754]
+script = ExtResource("2_007i1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1036506411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_lvxji")
+
+[node name="VisualRoot" type="Node3D" parent="." unique_id=786780467]
+script = ExtResource("2_kvlxm")
+
+[node name="PlaceholderBody" type="MeshInstance3D" parent="VisualRoot" unique_id=2030265399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.63, 0)
+material_override = SubResource("StandardMaterial3D_p47bc")
+mesh = SubResource("CapsuleMesh_75vfm")
+
+[node name="PlaceholderHead" type="MeshInstance3D" parent="VisualRoot" unique_id=1236458138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0)
+material_override = SubResource("StandardMaterial3D_p47bc")
+mesh = SubResource("SphereMesh_0owmy")
+
+[node name="PlaceholderScarf" type="MeshInstance3D" parent="VisualRoot" unique_id=1718913314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+material_override = SubResource("StandardMaterial3D_qek5x")
+mesh = SubResource("CylinderMesh_5gtgg")
+
+[node name="PlaceholderEyes" type="MeshInstance3D" parent="VisualRoot" unique_id=368701052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.2)
+material_override = SubResource("StandardMaterial3D_h17s1")
+mesh = SubResource("BoxMesh_je7p5")
+
+[node name="PlaceholderScarfTail" type="MeshInstance3D" parent="VisualRoot" unique_id=563290957]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 1.02, 0.36)
+material_override = SubResource("StandardMaterial3D_fm80t")
+mesh = SubResource("BoxMesh_gx1jg")
+
+[node name="SwordHitbox" type="Area3D" parent="VisualRoot" unique_id=1573565130]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("2_je7p5")
+target_layers = 16
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VisualRoot/SwordHitbox" unique_id=2089710746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.15)
+shape = SubResource("BoxShape3D_lgqa7")
+
+[node name="SwordPivot" type="Node3D" parent="VisualRoot" unique_id=1287181638 node_paths=PackedStringArray("combat", "attacker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+script = ExtResource("3_fm80t")
+combat = NodePath("../../Combat")
+attacker = NodePath("../../Combat/MeleeAttacker")
+
+[node name="PlaceholderBlade" type="MeshInstance3D" parent="VisualRoot/SwordPivot" unique_id=1551069321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+material_override = SubResource("StandardMaterial3D_8ydkj")
+mesh = SubResource("BoxMesh_3j4b4")
+
+[node name="PlaceholderGuard" type="MeshInstance3D" parent="VisualRoot/SwordPivot" unique_id=219075683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.38)
+material_override = SubResource("StandardMaterial3D_yj68g")
+mesh = SubResource("BoxMesh_ioxgp")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=644173678]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("2_gmlin")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=834029193]
+transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 0, 0, 0)
+shape = SubResource("SphereShape3D_ugbui")
+spring_length = 4.5
+margin = 0.05
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=1519463322]
+fov = 70.0
+far = 300.0
+
+[node name="Walk" type="Node" parent="." unique_id=434223548]
+script = ExtResource("7_6cv16")
+
+[node name="Dodge" type="Node" parent="." unique_id=459323296]
+script = ExtResource("3_gmlin")
+
+[node name="Health" type="Node" parent="." unique_id=403377754]
+script = ExtResource("6_gx1jg")
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=250589848 node_paths=PackedStringArray("health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("7_ugbui")
+health = NodePath("../Health")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=1126362945]
+shape = SubResource("CapsuleShape3D_cnsyf")
+
+[node name="Combat" type="Node" parent="." unique_id=376957985]
+script = ExtResource("8_fcs02")
+weapon = ExtResource("9_myrg7")
+
+[node name="MeleeAttacker" type="Node" parent="Combat" unique_id=1626787330 node_paths=PackedStringArray("hitbox")]
+script = ExtResource("10_kvlxm")
+hitbox = NodePath("../../VisualRoot/SwordHitbox")
+
+[node name="HitFlash" type="Node" parent="." unique_id=1702249954 node_paths=PackedStringArray("hurtbox", "visual_root")]
+script = ExtResource("11_uf5tr")
+hurtbox = NodePath("../Hurtbox")
+visual_root = NodePath("../VisualRoot")
+flash_color = Color(1, 0.25, 0.2, 0.8)
+
+[node name="Jump" type="Node" parent="." unique_id=1504646666]
+script = ExtResource("13_uf5tr")
+
+[node name="Ability" type="Node3D" parent="." unique_id=822466421]
+script = ExtResource("14_lgqa7")
+attack = ExtResource("15_8ydkj")
+
+[node name="SlamHitbox" type="Area3D" parent="Ability" unique_id=1462411209]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("2_je7p5")
+target_layers = 16
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ability/SlamHitbox" unique_id=1696713064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CylinderShape3D_ioxgp")
+
+[node name="MeleeAttacker" type="Node" parent="Ability" unique_id=359249166 node_paths=PackedStringArray("hitbox")]
+script = ExtResource("10_kvlxm")
+hitbox = NodePath("../SlamHitbox")
+
+[node name="SlamVisual" type="Node3D" parent="Ability" unique_id=103730233 node_paths=PackedStringArray("attacker", "visual_root")]
+script = ExtResource("16_3j4b4")
+attacker = NodePath("../MeleeAttacker")
+visual_root = NodePath("../../VisualRoot")
+
+[node name="Shockwave" type="MeshInstance3D" parent="Ability/SlamVisual" unique_id=1044572733]
+transform = Transform3D(1, 0, 0, 0, 0.15, 0, 0, 0, 1, 0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_cnsyf")
+
+[node name="AutoWeapons" type="Node3D" parent="." unique_id=499427718]
+
+[node name="OrbitingBlades" parent="AutoWeapons" unique_id=973317011 instance=ExtResource("17_yj68g")]
+
+[node name="Targeting" type="Node3D" parent="." unique_id=311421248]
+script = ExtResource("20_6cv16")
+
+[node name="Experience" type="Node" parent="." unique_id=1289373598]
+script = ExtResource("21_j4nxn")
+
+[node name="Upgrades" type="Node" parent="." unique_id=924456173]
+script = ExtResource("22_28m0y")
+pool = ExtResource("23_uniwh")
+
+[node name="HealOnKill" type="Node" parent="." unique_id=1803725500 node_paths=PackedStringArray("health")]
+script = ExtResource("24_iqsei")
+health = NodePath("../Health")
+
+[node name="Death" type="Node" parent="." unique_id=2037804603]
+script = ExtResource("25_j4nxn")

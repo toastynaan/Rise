@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_effect.gd" id="1_j3d4b"]
+[ext_resource type="Script" path="res://scripts/progression/modify_value_effect.gd" id="2_fbcig"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="3_iiia5"]
+
+[sub_resource type="Resource" id="Resource_qri1s"]
+script = ExtResource("2_fbcig")
+target_node = NodePath("VisualRoot/SwordHitbox")
+property = &"reach_multiplier"
+amount = 0.15
+
+[resource]
+script = ExtResource("3_iiia5")
+id = &"extended_reach"
+display_name = "Extended Reach"
+description = "Sword attacks reach 15% farther."
+rarity = 1
+tags = Array[StringName]([&"martial"])
+max_stacks = 3
+effects = Array[ExtResource("1_j3d4b")]([SubResource("Resource_qri1s")])

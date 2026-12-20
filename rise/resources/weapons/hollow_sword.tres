@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/melee_attack_step.gd" id="1_d4k6j"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_definition.gd" id="2_bpmu0"]
+
+[sub_resource type="Resource" id="Resource_ywumr"]
+script = ExtResource("1_d4k6j")
+damage = 12.0
+windup_time = 0.08
+recovery_time = 0.22
+lunge_speed = 4.0
+
+[sub_resource type="Resource" id="Resource_er6rl"]
+script = ExtResource("1_d4k6j")
+damage = 12.0
+windup_time = 0.08
+recovery_time = 0.24
+lunge_speed = 4.0
+
+[sub_resource type="Resource" id="Resource_rbjv5"]
+script = ExtResource("1_d4k6j")
+damage = 22.0
+windup_time = 0.14
+active_time = 0.12
+recovery_time = 0.42
+knockback_speed = 9.0
+lunge_speed = 6.0
+
+[resource]
+script = ExtResource("2_bpmu0")
+display_name = "Hollow Sword"
+combo_steps = Array[ExtResource("1_d4k6j")]([SubResource("Resource_ywumr"), SubResource("Resource_er6rl"), SubResource("Resource_rbjv5")])

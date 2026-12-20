@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_effect.gd" id="1_jb11q"]
+[ext_resource type="Script" path="res://scripts/progression/modify_value_effect.gd" id="2_r0gan"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="3_mobjt"]
+
+[sub_resource type="Resource" id="Resource_8fjf4"]
+script = ExtResource("2_r0gan")
+target_node = NodePath("AutoWeapons/OrbitingBlades")
+property = &"orbit_speed_degrees"
+operation = 1
+amount = 1.3
+
+[resource]
+script = ExtResource("3_mobjt")
+id = &"whirlwind"
+display_name = "Whirlwind"
+description = "Orbiting blades circle 30% faster."
+tags = Array[StringName]([&"arcane"])
+max_stacks = 3
+effects = Array[ExtResource("1_jb11q")]([SubResource("Resource_8fjf4")])

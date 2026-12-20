@@ -1,0 +1,262 @@
+# Project Everfall: Godot project
+
+Godot 4.8 project. The design authority is `../everfall_md/PROJECT_EVERFALL_GDD_v1_2_GODOT_4_8.md`.
+
+Current state: **Milestone 4, progression foundation.** Enemies drop XP, levelling up offers three upgrades, and the chosen upgrade changes gameplay. Milestones 1 (movement, camera), 2 (sword, Grunt enemy) and 3 (orbiting blade, ground slam) are done.
+
+Everything visible is placeholder art: capsules, boxes and a grid floor.
+
+## Run
+
+Open `project.godot` in Godot 4.8 and press F5. The main scene is `scenes/arenas/graybox_arena.tscn`.
+
+The game starts fullscreen. Quit with Cmd+Q. If it opens inside the editor's Game tab instead, turn off "Embed Game on Next Play" in that tab. To go back to a window, set **Project Settings > Display > Window > Mode** to Windowed.
+
+## Controls and input actions
+
+| Input | Action name | Does |
+|---|---|---|
+| W / S / A / D | `move_forward` / `move_back` / `move_left` / `move_right` | Move, relative to the camera |
+| Mouse | (mouse motion, no action) | Look |
+| Left mouse | `attack_primary` | Sword attack. Press again to continue the combo. Locks onto the nearest enemy within 4 m. |
+| Right mouse | `dodge` | Dodge. Cancels an attack or the ground slam. |
+| Q | `ability_primary` | Ground slam. 6 second cooldown. |
+| Space | `jump` | Jump |
+| Shift | `sprint` | Sprint |
+| Escape | `pause` | Releases the mouse. Click the window to capture it again. |
+
+The orbiting blade needs no input. On the level-up screen, click a card, or use the arrow keys and Enter.
+
+Edit bindings in **Project > Project Settings > Input Map**.
+
+## Where things are
+
+| Folder | Holds |
+|---|---|
+| `scripts/player/` | Player input, movement, facing, camera, dodge, jump, sword combo, aim assist, ability, death, and the lookup other scripts use to find the player |
+| `scripts/combat/` | Pieces shared by the player and enemies: health, hurtbox, hitbox, attack timing. Also the orbiting blades. |
+| `scripts/enemies/` | Enemy movement and AI |
+| `scripts/feedback/` | Visual feedback only. Deleting any of these changes nothing about gameplay. |
+| `scripts/progression/` | XP, levels, upgrades and their effects, XP orbs |
+| `scripts/ui/`, `scripts/world/` | HUD and level-up screen, and arena helpers (test spawner, restart on death) |
+| `autoload/` | `game_events.gd`, the game-wide event signals |
+| `resources/` | Tunable data files: the sword's combo, the ground slam, the Grunt's attack, every upgrade |
+| `scenes/` | One folder per kind of scene |
+| `tests/` | Headless tests |
+
+## Player scene (`scenes/player/player.tscn`)
+
+```text
+Player (CharacterBody3D)          player/player_controller.gd. In group "player".
+├── Input (Node)                  player/player_input.gd. The only gameplay script that reads input.
+├── CollisionShape3D              capsule, radius 0.4, height 1.8. Origin is at the feet.
+├── VisualRoot (Node3D)           player/player_facing.gd. Turns to face movement.
+│   ├── (placeholder meshes)
+│   ├── SwordHitbox (Area3D)      combat/melee_hitbox.gd. The area the sword can hit.
+│   └── SwordPivot (Node3D)       feedback/sword_swing_visual.gd. Placeholder swing.
+├── CameraPivot (Node3D)          player/camera_rig.gd. Yaw.
+│   └── SpringArm3D               pitch and camera collision. Length 4.5.
+│       └── Camera3D
+├── Walk (Node)                   player/player_walk.gd. Walk and sprint speed, acceleration.
+├── Dodge (Node)                  player/player_dodge.gd. Dodge timing and cooldown.
+├── Jump (Node)                   player/player_jump.gd. Jump height and gravity.
+├── Health (Node)                 combat/health_component.gd. 100 health.
+├── Hurtbox (Area3D)              combat/hurtbox.gd. Where the player can be hit.
+├── Combat (Node)                 player/player_combat.gd. Sword combo order and timing.
+│   └── MeleeAttacker (Node)      combat/melee_attacker.gd. Runs each attack's timing.
+├── Targeting (Node3D)            player/player_targeting.gd. Aim assist for the sword.
+├── Ability (Node3D)              player/player_ability.gd. Ground slam and its cooldown.
+│   ├── SlamHitbox (Area3D)       combat/melee_hitbox.gd. Round area, 3.5 m radius.
+│   ├── MeleeAttacker (Node)      combat/melee_attacker.gd. Runs the slam's timing.
+│   └── SlamVisual (Node3D)       feedback/ground_slam_visual.gd. Hop and shockwave ring.
+├── AutoWeapons (Node3D)          container for automatic weapons
+│   └── OrbitingBlades            scenes/weapons/orbiting_blades.tscn
+├── HitFlash (Node)               feedback/hit_flash.gd. Red flash when hit.
+├── Experience (Node)             progression/experience.gd. XP and level.
+├── Upgrades (Node)               progression/upgrade_manager.gd. Owned upgrades and choices.
+├── HealOnKill (Node)             progression/heal_on_kill.gd. Does nothing until Bloodlust.
+└── Death (Node)                  player/player_death.gd. Takes control away at 0 health.
+```
+
+- The Player root never rotates. Only `VisualRoot` turns, and the sword hitbox turns with it.
+- `Player` owns the velocity. `Walk`, `Dodge`, `Jump`, `Combat` and `Ability` decide what happens. `Player` applies the movement.
+- `Input` turns button presses into signals. `Player` connects each one to the node that handles it. To add a button, add a signal in `player_input.gd` and one connect line in `player_controller.gd`.
+- At 0 health, `Death` switches input off, cancels attacks, stops the automatic weapons and makes the player unhittable. XP orbs stop flying to a dead player. There is no death animation yet.
+- Scripts outside this scene (HUD, level-up screen, XP orbs, enemies) find the player through `player/player_parts.gd`. It is the only outside script that knows the names of the nodes above. Rename a node, and that is the one file to update.
+- The player cannot attack, slam or dodge in the air, and cannot jump during an attack or dodge.
+- Tunable values are exported. Select a node and edit them in the Inspector.
+- Set on `Player` in the Inspector: Floor Snap Length 0.3, Floor Constant Speed on, Floor Max Angle 45° (default).
+
+## Grunt scene (`scenes/enemies/grunt.tscn`)
+
+```text
+Grunt (CharacterBody3D)           enemies/enemy_body.gd. Walks, turns, takes knockback.
+├── CollisionShape3D              capsule, radius 0.4, height 1.6
+├── VisualRoot (Node3D)           placeholder meshes
+├── Health (Node)                 combat/health_component.gd. 40 health.
+├── Hurtbox (Area3D)              combat/hurtbox.gd
+├── AttackHitbox (Area3D)         combat/melee_hitbox.gd
+├── MeleeAttacker (Node)          combat/melee_attacker.gd
+├── AI (Node)                     enemies/melee_enemy_ai.gd. IDLE, CHASE, ATTACK, STAGGER, DEAD.
+├── AttackTelegraph (MeshInstance3D)  feedback/attack_telegraph.gd. Ground marker during the windup.
+├── HitFlash (Node)               feedback/hit_flash.gd. White flash when hit.
+├── Reactions (Node)              feedback/enemy_reactions.gd. Stagger lean, death squash.
+└── XpDropper (Node)              progression/xp_dropper.gd. Drops an XP orb on death.
+```
+
+The whole Grunt turns to face its target, so its hitbox and marker turn with it. It walks in a straight line. There is no pathfinding yet.
+
+## How combat works
+
+Every attack, for the player and for enemies, has three phases: **windup**, **active**, **recovery**. Only the active phase can hit. An enemy's windup is its telegraph.
+
+1. Something calls `MeleeAttacker.start(step)`. For the player that is `Combat`. For the Grunt it is `AI`.
+2. During the active phase, `MeleeAttacker` asks its `MeleeHitbox` for targets on every physics tick.
+3. `MeleeHitbox` checks its shape against the physics world. It skips targets already hit this swing and targets behind world geometry.
+4. Each new target's `Hurtbox` receives a `HitInfo` (damage, direction, knockback, stagger). The hurtbox lowers its `Health` and emits `hit_received`.
+5. Other nodes react to signals: AI staggers, movement applies knockback, feedback nodes flash.
+
+### The three layers of hybrid combat
+
+| Layer | What | Input |
+|---|---|---|
+| Manual | Three-hit sword combo | Left mouse |
+| Automatic | Orbiting blade. Light damage, small push, no stagger. | None |
+| Ability | Ground slam. Area damage, strong knockback, stagger, cooldown. | Q |
+
+The ground slam is an area attack built from the same pieces as the sword: a `MeleeAttackStep` for its numbers, a `MeleeAttacker` for timing and a round `MeleeHitbox`.
+
+The orbiting blades (`combat/orbiting_blades.gd`) spin a `MeleeHitbox` per blade around the player. A blade hits an enemy once each time it passes through it, so more blades and a faster orbit both mean more hits. Set `blade_count` to add blades.
+
+### Aim assist
+
+When a sword attack starts, `Targeting` looks for the nearest enemy within `lock_range` (4 m) that is not behind a wall. If it finds one, the player turns to it and steps toward it, stopping about 1.4 m away. With no enemy in range, the attack goes where the player is steering. The ground slam and the blades need no aiming.
+
+Hit feedback: a white flash is a hit, a backward lean is a stagger, a squash is a death. The player flashes red when hit and the HUD bar drops.
+
+### Where to tune
+
+| To change | Edit |
+|---|---|
+| Sword damage, timing, knockback, lunge per combo step | `resources/weapons/hollow_sword.tres` |
+| Sword reach | The shape under `Player/VisualRoot/SwordHitbox` |
+| Ground slam damage, timing, knockback | `resources/abilities/ground_slam.tres` |
+| Ground slam cooldown | `Player/Ability` in the Inspector |
+| Ground slam radius | The shape under `Player/Ability/SlamHitbox`, and `radius` on `SlamVisual` |
+| Blade count, damage, speed, radius | `Player/AutoWeapons/OrbitingBlades` in the Inspector |
+| Walk and sprint speed, acceleration | `Player/Walk` in the Inspector |
+| Jump height, gravity | `Player/Jump` in the Inspector |
+| Level-up input delay | `LevelUpScreen` in the Inspector |
+| Grunt attack damage and windup length | `resources/enemies/grunt_attack.tres` |
+| Grunt speed, ranges, cooldown, stagger time | `Grunt/AI` in the Inspector |
+| Health | The `Health` node on the Player or Grunt |
+
+If you change the Grunt's `AttackHitbox` shape, resize the `AttackTelegraph` mesh to match.
+
+## Progression and upgrades
+
+1. A dying enemy drops an XP orb (`XpDropper`, `scenes/pickups/xp_orb.tscn`). The orb flies to the player when they come within 4.5 m.
+2. `Player/Experience` adds the XP. The first level needs 4 XP, and each later level needs 3 more than the one before. A Grunt gives 2.
+3. On level-up, `LevelUpScreen` pauses the game and shows three random upgrades the player can still take. The cards ignore input for the first 0.5 s, so a click meant for the fight does not pick one.
+4. The pick goes to `Player/Upgrades`, which counts the stack and runs the upgrade's effects.
+
+An upgrade is a data file (`UpgradeDefinition`) with a list of effects. There is one kind of effect so far, `ModifyValueEffect`: it adds to or multiplies one variable on one of the player's nodes.
+
+| Upgrade | Tag | Max | Changes |
+|---|---|---|---|
+| Sharpened Steel | martial | 5 | `Combat/MeleeAttacker.damage_multiplier` +0.2 |
+| Quick Recovery | martial | 3 | `Combat/MeleeAttacker.recovery_multiplier` x0.8 |
+| Extended Reach | martial | 3 | `VisualRoot/SwordHitbox.reach_multiplier` +0.15 |
+| Iron Skin | martial | 3 | `Health.armor` +0.1 |
+| Whirlwind | arcane | 3 | `AutoWeapons/OrbitingBlades.orbit_speed_degrees` x1.3 |
+| Second Blade | arcane | 1 | `AutoWeapons/OrbitingBlades.blade_count` +1 |
+| Bloodlust | blood | 3 | `HealOnKill.heal_amount` +4 |
+| Vitality | blood | 3 | `Health.max_health` +20 |
+
+### Add an upgrade
+
+1. In the FileSystem dock, duplicate a file in `resources/upgrades/` and rename it.
+2. Open it. Set a new `id`, the name, description, rarity, tags and max stacks.
+3. In its effect, set the node path (from the Player), the variable name, the operation and the amount.
+4. Open `resources/upgrades/upgrade_pool.tres` and add the new file to the list.
+
+If the upgrade needs behavior that no variable controls yet, add the variable (or a small node like `HealOnKill`) first, then point the effect at it. Write a new effect script only when changing a number cannot do the job.
+
+Not built yet (Milestone 5): rarity odds, prerequisites, tags that matter, synergies, and a build summary screen. Rarity and tags are shown on the cards but do nothing.
+
+## Physics layers
+
+| Layer | Name | Notes |
+|---|---|---|
+| 1 | world | Arena geometry. Blocks movement, the camera, and attacks. |
+| 2 | player | Player body. Collides with `world` and `enemy`. |
+| 3 | enemy | Enemy bodies. Collide with `world`, `player` and `enemy`. |
+| 4 | player_hurtbox | The player's `Hurtbox`. Enemy attacks look for this layer. |
+| 5 | enemy_hurtbox | Enemy `Hurtbox` nodes. Player attacks look for this layer. |
+| 6 | projectile | Reserved |
+| 7 | pickup | Reserved |
+
+## Project settings that differ from defaults
+
+- Physics engine: Jolt Physics.
+- Physics interpolation: on. The camera rig turns interpolation off for itself and reads the player's interpolated position each frame.
+- Autoload: `GameEvents` (`autoload/game_events.gd`). Enemies announce their death there.
+- Window: fullscreen. Base size 1920x1080 with `canvas_items` stretch and `expand` aspect, so the HUD scales with the screen.
+
+## Graybox arena (`scenes/arenas/graybox_arena.tscn`)
+
+- **North:** 15°, 30° and 50° slopes up to a 2 m ledge. The 50° slope is meant to block.
+- **East:** stairs with 10, 20 and 40 cm steps up to a 1.2 m ledge.
+- **West:** a roofed corridor for camera collision.
+- **Center:** a 10 cm dais and four standing stones.
+- **EnemySpawner:** keeps one Grunt alive north of the dais. A new one appears 3 seconds after the last one is removed. Test tool only.
+- **RestartOnPlayerDeath:** reloads the scene 1.5 seconds after the player dies.
+- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar.
+- **LevelUpScreen:** `scenes/ui/level_up_screen.tscn`.
+
+Measured result: the player climbs 10 cm steps and is blocked by 20 cm steps. Stairs taller than about 11 cm per step need ramp collision or step-up code.
+
+## Tests
+
+```sh
+tests/run_all.sh movement combat    # only the areas you changed
+tests/run_all.sh                    # everything
+```
+
+Tests run headless and print PASS or FAIL per check. They simulate input in the graybox arena.
+
+| Area name | File | Covers |
+|---|---|---|
+| `movement` | `tests/test_movement.gd` | Walk, sprint, dodge, jump, slopes, steps, ledges, walls. |
+| `camera` | `tests/test_camera.gd` | Follow, pitch limits, camera collision. |
+| `combat` | `tests/test_combat.gd` | Sword hits, combo order, reach, walls, dodge cancel, attack input. |
+| `enemy` | `tests/test_enemy.gd` | Grunt detection, chase, telegraph, stagger, death. Spawner and restart. |
+| `hybrid` | `tests/test_hybrid.gd` | Orbiting blade and ground slam. |
+| `progression` | `tests/test_progression.gd` | Every upgrade applies, XP orbs, level-up screen. |
+| | `tests/test_harness.gd` | Shared helpers. Every test file extends it. |
+| | `tests/run_test.gd` | Starts one test file after the game has started up. |
+
+Keep testing light:
+
+- Run only the areas you changed. Untouched areas do not need a rerun.
+- Add a test only for a rule that would be easy to break without noticing. Do not test every detail.
+
+When the arena loads, the tests remove `EnemySpawner`, `RestartOnPlayerDeath` and `LevelUpScreen`, and switch the orbiting blades off. A test spawns its own Grunts and turns the blades on if it needs them.
+
+## Code conventions
+
+These keep the project easy to read and easy to hand over.
+
+- **One job per script.** The first comment in each script says what that job is and where the script goes in the scene tree.
+- **Keep scripts small.** Aim for under about 200 lines. When a script grows a second job, move that job into its own node and script, as `Dodge` was split from `Player`.
+- **Keep functions short.** A function does one thing, and its name says what.
+- **Typed GDScript.** Give variables, parameters and return values explicit types.
+- **No ternary expressions.** Use `if`/`else`.
+- **Tunable numbers are `@export` variables** with a comment when the name is not enough. No unexplained numbers in the logic.
+- **Public first, private after.** Private functions and variables start with `_`.
+- **Nodes talk through signals and small getters.** A node does not reach into another node's private state.
+- **One place reads input, one place finds the player.** Gameplay input goes through `player_input.gd`. Scripts outside the player scene use `PlayerParts`.
+- **Timers that belong to gameplay must stop when the game is paused.** Use `get_tree().create_timer(seconds, false)`.
+- **Gameplay does not depend on visuals.** Animation and effects read gameplay state. They never drive it.
+- **Files live in the folder for their feature**, such as `scripts/player/` and `scenes/player/`.
+- **Light testing.** See the Tests section. Update this README in the same change as the code.

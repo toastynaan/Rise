@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/upgrade_card.gd" id="1_jq2e7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_40ijt"]
+bg_color = Color(0.078431375, 0.101960786, 0.2, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2901961, 0.27058825, 0.52156866, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ay13x"]
+bg_color = Color(0.16470589, 0.20784314, 0.4, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8509804, 0.5411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qdprk"]
+bg_color = Color(0.11372549, 0.14509805, 0.2784314, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8509804, 0.5411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jocwj"]
+bg_color = Color(0.11372549, 0.14509805, 0.2784314, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8509804, 0.5411765, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="UpgradeCard" type="Button" unique_id=1312434941]
+custom_minimum_size = Vector2(380, 400)
+theme_override_styles/normal = SubResource("StyleBoxFlat_40ijt")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ay13x")
+theme_override_styles/hover = SubResource("StyleBoxFlat_qdprk")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_40ijt")
+theme_override_styles/focus = SubResource("StyleBoxFlat_jocwj")
+script = ExtResource("1_jq2e7")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=562910818]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Rows" type="VBoxContainer" parent="Margin" unique_id=348222099]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="NameLabel" type="Label" parent="Margin/Rows" unique_id=636445946]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.9019608, 0.65882355, 1)
+text = "Upgrade name"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailLabel" type="Label" parent="Margin/Rows" unique_id=1035878394]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.56078434, 0.60784316, 0.72156864, 1)
+text = "Common  ·  Martial  ·  0 / 3"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DescriptionLabel" type="Label" parent="Margin/Rows" unique_id=1145698496]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.9098039, 0.8745098, 0.78431374, 1)
+text = "What the upgrade does."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
