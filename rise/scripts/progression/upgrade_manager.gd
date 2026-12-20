@@ -50,6 +50,16 @@ func get_tag_counts() -> Dictionary[StringName, int]:
 	return counts
 
 
+## True when the build has at least the given count of every tag listed.
+## Synergies and evolutions use this for their requirements.
+## Example: has_tags({ "martial": 2, "blood": 2 }).
+func has_tags(required: Dictionary[StringName, int]) -> bool:
+	for tag: StringName in required:
+		if get_tag_count(tag) < required[tag]:
+			return false
+	return true
+
+
 ## True when the player may take this upgrade now: it is below max_stacks
 ## and the player owns every upgrade it requires.
 func is_eligible(upgrade: UpgradeDefinition) -> bool:

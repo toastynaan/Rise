@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/feedback/slow_spin.gd" id="1_au40y"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_67b7p"]
+albedo_color = Color(0.7058824, 0.54901963, 1, 1)
+emission_enabled = true
+emission = Color(0.7058824, 0.54901963, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="PrismMesh" id="PrismMesh_qtrve"]
+size = Vector3(0.09, 0.26, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_51wcx"]
+albedo_color = Color(0.7058824, 0.54901963, 1, 1)
+emission_enabled = true
+emission = Color(0.7058824, 0.54901963, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_owylk"]
+albedo_color = Color(0.7058824, 0.54901963, 1, 1)
+emission_enabled = true
+emission = Color(0.7058824, 0.54901963, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5cosn"]
+albedo_color = Color(0.7058824, 0.54901963, 1, 1)
+emission_enabled = true
+emission = Color(0.7058824, 0.54901963, 1, 1)
+emission_energy_multiplier = 3.0
+
+[node name="RuneCrown" type="Node3D" unique_id=1235002074]
+script = ExtResource("1_au40y")
+speed_degrees = -70.0
+
+[node name="Shard1" type="MeshInstance3D" parent="." unique_id=1699731456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
+material_override = SubResource("StandardMaterial3D_67b7p")
+cast_shadow = 0
+mesh = SubResource("PrismMesh_qtrve")
+
+[node name="Shard2" type="MeshInstance3D" parent="." unique_id=1688638761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8369703e-17, 0, 0.3)
+material_override = SubResource("StandardMaterial3D_51wcx")
+cast_shadow = 0
+mesh = SubResource("PrismMesh_qtrve")
+
+[node name="Shard3" type="MeshInstance3D" parent="." unique_id=775073703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 3.6739406e-17)
+material_override = SubResource("StandardMaterial3D_owylk")
+cast_shadow = 0
+mesh = SubResource("PrismMesh_qtrve")
+
+[node name="Shard4" type="MeshInstance3D" parent="." unique_id=1260728480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5109105e-17, 0, -0.3)
+material_override = SubResource("StandardMaterial3D_5cosn")
+cast_shadow = 0
+mesh = SubResource("PrismMesh_qtrve")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=32782389]
+light_color = Color(0.7058824, 0.54901963, 1, 1)
+light_energy = 0.6
+omni_range = 1.6

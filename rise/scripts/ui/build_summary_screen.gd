@@ -1,9 +1,9 @@
 class_name BuildSummaryScreen
 extends CanvasLayer
-## The build summary: the player's upgrades, tags and synergies.
+## The build summary: the player's upgrades, tags, synergies and evolution.
 ##
 ## Scene: scenes/ui/build_summary_screen.tscn. It reads the player's
-## Upgrades and Synergies nodes, found through PlayerParts.
+## Upgrades, Synergies and Evolution nodes, found through PlayerParts.
 ##
 ## The build_summary action (Tab) opens and closes it. The game is paused
 ## while it is open. It will not open while something else has paused the
@@ -17,17 +17,20 @@ extends CanvasLayer
 
 var _upgrades: UpgradeManager
 var _synergies: SynergyManager
+var _evolution: EvolutionComponent
 
 @onready var _panel: Control = %Panel
 @onready var _upgrade_list: Container = %UpgradeList
 @onready var _tag_list: Container = %TagList
 @onready var _synergy_list: Container = %SynergyList
+@onready var _evolution_list: Container = %EvolutionList
 
 
 func _ready() -> void:
 	_panel.hide()
 	_upgrades = PlayerParts.find_upgrades(get_tree())
 	_synergies = PlayerParts.find_synergies(get_tree())
+	_evolution = PlayerParts.find_evolution(get_tree())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -45,11 +48,12 @@ func is_open() -> bool:
 
 
 func open() -> void:
-	if _upgrades == null or _synergies == null:
+	if _upgrades == null or _synergies == null or _evolution == null:
 		return
 	_fill_upgrades()
 	_fill_tags()
 	_fill_synergies()
+	_fill_evolution()
 	_panel.show()
 	get_tree().paused = true
 
@@ -87,6 +91,14 @@ func _fill_synergies() -> void:
 			_add_line(_synergy_list, synergy.display_name, heading_color)
 			_add_line(_synergy_list, _get_progress_text(synergy), muted_color, true)
 		_add_line(_synergy_list, synergy.description, muted_color, true)
+
+
+func _fill_evolution() -> void:
+	_clear(_evolution_list)
+	for piece: EvolutionDefinition in _evolution.get_all_shown():
+		_add_line(_evolution_list, piece.display_name, heading_color)
+	if _evolution_list.get_child_count() == 0:
+		_add_line(_evolution_list, "Awakens at level %d." % _evolution.get_first_level(), muted_color)
 
 
 ## What a synergy still needs. Example: "Martial 2 / 2  ·  Blood 1 / 2".

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/player_health_bar.gd" id="1_0mwgc"]
 [ext_resource type="Script" path="res://scripts/ui/ability_cooldown_bar.gd" id="2_hqnrr"]
 [ext_resource type="Script" path="res://scripts/ui/xp_bar.gd" id="3_bo48s"]
-[ext_resource type="Script" path="res://scripts/ui/synergy_toast.gd" id="4_8qguk"]
+[ext_resource type="Script" path="res://scripts/ui/hud_message.gd" id="4_8qguk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqnrr"]
 bg_color = Color(0.050980393, 0.078431375, 0.1254902, 0.8)
@@ -120,7 +120,7 @@ theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(0.56078434, 0.60784316, 0.72156864, 1)
 text = "Tab  Build"
 
-[node name="SynergyToast" type="Label" parent="." unique_id=523172807]
+[node name="Message" type="Label" parent="." unique_id=523172807]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5

@@ -2,7 +2,7 @@
 
 Godot 4.8 project. The design authority is `../everfall_md/PROJECT_EVERFALL_GDD_v1_2_GODOT_4_8.md`.
 
-Current state: **Milestone 5, open builds.** Upgrades have tags, rarity odds and prerequisites. Collecting tags unlocks synergies, and a build summary screen shows the build. Milestones 1 (movement, camera), 2 (sword, Grunt enemy), 3 (orbiting blade, ground slam) and 4 (XP, level-ups, upgrades) are done.
+Current state: **Milestone 6, character evolution.** From level 5 the character's look changes to match the build. Milestones 1 (movement, camera), 2 (sword, Grunt enemy), 3 (orbiting blade, ground slam), 4 (XP, level-ups, upgrades) and 5 (tags, synergies, build summary) are done.
 
 Everything visible is placeholder art: capsules, boxes and a grid floor.
 
@@ -38,10 +38,11 @@ Edit bindings in **Project > Project Settings > Input Map**.
 | `scripts/combat/` | Pieces shared by the player and enemies: health, hurtbox, hitbox, attack timing. Also the orbiting blades. |
 | `scripts/enemies/` | Enemy movement and AI |
 | `scripts/feedback/` | Visual feedback only. Deleting any of these changes nothing about gameplay. |
-| `scripts/progression/` | XP, levels, upgrades and their effects, XP orbs |
+| `scripts/progression/` | XP, levels, upgrades and their effects, synergies, XP orbs |
+| `scripts/evolution/` | Build-reactive changes to the character's look |
 | `scripts/ui/`, `scripts/world/` | HUD and level-up screen, and arena helpers (test spawner, restart on death) |
 | `autoload/` | `game_events.gd`, the game-wide event signals |
-| `resources/` | Tunable data files: the sword's combo, the ground slam, the Grunt's attack, every upgrade and synergy |
+| `resources/` | Tunable data files: the sword's combo, the ground slam, the Grunt's attack, every upgrade, synergy and evolution |
 | `scenes/` | One folder per kind of scene |
 | `tests/` | Headless tests |
 
@@ -54,7 +55,11 @@ Player (CharacterBody3D)          player/player_controller.gd. In group "player"
 ├── VisualRoot (Node3D)           player/player_facing.gd. Turns to face movement.
 │   ├── (placeholder meshes)
 │   ├── SwordHitbox (Area3D)      combat/melee_hitbox.gd. The area the sword can hit.
-│   └── SwordPivot (Node3D)       feedback/sword_swing_visual.gd. Placeholder swing.
+│   ├── SwordPivot (Node3D)       feedback/sword_swing_visual.gd. Placeholder swing.
+│   │   └── WeaponSlot            evolution/evolution_slot.gd. Slot "weapon", on the blade.
+│   ├── AuraSlot                  evolution/evolution_slot.gd. Slot "aura", at the feet.
+│   ├── ShouldersSlot             evolution/evolution_slot.gd. Slot "shoulders".
+│   └── HeadSlot                  evolution/evolution_slot.gd. Slot "head", above the head.
 ├── CameraPivot (Node3D)          player/camera_rig.gd. Yaw.
 │   └── SpringArm3D               pitch and camera collision. Length 4.5.
 │       └── Camera3D
@@ -80,6 +85,7 @@ Player (CharacterBody3D)          player/player_controller.gd. In group "player"
 ├── SlamLifesteal (Node)          progression/heal_on_hit.gd. Does nothing until Crimson Slam.
 ├── BladeSurge (Node)             progression/blade_surge.gd. Does nothing until Spellblade.
 ├── Synergies (Node)              progression/synergy_manager.gd. Unlocks synergies.
+├── Evolution (Node)              evolution/evolution_component.gd. Picks the piece for each slot.
 └── Death (Node)                  player/player_death.gd. Takes control away at 0 health.
 ```
 
@@ -221,6 +227,40 @@ If the upgrade needs behavior that no variable controls yet, add the variable (o
 
 Not built yet: exclusions between upgrades, synergies that need specific upgrades, and the Fire, Necromancy and Frost tags. Those tags need burn, summons and freeze, which do not exist yet.
 
+## Character evolution
+
+The character's look follows the build. It is looks only: an evolution never changes collision, movement or combat.
+
+1. The player scene has `EvolutionSlot` nodes under `VisualRoot`: places where a piece can go.
+2. An `EvolutionDefinition` (in `resources/evolutions/`) names a slot, a piece scene (in `scenes/evolutions/`), and what the build needs: a level and tag counts.
+3. When the player levels up or takes an upgrade, `Player/Evolution` picks the best earned evolution for each slot and shows its piece. The HUD shows a message, and the build summary lists the pieces.
+
+Before level 5 the character is in its base form. All pieces below need level 5.
+
+| Evolution | Slot | Needs |
+|---|---|---|
+| Hollow Glow | aura | Nothing. The fallback for a build with no strong tag. |
+| Battle Aura | aura | Martial 2 |
+| Arcane Aura | aura | Arcane 2 |
+| Blood Aura | aura | Blood 2 |
+| Steel Pauldrons | shoulders | Martial 2 |
+| Rune Crown | head | Arcane 2 |
+| Bloodforged Blade | weapon | Blood 2 |
+
+Different slots fill independently, so a mixed build looks mixed: Martial 2 with Blood 2 shows the pauldrons and the red blade together.
+
+When two evolutions want the same slot (the aura):
+
+1. Higher `priority` wins. The fallback has priority 0, the others 10.
+2. On equal priority, the one whose tags the build has more of wins.
+3. If that is equal too, the one earlier in the `evolutions` list on `Player/Evolution` wins.
+
+To add a piece: make a scene in `scenes/evolutions/` with meshes, lights or particles and no collision. Duplicate a file in `resources/evolutions/`, set a new `id`, the name, level, tags, slot and piece scene. Add the file to the `evolutions` list on `Player/Evolution`.
+
+To add a slot: add a `Node3D` under `VisualRoot` at the right spot, attach `evolution_slot.gd`, and set `slot_name`. `Evolution` finds it by itself.
+
+Every piece is a placeholder made of simple shapes. A real model replaces a piece by replacing its scene file. The GDD's second stage (Ascended, around level 12) is not built; it needs only more data files with `required_level` 12 and a higher priority.
+
 ## Physics layers
 
 | Layer | Name | Notes |
@@ -248,7 +288,7 @@ Not built yet: exclusions between upgrades, synergies that need specific upgrade
 - **Center:** a 10 cm dais and four standing stones.
 - **EnemySpawner:** keeps one Grunt alive north of the dais. A new one appears 3 seconds after the last one is removed. Test tool only.
 - **RestartOnPlayerDeath:** reloads the scene 1.5 seconds after the player dies.
-- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar, synergy message.
+- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar, and a message for synergies and evolution.
 - **LevelUpScreen:** `scenes/ui/level_up_screen.tscn`.
 - **BuildSummaryScreen:** `scenes/ui/build_summary_screen.tscn`.
 
@@ -270,7 +310,8 @@ Tests run headless and print PASS or FAIL per check. They simulate input in the 
 | `combat` | `tests/test_combat.gd` | Sword hits, combo order, reach, walls, dodge cancel, attack input. |
 | `enemy` | `tests/test_enemy.gd` | Grunt detection, chase, telegraph, stagger, death. Spawner and restart. |
 | `hybrid` | `tests/test_hybrid.gd` | Orbiting blade and ground slam. |
-| `progression` | `tests/test_progression.gd` | Every upgrade applies, XP orbs, level-up screen. |
+| `progression` | `tests/test_progression.gd` | Every upgrade applies, tags, synergies, XP orbs, build summary, level-up screen. |
+| `evolution` | `tests/test_evolution.gd` | Base form, fallback, build pieces, slot conflicts, no added collision. |
 | | `tests/test_harness.gd` | Shared helpers. Every test file extends it. |
 | | `tests/run_test.gd` | Starts one test file after the game has started up. |
 

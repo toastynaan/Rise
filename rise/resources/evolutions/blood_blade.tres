@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EvolutionDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/evolutions/weapon_blood.tscn" id="1_unwl3"]
+[ext_resource type="Script" path="res://scripts/evolution/evolution_definition.gd" id="2_dphxv"]
+
+[resource]
+script = ExtResource("2_dphxv")
+id = &"blood_blade"
+display_name = "Bloodforged Blade"
+required_tags = Dictionary[StringName, int]({
+&"blood": 2
+})
+slot = &"weapon"
+piece_scene = ExtResource("1_unwl3")
+priority = 10

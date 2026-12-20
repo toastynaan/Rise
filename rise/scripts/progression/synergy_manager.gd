@@ -29,10 +29,7 @@ func is_active(synergy: SynergyDefinition) -> bool:
 
 ## True when the build has enough of every tag the synergy needs.
 func is_met(synergy: SynergyDefinition) -> bool:
-	for tag: StringName in synergy.required_tags:
-		if upgrades.get_tag_count(tag) < synergy.required_tags[tag]:
-			return false
-	return true
+	return upgrades.has_tags(synergy.required_tags)
 
 
 func _on_upgrade_acquired(_upgrade: UpgradeDefinition, _stacks: int) -> void:

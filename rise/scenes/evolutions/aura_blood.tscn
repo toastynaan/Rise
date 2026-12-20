@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/feedback/slow_spin.gd" id="1_27xe0"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ragm0"]
+albedo_color = Color(1, 0.23137255, 0.36078432, 1)
+emission_enabled = true
+emission = Color(1, 0.23137255, 0.36078432, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="TorusMesh" id="TorusMesh_hnkig"]
+inner_radius = 0.72
+outer_radius = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l2rce"]
+albedo_color = Color(1, 0.23137255, 0.36078432, 1)
+emission_enabled = true
+emission = Color(1, 0.23137255, 0.36078432, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_4roa7"]
+size = Vector3(0.06, 0.02, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3pgcm"]
+albedo_color = Color(1, 0.23137255, 0.36078432, 1)
+emission_enabled = true
+emission = Color(1, 0.23137255, 0.36078432, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8o25f"]
+albedo_color = Color(1, 0.23137255, 0.36078432, 1)
+emission_enabled = true
+emission = Color(1, 0.23137255, 0.36078432, 1)
+emission_energy_multiplier = 3.0
+
+[node name="Aura" type="Node3D" unique_id=229671523]
+script = ExtResource("1_27xe0")
+speed_degrees = 25.0
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=726798217]
+transform = Transform3D(1, 0, 0, 0, 0.25, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_ragm0")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_hnkig")
+
+[node name="Rune1" type="MeshInstance3D" parent="." unique_id=1813561235]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1, 0, 0)
+material_override = SubResource("StandardMaterial3D_l2rce")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4roa7")
+
+[node name="Rune2" type="MeshInstance3D" parent="." unique_id=1711255487]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -0.5, 0, 0.8660254)
+material_override = SubResource("StandardMaterial3D_3pgcm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4roa7")
+
+[node name="Rune3" type="MeshInstance3D" parent="." unique_id=884906834]
+transform = Transform3D(-0.8660254, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660254, -0.5, 0, -0.8660254)
+material_override = SubResource("StandardMaterial3D_8o25f")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4roa7")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=130200333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+light_color = Color(1, 0.23137255, 0.36078432, 1)
+omni_range = 2.6

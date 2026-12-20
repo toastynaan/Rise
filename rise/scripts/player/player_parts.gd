@@ -32,6 +32,10 @@ static func find_synergies(tree: SceneTree) -> SynergyManager:
 	return _find_part(tree, "Synergies") as SynergyManager
 
 
+static func find_evolution(tree: SceneTree) -> EvolutionComponent:
+	return _find_part(tree, "Evolution") as EvolutionComponent
+
+
 static func find_ability(tree: SceneTree) -> PlayerAbility:
 	return _find_part(tree, "Ability") as PlayerAbility
 

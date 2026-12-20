@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EvolutionDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/evolutions/shoulders_martial.tscn" id="1_k5scx"]
+[ext_resource type="Script" path="res://scripts/evolution/evolution_definition.gd" id="2_m1rwv"]
+
+[resource]
+script = ExtResource("2_m1rwv")
+id = &"martial_pauldrons"
+display_name = "Steel Pauldrons"
+required_tags = Dictionary[StringName, int]({
+&"martial": 2
+})
+slot = &"shoulders"
+piece_scene = ExtResource("1_k5scx")
+priority = 10

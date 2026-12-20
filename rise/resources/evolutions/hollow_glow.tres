@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EvolutionDefinition" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/evolutions/aura_hollow.tscn" id="1_lnsql"]
+[ext_resource type="Script" path="res://scripts/evolution/evolution_definition.gd" id="2_afj8o"]
+
+[resource]
+script = ExtResource("2_afj8o")
+id = &"hollow_glow"
+display_name = "Hollow Glow"
+slot = &"aura"
+piece_scene = ExtResource("1_lnsql")

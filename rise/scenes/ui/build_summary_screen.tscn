@@ -13,6 +13,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Dim" type="ColorRect" parent="Panel" unique_id=304721363]
 layout_mode = 0
@@ -74,6 +76,21 @@ theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
 text = "Tags"
 
 [node name="TagList" type="VBoxContainer" parent="Panel/Margin/Rows/Columns/TagListColumn" unique_id=106768974]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Gap" type="Control" parent="Panel/Margin/Rows/Columns/TagListColumn" unique_id=198883759]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+
+[node name="EvolutionHeading" type="Label" parent="Panel/Margin/Rows/Columns/TagListColumn" unique_id=401400693]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+text = "Evolution"
+
+[node name="EvolutionList" type="VBoxContainer" parent="Panel/Margin/Rows/Columns/TagListColumn" unique_id=1709479080]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4

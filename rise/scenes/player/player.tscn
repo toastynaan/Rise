@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/feedback/sword_swing_visual.gd" id="3_fm80t"]
 [ext_resource type="Script" path="res://scripts/player/player_dodge.gd" id="3_gmlin"]
 [ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="6_gx1jg"]
+[ext_resource type="Script" path="res://scripts/evolution/evolution_slot.gd" id="6_vo27k"]
 [ext_resource type="Script" path="res://scripts/player/player_walk.gd" id="7_6cv16"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="7_ugbui"]
 [ext_resource type="Script" path="res://scripts/player/player_combat.gd" id="8_fcs02"]
@@ -31,6 +32,15 @@
 [ext_resource type="Script" path="res://scripts/progression/synergy_definition.gd" id="28_4hvnv"]
 [ext_resource type="Resource" path="res://resources/synergies/crimson_edge.tres" id="29_bbmj2"]
 [ext_resource type="Resource" path="res://resources/synergies/spellblade.tres" id="30_kxw46"]
+[ext_resource type="Script" path="res://scripts/evolution/evolution_component.gd" id="32_genst"]
+[ext_resource type="Script" path="res://scripts/evolution/evolution_definition.gd" id="33_niom3"]
+[ext_resource type="Resource" path="res://resources/evolutions/hollow_glow.tres" id="34_ttakn"]
+[ext_resource type="Resource" path="res://resources/evolutions/martial_aura.tres" id="35_rw8a5"]
+[ext_resource type="Resource" path="res://resources/evolutions/arcane_aura.tres" id="36_iwuka"]
+[ext_resource type="Resource" path="res://resources/evolutions/blood_aura.tres" id="37_hyqqp"]
+[ext_resource type="Resource" path="res://resources/evolutions/martial_pauldrons.tres" id="38_ds1xl"]
+[ext_resource type="Resource" path="res://resources/evolutions/arcane_crown.tres" id="39_1u1sw"]
+[ext_resource type="Resource" path="res://resources/evolutions/blood_blade.tres" id="40_2t3bg"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lvxji"]
 radius = 0.4
@@ -180,6 +190,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.38)
 material_override = SubResource("StandardMaterial3D_yj68g")
 mesh = SubResource("BoxMesh_ioxgp")
 
+[node name="WeaponSlot" type="Node3D" parent="VisualRoot/SwordPivot" unique_id=1945187452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+script = ExtResource("6_vo27k")
+slot_name = &"weapon"
+
+[node name="AuraSlot" type="Node3D" parent="VisualRoot" unique_id=439171748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+script = ExtResource("6_vo27k")
+slot_name = &"aura"
+
+[node name="ShouldersSlot" type="Node3D" parent="VisualRoot" unique_id=640868144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+script = ExtResource("6_vo27k")
+slot_name = &"shoulders"
+
+[node name="HeadSlot" type="Node3D" parent="VisualRoot" unique_id=1296871534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+script = ExtResource("6_vo27k")
+slot_name = &"head"
+
 [node name="CameraPivot" type="Node3D" parent="." unique_id=644173678]
 physics_interpolation_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
@@ -299,6 +329,13 @@ blades = NodePath("../AutoWeapons/OrbitingBlades")
 script = ExtResource("27_5mf0n")
 upgrades = NodePath("../Upgrades")
 synergies = Array[ExtResource("28_4hvnv")]([ExtResource("29_bbmj2"), ExtResource("30_kxw46")])
+
+[node name="Evolution" type="Node" parent="." unique_id=100025324 node_paths=PackedStringArray("upgrades", "experience", "visual_root")]
+script = ExtResource("32_genst")
+upgrades = NodePath("../Upgrades")
+experience = NodePath("../Experience")
+visual_root = NodePath("../VisualRoot")
+evolutions = Array[ExtResource("33_niom3")]([ExtResource("34_ttakn"), ExtResource("35_rw8a5"), ExtResource("36_iwuka"), ExtResource("37_hyqqp"), ExtResource("38_ds1xl"), ExtResource("39_1u1sw"), ExtResource("40_2t3bg")])
 
 [node name="Death" type="Node" parent="." unique_id=2037804603]
 script = ExtResource("25_j4nxn")

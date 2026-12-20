@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ky346"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.23137255, 0.36078432, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_veukp"]
+size = Vector3(0.17, 0.08, 1.32)
+
+[node name="BloodforgedBlade" type="Node3D" unique_id=68161548]
+
+[node name="BladeGlow" type="MeshInstance3D" parent="." unique_id=1437381017]
+material_override = SubResource("StandardMaterial3D_ky346")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_veukp")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=2128416637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.2)
+light_color = Color(1, 0.23137255, 0.36078432, 1)
+light_energy = 0.5
+omni_range = 1.8
