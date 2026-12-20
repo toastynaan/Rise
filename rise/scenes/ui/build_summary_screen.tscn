@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/build_summary_screen.gd" id="1_ncsy6"]
+
+[node name="BuildSummaryScreen" type="CanvasLayer" unique_id=1794680237]
+process_mode = 3
+layer = 9
+script = ExtResource("1_ncsy6")
+
+[node name="Panel" type="Control" parent="." unique_id=1189375607]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Panel" unique_id=304721363]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015686275, 0.03137255, 0.05882353, 0.9019608)
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1918434607]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 160
+theme_override_constants/margin_top = 110
+theme_override_constants/margin_right = 160
+theme_override_constants/margin_bottom = 90
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Margin" unique_id=1678507784]
+layout_mode = 2
+theme_override_constants/separation = 36
+
+[node name="Title" type="Label" parent="Panel/Margin/Rows" unique_id=947559822]
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+text = "Your build"
+
+[node name="Columns" type="HBoxContainer" parent="Panel/Margin/Rows" unique_id=418502005]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 64
+
+[node name="UpgradeListColumn" type="VBoxContainer" parent="Panel/Margin/Rows/Columns" unique_id=2102931238]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.3
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Panel/Margin/Rows/Columns/UpgradeListColumn" unique_id=1384583341]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+text = "Upgrades"
+
+[node name="UpgradeList" type="VBoxContainer" parent="Panel/Margin/Rows/Columns/UpgradeListColumn" unique_id=317791985]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TagListColumn" type="VBoxContainer" parent="Panel/Margin/Rows/Columns" unique_id=1532801955]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.5
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Panel/Margin/Rows/Columns/TagListColumn" unique_id=476431243]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+text = "Tags"
+
+[node name="TagList" type="VBoxContainer" parent="Panel/Margin/Rows/Columns/TagListColumn" unique_id=106768974]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SynergyListColumn" type="VBoxContainer" parent="Panel/Margin/Rows/Columns" unique_id=1684069469]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.3
+theme_override_constants/separation = 10
+
+[node name="Heading" type="Label" parent="Panel/Margin/Rows/Columns/SynergyListColumn" unique_id=1456083817]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+text = "Synergies"
+
+[node name="SynergyList" type="VBoxContainer" parent="Panel/Margin/Rows/Columns/SynergyListColumn" unique_id=860362757]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Hint" type="Label" parent="Panel/Margin/Rows" unique_id=232764953]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.56078434, 0.60784316, 0.72156864, 1)
+text = "Tab  Close"

@@ -28,6 +28,10 @@ static func find_upgrades(tree: SceneTree) -> UpgradeManager:
 	return _find_part(tree, "Upgrades") as UpgradeManager
 
 
+static func find_synergies(tree: SceneTree) -> SynergyManager:
+	return _find_part(tree, "Synergies") as SynergyManager
+
+
 static func find_ability(tree: SceneTree) -> PlayerAbility:
 	return _find_part(tree, "Ability") as PlayerAbility
 

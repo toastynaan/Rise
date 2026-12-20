@@ -2,7 +2,7 @@
 
 Godot 4.8 project. The design authority is `../everfall_md/PROJECT_EVERFALL_GDD_v1_2_GODOT_4_8.md`.
 
-Current state: **Milestone 4, progression foundation.** Enemies drop XP, levelling up offers three upgrades, and the chosen upgrade changes gameplay. Milestones 1 (movement, camera), 2 (sword, Grunt enemy) and 3 (orbiting blade, ground slam) are done.
+Current state: **Milestone 5, open builds.** Upgrades have tags, rarity odds and prerequisites. Collecting tags unlocks synergies, and a build summary screen shows the build. Milestones 1 (movement, camera), 2 (sword, Grunt enemy), 3 (orbiting blade, ground slam) and 4 (XP, level-ups, upgrades) are done.
 
 Everything visible is placeholder art: capsules, boxes and a grid floor.
 
@@ -23,6 +23,7 @@ The game starts fullscreen. Quit with Cmd+Q. If it opens inside the editor's Gam
 | Q | `ability_primary` | Ground slam. 6 second cooldown. |
 | Space | `jump` | Jump |
 | Shift | `sprint` | Sprint |
+| Tab | `build_summary` | Opens and closes the build summary. The game pauses while it is open. |
 | Escape | `pause` | Releases the mouse. Click the window to capture it again. |
 
 The orbiting blade needs no input. On the level-up screen, click a card, or use the arrow keys and Enter.
@@ -40,7 +41,7 @@ Edit bindings in **Project > Project Settings > Input Map**.
 | `scripts/progression/` | XP, levels, upgrades and their effects, XP orbs |
 | `scripts/ui/`, `scripts/world/` | HUD and level-up screen, and arena helpers (test spawner, restart on death) |
 | `autoload/` | `game_events.gd`, the game-wide event signals |
-| `resources/` | Tunable data files: the sword's combo, the ground slam, the Grunt's attack, every upgrade |
+| `resources/` | Tunable data files: the sword's combo, the ground slam, the Grunt's attack, every upgrade and synergy |
 | `scenes/` | One folder per kind of scene |
 | `tests/` | Headless tests |
 
@@ -75,6 +76,10 @@ Player (CharacterBody3D)          player/player_controller.gd. In group "player"
 ├── Experience (Node)             progression/experience.gd. XP and level.
 ├── Upgrades (Node)               progression/upgrade_manager.gd. Owned upgrades and choices.
 ├── HealOnKill (Node)             progression/heal_on_kill.gd. Does nothing until Bloodlust.
+├── SwordLifesteal (Node)         progression/heal_on_hit.gd. Does nothing until Crimson Edge.
+├── SlamLifesteal (Node)          progression/heal_on_hit.gd. Does nothing until Crimson Slam.
+├── BladeSurge (Node)             progression/blade_surge.gd. Does nothing until Spellblade.
+├── Synergies (Node)              progression/synergy_manager.gd. Unlocks synergies.
 └── Death (Node)                  player/player_death.gd. Takes control away at 0 health.
 ```
 
@@ -159,6 +164,7 @@ If you change the Grunt's `AttackHitbox` shape, resize the `AttackTelegraph` mes
 2. `Player/Experience` adds the XP. The first level needs 4 XP, and each later level needs 3 more than the one before. A Grunt gives 2.
 3. On level-up, `LevelUpScreen` pauses the game and shows three random upgrades the player can still take. The cards ignore input for the first 0.5 s, so a click meant for the fight does not pick one.
 4. The pick goes to `Player/Upgrades`, which counts the stack and runs the upgrade's effects.
+5. `Player/Synergies` then checks the build's tags and unlocks any synergy whose requirements are met.
 
 An upgrade is a data file (`UpgradeDefinition`) with a list of effects. There is one kind of effect so far, `ModifyValueEffect`: it adds to or multiplies one variable on one of the player's nodes.
 
@@ -172,6 +178,37 @@ An upgrade is a data file (`UpgradeDefinition`) with a list of effects. There is
 | Second Blade | arcane | 1 | `AutoWeapons/OrbitingBlades.blade_count` +1 |
 | Bloodlust | blood | 3 | `HealOnKill.heal_amount` +4 |
 | Vitality | blood | 3 | `Health.max_health` +20 |
+| Keen Blades | arcane | 3 | `AutoWeapons/OrbitingBlades.damage` +2 |
+| Third Blade | arcane | 1 | `AutoWeapons/OrbitingBlades.blade_count` +1. Requires Second Blade. |
+| Arcane Focus | arcane | 3 | `Ability.cooldown` x0.8 |
+| Crimson Slam | blood | 2 | `SlamLifesteal.heal_amount` +3 |
+| Blood Pact | blood, martial | 2 | `Health.max_health` -15 and `Combat/MeleeAttacker.damage_multiplier` +0.3 |
+
+### Rules for what is offered
+
+- **Rarity odds.** Rarer upgrades are offered less often. The weights are `rarity_weights` on `Player/Upgrades`: Common 100, Uncommon 60, Rare 30, Epic 12, Legendary 4.
+- **Max stacks.** An upgrade at its max is not offered again.
+- **Prerequisites.** An upgrade with `required_upgrade_ids` is offered only after the player owns those upgrades.
+- Any upgrade can be taken with any other. Nothing locks the player into one tag.
+
+### Tags and synergies
+
+Every upgrade has one or more tags. The build's count for a tag is the number of stacks of upgrades with that tag. Two stacks of Sharpened Steel count as Martial 2.
+
+A synergy (`SynergyDefinition`, in `resources/synergies/`) lists the tag counts it needs and the effects it applies. It unlocks once, when the build meets every count, and stays active for the run. The HUD shows a message when one unlocks.
+
+| Synergy | Needs | Effect |
+|---|---|---|
+| Crimson Edge | Martial 2, Blood 2 | Sword hits heal 2. `SwordLifesteal.heal_amount` +2 |
+| Spellblade | Martial 2, Arcane 2 | Sword hits speed the blades up by 150% for 2 s. `BladeSurge.speed_bonus` +1.5 |
+
+To add a synergy: duplicate a file in `resources/synergies/`, set a new `id`, the name, description, required tags and effect, then add the file to the `synergies` list on `Player/Synergies` in the player scene.
+
+### Build summary
+
+Tab opens `scenes/ui/build_summary_screen.tscn`. It lists the upgrades with their stacks, the tag counts, and every synergy. An active synergy is marked ACTIVE. A locked one shows its progress, such as `Martial 2 / 2 · Blood 1 / 2`.
+
+Rarity colors and tag names for both screens live in `scripts/ui/build_style.gd`.
 
 ### Add an upgrade
 
@@ -182,7 +219,7 @@ An upgrade is a data file (`UpgradeDefinition`) with a list of effects. There is
 
 If the upgrade needs behavior that no variable controls yet, add the variable (or a small node like `HealOnKill`) first, then point the effect at it. Write a new effect script only when changing a number cannot do the job.
 
-Not built yet (Milestone 5): rarity odds, prerequisites, tags that matter, synergies, and a build summary screen. Rarity and tags are shown on the cards but do nothing.
+Not built yet: exclusions between upgrades, synergies that need specific upgrades, and the Fire, Necromancy and Frost tags. Those tags need burn, summons and freeze, which do not exist yet.
 
 ## Physics layers
 
@@ -211,8 +248,9 @@ Not built yet (Milestone 5): rarity odds, prerequisites, tags that matter, syner
 - **Center:** a 10 cm dais and four standing stones.
 - **EnemySpawner:** keeps one Grunt alive north of the dais. A new one appears 3 seconds after the last one is removed. Test tool only.
 - **RestartOnPlayerDeath:** reloads the scene 1.5 seconds after the player dies.
-- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar.
+- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar, synergy message.
 - **LevelUpScreen:** `scenes/ui/level_up_screen.tscn`.
+- **BuildSummaryScreen:** `scenes/ui/build_summary_screen.tscn`.
 
 Measured result: the player climbs 10 cm steps and is blocked by 20 cm steps. Stairs taller than about 11 cm per step need ramp collision or step-up code.
 
@@ -255,7 +293,7 @@ These keep the project easy to read and easy to hand over.
 - **Tunable numbers are `@export` variables** with a comment when the name is not enough. No unexplained numbers in the logic.
 - **Public first, private after.** Private functions and variables start with `_`.
 - **Nodes talk through signals and small getters.** A node does not reach into another node's private state.
-- **One place reads input, one place finds the player.** Gameplay input goes through `player_input.gd`. Scripts outside the player scene use `PlayerParts`.
+- **One place reads input, one place finds the player.** Gameplay input goes through `player_input.gd`. A UI screen reads its own open and close action, because it must work while the game is paused. Scripts outside the player scene use `PlayerParts`.
 - **Timers that belong to gameplay must stop when the game is paused.** Use `get_tree().create_timer(seconds, false)`.
 - **Gameplay does not depend on visuals.** Animation and effects read gameplay state. They never drive it.
 - **Files live in the folder for their feature**, such as `scripts/player/` and `scenes/player/`.

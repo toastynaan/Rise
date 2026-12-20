@@ -20,5 +20,10 @@ enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
 @export var tags: Array[StringName] = []
 ## How many times the player can take this upgrade in one run.
 @export var max_stacks: int = 1
+## The ids of upgrades the player must own before this one is offered.
+## Usually empty. Example: ["second_blade"].
+## (These are ids, not files. A script that lists its own type leaks memory
+## when Godot closes.)
+@export var required_upgrade_ids: Array[StringName] = []
 ## What the upgrade does. Every effect is applied each time it is taken.
 @export var effects: Array[UpgradeEffect] = []

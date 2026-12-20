@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/upgrade_effect.gd" id="1_nxi26"]
+[ext_resource type="Script" path="res://scripts/progression/modify_value_effect.gd" id="2_fhj3t"]
+[ext_resource type="Script" path="res://scripts/progression/upgrade_definition.gd" id="3_qxwtq"]
+
+[sub_resource type="Resource" id="Resource_whsp1"]
+script = ExtResource("2_fhj3t")
+target_node = NodePath("AutoWeapons/OrbitingBlades")
+property = &"damage"
+amount = 2.0
+
+[resource]
+script = ExtResource("3_qxwtq")
+id = &"keen_blades"
+display_name = "Keen Blades"
+description = "Orbiting blades deal 2 more damage."
+tags = Array[StringName]([&"arcane"])
+max_stacks = 3
+effects = Array[ExtResource("1_nxi26")]([SubResource("Resource_whsp1")])

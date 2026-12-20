@@ -25,6 +25,12 @@
 [ext_resource type="Resource" path="res://resources/upgrades/upgrade_pool.tres" id="23_uniwh"]
 [ext_resource type="Script" path="res://scripts/progression/heal_on_kill.gd" id="24_iqsei"]
 [ext_resource type="Script" path="res://scripts/player/player_death.gd" id="25_j4nxn"]
+[ext_resource type="Script" path="res://scripts/progression/heal_on_hit.gd" id="25_tffgl"]
+[ext_resource type="Script" path="res://scripts/progression/blade_surge.gd" id="26_pk8ii"]
+[ext_resource type="Script" path="res://scripts/progression/synergy_manager.gd" id="27_5mf0n"]
+[ext_resource type="Script" path="res://scripts/progression/synergy_definition.gd" id="28_4hvnv"]
+[ext_resource type="Resource" path="res://resources/synergies/crimson_edge.tres" id="29_bbmj2"]
+[ext_resource type="Resource" path="res://resources/synergies/spellblade.tres" id="30_kxw46"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_lvxji"]
 radius = 0.4
@@ -273,6 +279,26 @@ pool = ExtResource("23_uniwh")
 [node name="HealOnKill" type="Node" parent="." unique_id=1803725500 node_paths=PackedStringArray("health")]
 script = ExtResource("24_iqsei")
 health = NodePath("../Health")
+
+[node name="SwordLifesteal" type="Node" parent="." unique_id=1679573308 node_paths=PackedStringArray("attacker", "health")]
+script = ExtResource("25_tffgl")
+attacker = NodePath("../Combat/MeleeAttacker")
+health = NodePath("../Health")
+
+[node name="SlamLifesteal" type="Node" parent="." unique_id=496310326 node_paths=PackedStringArray("attacker", "health")]
+script = ExtResource("25_tffgl")
+attacker = NodePath("../Ability/MeleeAttacker")
+health = NodePath("../Health")
+
+[node name="BladeSurge" type="Node" parent="." unique_id=854007843 node_paths=PackedStringArray("attacker", "blades")]
+script = ExtResource("26_pk8ii")
+attacker = NodePath("../Combat/MeleeAttacker")
+blades = NodePath("../AutoWeapons/OrbitingBlades")
+
+[node name="Synergies" type="Node" parent="." unique_id=854741003 node_paths=PackedStringArray("upgrades")]
+script = ExtResource("27_5mf0n")
+upgrades = NodePath("../Upgrades")
+synergies = Array[ExtResource("28_4hvnv")]([ExtResource("29_bbmj2"), ExtResource("30_kxw46")])
 
 [node name="Death" type="Node" parent="." unique_id=2037804603]
 script = ExtResource("25_j4nxn")

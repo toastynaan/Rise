@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/world/restart_on_player_death.gd" id="11_v40jc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="12_vctmf"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="13_hp8hg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/build_summary_screen.tscn" id="14_v40jc"]
 
 [sub_resource type="Environment" id="Environment_uj8qj"]
 background_mode = 1
@@ -359,3 +360,5 @@ script = ExtResource("11_v40jc")
 [node name="HUD" parent="." unique_id=1837328263 instance=ExtResource("12_vctmf")]
 
 [node name="LevelUpScreen" parent="." unique_id=1815022260 instance=ExtResource("13_hp8hg")]
+
+[node name="BuildSummaryScreen" parent="." unique_id=1794680237 instance=ExtResource("14_v40jc")]

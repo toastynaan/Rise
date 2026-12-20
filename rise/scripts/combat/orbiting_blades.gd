@@ -27,6 +27,10 @@ extends Node3D
 @export var damage: float = 5.0
 @export var knockback_speed: float = 1.0
 
+## Scales the orbit speed. Short-lived effects change this and set it back
+## to 1 afterwards. Upgrades change orbit_speed_degrees.
+var speed_multiplier: float = 1.0
+
 var _blades: Array[MeleeHitbox] = []
 ## For each blade, the hurtboxes it was touching on the last physics tick.
 ## A blade hits only the hurtboxes that are new this tick.
@@ -40,7 +44,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_orbit.rotate_y(deg_to_rad(orbit_speed_degrees) * delta)
+	_orbit.rotate_y(deg_to_rad(orbit_speed_degrees) * speed_multiplier * delta)
 
 	for blade: MeleeHitbox in _blades:
 		var touching_now: Array[Hurtbox] = blade.find_targets()
