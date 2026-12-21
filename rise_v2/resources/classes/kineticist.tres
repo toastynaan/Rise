@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kineticist"
+display_name = "Kineticist"
+tier = 1
+schools = Array[int]([1])
+cards_needed = 4
+level_needed = 1
+auto_points = PackedInt32Array(1, 0, 0, 1)
+traits = Array[StringName]([&"body_impacts"])
+summary = "Enemies killed by knockback are launched as projectiles and hurt what they land on.\nGrants Kinetic Slam on the left mouse button."

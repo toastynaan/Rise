@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/wave_group.gd" id="1_lfvum"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/grunt.tscn" id="2_fi8pi"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/chaser.tscn" id="3_i0i7h"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/brute.tscn" id="4_d5sel"]
+[ext_resource type="Script" path="res://scripts/world/wave_definition.gd" id="5_m5v0p"]
+
+[sub_resource type="Resource" id="Resource_qe1rt"]
+script = ExtResource("1_lfvum")
+enemy_scene = ExtResource("2_fi8pi")
+count = 2
+
+[sub_resource type="Resource" id="Resource_crfyu"]
+script = ExtResource("1_lfvum")
+enemy_scene = ExtResource("3_i0i7h")
+count = 4
+
+[sub_resource type="Resource" id="Resource_b1gvp"]
+script = ExtResource("1_lfvum")
+enemy_scene = ExtResource("4_d5sel")
+count = 2
+
+[resource]
+script = ExtResource("5_m5v0p")
+groups = Array[ExtResource("1_lfvum")]([SubResource("Resource_qe1rt"), SubResource("Resource_crfyu"), SubResource("Resource_b1gvp")])

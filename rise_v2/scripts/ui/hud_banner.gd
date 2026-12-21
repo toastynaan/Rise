@@ -1,0 +1,31 @@
+extends Control
+## A line of text in the middle of the screen that fades in and out. Used
+## for warnings such as a mini-boss arriving.
+##
+## Attach to a full-screen Control in the HUD, named "Banner". Anything
+## can show a line with GameEvents.announced.emit("text").
+
+const _HOLD_TIME: float = 2.6
+
+var _label: Label
+var _tween: Tween
+
+
+func _ready() -> void:
+	_label = UiKit.label("", 34, UiKit.GOLD)
+	_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_label.offset_top = 210.0
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.modulate.a = 0.0
+	add_child(_label)
+	GameEvents.announced.connect(_show)
+
+
+func _show(text: String) -> void:
+	_label.text = text
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_label, "modulate:a", 1.0, 0.25)
+	_tween.tween_interval(_HOLD_TIME)
+	_tween.tween_property(_label, "modulate:a", 0.0, 0.6)

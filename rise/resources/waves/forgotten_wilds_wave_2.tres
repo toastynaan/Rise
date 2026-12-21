@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WaveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/wave_group.gd" id="1_mdjfp"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/grunt.tscn" id="2_q6o5b"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/chaser.tscn" id="3_l4no8"]
+[ext_resource type="Script" path="res://scripts/world/wave_definition.gd" id="4_0ufwl"]
+
+[sub_resource type="Resource" id="Resource_1utpm"]
+script = ExtResource("1_mdjfp")
+enemy_scene = ExtResource("2_q6o5b")
+count = 3
+
+[sub_resource type="Resource" id="Resource_ad13c"]
+script = ExtResource("1_mdjfp")
+enemy_scene = ExtResource("3_l4no8")
+count = 3
+
+[resource]
+script = ExtResource("4_0ufwl")
+groups = Array[ExtResource("1_mdjfp")]([SubResource("Resource_1utpm"), SubResource("Resource_ad13c")])

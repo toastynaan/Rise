@@ -1,0 +1,112 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/player/player_facing.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/mannequin/mannequin_display.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/feedback/camera_shake.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/player/player_walk.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/player/player_jump.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/player/player_crowd_push.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/player/player_death.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/progression/player_stats.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/progression/player_traits.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/abilities/player_offense.gd" id="15"]
+[ext_resource type="Script" path="res://scripts/abilities/body_impacts.gd" id="16"]
+[ext_resource type="Script" path="res://scripts/abilities/secondary_effects.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/progression/experience.gd" id="18"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_loadout.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/skills/skill_slots.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/progression/player_classes.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/progression/level_up_flow.gd" id="22"]
+[ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="30"]
+[ext_resource type="Resource" path="res://resources/classes/class_catalog.tres" id="31"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="SphereShape3D" id="camera_shape"]
+radius = 0.25
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1")
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("body_shape")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Body" type="MeshInstance3D" parent="VisualRoot"]
+script = ExtResource("4")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
+collision_mask = 1
+shape = SubResource("camera_shape")
+spring_length = 6.5
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+fov = 70.0
+far = 300.0
+script = ExtResource("6")
+
+[node name="Walk" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Jump" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="CrowdPush" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("11")
+grace_after_hit = 0.3
+
+[node name="Death" type="Node" parent="."]
+script = ExtResource("12")
+
+[node name="Stats" type="Node" parent="."]
+script = ExtResource("13")
+
+[node name="Traits" type="Node" parent="."]
+script = ExtResource("14")
+
+[node name="Offense" type="Node" parent="."]
+script = ExtResource("15")
+
+[node name="Impacts" type="Node" parent="."]
+script = ExtResource("16")
+
+[node name="Effects" type="Node" parent="."]
+script = ExtResource("17")
+
+[node name="Experience" type="Node" parent="."]
+script = ExtResource("18")
+
+[node name="Abilities" type="Node3D" parent="."]
+script = ExtResource("19")
+
+[node name="Skills" type="Node" parent="."]
+script = ExtResource("20")
+
+[node name="Classes" type="Node" parent="."]
+script = ExtResource("21")
+catalog = ExtResource("31")
+ability_pool = ExtResource("30")
+
+[node name="LevelUp" type="Node" parent="."]
+script = ExtResource("22")
+ability_pool = ExtResource("30")

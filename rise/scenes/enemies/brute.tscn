@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_body.gd" id="1_25cuc"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="2_4g8s8"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="3_mtwfa"]
+[ext_resource type="Script" path="res://scripts/combat/melee_hitbox.gd" id="4_lmsaj"]
+[ext_resource type="Script" path="res://scripts/combat/melee_attacker.gd" id="5_qivub"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_navigator.gd" id="6_vis04"]
+[ext_resource type="Script" path="res://scripts/enemies/melee_enemy_ai.gd" id="7_uyx7o"]
+[ext_resource type="Resource" path="res://resources/enemies/brute_attack.tres" id="8_ikqqr"]
+[ext_resource type="Script" path="res://scripts/feedback/attack_telegraph.gd" id="9_v75ln"]
+[ext_resource type="Script" path="res://scripts/feedback/hit_flash.gd" id="10_1a0ba"]
+[ext_resource type="Script" path="res://scripts/feedback/enemy_reactions.gd" id="11_t0qvd"]
+[ext_resource type="Script" path="res://scripts/progression/xp_dropper.gd" id="12_86wq3"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/xp_orb.tscn" id="13_j4i6k"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_75xel"]
+radius = 0.6
+height = 2.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cdpl5"]
+albedo_color = Color(0.85, 0.38, 0.23, 1)
+roughness = 0.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_lxo2k"]
+radius = 0.38
+height = 1.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_l5lgf"]
+size = Vector3(0.5, 0.42, 0.46)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ihamm"]
+albedo_color = Color(1, 0.76, 0.29, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(1, 0.76, 0.29, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_fp8sj"]
+size = Vector3(0.34, 0.08, 0.06)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_esv11"]
+radius = 0.75
+height = 2.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_34cec"]
+size = Vector3(2.6, 1.8, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2nj3t"]
+size = Vector3(2.6, 0.02, 2.8)
+
+[node name="Brute" type="CharacterBody3D" unique_id=728036257]
+collision_layer = 4
+collision_mask = 7
+floor_snap_length = 0.3
+script = ExtResource("1_25cuc")
+knockback_scale = 0.25
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=821713931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CapsuleShape3D_75xel")
+
+[node name="VisualRoot" type="Node3D" parent="." unique_id=1121873887]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+
+[node name="PlaceholderBody" type="MeshInstance3D" parent="VisualRoot" unique_id=1296383008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+material_override = SubResource("StandardMaterial3D_cdpl5")
+mesh = SubResource("CapsuleMesh_lxo2k")
+
+[node name="PlaceholderHead" type="MeshInstance3D" parent="VisualRoot" unique_id=335114823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, -0.04)
+material_override = SubResource("StandardMaterial3D_cdpl5")
+mesh = SubResource("BoxMesh_l5lgf")
+
+[node name="PlaceholderEyes" type="MeshInstance3D" parent="VisualRoot" unique_id=788788459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.28)
+material_override = SubResource("StandardMaterial3D_ihamm")
+mesh = SubResource("BoxMesh_fp8sj")
+
+[node name="Health" type="Node" parent="." unique_id=1383473667]
+script = ExtResource("2_4g8s8")
+max_health = 160.0
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=537187947 node_paths=PackedStringArray("health")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_mtwfa")
+health = NodePath("../Health")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=855816389]
+shape = SubResource("CapsuleShape3D_esv11")
+
+[node name="AttackHitbox" type="Area3D" parent="." unique_id=91971726]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("4_lmsaj")
+target_layers = 8
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AttackHitbox" unique_id=1208544731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -1.8)
+shape = SubResource("BoxShape3D_34cec")
+
+[node name="MeleeAttacker" type="Node" parent="." unique_id=1554209522 node_paths=PackedStringArray("hitbox")]
+script = ExtResource("5_qivub")
+hitbox = NodePath("../AttackHitbox")
+
+[node name="Navigator" type="NavigationAgent3D" parent="." unique_id=1796594583]
+path_desired_distance = 0.8
+target_desired_distance = 0.6
+script = ExtResource("6_vis04")
+
+[node name="AI" type="Node" parent="." unique_id=1080017153]
+script = ExtResource("7_uyx7o")
+attack = ExtResource("8_ikqqr")
+move_speed = 2.0
+attack_range = 2.3
+attack_cooldown = 1.2
+can_be_staggered = false
+
+[node name="AttackTelegraph" type="MeshInstance3D" parent="." unique_id=2116903484 node_paths=PackedStringArray("attacker")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -1.8)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2nj3t")
+script = ExtResource("9_v75ln")
+attacker = NodePath("../MeleeAttacker")
+
+[node name="HitFlash" type="Node" parent="." unique_id=1992277818 node_paths=PackedStringArray("hurtbox", "visual_root")]
+script = ExtResource("10_1a0ba")
+hurtbox = NodePath("../Hurtbox")
+visual_root = NodePath("../VisualRoot")
+
+[node name="Reactions" type="Node" parent="." unique_id=198630875 node_paths=PackedStringArray("ai", "visual_root")]
+script = ExtResource("11_t0qvd")
+ai = NodePath("../AI")
+visual_root = NodePath("../VisualRoot")
+
+[node name="XpDropper" type="Node" parent="." unique_id=1963745161 node_paths=PackedStringArray("health")]
+script = ExtResource("12_86wq3")
+health = NodePath("../Health")
+orb_scene = ExtResource("13_j4i6k")
+xp_value = 6

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"severer"
+display_name = "Severer"
+tier = 1
+schools = Array[int]([0])
+cards_needed = 4
+level_needed = 1
+auto_points = PackedInt32Array(1, 0, 1, 0)
+traits = Array[StringName]([&"execute", &"wave_pierce"])
+summary = "Your cuts kill any normal enemy left under a quarter of its health.\nCutting waves slice one enemy further.\nGrants Judgement Cut on the left mouse button."

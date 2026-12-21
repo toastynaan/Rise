@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/force/telekinetic_grasp.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"telekinetic_grasp"
+display_name = "Telekinetic Grasp"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+summary = "Picks up the nearest enemy and hurls it into the thickest group. Everything it lands on is hit."
+rank_texts = PackedStringArray("Hurls one enemy into the crowd.", "Hurls two enemies.", "Hurls three, and throws loose wall chunks too.", "Strong enough to hurl Brutes, which hit far harder.", "Hurls five enemies.")
+rank_values = Array[Dictionary]([{"cooldown": 3.2, "count": 1.0, "damage": 22.0, "radius": 2.4, "range": 9.0, "heavy": 0.0, "chunks": 0.0}, {"count": 2.0}, {"count": 3.0, "chunks": 1.0}, {"heavy": 1.0}, {"count": 5.0}])

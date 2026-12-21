@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/big_enemy.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/mannequin/mannequin_display.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/enemies/warden_ai.gd" id="4"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 1.3
+height = 5.0
+
+[node name="SealWarden" type="CharacterBody3D" groups=["guardian"]]
+collision_layer = 16
+collision_mask = 1
+script = ExtResource("1")
+display_name = "Seal Warden"
+radius = 1.5
+body_scale = 2.8
+tint = Color(0.5, 0.36, 0.2, 1)
+xp_value = 400
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+script = ExtResource("2")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3")
+max_health = 6000.0
+
+[node name="AI" type="Node" parent="."]
+script = ExtResource("4")

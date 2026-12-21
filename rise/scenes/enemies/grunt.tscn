@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/combat/melee_hitbox.gd" id="4_tmf06"]
 [ext_resource type="Script" path="res://scripts/combat/melee_attacker.gd" id="5_rr8yq"]
 [ext_resource type="Script" path="res://scripts/enemies/melee_enemy_ai.gd" id="6_r8uvr"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_navigator.gd" id="6_tmf06"]
 [ext_resource type="Resource" path="res://resources/enemies/grunt_attack.tres" id="7_vhdhb"]
 [ext_resource type="Script" path="res://scripts/feedback/attack_telegraph.gd" id="8_2q05s"]
 [ext_resource type="Script" path="res://scripts/feedback/hit_flash.gd" id="9_mpsjw"]
@@ -104,6 +105,11 @@ shape = SubResource("BoxShape3D_w1rhw")
 [node name="MeleeAttacker" type="Node" parent="." unique_id=2057499824 node_paths=PackedStringArray("hitbox")]
 script = ExtResource("5_rr8yq")
 hitbox = NodePath("../AttackHitbox")
+
+[node name="Navigator" type="NavigationAgent3D" parent="." unique_id=1597415513]
+path_desired_distance = 0.8
+target_desired_distance = 0.6
+script = ExtResource("6_tmf06")
 
 [node name="AI" type="Node" parent="." unique_id=2126242395]
 script = ExtResource("6_r8uvr")

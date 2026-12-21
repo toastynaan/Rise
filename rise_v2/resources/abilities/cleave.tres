@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/blade/cleave.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cleave"
+display_name = "Cleave"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+summary = "One heavy cut at the toughest enemy nearby. Made for Brutes and bosses."
+rank_texts = PackedStringArray("A heavy cut at the toughest enemy.", "Damage 45 to 80.", "The cut also hits everything around the target.", "Cooldown 2.4 s to 1.6 s.", "A second cut follows the first.")
+rank_values = Array[Dictionary]([{"damage": 45.0, "cooldown": 2.4, "range": 7.0, "splash": 0.0, "repeats": 0.0}, {"damage": 80.0}, {"splash": 2.6}, {"cooldown": 1.6}, {"repeats": 1.0}])

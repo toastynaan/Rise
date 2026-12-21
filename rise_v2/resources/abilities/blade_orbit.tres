@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/blade/blade_orbit.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"blade_orbit"
+display_name = "Blade Orbit"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+summary = "Two blades circle you and cut whatever they touch."
+rank_texts = PackedStringArray("Two circling blades.", "Three blades.", "A wider, faster circle.", "Four blades.", "Six blades. Every few seconds the circle flares outward.")
+rank_values = Array[Dictionary]([{"blades": 2.0, "damage": 8.0, "radius": 2.6, "spin": 3.2, "cooldown": 6.0, "flare": 0.0}, {"blades": 3.0}, {"radius": 3.3, "spin": 4.4}, {"blades": 4.0}, {"blades": 6.0, "flare": 1.0}])

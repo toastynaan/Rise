@@ -8,6 +8,7 @@ extends Node
 ##   ├── Health                <- health_component.gd
 ##   ├── Hurtbox               <- hurtbox.gd
 ##   ├── MeleeAttacker         <- melee_attacker.gd
+##   ├── Navigator             <- enemy_navigator.gd
 ##   └── AI                    <- this script
 ##
 ## States:
@@ -19,7 +20,12 @@ extends Node
 ##   STAGGER -> interrupted by a hit. Cannot act for stagger_time.
 ##   DEAD    -> cannot be hit. The enemy is removed after corpse_time.
 ##
-## The enemy walks in a straight line. It has no pathfinding yet.
+## Navigator finds the way around walls where the level has a navigation
+## mesh.
+##
+## Other enemy brains extend this script and change one piece of it. See
+## chaser_ai.gd (where to run to) and boss_ai.gd (which attack to use). The
+## functions they replace are marked "Override point" below.
 
 signal state_changed(new_state: State)
 
@@ -36,18 +42,24 @@ enum State { IDLE, CHASE, ATTACK, STAGGER, DEAD }
 ## Wait time after an attack before the next one can start.
 @export var attack_cooldown: float = 0.8
 @export var stagger_time: float = 0.35
+## Heavy enemies set this to false. A hit still hurts them but does not
+## interrupt them.
+@export var can_be_staggered: bool = true
 ## How long the body stays after death before it is removed.
 @export var corpse_time: float = 0.8
 
 var _state: State = State.IDLE
 var _target: Node3D
 var _cooldown_left: float = 0.0
+## Set by alert(). A hunting enemy ignores give_up_range.
+var _is_hunting: bool = false
 var _stagger_left: float = 0.0
 
 @onready var _body: EnemyBody = get_parent() as EnemyBody
 @onready var _health: HealthComponent = $"../Health"
 @onready var _hurtbox: Hurtbox = $"../Hurtbox"
 @onready var _attacker: MeleeAttacker = $"../MeleeAttacker"
+@onready var _navigator: EnemyNavigator = $"../Navigator"
 
 
 func _ready() -> void:
@@ -78,22 +90,44 @@ func get_state() -> State:
 	return _state
 
 
+## Makes the enemy hunt the player from any distance, and never give up.
+## Wave spawners call this on the enemies they create.
+func alert() -> void:
+	_is_hunting = true
+	if _state == State.IDLE:
+		_set_state(State.CHASE)
+
+
 func _update_chase() -> void:
 	var distance: float = _get_distance_to_target()
-	var direction: Vector3 = _get_direction_to_target()
 
-	if distance > give_up_range:
+	if distance > give_up_range and not _is_hunting:
 		_body.stop_walking()
 		_set_state(State.IDLE)
 	elif distance > attack_range:
-		_body.walk(direction, move_speed)
+		_body.walk(_navigator.get_direction_to(_get_approach_point()), move_speed)
 	else:
 		# Close enough. Stand and face the player until the attack is ready.
 		_body.stop_walking()
-		_body.look_toward(direction)
+		_body.look_toward(_get_direction_to_target())
 		if _cooldown_left <= 0.0:
 			_set_state(State.ATTACK)
-			_attacker.start(attack)
+			_start_attack()
+
+
+## Override point: the spot the enemy runs to while chasing.
+func _get_approach_point() -> Vector3:
+	return _target.global_position
+
+
+## Override point: starts an attack. Called when the enemy is in range.
+func _start_attack() -> void:
+	_attacker.start(attack)
+
+
+## Override point: stops whatever attack is running.
+func _cancel_attack() -> void:
+	_attacker.cancel()
 
 
 func _get_direction_to_target() -> Vector3:
@@ -125,8 +159,8 @@ func _on_hit_received(hit: HitInfo) -> void:
 		return
 
 	_body.apply_knockback(hit.direction * hit.knockback_speed)
-	if hit.causes_stagger:
-		_attacker.cancel()
+	if hit.causes_stagger and can_be_staggered:
+		_cancel_attack()
 		_body.stop_walking()
 		_stagger_left = stagger_time
 		_set_state(State.STAGGER)
@@ -134,7 +168,7 @@ func _on_hit_received(hit: HitInfo) -> void:
 
 func _on_died() -> void:
 	_set_state(State.DEAD)
-	_attacker.cancel()
+	_cancel_attack()
 	_body.stop_walking()
 	_hurtbox.enabled = false
 	# Let the player walk through the body while it disappears.

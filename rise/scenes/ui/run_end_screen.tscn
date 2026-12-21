@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/run_end_screen.gd" id="1_f1j4d"]
+
+[node name="RunEndScreen" type="CanvasLayer" unique_id=85340503]
+process_mode = 3
+layer = 20
+script = ExtResource("1_f1j4d")
+
+[node name="Panel" type="Control" parent="." unique_id=816920841]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Panel" unique_id=1239181535]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015686275, 0.03137255, 0.05882353, 0.8509804)
+
+[node name="Center" type="CenterContainer" parent="Panel" unique_id=1687904183]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Center" unique_id=1324109505]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="Title" type="Label" parent="Panel/Center/Rows" unique_id=688371473]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8509804, 0.5411765, 1)
+theme_override_colors/font_outline_color = Color(0.015686275, 0.03137255, 0.05882353, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 96
+text = "Victory"
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="Panel/Center/Rows" unique_id=267192388]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.8745098, 0.78431374, 1)
+theme_override_colors/font_outline_color = Color(0.015686275, 0.03137255, 0.05882353, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 34
+text = "Time  0:00"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Panel/Center/Rows" unique_id=514686855]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56078434, 0.60784316, 0.72156864, 1)
+theme_override_colors/font_outline_color = Color(0.015686275, 0.03137255, 0.05882353, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Enter  Start a new run"
+horizontal_alignment = 1

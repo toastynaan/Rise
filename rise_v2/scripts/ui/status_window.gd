@@ -1,0 +1,150 @@
+class_name StatusWindow
+extends CanvasLayer
+## The status window: spend attribute points and read the build.
+##
+## Attach to a CanvasLayer in the HUD, named "StatusWindow". Opened and
+## closed with the "status_window" action (Tab). The game is paused while
+## it is open. The controls are built in code.
+##
+## Left side: the four attributes, each with a button to spend a point.
+## Right side: class, abilities, passives and the list of classes. A class
+## that has never been earned is shown as "???".
+
+var _player: PlayerController
+var _is_open: bool = false
+var _points_title: Label
+var _attribute_values: Array[Label] = []
+var _spend_buttons: Array[Button] = []
+var _build_text: Label
+
+
+func _ready() -> void:
+	layer = 8
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_build()
+	_connect.call_deferred()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("status_window"):
+		return
+	if _is_open:
+		_close()
+	elif not get_tree().paused and _player != null:
+		_open()
+	get_viewport().set_input_as_handled()
+
+
+func _open() -> void:
+	_is_open = true
+	visible = true
+	GamePause.push()
+	_refresh()
+
+
+func _close() -> void:
+	_is_open = false
+	visible = false
+	GamePause.pop()
+
+
+func _spend(attribute: PlayerStats.Attribute) -> void:
+	if _player.stats.spend_free_point(attribute):
+		Sfx.play(&"ui_pick")
+		_refresh()
+
+
+func _refresh() -> void:
+	var stats: PlayerStats = _player.stats
+	_points_title.text = "ATTRIBUTES   ·   points to spend: %d" % stats.free_points
+	for attribute in PlayerStats.ATTRIBUTE_COUNT:
+		_attribute_values[attribute].text = str(stats.points[attribute])
+		_spend_buttons[attribute].disabled = stats.free_points <= 0
+	_build_text.text = _describe_build()
+
+
+func _describe_build() -> String:
+	var lines: PackedStringArray = PackedStringArray()
+	var classes: PlayerClasses = _player.classes
+	lines.append("CLASS:  " + classes.get_display_name())
+	if classes.current != null:
+		lines.append(classes.current.summary)
+		lines.append(classes.current.get_points_text())
+	lines.append("")
+	lines.append("ABILITIES")
+	for ability in _player.loadout.get_abilities():
+		lines.append("  %s   rank %d" % [ability.definition.display_name, ability.rank])
+	lines.append("")
+	lines.append("PASSIVES")
+	for definition in classes.ability_pool.abilities:
+		if definition.kind == AbilityDefinition.Kind.PASSIVE and _player.traits.has(definition.id):
+			lines.append("  %s: %s" % [definition.display_name, definition.summary])
+	lines.append("")
+	lines.append("CLASSES FOUND")
+	for definition in classes.catalog.classes:
+		if Codex.is_discovered(definition.id):
+			lines.append("  %s  (tier %d)" % [definition.display_name, definition.tier])
+		else:
+			lines.append("  ???")
+	return "\n".join(lines)
+
+
+func _connect() -> void:
+	_player = get_tree().get_first_node_in_group("player") as PlayerController
+
+
+func _build() -> void:
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(0.0, 0.0, 0.02, 0.6)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.custom_minimum_size = Vector2(1080.0, 620.0)
+	panel.add_theme_stylebox_override("panel", UiKit.box(UiKit.PANEL, UiKit.GOLD.darkened(0.4), 2))
+	center.add_child(panel)
+	var columns: HBoxContainer = HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 36)
+	panel.add_child(columns)
+
+	var left: VBoxContainer = VBoxContainer.new()
+	left.custom_minimum_size = Vector2(500.0, 0.0)
+	left.add_theme_constant_override("separation", 10)
+	columns.add_child(left)
+	_points_title = UiKit.label("", 22, UiKit.GOLD)
+	left.add_child(_points_title)
+	for attribute in PlayerStats.ATTRIBUTE_COUNT:
+		left.add_child(_make_attribute_row(attribute))
+	left.add_child(UiKit.label("[Tab] close", 15, UiKit.MUTED))
+
+	_build_text = UiKit.label("", 17)
+	_build_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_build_text.custom_minimum_size = Vector2(500.0, 0.0)
+	_build_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(_build_text)
+
+
+func _make_attribute_row(attribute: int) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var button: Button = UiKit.button("+", 24)
+	button.custom_minimum_size = Vector2(48.0, 48.0)
+	button.pressed.connect(_spend.bind(attribute))
+	row.add_child(button)
+	_spend_buttons.append(button)
+
+	var value: Label = UiKit.label("0", 30, UiKit.GOLD)
+	value.custom_minimum_size = Vector2(52.0, 0.0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(value)
+	_attribute_values.append(value)
+
+	var text: VBoxContainer = VBoxContainer.new()
+	text.add_child(UiKit.label(PlayerStats.NAMES[attribute], 22))
+	text.add_child(UiKit.label(PlayerStats.DESCRIPTIONS[attribute], 15, UiKit.MUTED))
+	row.add_child(text)
+	return row

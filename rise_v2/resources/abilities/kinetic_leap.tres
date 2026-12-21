@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/kinetic_leap.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"kinetic_leap"
+display_name = "Kinetic Leap"
+school = 1
+kind = 3
+behaviour = ExtResource("2")
+summary = "Launches you up and forward. The take-off knocks nearby enemies away."
+rank_texts = PackedStringArray()
+rank_values = Array[Dictionary]([{"cooldown": 5.0, "up": 13.0, "forward": 13.0, "radius": 3.5, "damage": 15.0, "force": 14.0}])

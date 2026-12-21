@@ -13,6 +13,8 @@ extends CharacterBody3D
 @export var turn_speed: float = 10.0
 ## How quickly knockback fades, in m/s per second.
 @export var knockback_friction: float = 30.0
+## Scales every push this enemy takes. 1 is normal, 0 cannot be pushed.
+@export var knockback_scale: float = 1.0
 @export var gravity: float = 24.0
 @export var max_fall_speed: float = 40.0
 
@@ -33,6 +35,16 @@ func _physics_process(delta: float) -> void:
 	_turn_toward_look_direction(delta)
 
 
+## The enemy's Health node. Scripts outside the enemy scene use this and
+## get_ai() rather than node paths.
+func get_health() -> HealthComponent:
+	return $Health as HealthComponent
+
+
+func get_ai() -> MeleeEnemyAI:
+	return $AI as MeleeEnemyAI
+
+
 ## Walks in a flat direction at a speed in m/s, and looks that way.
 func walk(direction: Vector3, speed: float) -> void:
 	_walk_velocity = direction * speed
@@ -50,7 +62,7 @@ func look_toward(direction: Vector3) -> void:
 
 ## Pushes the enemy. The push fades out by knockback_friction.
 func apply_knockback(push_velocity: Vector3) -> void:
-	_knockback_velocity = push_velocity
+	_knockback_velocity = push_velocity * knockback_scale
 
 
 func _turn_toward_look_direction(delta: float) -> void:

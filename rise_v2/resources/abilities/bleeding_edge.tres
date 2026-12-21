@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bleeding_edge"
+display_name = "Bleeding Edge"
+school = 0
+kind = 1
+summary = "Sliced enemies spray. The spray hurts the enemies behind them."
+rank_texts = PackedStringArray()
+rank_values = Array[Dictionary]([])

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_alpw7"]
+size = Vector3(3.6, 4, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j4jy3"]
+albedo_color = Color(0.05490196, 0.2, 0.2509804, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_oryai"]
+size = Vector3(3.6, 3.2, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1g8lt"]
+albedo_color = Color(0.06666667, 0.27058825, 0.32156864, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_t520f"]
+radius = 1.1
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5mgu"]
+albedo_color = Color(0.047058824, 0.22745098, 0.2901961, 1)
+roughness = 0.9
+
+[node name="ThicketWall" type="StaticBody3D" unique_id=1572735752]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1184154902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_alpw7")
+
+[node name="Hedge" type="MeshInstance3D" parent="." unique_id=1761752737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+material_override = SubResource("StandardMaterial3D_j4jy3")
+mesh = SubResource("BoxMesh_oryai")
+
+[node name="BlobLeft" type="MeshInstance3D" parent="." unique_id=1999215458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 3.3, 0.1)
+material_override = SubResource("StandardMaterial3D_1g8lt")
+mesh = SubResource("SphereMesh_t520f")
+
+[node name="BlobRight" type="MeshInstance3D" parent="." unique_id=387198981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 3, -0.1)
+material_override = SubResource("StandardMaterial3D_f5mgu")
+mesh = SubResource("SphereMesh_t520f")

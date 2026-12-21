@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="800" viewBox="0 0 1400 800">
+<rect width="1400" height="800" fill="#101018"/>
+<text x="70" y="85" fill="#D8D0BE" font-family="Georgia" font-size="48">RISE / UI DIRECTION</text>
+<text x="72" y="125" fill="#8C8B91" font-family="Arial" font-size="18">DARK, COMPACT, FAST TO READ</text>
+<rect x="70" y="180" width="800" height="520" rx="22" fill="#1C1D27" stroke="#55515F" stroke-width="2"/>
+<text x="110" y="235" fill="#D8D0BE" font-family="Georgia" font-size="30">Choose an upgrade</text>
+<text x="110" y="270" fill="#8C8B91" font-family="Arial" font-size="16">LEVEL 12 · FORGOTTEN CRYPT</text>
+<g font-family="Arial">
+<rect x="110" y="310" width="220" height="300" rx="14" fill="#292632" stroke="#68B77B" stroke-width="3"/>
+<rect x="110" y="310" width="220" height="10" rx="5" fill="#68B77B"/>
+<text x="132" y="360" fill="#68B77B" font-size="15">UNCOMMON</text><text x="132" y="405" fill="#D8D0BE" font-size="22">Bone Guard</text>
+<text x="132" y="450" fill="#A8A5AE" font-size="16">Summons gain</text><text x="132" y="475" fill="#A8A5AE" font-size="16">additional health</text><text x="132" y="520" fill="#D8D0BE" font-size="16">Necromancy</text>
+<rect x="360" y="310" width="220" height="300" rx="14" fill="#292632" stroke="#5A9BD5" stroke-width="3"/>
+<rect x="360" y="310" width="220" height="10" rx="5" fill="#5A9BD5"/>
+<text x="382" y="360" fill="#5A9BD5" font-size="15">RARE</text><text x="382" y="405" fill="#D8D0BE" font-size="22">Gravitic Pull</text>
+<text x="382" y="450" fill="#A8A5AE" font-size="16">Gravity Well pulls</text><text x="382" y="475" fill="#A8A5AE" font-size="16">loose debris too</text><text x="382" y="520" fill="#D8D0BE" font-size="16">Force</text>
+<rect x="610" y="310" width="220" height="300" rx="14" fill="#292632" stroke="#D9AE55" stroke-width="3"/>
+<rect x="610" y="310" width="220" height="10" rx="5" fill="#D9AE55"/>
+<text x="632" y="360" fill="#D9AE55" font-size="15">LEGENDARY</text><text x="632" y="405" fill="#D8D0BE" font-size="22">Grave Warlord</text>
+<text x="632" y="450" fill="#A8A5AE" font-size="16">Corpses become</text><text x="632" y="475" fill="#A8A5AE" font-size="16">telekinetic ammo</text><text x="632" y="520" fill="#D8D0BE" font-size="16">Combination</text>
+</g>
+<rect x="920" y="180" width="410" height="520" rx="22" fill="#1C1D27" stroke="#55515F" stroke-width="2"/>
+<text x="960" y="235" fill="#D8D0BE" font-family="Georgia" font-size="28">HUD hierarchy</text>
+<rect x="960" y="275" width="330" height="18" rx="9" fill="#343746"/><rect x="960" y="275" width="235" height="18" rx="9" fill="#B8444E"/>
+<text x="960" y="325" fill="#D8D0BE" font-family="Arial" font-size="17">HEALTH</text>
+<rect x="960" y="350" width="330" height="12" rx="6" fill="#343746"/><rect x="960" y="350" width="175" height="12" rx="6" fill="#D9AE55"/>
+<text x="960" y="395" fill="#D8D0BE" font-family="Arial" font-size="17">EXPERIENCE</text>
+<g fill="#8B6BCB"><circle cx="980" cy="465" r="17"/><circle cx="1030" cy="465" r="17"/><circle cx="1080" cy="465" r="17"/></g>
+<g fill="#D9B96E"><circle cx="1130" cy="465" r="17"/><circle cx="1180" cy="465" r="17"/><circle cx="1230" cy="465" r="17"/></g>
+<text x="960" y="525" fill="#A8A5AE" font-family="Arial" font-size="16">Ability slots: icon + cooldown state</text>
+<text x="960" y="565" fill="#A8A5AE" font-family="Arial" font-size="16">Keep threat telegraphs distinct</text>
+<text x="960" y="605" fill="#A8A5AE" font-family="Arial" font-size="16">Do not rely on color alone</text>
+</svg>

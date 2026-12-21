@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/gore/death_director.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/gore/ragdoll_pool.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/gore/gib_sim.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/gore/blood_splats.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/gore/blood_bursts.gd" id="5"]
+
+[node name="Gore" type="Node3D" groups=["gore"]]
+script = ExtResource("1")
+
+[node name="Ragdolls" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Gibs" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Splats" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("4")
+
+[node name="Bursts" type="Node3D" parent="."]
+script = ExtResource("5")

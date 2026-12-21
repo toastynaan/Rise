@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/force/psychic_bolt.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"psychic_bolt"
+display_name = "Psychic Bolt"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+summary = "Fires a bolt at the nearest enemy and knocks it back into the others."
+rank_texts = PackedStringArray("One bolt with heavy knockback.", "Damage 14 to 22.", "Two bolts.", "Bolts burst on impact and hit an area.", "Four bolts.")
+rank_values = Array[Dictionary]([{"damage": 14.0, "cooldown": 1.0, "bolts": 1.0, "burst": 0.0, "range": 16.0, "force": 14.0}, {"damage": 22.0}, {"bolts": 2.0}, {"burst": 2.4}, {"bolts": 4.0}])

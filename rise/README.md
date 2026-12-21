@@ -2,13 +2,13 @@
 
 Godot 4.8 project. The design authority is `../everfall_md/PROJECT_EVERFALL_GDD_v1_2_GODOT_4_8.md`.
 
-Current state: **Milestone 6, character evolution.** From level 5 the character's look changes to match the build. Milestones 1 (movement, camera), 2 (sword, Grunt enemy), 3 (orbiting blade, ground slam), 4 (XP, level-ups, upgrades) and 5 (tags, synergies, build summary) are done.
+Current state: **Milestone 7, world slice.** One short run is playable in the Forgotten Wilds: a forest path, a side area, four arena waves and a boss. Milestones 1 (movement, camera), 2 (sword, Grunt enemy), 3 (orbiting blade, ground slam), 4 (XP, level-ups, upgrades), 5 (tags, synergies, build summary) and 6 (character evolution) are done.
 
-Everything visible is placeholder art: capsules, boxes and a grid floor.
+Everything visible is placeholder art: capsules, boxes, cones and flat ground.
 
 ## Run
 
-Open `project.godot` in Godot 4.8 and press F5. The main scene is `scenes/arenas/graybox_arena.tscn`.
+Open `project.godot` in Godot 4.8 and press F5. The main scene is `scenes/regions/forgotten_wilds.tscn`. To play in the graybox test arena instead, open `scenes/arenas/graybox_arena.tscn` and press F6.
 
 The game starts fullscreen. Quit with Cmd+Q. If it opens inside the editor's Game tab instead, turn off "Embed Game on Next Play" in that tab. To go back to a window, set **Project Settings > Display > Window > Mode** to Windowed.
 
@@ -26,7 +26,7 @@ The game starts fullscreen. Quit with Cmd+Q. If it opens inside the editor's Gam
 | Tab | `build_summary` | Opens and closes the build summary. The game pauses while it is open. |
 | Escape | `pause` | Releases the mouse. Click the window to capture it again. |
 
-The orbiting blade needs no input. On the level-up screen, click a card, or use the arrow keys and Enter.
+The orbiting blade needs no input. On the level-up screen, click a card, or use the arrow keys and Enter. On the end-of-run screen, Enter or Space starts a new run.
 
 Edit bindings in **Project > Project Settings > Input Map**.
 
@@ -36,13 +36,14 @@ Edit bindings in **Project > Project Settings > Input Map**.
 |---|---|
 | `scripts/player/` | Player input, movement, facing, camera, dodge, jump, sword combo, aim assist, ability, death, and the lookup other scripts use to find the player |
 | `scripts/combat/` | Pieces shared by the player and enemies: health, hurtbox, hitbox, attack timing. Also the orbiting blades. |
-| `scripts/enemies/` | Enemy movement and AI |
+| `scripts/enemies/` | Enemy movement, pathfinding and the enemy brains (Grunt and Brute, Chaser, boss) |
 | `scripts/feedback/` | Visual feedback only. Deleting any of these changes nothing about gameplay. |
 | `scripts/progression/` | XP, levels, upgrades and their effects, synergies, XP orbs |
 | `scripts/evolution/` | Build-reactive changes to the character's look |
-| `scripts/ui/`, `scripts/world/` | HUD and level-up screen, and arena helpers (test spawner, restart on death) |
+| `scripts/ui/` | HUD pieces and the level-up, build summary and end-of-run screens |
+| `scripts/world/` | Run flow and level pieces: run manager, waves, gate, triggers, shrine. Also the graybox arena's test helpers. |
 | `autoload/` | `game_events.gd`, the game-wide event signals |
-| `resources/` | Tunable data files: the sword's combo, the ground slam, the Grunt's attack, every upgrade, synergy and evolution |
+| `resources/` | Tunable data files: the sword's combo, the ground slam, enemy attacks, waves, every upgrade, synergy and evolution |
 | `scenes/` | One folder per kind of scene |
 | `tests/` | Headless tests |
 
@@ -108,6 +109,7 @@ Grunt (CharacterBody3D)           enemies/enemy_body.gd. Walks, turns, takes kno
 ├── Hurtbox (Area3D)              combat/hurtbox.gd
 ├── AttackHitbox (Area3D)         combat/melee_hitbox.gd
 ├── MeleeAttacker (Node)          combat/melee_attacker.gd
+├── Navigator (NavigationAgent3D) enemies/enemy_navigator.gd. Finds the way around walls.
 ├── AI (Node)                     enemies/melee_enemy_ai.gd. IDLE, CHASE, ATTACK, STAGGER, DEAD.
 ├── AttackTelegraph (MeshInstance3D)  feedback/attack_telegraph.gd. Ground marker during the windup.
 ├── HitFlash (Node)               feedback/hit_flash.gd. White flash when hit.
@@ -115,7 +117,35 @@ Grunt (CharacterBody3D)           enemies/enemy_body.gd. Walks, turns, takes kno
 └── XpDropper (Node)              progression/xp_dropper.gd. Drops an XP orb on death.
 ```
 
-The whole Grunt turns to face its target, so its hitbox and marker turn with it. It walks in a straight line. There is no pathfinding yet.
+The whole Grunt turns to face its target, so its hitbox and marker turn with it.
+
+Pathfinding: in a level with a navigation mesh, `Navigator` gives the AI a direction that follows a path around walls. In a level without one, such as the graybox arena, the enemy walks in a straight line.
+
+## Enemy types
+
+Every enemy uses the Grunt's node tree. The types differ in size, numbers and which brain script sits on `AI`.
+
+| Enemy | Scene | Health | Role | Brain |
+|---|---|---|---|---|
+| Grunt | `scenes/enemies/grunt.tscn` | 40 | Basic pressure. Staggered by every sword hit. | `melee_enemy_ai.gd` |
+| Chaser | `scenes/enemies/chaser.tscn` | 18 | Fast and weak. Runs to the player's side, then turns in, so a group surrounds. | `chaser_ai.gd` |
+| Brute | `scenes/enemies/brute.tscn` | 160 | Slow and heavy. A 1 second windup, 28 damage. Cannot be staggered and is barely pushed. | `melee_enemy_ai.gd` with `can_be_staggered` off |
+| Warden (boss) | `scenes/bosses/warden.tscn` | 900 | Two attacks and a second phase. See below. | `boss_ai.gd` |
+
+The boss has a second hitbox, attacker and ground marker for its shockwave (`ShockwaveHitbox`, `ShockwaveAttacker`, `ShockwaveTelegraph`).
+
+- **Attacks:** two cleaves in front, then one shockwave all around it (5.5 m radius, 1.1 second windup). Move out of the marked circle to avoid it.
+- **Phase two:** at half health it moves 30% faster, rests 40% less between attacks, and every second attack is a shockwave.
+
+`chaser_ai.gd` and `boss_ai.gd` extend `melee_enemy_ai.gd` and replace one piece each. The functions they replace are marked "Override point" in `melee_enemy_ai.gd`.
+
+### Add an enemy type
+
+1. Duplicate `scenes/enemies/grunt.tscn` and rename the root.
+2. Change the meshes under `VisualRoot`, the collision shapes, and `Health`.
+3. Make an attack file in `resources/enemies/` and set it on `AI`.
+4. Tune `AI` in the Inspector. If the enemy needs new behaviour, write a script that extends `melee_enemy_ai.gd` and put it on `AI`.
+5. Add it to a wave file in `resources/waves/`, or place it in a region.
 
 ## How combat works
 
@@ -158,11 +188,18 @@ Hit feedback: a white flash is a hit, a backward lean is a stagger, a squash is 
 | Walk and sprint speed, acceleration | `Player/Walk` in the Inspector |
 | Jump height, gravity | `Player/Jump` in the Inspector |
 | Level-up input delay | `LevelUpScreen` in the Inspector |
-| Grunt attack damage and windup length | `resources/enemies/grunt_attack.tres` |
-| Grunt speed, ranges, cooldown, stagger time | `Grunt/AI` in the Inspector |
-| Health | The `Health` node on the Player or Grunt |
+| Enemy attack damage and windup length | `resources/enemies/`: `grunt_attack`, `chaser_attack`, `brute_attack`, `boss_cleave`, `boss_shockwave` |
+| Enemy speed, ranges, cooldown, stagger time | The `AI` node of the enemy scene |
+| Chaser flanking | `Chaser/AI`: flank distance, angles and release range |
+| Boss attack order and phase two | `Warden/AI`: `shockwave_every` and the "Phase two" group |
+| How much a hit pushes an enemy | `knockback_scale` on the enemy root |
+| Health | The `Health` node on the Player or the enemy |
+| Which enemies are in each arena wave | `resources/waves/forgotten_wilds_wave_1.tres` to `_4.tres` |
+| Rest between waves, spawn points | `Encounters/WaveSpawner` in the region scene, and its `Marker3D` children |
+| XP from the side-area shrine | `Encounters/CryptCamp/XpShrine` in the region scene |
+| End-of-run screen delay | `RunEndScreen` in the Inspector |
 
-If you change the Grunt's `AttackHitbox` shape, resize the `AttackTelegraph` mesh to match.
+If you change an enemy's `AttackHitbox` shape, resize its `AttackTelegraph` mesh to match.
 
 ## Progression and upgrades
 
@@ -280,7 +317,82 @@ Every piece is a placeholder made of simple shapes. A real model replaces a piec
 - Autoload: `GameEvents` (`autoload/game_events.gd`). Enemies announce their death there.
 - Window: fullscreen. Base size 1920x1080 with `canvas_items` stretch and `expand` aspect, so the HUD scales with the screen.
 
+## Forgotten Wilds region (`scenes/regions/forgotten_wilds.tscn`)
+
+The main scene, and one whole run. North is -Z. The player starts in the south and the boss is in the north.
+
+```text
+            [ Warden's glade ]     boss
+                    |
+               (boss gate)         opens when the waves are cleared
+                    |
+           [ ruined village ]      arena: four waves
+                    |
+[ crypt glade ]-- forest path      two Grunts on the path
+  side area         |
+              [ start glade ]      player start
+```
+
+| Place | What is there |
+|---|---|
+| Start glade | The player and a waystone. Safe. |
+| Forest path | Two Grunts. |
+| Crypt glade (side area, optional) | Two Chasers and a Grunt guard a shrine that gives 12 XP once. The crypt entrance is sealed; it is a landmark only. |
+| Ruined village (arena) | Walking toward the centre starts four waves. Six pillars give cover. |
+| Warden's glade | The boss. It notices the player from 20 m. |
+
+The waves:
+
+| Wave | Grunts | Chasers | Brutes |
+|---|---|---|---|
+| 1 | 4 | | |
+| 2 | 3 | 3 | |
+| 3 | 2 | 4 | 1 |
+| 4 | 2 | 4 | 2 |
+
+### Node tree
+
+```text
+ForgottenWilds (Node3D)
+├── WorldEnvironment, MoonLight
+├── Navigation (NavigationRegion3D)   everything enemies must walk around: Ground, walls, pillars, landmarks
+├── Trees, Flora, GroundPaint         looks only. No collision.
+├── Lights                            arena and boss spotlights, lantern blooms
+├── WardenShrine                      looks only
+├── Encounters
+│   ├── PathCamp, CryptCamp           enemies placed by hand. CryptCamp also holds XpShrine (world/xp_shrine.gd).
+│   ├── ArenaTrigger (Area3D)         world/player_trigger.gd
+│   ├── WaveSpawner (Node3D)          world/wave_spawner.gd. Its Marker3D children are the spawn points.
+│   ├── BossGate                      world/gate.gd
+│   └── Warden                        the boss
+├── Player
+├── RunManager (Node)                 world/run_manager.gd
+└── HUD, LevelUpScreen, BuildSummaryScreen, RunEndScreen
+```
+
+### How a run works
+
+`RunManager` holds the state of the run. Nothing else decides when the run moves on.
+
+1. **Exploring.** The objective text points the player north.
+2. **Waves.** `ArenaTrigger` fires, and `RunManager` starts `WaveSpawner`. A wave ends when all its enemies are dead. The next one starts 3 seconds later. Wave enemies hunt the player from any distance.
+3. **Gate.** After the last wave, `RunManager` opens `BossGate`.
+4. **Boss.** The fight starts when the boss notices the player. The HUD shows the boss health bar.
+5. **End.** The boss dying is victory. The player dying, at any point, is defeat. `RunEndScreen` shows the result, the time, the level and the kill count. Enter or Space reloads the scene.
+
+The HUD's objective text and boss bar follow `RunManager`. In a scene without one, such as the graybox arena, both stay hidden.
+
+### Change the region
+
+- **Walls and props** are small scenes in `scenes/props/`. Edit one and every copy changes. Move, add or delete copies in the region scene.
+- **After moving anything under `Navigation`,** select the `Navigation` node and press **Bake NavigationMesh** in the toolbar. Otherwise enemies path through the new wall or avoid a wall that is gone.
+- **A wave** is a `.tres` file in `resources/waves/` with a list of enemy scenes and counts. To add a wave, make a new file and add it to `waves` on `WaveSpawner`.
+- **A spawn point** is a `Marker3D` under `WaveSpawner`.
+- **To build another region,** give it a `Navigation` region, a `Player`, a `PlayerTrigger`, a `WaveSpawner`, a `Gate`, a boss and a `RunManager` that points at those four.
+
 ## Graybox arena (`scenes/arenas/graybox_arena.tscn`)
+
+The test level. It is no longer the main scene. The tests run here, and it is the place to try movement and combat changes. It has no navigation mesh.
 
 - **North:** 15°, 30° and 50° slopes up to a 2 m ledge. The 50° slope is meant to block.
 - **East:** stairs with 10, 20 and 40 cm steps up to a 1.2 m ledge.
@@ -288,7 +400,7 @@ Every piece is a placeholder made of simple shapes. A real model replaces a piec
 - **Center:** a 10 cm dais and four standing stones.
 - **EnemySpawner:** keeps one Grunt alive north of the dais. A new one appears 3 seconds after the last one is removed. Test tool only.
 - **RestartOnPlayerDeath:** reloads the scene 1.5 seconds after the player dies.
-- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar, and a message for synergies and evolution.
+- **HUD:** `scenes/ui/hud.tscn`: health bar, ability cooldown, level and XP bar, and a message for synergies and evolution. The objective text and boss bar are hidden here.
 - **LevelUpScreen:** `scenes/ui/level_up_screen.tscn`.
 - **BuildSummaryScreen:** `scenes/ui/build_summary_screen.tscn`.
 
@@ -301,7 +413,7 @@ tests/run_all.sh movement combat    # only the areas you changed
 tests/run_all.sh                    # everything
 ```
 
-Tests run headless and print PASS or FAIL per check. They simulate input in the graybox arena.
+Tests run headless and print PASS or FAIL per check. They simulate input in the graybox arena. Only `region` loads the Forgotten Wilds.
 
 | Area name | File | Covers |
 |---|---|---|
@@ -309,6 +421,8 @@ Tests run headless and print PASS or FAIL per check. They simulate input in the 
 | `camera` | `tests/test_camera.gd` | Follow, pitch limits, camera collision. |
 | `combat` | `tests/test_combat.gd` | Sword hits, combo order, reach, walls, dodge cancel, attack input. |
 | `enemy` | `tests/test_enemy.gd` | Grunt detection, chase, telegraph, stagger, death. Spawner and restart. |
+| `enemy_types` | `tests/test_enemy_types.gd` | Chaser flanking, Brute resists stagger and knockback, boss attack order and phase two. |
+| `region` | `tests/test_region.gd` | Pathfinding around a wall, the shrine, and one whole run: waves, gate, boss, victory screen. |
 | `hybrid` | `tests/test_hybrid.gd` | Orbiting blade and ground slam. |
 | `progression` | `tests/test_progression.gd` | Every upgrade applies, tags, synergies, XP orbs, build summary, level-up screen. |
 | `evolution` | `tests/test_evolution.gd` | Base form, fallback, build pieces, slot conflicts, no added collision. |
@@ -320,7 +434,7 @@ Keep testing light:
 - Run only the areas you changed. Untouched areas do not need a rerun.
 - Add a test only for a rule that would be easy to break without noticing. Do not test every detail.
 
-When the arena loads, the tests remove `EnemySpawner`, `RestartOnPlayerDeath` and `LevelUpScreen`, and switch the orbiting blades off. A test spawns its own Grunts and turns the blades on if it needs them.
+When the arena loads, the tests remove `EnemySpawner`, `RestartOnPlayerDeath` and `LevelUpScreen`, and switch the orbiting blades off. A test spawns its own Grunts and turns the blades on if it needs them. A test of another scene overrides `_get_scene_path()` and `_get_nodes_to_remove()`, as `test_region.gd` does.
 
 ## Code conventions
 
@@ -335,6 +449,8 @@ These keep the project easy to read and easy to hand over.
 - **Public first, private after.** Private functions and variables start with `_`.
 - **Nodes talk through signals and small getters.** A node does not reach into another node's private state.
 - **One place reads input, one place finds the player.** Gameplay input goes through `player_input.gd`. A UI screen reads its own open and close action, because it must work while the game is paused. Scripts outside the player scene use `PlayerParts`.
+- **Scripts outside an enemy scene use `get_health()` and `get_ai()`** on the enemy root, not node paths. UI finds the run with `RunManager.find_in()`.
+- **A new enemy brain extends `melee_enemy_ai.gd`** and replaces an override point. Do not copy the state machine.
 - **Timers that belong to gameplay must stop when the game is paused.** Use `get_tree().create_timer(seconds, false)`.
 - **Gameplay does not depend on visuals.** Animation and effects read gameplay state. They never drive it.
 - **Files live in the folder for their feature**, such as `scripts/player/` and `scenes/player/`.

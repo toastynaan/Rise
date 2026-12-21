@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ClassCatalog" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/classes/severer.tres" id="c0"]
+[ext_resource type="Resource" path="res://resources/classes/kineticist.tres" id="c1"]
+[ext_resource type="Resource" path="res://resources/classes/sword_emperor.tres" id="c2"]
+
+[resource]
+script = ExtResource("1")
+classes = Array[ExtResource("2")]([ExtResource("c0"), ExtResource("c1"), ExtResource("c2")])

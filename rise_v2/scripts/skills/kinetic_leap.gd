@@ -1,0 +1,38 @@
+extends ManualSkill
+## Kinetic Leap, the Force movement skill. Launches the player up and
+## forward. The take-off knocks nearby enemies away.
+##
+## Values read from the data file: cooldown, up, forward, radius, damage,
+## force.
+
+## Seconds the forward speed is held before normal air control returns.
+const _HOLD_TIME: float = 0.4
+
+var _wanted: bool = false
+var _hold_left: float = 0.0
+var _launch: Vector3 = Vector3.ZERO
+
+
+func _on_pressed() -> void:
+	_wanted = true
+	start_cooldown()
+
+
+func ignores_crowd() -> bool:
+	return _hold_left > 0.0
+
+
+func adjust_velocity(velocity: Vector3, _on_floor: bool, delta: float) -> Vector3:
+	if _wanted:
+		_wanted = false
+		_hold_left = _HOLD_TIME
+		_launch = player.get_move_direction() * value("forward", 13.0)
+		var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force"))
+		var radius: float = value("radius", 3.5) * player.stats.get_area_multiplier()
+		KineticBlast.detonate(self, player.global_position, radius, hit)
+		return Vector3(_launch.x, value("up", 13.0), _launch.z)
+	if _hold_left > 0.0:
+		_hold_left -= delta
+		velocity.x = _launch.x
+		velocity.z = _launch.z
+	return velocity

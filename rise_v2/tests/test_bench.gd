@@ -1,0 +1,111 @@
+extends "res://tests/test_harness.gd"
+## The benchmark. Not a test: it opens a window, fills the arena with
+## enemies, gives the player a mid-run build and reports the frame rate.
+##
+## Run with: tests/run_bench.sh [enemy count] [fullscreen]
+##
+## The player runs in a wide circle with god mode on and slams every few
+## seconds, so every system is busy: steering, climbing, all three death
+## tiers, blood and wall breaks.
+
+const WARM_UP_SECONDS: float = 8.0
+const MEASURE_SECONDS: float = 15.0
+const SLAM_EVERY_SECONDS: float = 5.5
+## Camera turn speed in radians per second. Sets the size of the circle.
+const TURN_SPEED: float = 0.45
+## A frame longer than this is reported as a hitch.
+const HITCH_SECONDS: float = 0.03
+
+var _measuring: bool = false
+var _frame_times: PackedFloat32Array = PackedFloat32Array()
+var _step_total: float = 0.0
+var _turning: bool = false
+var _screenshot_folder: String = ""
+
+
+func _process(delta: float) -> void:
+	if _turning:
+		var rig: CameraRig = player.get_node("CameraPivot")
+		rig.set_look_angles(rig.get_yaw() + TURN_SPEED * delta, rig.get_pitch())
+	if _measuring:
+		_frame_times.append(delta)
+		_step_total += horde.step_msec
+		if delta > HITCH_SECONDS:
+			info("hitch %.0f ms at %.1f s  (ragdolls %d, chunks %d, splats %d)" % [
+				delta * 1000.0, _frame_times.size() / 120.0, gore.ragdolls.get_active_count(),
+				WallChunk.live_count, gore.splats.get_count()])
+
+
+func _run_tests() -> void:
+	var arguments: PackedStringArray = OS.get_cmdline_user_args()
+	var enemy_count: int = 500
+	if arguments.size() > 1:
+		enemy_count = int(arguments[1])
+	var fullscreen: bool = arguments.size() > 2 and arguments[2] == "fullscreen"
+	if arguments.size() > 3:
+		_screenshot_folder = arguments[3]
+	if fullscreen:
+		get_window().mode = Window.MODE_FULLSCREEN
+	else:
+		get_window().mode = Window.MODE_WINDOWED
+		get_window().size = Vector2i(1920, 1080)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+
+	section("Benchmark: %d enemies" % enemy_count)
+	spawner.spawn_rate = 200.0
+	spawner.target_count = enemy_count
+	give(&"severing_slash", 4)
+	give(&"psychic_bolt", 3)
+	give(&"blade_orbit", 2)
+	give(&"telekinetic_grasp", 2)
+	give(&"gravity_well", 1)
+	_turning = true
+	Input.action_press("move_forward")
+	_slam_on_a_timer()
+
+	# Screenshots stall a frame, so they are taken outside the measured time.
+	await get_tree().create_timer(WARM_UP_SECONDS - 1.0).timeout
+	_save_screenshot("bench_before")
+	await get_tree().create_timer(1.0).timeout
+	_measuring = true
+	await get_tree().create_timer(MEASURE_SECONDS).timeout
+	_measuring = false
+	_save_screenshot("bench_after")
+	_report(enemy_count)
+
+
+func _slam_on_a_timer() -> void:
+	player.skills.equip(SkillSlots.Slot.PRIMARY, level_up.ability_pool.find(&"kinetic_slam"))
+	while true:
+		await get_tree().create_timer(SLAM_EVERY_SECONDS).timeout
+		player.skills.press(SkillSlots.Slot.PRIMARY)
+
+
+func _report(enemy_count: int) -> void:
+	var frames_seen: int = _frame_times.size()
+	var total: float = 0.0
+	for frame_time in _frame_times:
+		total += frame_time
+	var sorted_times: PackedFloat32Array = _frame_times.duplicate()
+	sorted_times.sort()
+	var slow_frame: float = sorted_times[int(frames_seen * 0.99)]
+	var size: Vector2i = get_window().size
+
+	info("window %d x %d" % [size.x, size.y])
+	info("enemies alive %d of %d" % [horde.get_count(), enemy_count])
+	info("average %.0f fps" % (frames_seen / total))
+	info("slowest 1%% of frames %.0f fps (%.1f ms)" % [1.0 / slow_frame, slow_frame * 1000.0])
+	info("worst frame %.1f ms" % (sorted_times[frames_seen - 1] * 1000.0))
+	info("horde step average %.2f ms" % (_step_total / frames_seen))
+	info("deaths full %d, cheap %d, minimal %d" % [gore.full_deaths, gore.cheap_deaths, gore.minimal_deaths])
+	info("splats %d, live ragdolls %d, pieces %d" % [
+		gore.splats.get_count(), gore.ragdolls.get_active_count(), gore.gibs.get_count()])
+	check("average frame rate is 60 fps or better", frames_seen / total >= 60.0)
+	check("horde step is within 4 ms", _step_total / frames_seen <= 4.0)
+
+
+func _save_screenshot(file_name: String) -> void:
+	if _screenshot_folder == "":
+		return
+	var image: Image = get_viewport().get_texture().get_image()
+	image.save_png(_screenshot_folder.path_join(file_name + ".png"))

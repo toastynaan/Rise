@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AbilityPool" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_pool.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/abilities/severing_slash.tres" id="a0"]
+[ext_resource type="Resource" path="res://resources/abilities/blade_orbit.tres" id="a1"]
+[ext_resource type="Resource" path="res://resources/abilities/cleave.tres" id="a2"]
+[ext_resource type="Resource" path="res://resources/abilities/psychic_bolt.tres" id="a3"]
+[ext_resource type="Resource" path="res://resources/abilities/gravity_well.tres" id="a4"]
+[ext_resource type="Resource" path="res://resources/abilities/telekinetic_grasp.tres" id="a5"]
+[ext_resource type="Resource" path="res://resources/abilities/bleeding_edge.tres" id="a6"]
+[ext_resource type="Resource" path="res://resources/abilities/whetstone.tres" id="a7"]
+[ext_resource type="Resource" path="res://resources/abilities/aftershock.tres" id="a8"]
+[ext_resource type="Resource" path="res://resources/abilities/momentum.tres" id="a9"]
+[ext_resource type="Resource" path="res://resources/abilities/judgement_cut.tres" id="a10"]
+[ext_resource type="Resource" path="res://resources/abilities/kinetic_slam.tres" id="a11"]
+[ext_resource type="Resource" path="res://resources/abilities/flash_step.tres" id="a12"]
+[ext_resource type="Resource" path="res://resources/abilities/kinetic_leap.tres" id="a13"]
+
+[resource]
+script = ExtResource("1")
+abilities = Array[ExtResource("2")]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5"), ExtResource("a6"), ExtResource("a7"), ExtResource("a8"), ExtResource("a9"), ExtResource("a10"), ExtResource("a11"), ExtResource("a12"), ExtResource("a13")])

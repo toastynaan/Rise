@@ -1,0 +1,22 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/horde_sim.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/horde/nav_grid.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/horde/horde_renderer.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/horde/horde_spawner.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/enemies/crawler.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/enemies/brute.tres" id="6"]
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="7"]
+
+[node name="Horde" type="Node3D" groups=["horde"]]
+script = ExtResource("1")
+enemy_types = Array[ExtResource("7")]([ExtResource("5"), ExtResource("6")])
+
+[node name="NavGrid" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Renderer" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("3")
+
+[node name="Spawner" type="Node" parent="."]
+script = ExtResource("4")

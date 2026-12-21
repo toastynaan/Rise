@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/xp_shrine.gd" id="1_6agpp"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/xp_orb.tscn" id="2_m546g"]
+[ext_resource type="Script" path="res://scripts/world/player_trigger.gd" id="3_jungf"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ri2q"]
+albedo_color = Color(0.2901961, 0.26666668, 0.40784314, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wle3o"]
+top_radius = 0.7
+bottom_radius = 0.9
+height = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fd14a"]
+albedo_color = Color(0.47843137, 0.9607843, 0.8784314, 1)
+roughness = 0.9
+emission_enabled = true
+emission = Color(0.47843137, 0.9607843, 0.8784314, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_toprr"]
+top_radius = 0.0
+bottom_radius = 0.35
+height = 1.3
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_lwaro"]
+radius = 2.2
+
+[node name="XpShrine" type="Node3D" unique_id=232667582]
+script = ExtResource("1_6agpp")
+orb_scene = ExtResource("2_m546g")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=891314591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_3ri2q")
+mesh = SubResource("CylinderMesh_wle3o")
+
+[node name="Crystal" type="MeshInstance3D" parent="." unique_id=1948855337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+material_override = SubResource("StandardMaterial3D_fd14a")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_toprr")
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=1172503229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+light_color = Color(0.37254903, 0.9411765, 0.84705883, 1)
+light_energy = 3.0
+omni_range = 8.0
+
+[node name="Trigger" type="Area3D" parent="." unique_id=902099573]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("3_jungf")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger" unique_id=1081180478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_lwaro")

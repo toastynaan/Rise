@@ -1,0 +1,72 @@
+# 01 — Player, Camera and Controls
+
+All numbers are starting values. Tune them by play.
+
+## Camera
+
+- Third-person orbit camera behind the character. The mouse turns it.
+- A spring arm pulls the camera in when a wall blocks the view.
+- Arm length 6 m. The camera sits a little higher and further back than a duel camera, so the crowd around the player is visible.
+- Pitch is limited to 70° down and 30° up.
+- Camera shake is small for normal hits and stronger for slams and wall breaks.
+
+## Movement
+
+| Value | Start |
+|---|---|
+| Run speed | 7.5 m/s |
+| Ground acceleration | 70 m/s² |
+| Air acceleration | 35 m/s² (strong air control) |
+| Jump height | 1.6 m |
+| Gravity | 28 m/s² |
+| Coyote time | 0.1 s |
+| Jump buffer | 0.12 s |
+
+- Movement is relative to the camera. The character turns to face where it moves.
+- There is no sprint and no base dodge.
+- Jump height and run speed grow with Agility (doc 03).
+- Enemies are solid. A crowd pushes the player and slows them, so being surrounded is dangerous. The player can jump over a thin line of enemies.
+
+## Inputs
+
+| Input | Action name | Does |
+|---|---|---|
+| W / A / S / D | `move_forward`, `move_left`, `move_back`, `move_right` | Move |
+| Mouse | — | Look |
+| Space | `jump` | Jump |
+| Left mouse | `skill_primary` | First class skill. Nothing until the first class. |
+| Right mouse | `skill_secondary` | Second class skill. Nothing until a Tier 2 class. |
+| Shift | `movement_skill` | Movement-slot skill. Nothing until one is picked. |
+| Tab | `status_window` | Status window: class, attributes, free points, abilities. Pauses the game. |
+| Escape | `pause` | Releases the mouse. |
+
+Controller support is added after M2. Keep every gameplay input behind an action name so it only needs new bindings.
+
+## Manual class skills
+
+- Each school has one manual skill. It is aimed with the camera and runs on a cooldown. It costs nothing else.
+- A Tier 1 class puts its school's skill on left mouse.
+- A Tier 2 class puts the second school's skill on right mouse.
+- Manual skills are the strongest single hits in a build. They are the tool for mini-bosses, the guardian and breakable walls.
+
+| School | Skill | Behaviour | Cooldown |
+|---|---|---|---|
+| Force | Kinetic Slam | On the ground, the character leaps. In the air, it dives. The landing launches everything nearby and breaks marked walls. A higher fall gives a larger blast. | 6 s |
+| Blade | Judgement Cut | Hold to mark a zone where the camera looks. Release for a set of simultaneous cuts. It slices every normal enemy in the zone and cuts through marked walls. | 8 s |
+| Necromancy (M2) | Command | Orders the whole army to charge a point. Summons hit harder for a few seconds. | 10 s |
+
+## Movement-slot skills
+
+One slot. Skills are offered as level-up cards. Picking a second one replaces the first.
+
+| School | Skill | Behaviour | Cooldown |
+|---|---|---|---|
+| Blade | Flash Step | A short dash that cannot be hit. It cuts enemies it passes through. | 4 s |
+| Force | Kinetic Leap | Launches the character up and forward. The take-off knocks nearby enemies away. | 5 s |
+
+## Health and death
+
+- 100 health at the start.
+- Swarm enemies hurt by touch, with a short cooldown per enemy.
+- No health regeneration at the start. Vitality adds it.
+- At 0 health the run ends. The end screen shows time survived, level, class, kills and abilities.

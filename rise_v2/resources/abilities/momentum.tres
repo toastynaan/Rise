@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"momentum"
+display_name = "Momentum"
+school = 1
+kind = 1
+summary = "Running without stopping builds knockback, up to +50%."
+rank_texts = PackedStringArray()
+rank_values = Array[Dictionary]([])

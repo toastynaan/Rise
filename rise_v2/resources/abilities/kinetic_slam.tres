@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/kinetic_slam.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"kinetic_slam"
+display_name = "Kinetic Slam"
+school = 1
+kind = 2
+behaviour = ExtResource("2")
+summary = "Leap and dive. The landing launches enemies and breaks walls. A longer fall makes a wider blast."
+rank_texts = PackedStringArray()
+rank_values = Array[Dictionary]([{"cooldown": 6.0, "damage": 60.0, "force": 20.0, "radius": 6.0}])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Crawler"
+max_health = 10.0
+speed = 4.2
+radius = 0.35
+body_scale = 1.0
+contact_damage = 6.0
+knockback_scale = 1.0
+tint = Color(0.36, 0.47, 0.42, 1)
+xp_value = 1
+is_heavy = false

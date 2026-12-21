@@ -5,6 +5,9 @@ extends Node
 ## loads the graybox arena, runs the tests, prints the failure count and
 ## quits with exit code 0 (all passed) or 1.
 ##
+## A test of another scene also overrides _get_scene_path() and
+## _get_nodes_to_remove(). See test_region.gd.
+##
 ## Test files are started by tests/run_test.gd, which adds the test as a
 ## node once the game has finished starting up.
 ##
@@ -57,6 +60,18 @@ func _run_tests() -> void:
 	pass
 
 
+## Override to test a scene other than the graybox arena. The scene must
+## have the player as a child named "Player".
+func _get_scene_path() -> String:
+	return ARENA_SCENE
+
+
+## Override together with _get_scene_path(): the scene's nodes that would
+## interfere with tests.
+func _get_nodes_to_remove() -> Array[String]:
+	return NODES_TO_REMOVE
+
+
 func _main() -> void:
 	await _load_arena()
 	await _run_tests()
@@ -69,9 +84,9 @@ func _main() -> void:
 
 
 func _load_arena() -> void:
-	var arena_scene: PackedScene = load(ARENA_SCENE)
+	var arena_scene: PackedScene = load(_get_scene_path())
 	arena = arena_scene.instantiate() as Node3D
-	for node_name in NODES_TO_REMOVE:
+	for node_name in _get_nodes_to_remove():
 		arena.get_node(node_name).free()
 	get_tree().root.add_child.call_deferred(arena)
 	await arena.ready
@@ -158,14 +173,19 @@ func _send_action(action: String, pressed: bool) -> void:
 ## Adds a Grunt to the arena. With thinking = false its AI does not run, so
 ## it stands still like a training dummy. It can still be hit and killed.
 func spawn_grunt(position: Vector3, thinking: bool = true) -> EnemyBody:
-	var grunt_scene: PackedScene = load(GRUNT_SCENE)
-	var grunt: EnemyBody = grunt_scene.instantiate() as EnemyBody
-	grunt.position = position
-	arena.add_child(grunt)
+	return await spawn_enemy(GRUNT_SCENE, position, thinking)
+
+
+## Adds any enemy scene to the arena. See spawn_grunt() for `thinking`.
+func spawn_enemy(scene_path: String, position: Vector3, thinking: bool = true) -> EnemyBody:
+	var enemy_scene: PackedScene = load(scene_path)
+	var enemy: EnemyBody = enemy_scene.instantiate() as EnemyBody
+	enemy.position = position
+	arena.add_child(enemy)
 	if not thinking:
-		grunt.get_node("AI").set_physics_process(false)
+		enemy.get_node("AI").set_physics_process(false)
 	await frames(10)
-	return grunt
+	return enemy
 
 
 ## Requests a sword attack and waits until that attack is over.

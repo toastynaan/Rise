@@ -1,0 +1,109 @@
+class_name PlayerController
+extends CharacterBody3D
+## The player's body. It owns the velocity and applies all movement.
+##
+## Attach this script to the Player root. Each child below decides one thing.
+## This script asks them and moves the body:
+##
+##   Player (CharacterBody3D)   In group "player".
+##   ├── Input (Node)           <- player_input.gd, reads keys and mouse buttons
+##   ├── VisualRoot (Node3D)    <- player_facing.gd, turns the model
+##   ├── CameraPivot (Node3D)   <- camera_rig.gd
+##   ├── Walk (Node)            <- player_walk.gd, run speed
+##   ├── Jump (Node)            <- player_jump.gd
+##   ├── CrowdPush (Node)       <- player_crowd_push.gd, the swarm pushes back
+##   ├── Health (Node)          <- health_component.gd
+##   ├── Death (Node)           <- player_death.gd
+##   ├── Stats (Node)           <- player_stats.gd, the four attributes
+##   ├── Traits (Node)          <- player_traits.gd, rule changes owned
+##   ├── Offense (Node)         <- player_offense.gd, builds every hit
+##   ├── Impacts (Node)         <- body_impacts.gd, landing bodies
+##   ├── Effects (Node)         <- secondary_effects.gd, kill side effects
+##   ├── Experience (Node)      <- experience.gd, XP and level
+##   ├── Abilities (Node3D)     <- ability_loadout.gd, the six automatic slots
+##   ├── Skills (Node)          <- skill_slots.gd, the three hand-fired slots
+##   ├── Classes (Node)         <- player_classes.gd, the current class
+##   └── LevelUp (Node)         <- level_up_flow.gd, what a new level gives
+##
+## The Player root never rotates. Only VisualRoot turns, so collision stays
+## the same no matter which way the character faces.
+
+var _move_direction: Vector3 = Vector3.ZERO
+## The part of the velocity that comes from running. The crowd's push is
+## added on top each tick and is not remembered.
+var _run_velocity: Vector3 = Vector3.ZERO
+
+# The parts other scripts are allowed to reach, for example `player.stats`.
+@onready var health: HealthComponent = $Health
+@onready var stats: PlayerStats = $Stats
+@onready var traits: PlayerTraits = $Traits
+@onready var offense: PlayerOffense = $Offense
+@onready var impacts: BodyImpacts = $Impacts
+@onready var experience: Experience = $Experience
+@onready var loadout: AbilityLoadout = $Abilities
+@onready var skills: SkillSlots = $Skills
+@onready var classes: PlayerClasses = $Classes
+
+@onready var _input: PlayerInput = $Input
+@onready var _facing: PlayerFacing = $VisualRoot
+@onready var _camera_rig: CameraRig = $CameraPivot
+@onready var _walk: PlayerWalk = $Walk
+@onready var _jump: PlayerJump = $Jump
+@onready var _crowd: PlayerCrowdPush = $CrowdPush
+
+
+func _ready() -> void:
+	# Each button press goes to the node that handles it.
+	_input.jump_pressed.connect(_jump.request)
+	_input.skill_primary_pressed.connect(skills.press.bind(SkillSlots.Slot.PRIMARY))
+	_input.skill_primary_released.connect(skills.release.bind(SkillSlots.Slot.PRIMARY))
+	_input.skill_secondary_pressed.connect(skills.press.bind(SkillSlots.Slot.SECONDARY))
+	_input.skill_secondary_released.connect(skills.release.bind(SkillSlots.Slot.SECONDARY))
+	_input.movement_skill_pressed.connect(skills.press.bind(SkillSlots.Slot.MOVEMENT))
+
+
+func _physics_process(delta: float) -> void:
+	_move_direction = _read_move_direction()
+	var on_floor: bool = is_on_floor()
+	var steering: Vector3 = _move_direction
+	var push: Vector3 = Vector3.ZERO
+	if not skills.ignores_crowd():
+		_crowd.update(global_position)
+		steering *= _crowd.get_speed_factor()
+		push = _crowd.get_push()
+
+	_run_velocity = _walk.get_next_velocity(_run_velocity, steering, on_floor, delta)
+	velocity.x = _run_velocity.x + push.x
+	velocity.z = _run_velocity.z + push.z
+	velocity.y = _jump.get_next_vertical_speed(velocity.y, on_floor, not skills.blocks_jump(), delta)
+	# A skill in use may take over the movement, for example a dash.
+	velocity = skills.adjust_velocity(velocity, on_floor, delta)
+
+	move_and_slide()
+	# Running into a wall stops the run, so keep what is left after sliding.
+	_run_velocity = Vector3(velocity.x - push.x, 0.0, velocity.z - push.z)
+	skills.after_move(is_on_floor())
+
+	if _move_direction.length() > 0.1:
+		_facing.turn_toward(_move_direction, delta)
+
+
+func get_horizontal_speed() -> float:
+	return Vector3(velocity.x, 0.0, velocity.z).length()
+
+
+## The direction the character model is facing, flat on the ground.
+func get_facing_direction() -> Vector3:
+	return _facing.get_direction()
+
+
+## The direction the player is steering in, relative to the camera. The
+## length is between 0 and 1.
+func get_move_direction() -> Vector3:
+	return _move_direction
+
+
+func _read_move_direction() -> Vector3:
+	var input_vector: Vector2 = _input.get_move_vector()
+	var local_direction: Vector3 = Vector3(input_vector.x, 0.0, input_vector.y)
+	return _camera_rig.get_flat_basis() * local_direction

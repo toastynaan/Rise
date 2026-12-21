@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/force/gravity_well.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"gravity_well"
+display_name = "Gravity Well"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+summary = "Opens a well in the thickest group of enemies and drags them together for 3 seconds."
+rank_texts = PackedStringArray("A well that drags enemies together.", "A much larger well.", "The well crushes what it holds when it closes.", "Cooldown 9 s to 6.5 s.", "The well throws everything outward when it closes.")
+rank_values = Array[Dictionary]([{"cooldown": 9.0, "radius": 5.0, "duration": 3.0, "range": 16.0, "crush": 0.0, "release": 0.0}, {"radius": 7.0}, {"crush": 30.0}, {"cooldown": 6.5}, {"release": 25.0, "release_force": 16.0}])

@@ -1,0 +1,80 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_vitals.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/hud_clock.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/hud_slots.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/hud_banner.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/hurt_flash.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/choice_screen.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/status_window.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/ui/end_screen.gd" id="10"]
+
+[node name="Hud" type="CanvasLayer"]
+
+[node name="Vitals" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Clock" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Slots" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="BossBar" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Banner" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="HurtFlash" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="ChoiceScreen" type="CanvasLayer" parent="."]
+script = ExtResource("7")
+
+[node name="StatusWindow" type="CanvasLayer" parent="."]
+script = ExtResource("8")
+
+[node name="PauseMenu" type="CanvasLayer" parent="."]
+script = ExtResource("9")
+
+[node name="EndScreen" type="CanvasLayer" parent="."]
+script = ExtResource("10")
