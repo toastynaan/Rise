@@ -59,8 +59,8 @@ func _find_nodes() -> void:
 	_horde = HordeSim.find(self)
 	if _horde != null:
 		_spawner = _horde.get_node_or_null("Spawner") as HordeSpawner
-	_gore = get_tree().get_first_node_in_group("gore") as DeathDirector
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_gore = DeathDirector.find(self)
+	_player = PlayerController.find(self)
 	_has_run = RunDirector.find(self) != null
 
 

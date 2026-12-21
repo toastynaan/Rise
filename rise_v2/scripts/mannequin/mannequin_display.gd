@@ -7,7 +7,8 @@ extends MeshInstance3D
 
 const MANNEQUIN_SHADER: Shader = preload("res://shaders/mannequin.gdshader")
 
-const _FLASH_TIME: float = 0.12
+## How white the body goes when hit. 1 is pure white.
+const _FLASH_STRENGTH: float = 0.4
 
 @export var tint: Color = Color(0.9, 0.82, 0.6)
 
@@ -26,7 +27,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_flash_left -= delta
-	_material.set_shader_parameter("single_flash", clampf(_flash_left / _FLASH_TIME, 0.0, 1.0))
+	_material.set_shader_parameter("single_flash", clampf(_flash_left / MannequinSpec.FLASH_TIME, 0.0, 1.0) * _FLASH_STRENGTH)
 	if _flash_left <= 0.0:
 		set_process(false)
 
@@ -38,5 +39,5 @@ func refresh_tint() -> void:
 
 ## A short white flash, for when the body is hit.
 func flash() -> void:
-	_flash_left = _FLASH_TIME
+	_flash_left = MannequinSpec.FLASH_TIME
 	set_process(true)

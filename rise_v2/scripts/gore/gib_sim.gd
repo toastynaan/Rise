@@ -25,7 +25,9 @@ const _PIECE_ORIGINS: Array[Vector3] = [Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.3
 const _REST_HEIGHT: float = 0.2
 
 @export var max_pieces: int = 300
-@export var gravity: float = 24.0
+## How fast a flying body falls, in m/s^2. Code that predicts where a body
+## lands (thrown enemies, launched bodies) reads it from here.
+const GRAVITY: float = 24.0
 ## Share of speed kept after the bounce.
 @export var bounce: float = 0.3
 @export var rest_time: float = 1.5
@@ -104,7 +106,7 @@ func _update_piece(i: int, delta: float) -> bool:
 		return rest_age < rest_time + shrink_time
 
 	var velocity: Vector3 = _velocities[i]
-	velocity.y -= gravity * delta
+	velocity.y -= GRAVITY * delta
 	var position: Vector3 = _positions[i] + velocity * delta
 	_angles[i] += _spins[i] * delta
 

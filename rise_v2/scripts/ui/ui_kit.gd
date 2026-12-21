@@ -2,8 +2,12 @@ class_name UiKit
 extends RefCounted
 ## Small helpers that give every screen the same look.
 ##
-## The M1 screens build their controls in code and use these, so a colour
+## Every screen builds its controls in code and uses these, so a colour
 ## or font size is changed in one place.
+##
+## Reading keys on a screen: use _unhandled_input, as PauseMenu does. Use
+## _input only for a key the engine's own focus navigation would take
+## first (Tab and the arrow keys). StatusWindow does that for Tab.
 
 const TEXT: Color = Color(0.92, 0.91, 0.87)
 const MUTED: Color = Color(0.62, 0.62, 0.66)
@@ -66,3 +70,33 @@ static func button(text: String, size: int = 22) -> Button:
 static func clock_text(seconds: float) -> String:
 	var whole: int = maxi(ceili(seconds), 0)
 	return "%d:%02d" % [whole / 60, whole % 60]
+
+
+## The dark sheet a full-screen menu puts over the game.
+static func shade(opacity: float = 0.6) -> ColorRect:
+	var sheet: ColorRect = ColorRect.new()
+	sheet.color = Color(0.0, 0.0, 0.02, opacity)
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return sheet
+
+
+## A column that fills the screen and stacks its children in the middle.
+static func centered_column() -> VBoxContainer:
+	var column: VBoxContainer = VBoxContainer.new()
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 14)
+	return column
+
+
+## Which number key was pressed: 0 for the 1 key, 1 for the 2 key and so
+## on. -1 if the event is not a number key going down. It reads the key's
+## place on the keyboard, so it works on every layout.
+static func number_key_index(event: InputEvent) -> int:
+	var key: InputEventKey = event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return -1
+	var index: int = key.physical_keycode - KEY_1
+	if index < 0 or index > 8:
+		return -1
+	return index

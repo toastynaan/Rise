@@ -100,6 +100,11 @@ def main():
     save("hurt", shaped(mix(tone(0.2, 300, 120, "square"), gain(lowpass(noise(0.2), 0.6), 0.5)), curve=2.0), 0.6)
     save("boss_roar", shaped(mix(tone(0.9, 95, 55, "square"), gain(lowpass(noise(0.9), 0.93), 2.0)), attack=0.1, curve=1.5), 0.9)
     save("breach", shaped(mix(tone(1.8, 70, 26), gain(lowpass(noise(1.8), 0.95), 2.5), gain(tone(1.8, 400, 90), 0.3)), attack=0.02, curve=1.3), 1.0)
+    # Necromancy and adventurers.
+    save("raise", shaped(mix(tone(0.35, 90, 240), gain(lowpass(noise(0.35), 0.9), 0.6)), attack=0.08, curve=1.6), 0.5)
+    save("arrow", shaped(mix(lowpass(noise(0.12), 0.2), gain(tone(0.12, 1800, 900), 0.4)), curve=2.5), 0.6)
+    save("spell", shaped(mix(tone(0.45, 300, 900), gain(tone(0.45, 304, 912), 0.8)), attack=0.1, curve=1.4), 0.5)
+    save("chest", shaped(mix(tone(0.6, 660, 664), gain(tone(0.6, 990, 996), 0.7), gain(tone(0.6, 1320, 1330), 0.5)), attack=0.01, curve=1.8), 0.7)
     # Progress.
     save("pickup", shaped(tone(0.07, 1300, 1900), curve=2.0), 0.35)
     save("level_up", shaped(mix(tone(0.5, 520, 525), gain(tone(0.5, 780, 790), 0.7), gain(tone(0.5, 1040, 1060), 0.5)), attack=0.01, curve=1.6), 0.7)

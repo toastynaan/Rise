@@ -1,12 +1,15 @@
 class_name BossCharge
 extends RefCounted
 ## One straight charge by a boss: a warning line, then a rush that hurts
-## the player on contact and smashes into whatever wall it meets.
+## the player on contact, tramples summons in its path and smashes into
+## whatever wall it meets.
 ##
 ## Owned by a boss's AI script. The AI calls begin() once, then tick()
 ## every physics tick until it returns a result other than RUNNING.
 
 enum Result { RUNNING, FINISHED, HIT_WALL, BROKE_WALL }
+
+const _TRAMPLE_INTERVAL: float = 0.15
 
 var speed: float = 22.0
 ## The longest the rush lasts, in seconds.
@@ -24,6 +27,7 @@ var _direction: Vector3 = Vector3.FORWARD
 var _windup_left: float = 0.0
 var _time_left: float = 0.0
 var _has_hit_player: bool = false
+var _trample_wait: float = 0.0
 
 
 func _init(enemy: BigEnemy) -> void:
@@ -54,6 +58,7 @@ func tick(player: PlayerController, delta: float) -> Result:
 	_enemy.velocity.z = _direction.z * speed
 	_enemy.move(delta)
 	_try_hit(player)
+	_trample(delta)
 
 	if _enemy.is_on_wall():
 		var impact: Vector3 = _enemy.global_position + _direction * (_enemy.radius + 1.0)
@@ -68,13 +73,20 @@ func tick(player: PlayerController, delta: float) -> Result:
 	return Result.RUNNING
 
 
+## Hurts the summons under the boss a few times a second.
+func _trample(delta: float) -> void:
+	_trample_wait -= delta
+	if _trample_wait > 0.0:
+		return
+	_trample_wait = _TRAMPLE_INTERVAL
+	var army: ArmySim = ArmySim.find(_enemy)
+	if army != null:
+		army.hurt_circle(_enemy.global_position, width * 0.5 + 0.5, damage)
+
+
 func _try_hit(player: PlayerController) -> void:
 	if _has_hit_player:
 		return
-	var offset: Vector3 = player.global_position - _enemy.global_position
-	if absf(offset.y) > 2.0:
-		return
-	offset.y = 0.0
-	if offset.length() <= width * 0.5 + 0.5:
+	if EnemyAttacks.is_in_circle(player.global_position, _enemy.global_position, width * 0.5 + 0.5):
 		_has_hit_player = true
 		player.health.take_damage(damage)

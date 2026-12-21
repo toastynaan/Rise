@@ -32,3 +32,6 @@ var is_secondary: bool = false
 ## True when the target is being hurled, not just hit. A thrown body always
 ## follows an exact arc, so its landing point is known.
 var thrown: bool = false
+## What dealt the hit, for the damage breakdown: an ability's id, or one
+## of the names in DamageLog. Empty counts as "other".
+var source: StringName = &""

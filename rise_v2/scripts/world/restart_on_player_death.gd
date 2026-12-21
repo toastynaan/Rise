@@ -14,5 +14,4 @@ func _ready() -> void:
 
 func _on_player_died() -> void:
 	await get_tree().create_timer(delay).timeout
-	GamePause.reset()
-	get_tree().reload_current_scene()
+	GamePause.restart_level()

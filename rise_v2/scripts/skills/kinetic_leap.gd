@@ -27,7 +27,7 @@ func adjust_velocity(velocity: Vector3, _on_floor: bool, delta: float) -> Vector
 		_wanted = false
 		_hold_left = _HOLD_TIME
 		_launch = player.get_move_direction() * value("forward", 13.0)
-		var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force"))
+		var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force"))
 		var radius: float = value("radius", 3.5) * player.stats.get_area_multiplier()
 		KineticBlast.detonate(self, player.global_position, radius, hit)
 		return Vector3(_launch.x, value("up", 13.0), _launch.z)

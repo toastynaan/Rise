@@ -3,7 +3,7 @@ extends Resource
 ## Tunable data for one kind of swarm enemy.
 ##
 ## Make one .tres file per enemy in resources/enemies/ and add it to the
-## `enemy_types` list on the Horde node. The position in that list is the
+## roster (see EnemyRoster). The position in that list is the
 ## enemy's type id.
 
 @export var display_name: String = "Enemy"
@@ -23,3 +23,8 @@ extends Resource
 @export var xp_value: int = 1
 ## Heavy enemies can only be picked up by strong telekinesis.
 @export var is_heavy: bool = false
+## Elites only. If above 0, the enemy's death marks a circle this wide
+## that explodes a moment later. It hurts the player, their summons and
+## other enemies.
+@export var death_blast_radius: float = 0.0
+@export var death_blast_damage: float = 0.0

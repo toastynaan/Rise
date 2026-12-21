@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityPool" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="AbilityPool" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_pool.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="2"]
@@ -16,7 +16,11 @@
 [ext_resource type="Resource" path="res://resources/abilities/kinetic_slam.tres" id="a11"]
 [ext_resource type="Resource" path="res://resources/abilities/flash_step.tres" id="a12"]
 [ext_resource type="Resource" path="res://resources/abilities/kinetic_leap.tres" id="a13"]
+[ext_resource type="Resource" path="res://resources/abilities/raise_dead.tres" id="a14"]
+[ext_resource type="Resource" path="res://resources/abilities/shadow_archer.tres" id="a15"]
+[ext_resource type="Resource" path="res://resources/abilities/bone_colossus.tres" id="a16"]
+[ext_resource type="Resource" path="res://resources/abilities/command.tres" id="a17"]
 
 [resource]
 script = ExtResource("1")
-abilities = Array[ExtResource("2")]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5"), ExtResource("a6"), ExtResource("a7"), ExtResource("a8"), ExtResource("a9"), ExtResource("a10"), ExtResource("a11"), ExtResource("a12"), ExtResource("a13")])
+abilities = Array[ExtResource("2")]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2"), ExtResource("a3"), ExtResource("a4"), ExtResource("a5"), ExtResource("a6"), ExtResource("a7"), ExtResource("a8"), ExtResource("a9"), ExtResource("a10"), ExtResource("a11"), ExtResource("a12"), ExtResource("a13"), ExtResource("a14"), ExtResource("a15"), ExtResource("a16"), ExtResource("a17")])

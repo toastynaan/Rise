@@ -15,8 +15,9 @@ extends Node3D
 ## The camera sits further back than a duel camera would, so the crowd
 ## around the player stays in view.
 ##
-## For now this script also owns mouse capture and release. A pause menu will
-## take that over later.
+## GamePause frees the mouse for menus and captures it again afterwards.
+## This script only captures it on a click, for when the window regains
+## focus.
 
 @export_group("Look")
 ## Radians of camera rotation per pixel of mouse movement.
@@ -89,10 +90,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		release_mouse()
-		return
-
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_rotate_camera(motion.screen_relative)
@@ -117,12 +114,6 @@ func set_look_angles(yaw: float, pitch: float) -> void:
 	rotation.y = wrapf(yaw, -PI, PI)
 	_pitch = clampf(pitch, deg_to_rad(min_pitch_degrees), deg_to_rad(max_pitch_degrees))
 	_spring_arm.rotation.x = _pitch
-
-
-## Moves the camera to the player immediately, skipping follow smoothing.
-## Call this after teleporting the player.
-func snap_to_target() -> void:
-	global_position = _target.global_position + target_offset
 
 
 func capture_mouse() -> void:

@@ -28,6 +28,12 @@ func _test_slicing() -> void:
 	var cut_gap: float = _get_waist_gap(cut)
 	check("an uncut ragdoll stays in one piece", whole_gap < 0.9, "chest to pelvis %.2f m" % whole_gap)
 	check("a waist cut separates the halves", cut_gap > 1.5, "chest to pelvis %.2f m" % cut_gap)
+
+	# Late in a run every ragdoll is a reused one. It must still come apart.
+	whole.activate(death, SliceRules.seams_for(death.cut_height, false))
+	await frames(45)
+	var reused_gap: float = _get_waist_gap(whole)
+	check("a reused ragdoll can still be cut", reused_gap > 1.5, "chest to pelvis %.2f m" % reused_gap)
 	await frames(240)
 	check("ragdolls return to the pool", gore.ragdolls.get_active_count() == 0,
 		"active=%d" % gore.ragdolls.get_active_count())

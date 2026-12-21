@@ -21,7 +21,7 @@ func _process(delta: float) -> void:
 
 
 func _connect() -> void:
-	var player: PlayerController = get_tree().get_first_node_in_group("player") as PlayerController
+	var player: PlayerController = PlayerController.find(self)
 	if player != null:
 		player.health.damaged.connect(_on_damaged)
 

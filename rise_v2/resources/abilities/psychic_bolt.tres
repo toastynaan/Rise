@@ -1,7 +1,46 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/force/psychic_bolt.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Bolts"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.08
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_burst"]
+script = ExtResource("up")
+stat = "burst"
+label = "Burst size"
+amount = 0.35
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_force"]
+script = ExtResource("up")
+stat = "force"
+label = "Knockback"
+amount = 2.0
+max_steps = 4
 
 [resource]
 script = ExtResource("1")
@@ -10,6 +49,6 @@ display_name = "Psychic Bolt"
 school = 1
 kind = 0
 behaviour = ExtResource("2")
-summary = "Fires a bolt at the nearest enemy and knocks it back into the others."
-rank_texts = PackedStringArray("One bolt with heavy knockback.", "Damage 14 to 22.", "Two bolts.", "Bolts burst on impact and hit an area.", "Four bolts.")
-rank_values = Array[Dictionary]([{"damage": 14.0, "cooldown": 1.0, "bolts": 1.0, "burst": 0.0, "range": 16.0, "force": 14.0}, {"damage": 22.0}, {"bolts": 2.0}, {"burst": 2.4}, {"bolts": 4.0}])
+summary = "Fires one bolt at the nearest enemy and knocks it back into the others."
+base_values = {"damage": 10.0, "cooldown": 1.2, "bolts": 1.0, "burst": 0.9, "range": 14.0, "force": 10.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_force")])

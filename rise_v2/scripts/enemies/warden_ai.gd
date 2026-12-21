@@ -14,6 +14,8 @@ extends Node
 
 enum State { ASLEEP, CHASE, SLAM, CHARGE, CALL, STUNNED }
 
+## The slam reaches this far up. A jump clears it.
+const _SLAM_HEIGHT_REACH: float = 1.0
 const _PATTERN: Array[State] = [State.SLAM, State.CHARGE, State.SLAM, State.CALL, State.CHARGE]
 
 @export var move_speed: float = 3.4
@@ -53,7 +55,7 @@ func _ready() -> void:
 	_charge.width = 3.6
 	_charge.damage = charge_damage
 	_charge.wall_force = 30.0
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 	# The parent's own variables are not set yet while its children start.
 	(_enemy.get_node("Health") as HealthComponent).damaged.connect(_on_damaged)
 
@@ -126,8 +128,8 @@ func _start_next_attack() -> void:
 func _land_slam() -> void:
 	var origin: Vector3 = _enemy.global_position
 	var level: Node = Level.of(self)
-	if _enemy.get_flat_distance_to(_player.global_position) <= slam_radius and absf(_player.global_position.y - origin.y) < 1.0:
-		_player.health.take_damage(slam_damage)
+	# A jump clears the slam, so its reach upward is short.
+	EnemyAttacks.hit_circle(self, origin, slam_radius, slam_damage, _SLAM_HEIGHT_REACH)
 	ShockwaveRing.spawn(level, origin, ring_reach, ring_speed, ring_damage)
 	if _is_enraged():
 		ShockwaveRing.spawn(level, origin, ring_reach, ring_speed * 0.6, ring_damage)

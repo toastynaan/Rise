@@ -38,7 +38,7 @@ var _player: PlayerController
 func _ready() -> void:
 	_charge = BossCharge.new(_enemy)
 	_charge.damage = charge_damage
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -87,9 +87,7 @@ func _start_cleave() -> void:
 
 
 func _land_cleave() -> void:
-	var offset: Vector3 = _player.global_position - _cleave_center
-	if absf(offset.y) < 2.0 and Vector2(offset.x, offset.z).length() <= cleave_radius:
-		_player.health.take_damage(cleave_damage)
+	EnemyAttacks.hit_circle(self, _cleave_center, cleave_radius, cleave_damage)
 	GameEvents.camera_shake_requested.emit(0.35)
 	Sfx.play(&"cleave")
 	_recover(recover_time)

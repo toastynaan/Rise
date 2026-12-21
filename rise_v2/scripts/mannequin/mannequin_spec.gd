@@ -9,6 +9,9 @@ extends RefCounted
 ## All positions are in meters, measured from the feet, for a body of
 ## scale 1 standing upright and facing -Z.
 
+## Seconds a body flashes white after a hit. The swarm, the army and the
+## bosses all use it.
+const FLASH_TIME: float = 0.12
 enum Part { PELVIS, CHEST, HEAD, ARM_LEFT, ARM_RIGHT, LEG_LEFT, LEG_RIGHT }
 enum Shape { BOX, SPHERE, CAPSULE }
 enum Seam { WAIST, NECK, SHOULDER_LEFT, SHOULDER_RIGHT, HIP_LEFT, HIP_RIGHT }

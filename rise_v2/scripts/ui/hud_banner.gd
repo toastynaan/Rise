@@ -9,6 +9,7 @@ const _HOLD_TIME: float = 2.6
 
 var _label: Label
 var _tween: Tween
+var _is_over: bool = false
 
 
 func _ready() -> void:
@@ -19,9 +20,26 @@ func _ready() -> void:
 	_label.modulate.a = 0.0
 	add_child(_label)
 	GameEvents.announced.connect(_show)
+	_connect.call_deferred()
+
+
+func _connect() -> void:
+	var run: RunDirector = RunDirector.find(self)
+	if run != null:
+		run.run_ended.connect(_on_run_ended)
+
+
+## The end screen takes over. No line may show through it.
+func _on_run_ended(_outcome: RunDirector.Outcome) -> void:
+	_is_over = true
+	if _tween != null:
+		_tween.kill()
+	_label.modulate.a = 0.0
 
 
 func _show(text: String) -> void:
+	if _is_over:
+		return
 	_label.text = text
 	if _tween != null:
 		_tween.kill()

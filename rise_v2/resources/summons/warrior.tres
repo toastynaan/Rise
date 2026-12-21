@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SummonType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/army/summon_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Skeleton Warrior"
+max_health = 40.0
+speed = 8.0
+radius = 0.35
+body_scale = 0.95
+contact_damage = 8.0
+knockback_scale = 1.0
+tint = Color(0.86, 0.84, 0.74, 1)
+attack = 0
+attack_range = 1.6
+attack_interval = 0.8
+hit_radius = 1.1
+hit_force = 3.0
+home_radius = 4.5

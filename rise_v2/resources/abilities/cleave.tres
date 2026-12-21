@@ -1,7 +1,39 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/blade/cleave.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 10.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_splash"]
+script = ExtResource("up")
+stat = "splash"
+label = "Cut width"
+amount = 0.5
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_repeats"]
+script = ExtResource("up")
+stat = "repeats"
+label = "Extra cuts"
+amount = 1.0
+max_steps = 2
+weight = 0.6
 
 [resource]
 script = ExtResource("1")
@@ -10,6 +42,7 @@ display_name = "Cleave"
 school = 0
 kind = 0
 behaviour = ExtResource("2")
+can_start_run = false
 summary = "One heavy cut at the toughest enemy nearby. Made for Brutes and bosses."
-rank_texts = PackedStringArray("A heavy cut at the toughest enemy.", "Damage 45 to 80.", "The cut also hits everything around the target.", "Cooldown 2.4 s to 1.6 s.", "A second cut follows the first.")
-rank_values = Array[Dictionary]([{"damage": 45.0, "cooldown": 2.4, "range": 7.0, "splash": 0.0, "repeats": 0.0}, {"damage": 80.0}, {"splash": 2.6}, {"cooldown": 1.6}, {"repeats": 1.0}])
+base_values = {"damage": 30.0, "cooldown": 3.0, "range": 6.0, "splash": 1.1, "repeats": 0.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_splash"), SubResource("u_repeats")])

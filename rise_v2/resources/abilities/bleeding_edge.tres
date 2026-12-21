@@ -9,5 +9,3 @@ display_name = "Bleeding Edge"
 school = 0
 kind = 1
 summary = "Sliced enemies spray. The spray hurts the enemies behind them."
-rank_texts = PackedStringArray()
-rank_values = Array[Dictionary]([])

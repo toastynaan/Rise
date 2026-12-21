@@ -21,6 +21,8 @@ var previous_positions: PackedVector3Array = PackedVector3Array()
 var yaws: PackedFloat32Array = PackedFloat32Array()
 ## 0 or less means dead and waiting to be removed.
 var healths: PackedFloat32Array = PackedFloat32Array()
+## The health each one started with.
+var max_healths: PackedFloat32Array = PackedFloat32Array()
 var type_ids: PackedInt32Array = PackedInt32Array()
 ## Copied from the EnemyType so the hot loops do not look it up.
 var radii: PackedFloat32Array = PackedFloat32Array()
@@ -47,6 +49,7 @@ func _init(max_agents: int) -> void:
 	previous_positions.resize(capacity)
 	yaws.resize(capacity)
 	healths.resize(capacity)
+	max_healths.resize(capacity)
 	type_ids.resize(capacity)
 	radii.resize(capacity)
 	speeds.resize(capacity)
@@ -75,6 +78,7 @@ func add(position: Vector3, type_id: int, type: EnemyType) -> int:
 	previous_positions[index] = position
 	yaws[index] = randf() * TAU
 	healths[index] = type.max_health
+	max_healths[index] = type.max_health
 	type_ids[index] = type_id
 	radii[index] = type.radius
 	speeds[index] = type.speed
@@ -98,6 +102,7 @@ func remove(index: int) -> void:
 		previous_positions[index] = previous_positions[last]
 		yaws[index] = yaws[last]
 		healths[index] = healths[last]
+		max_healths[index] = max_healths[last]
 		type_ids[index] = type_ids[last]
 		radii[index] = radii[last]
 		speeds[index] = speeds[last]

@@ -7,7 +7,8 @@ extends Node3D
 ##   Horde (Node3D)                    <- this script. In group "horde".
 ##   ├── NavGrid (Node3D)              <- nav_grid.gd, floor heights and walls
 ##   ├── Renderer (MultiMeshInstance3D) <- horde_renderer.gd, draws the enemies
-##   └── Spawner (Node)                <- horde_spawner.gd, keeps the count up
+##   ├── Spawner (Node)                <- horde_spawner.gd, keeps the count up
+##   └── DeathBlasts (Node)            <- death_blasts.gd, enemies that explode
 ##
 ## Swarm enemies are rows in HordeAgents, not nodes. The work of a tick is
 ## split across helper scripts in this folder: HordeGrid, FlowField,
@@ -18,7 +19,8 @@ extends Node3D
 
 signal agent_killed(death: DeathInfo)
 
-@export var enemy_types: Array[EnemyType] = []
+## The enemy types this swarm can hold. See EnemyRoster.
+@export var roster: EnemyRoster
 @export var max_agents: int = 800
 ## How much flow-field rebuild work is done per tick, in cells.
 @export var flow_cells_per_tick: int = 700
@@ -40,7 +42,13 @@ var _separation: HordeSeparation
 var _steering: HordeSteering
 var _damage: HordeDamage
 var _player: Node3D
+var _spawner: HordeSpawner
 var _player_health: HealthComponent
+
+## The types in the roster, by type id.
+var enemy_types: Array[EnemyType]:
+	get:
+		return roster.types
 
 
 static func find(node: Node) -> HordeSim:
@@ -50,6 +58,7 @@ static func find(node: Node) -> HordeSim:
 func _ready() -> void:
 	add_to_group("horde")
 	nav = $NavGrid
+	_spawner = $Spawner
 	agents = HordeAgents.new(max_agents)
 	_damage = HordeDamage.new(self)
 	nav.changed.connect(_on_nav_changed)
@@ -89,6 +98,7 @@ func spawn(type_id: int, position: Vector3) -> bool:
 	if index == -1:
 		return false
 	agents.healths[index] *= health_scale
+	agents.max_healths[index] = agents.healths[index]
 	return true
 
 
@@ -104,12 +114,15 @@ func is_agent_heavy(index: int) -> bool:
 	return enemy_types[agents.type_ids[index]].is_heavy
 
 
-## Living enemies within `radius` of `center`, flat on the ground. The
-## array is reused, so read it before making another query.
+## Living enemies within `radius` of `center`, flat on the ground.
+##
+## The result is the caller's own copy. Hitting an enemy from the list can
+## start another query (a kill can spray the enemies behind it), and that
+## must not change the list being walked.
 func query_circle(center: Vector3, radius: float) -> PackedInt32Array:
 	if not is_running():
 		return PackedInt32Array()
-	return _grid.query_circle(agents, center, radius)
+	return _grid.query_circle(agents, center, radius).duplicate()
 
 
 ## The living enemy nearest to `position`, or -1 if none is in range.
@@ -126,6 +139,12 @@ func find_nearest(position: Vector3, max_range: float) -> int:
 	return best
 
 
+## Open ground out of the player's sight that an enemy can walk to them
+## from. Vector3.INF when none was found. See HordeSpawner.find_spot().
+func find_spot(toward: Vector3 = Vector3.ZERO, spread: float = PI) -> Vector3:
+	return _spawner.find_spot(toward, spread)
+
+
 ## Hits one enemy. `direction` is the flat direction the hit travels in.
 func damage_agent(index: int, hit: HitInfo, direction: Vector3) -> void:
 	_damage.hit(index, hit, direction)
@@ -134,30 +153,13 @@ func damage_agent(index: int, hit: HitInfo, direction: Vector3) -> void:
 ## Hits every enemy in a circle, pushing each one away from the centre.
 ## Returns how many were hit.
 func damage_circle(center: Vector3, radius: float, hit: HitInfo) -> int:
-	var targets: PackedInt32Array = query_circle(center, radius)
-	for index in targets:
-		var away: Vector3 = agents.positions[index] - center
-		away.y = 0.0
-		if away.length_squared() < 0.0001:
-			away = Vector3.FORWARD
-		_damage.hit(index, hit, away.normalized())
-	return targets.size()
+	return _damage.hit_circle(query_circle(center, radius), center, hit)
 
 
 ## Drags every enemy in a circle toward its centre at up to `speed` m/s.
 ## Call every tick for as long as the pull should last.
 func pull_circle(center: Vector3, radius: float, speed: float) -> void:
-	for index in query_circle(center, radius):
-		var inward: Vector3 = center - agents.positions[index]
-		inward.y = 0.0
-		var distance: float = inward.length()
-		if distance < 0.4:
-			agents.knock_x[index] = 0.0
-			agents.knock_z[index] = 0.0
-			continue
-		var pull: float = speed * enemy_types[agents.type_ids[index]].knockback_scale
-		agents.knock_x[index] = inward.x / distance * pull
-		agents.knock_z[index] = inward.z / distance * pull
+	_damage.pull(query_circle(center, radius), center, speed)
 
 
 ## True when swarm enemies standing at `position` have a path to the player.

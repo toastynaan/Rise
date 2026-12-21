@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/necromancy/raise_summons.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_health"]
+script = ExtResource("up")
+stat = "health"
+label = "Colossus health"
+amount = 0.3
+max_steps = 6
+as_percent = true
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Slam damage"
+amount = 0.2
+max_steps = 6
+as_percent = true
+
+[sub_resource type="Resource" id="u_area"]
+script = ExtResource("up")
+stat = "area"
+label = "Slam size"
+amount = 0.1
+max_steps = 4
+as_percent = true
+
+[sub_resource type="Resource" id="u_rate"]
+script = ExtResource("up")
+stat = "rate"
+label = "Slam speed"
+amount = 0.1
+max_steps = 4
+as_percent = true
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Colossi"
+amount = 1.0
+max_steps = 2
+weight = 0.4
+
+[resource]
+script = ExtResource("1")
+id = &"bone_colossus"
+display_name = "Bone Colossus"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Raises one giant that slams the ground and throws enemies back. Raised again for 20 Souls."
+base_values = {"unit": 2.0, "count": 1.0, "cooldown": 3.0, "cost": 20.0, "health": 1.0, "damage": 1.0, "rate": 1.0, "area": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_health"), SubResource("u_damage"), SubResource("u_area"), SubResource("u_rate"), SubResource("u_count")])

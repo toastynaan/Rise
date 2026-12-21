@@ -89,6 +89,9 @@ func activate(death: DeathInfo, cut_seams: Array[int]) -> void:
 		var anchor: Vector3 = MannequinSpec.SEAM_ANCHORS[seam] * death.body_scale
 		joint.global_transform = Transform3D(facing * _TWIST_UP, death.position + facing * anchor)
 		if seam in cut_seams:
+			# A reused ragdoll may still be joined here from its last death.
+			joint.node_a = NodePath()
+			joint.node_b = NodePath()
 			continue
 		joint.node_a = joint.get_path_to(_bodies[MannequinSpec.SEAM_PARENTS[seam]])
 		joint.node_b = joint.get_path_to(_bodies[MannequinSpec.SEAM_CHILDREN[seam]])

@@ -1,6 +1,7 @@
 extends Control
-## The top-left of the HUD: health, experience, level, class, and a marker
-## when there are attribute points to spend.
+## The top-left of the HUD: health, experience, level, class, a marker
+## when there are attribute points to spend, and the Soul and army counts
+## once the player uses Necromancy.
 ##
 ## Attach to a full-screen Control in the HUD, named "Vitals". The controls
 ## are built in code.
@@ -11,6 +12,8 @@ var _health_text: Label
 var _xp_bar: ProgressBar
 var _level_text: Label
 var _points_text: Label
+var _souls_text: Label
+var _army: ArmySim
 
 
 func _ready() -> void:
@@ -30,10 +33,15 @@ func _process(_delta: float) -> void:
 	var free_points: int = _player.stats.free_points
 	_points_text.visible = free_points > 0
 	_points_text.text = "▲ Attribute points to spend: %d  [Tab]" % free_points
+	var souls: Souls = _player.souls
+	_souls_text.visible = souls.is_in_use()
+	if _souls_text.visible and _army != null:
+		_souls_text.text = "Souls %d / %d   ·   Army %d" % [souls.current, souls.capacity, _army.get_count()]
 
 
 func _connect() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
+	_army = ArmySim.find(self)
 
 
 func _build() -> void:
@@ -57,3 +65,6 @@ func _build() -> void:
 	column.add_child(_level_text)
 	_points_text = UiKit.label("", 17, UiKit.GOLD)
 	column.add_child(_points_text)
+	_souls_text = UiKit.label("", 17, Schools.color_of(Schools.School.NECROMANCY))
+	_souls_text.visible = false
+	column.add_child(_souls_text)

@@ -39,6 +39,6 @@ func adjust_velocity(velocity: Vector3, _on_floor: bool, delta: float) -> Vector
 	_time_left -= delta
 	_tick += 1
 	if _tick % _CUT_EVERY_TICKS == 1:
-		var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.CUT, value("damage"), 3.0)
+		var hit: HitInfo = make_hit(HitInfo.Kind.CUT, value("damage"), 3.0)
 		Hits.circle(self, player.global_position, _CUT_REACH, hit)
 	return _direction * value("speed", 32.0)

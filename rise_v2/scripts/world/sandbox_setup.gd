@@ -5,9 +5,11 @@ extends Node
 ## Add anywhere in a sandbox level. Not used on a real floor, where the
 ## core and level-up cards give abilities.
 
-## Ability ids from resources/abilities/. Each is added at `rank`.
-@export var abilities: Array[StringName] = [&"severing_slash", &"psychic_bolt"]
-@export_range(1, 5) var rank: int = 2
+## Ability ids from resources/abilities/. Each is added at `level`, with
+## its upgrade steps spread evenly. Level 1 is a fresh pick, about 8 is
+## the end of the first floor, and 20 or more is a late build.
+@export var abilities: Array[StringName] = [&"severing_slash", &"psychic_bolt", &"raise_dead"]
+@export_range(1, 30) var level: int = 6
 @export var primary_skill: StringName = &"kinetic_slam"
 @export var secondary_skill: StringName = &"judgement_cut"
 @export var movement_skill: StringName = &"flash_step"
@@ -18,14 +20,14 @@ func _ready() -> void:
 
 
 func _give() -> void:
-	var player: PlayerController = get_tree().get_first_node_in_group("player") as PlayerController
+	var player: PlayerController = PlayerController.find(self)
 	if player == null:
 		return
-	var pool: AbilityPool = player.classes.ability_pool
+	var pool: AbilityPool = player.ability_pool
 	for id in abilities:
 		var definition: AbilityDefinition = pool.find(id)
 		if definition != null:
-			player.loadout.add(definition).set_rank(rank)
+			player.loadout.add(definition).upgrade_evenly(level - 1)
 	_equip(player, pool, SkillSlots.Slot.PRIMARY, primary_skill)
 	_equip(player, pool, SkillSlots.Slot.SECONDARY, secondary_skill)
 	_equip(player, pool, SkillSlots.Slot.MOVEMENT, movement_skill)

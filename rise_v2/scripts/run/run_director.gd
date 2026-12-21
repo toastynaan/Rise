@@ -3,12 +3,16 @@ extends Node
 ## Runs one floor from start to finish: the phases, the raid clock, the
 ## objective and how the run ends.
 ##
-## Add to a floor scene as a Node named "Run". In group "run". Its two
+## Add to a floor scene as a Node named "Run". In group "run". Its
 ## children do the work that depends on the clock:
 ##
 ##   Run (Node)                  <- this script
 ##   ├── Pacing (Node)           <- raid_pacing.gd, how many enemies and how tough
-##   └── MiniBosses (Node)       <- mini_boss_schedule.gd, when adventurers arrive
+##   ├── MiniBosses (Node)       <- mini_boss_schedule.gd, when adventurers arrive
+##   ├── LurkerPacks (Node)      <- pack_spawns.gd, fast packs from behind
+##   └── Elites (Node)           <- pack_spawns.gd, the Volatile elites
+##
+## Floor 1's schedule is written in tools/floor_01_run.gd.
 ##
 ## Phases:
 ##   CORE_ROOM  Nothing spawns. Ends when the player takes a power from
@@ -125,7 +129,7 @@ func _set_phase(new_phase: Phase) -> void:
 
 
 func _connect() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
 		horde.agent_killed.connect(_on_agent_killed)

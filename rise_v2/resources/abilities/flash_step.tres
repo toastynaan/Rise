@@ -11,5 +11,4 @@ school = 0
 kind = 3
 behaviour = ExtResource("2")
 summary = "A short dash that cannot be hit and cuts everything it passes through."
-rank_texts = PackedStringArray()
-rank_values = Array[Dictionary]([{"cooldown": 4.0, "speed": 32.0, "time": 0.16, "damage": 25.0}])
+base_values = {"cooldown": 5.0, "speed": 32.0, "time": 0.16, "damage": 15.0}

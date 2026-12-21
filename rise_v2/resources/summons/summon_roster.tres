@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyRoster" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_roster.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/summons/warrior.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/summons/archer.tres" id="4"]
+[ext_resource type="Resource" path="res://resources/summons/colossus.tres" id="5"]
+
+[resource]
+script = ExtResource("1")
+types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])

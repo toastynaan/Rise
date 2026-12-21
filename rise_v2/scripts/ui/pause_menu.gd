@@ -33,27 +33,16 @@ func _close() -> void:
 	GamePause.pop()
 
 
-func _restart() -> void:
-	GamePause.reset()
-	get_tree().reload_current_scene()
-
-
 func _build() -> void:
-	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.02, 0.6)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 14)
+	add_child(UiKit.shade())
+	var column: VBoxContainer = UiKit.centered_column()
 	add_child(column)
 
 	var title: Label = UiKit.label("PAUSED", 46, UiKit.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	_add_button(column, "Resume", _close)
-	_add_button(column, "Restart run", _restart)
+	_add_button(column, "Restart run", GamePause.restart_level)
 	_add_button(column, "Quit", get_tree().quit)
 
 

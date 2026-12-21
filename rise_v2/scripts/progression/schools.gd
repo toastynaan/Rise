@@ -3,7 +3,7 @@ extends RefCounted
 ## The schools of power. An ability, passive, skill or class belongs to one
 ## or more of these.
 ##
-## M1 has Blade and Force. Necromancy arrives in M2. The other five schools
+## The prototype has Blade, Force and Necromancy. The other five schools
 ## of the vision pack are added after the prototype.
 
 enum School { BLADE, FORCE, NECROMANCY }

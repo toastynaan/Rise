@@ -35,7 +35,7 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 | Horde size | Starts small. 300 or more at peak. Tech target is 500 at 60 fps on the dev Mac. |
 | Corpses | Do not persist. Blood stays. Pieces fade. |
 | Destruction | Marked wall sections break into chunks. Heavy hits break them. |
-| Progression | Level-up cards give abilities, ranks and behaviour passives. No plain stat cards. |
+| Progression | Level-up cards give abilities, ability upgrades and behaviour passives. No plain stat cards. |
 | Stats | Four attributes: Might, Vitality, Agility, Spirit. |
 | Classes | LitRPG classes replace school mastery, awakenings and pairings. |
 | Levels | One about every 30–40 seconds. 15–20 per floor. |
@@ -60,7 +60,7 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 | "Undead Sword Monarch" names both a pairing and a triple (doc 05) | The Necromancy + Blade class is "Deathblade". The triple keeps "Undead Sword Monarch". |
 | "Soul Monarch" names both a school title and a pairing (docs 04, 05) | Not in the prototype. Rename when Soul is built. |
 | First slice: Necromancy, Force, Blade (docs 00, 08) | M1 is Blade and Force. Necromancy arrives in M2. |
-| Sanctuary hub, meta-currency, relics, merchant, shrines (docs 02, 06) | Out of the prototype. Chests and one elite arrive in M2. |
+| Sanctuary hub, meta-currency, relics, merchant, shrines (docs 02, 06) | Out of the prototype. Chests and one elite are in M2. |
 
 ## Open items
 
@@ -68,6 +68,8 @@ These were chosen by the developer agent and can be changed by the designer at a
 
 - Breakable walls are marked sections only (doc 04).
 - Swarm enemies can climb onto platforms after a short delay (doc 02).
-- The first ability is picked from three offered by the core (doc 03).
+- The first ability is picked from three offered by the core, one from each school (doc 03). Changed in M2 from three at random, so every run can start down any path.
 - Souls are a Necromancy-only resource (doc 03).
 - The Hades II colour weighting given for Everfall is not carried over. Art direction is decided when art starts.
+- M2 choices made while building, each marked in its doc: what rarity gives and what a chest holds (doc 03), Soul income (doc 03), the Volatile as the one elite (doc 02), who arrives at 4:30 and 2:00 (doc 02), health growth (doc 02).
+- M1 tuning made while building, each marked in its doc: the XP curve (doc 03), the Severer's perk (doc 03), spawn speed and health growth (doc 02), the grace period after a hit (doc 01).

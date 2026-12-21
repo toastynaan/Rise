@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/necromancy/raise_summons.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Archers"
+amount = 1.0
+max_steps = 7
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Arrow damage"
+amount = 0.2
+max_steps = 8
+as_percent = true
+
+[sub_resource type="Resource" id="u_rate"]
+script = ExtResource("up")
+stat = "rate"
+label = "Shooting speed"
+amount = 0.08
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="u_area"]
+script = ExtResource("up")
+stat = "area"
+label = "Arrow burst"
+amount = 0.3
+max_steps = 4
+as_percent = true
+
+[resource]
+script = ExtResource("1")
+id = &"shadow_archer"
+display_name = "Shadow Archer"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+summary = "Raises one skeleton archer that stays close to you and shoots. Raised again for 4 Souls."
+base_values = {"unit": 1.0, "count": 1.0, "cooldown": 0.8, "cost": 4.0, "health": 1.0, "damage": 1.0, "rate": 1.0, "area": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_damage"), SubResource("u_rate"), SubResource("u_area")])

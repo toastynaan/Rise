@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"necromancer"
+display_name = "Necromancer"
+tier = 1
+schools = Array[int]([2])
+cards_needed = 6
+level_needed = 1
+auto_points = PackedInt32Array(0, 1, 0, 1)
+traits = Array[StringName]([&"army_cap_bonus", &"cheap_reraise"])
+summary = "Your army holds 3 more skeleton warriors.\nRaising a fallen summon costs half the Souls.\nGrants Command on the left mouse button."

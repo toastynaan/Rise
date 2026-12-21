@@ -29,6 +29,7 @@ var spawner: HordeSpawner
 var gore: DeathDirector
 var level_up: LevelUpFlow
 var orbs: XpOrbs
+var army: ArmySim
 
 ## Shortcuts, so a test can write `await physics_frame`.
 var physics_frame: Signal:
@@ -78,6 +79,7 @@ func _load_arena() -> void:
 	horde = arena.get_node("Horde")
 	spawner = horde.get_node("Spawner")
 	gore = arena.get_node("Gore")
+	army = arena.get_node("Army")
 	# Wait until the arena has started. Nodes switch their processing on
 	# when they become ready, which would undo an earlier switch-off.
 	await physics_frame
@@ -119,11 +121,24 @@ func release_all() -> void:
 
 
 ## Gives the player an ability, passive or movement skill by id, as if
-## they had picked its card `times` times.
-func give(id: StringName, times: int = 1) -> void:
-	var definition: AbilityDefinition = level_up.ability_pool.find(id)
+## they had picked its card.
+func give(id: StringName) -> void:
+	level_up.dealer.grant(player.ability_pool.find(id))
+
+
+## Picks an owned ability's upgrade card `times` times. Each card adds one
+## step, to each of the ability's upgrades in turn.
+func upgrade(id: StringName, times: int = 1) -> void:
+	var definition: AbilityDefinition = player.ability_pool.find(id)
 	for n in times:
-		level_up.dealer.apply(definition)
+		player.loadout.find(definition).upgrade_evenly(1)
+		player.loadout.count_card(definition.school)
+
+
+## Adds steps to one upgrade of an owned ability, for example
+## raise(&"severing_slash", "pierce", 2).
+func raise(id: StringName, stat: String, steps: int) -> void:
+	player.loadout.find(player.ability_pool.find(id)).upgrade({stat: steps})
 
 
 ## Teleports the player and waits a few ticks.

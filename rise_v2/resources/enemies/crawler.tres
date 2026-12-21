@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Crawler"
-max_health = 10.0
+max_health = 8.0
 speed = 4.2
 radius = 0.35
 body_scale = 1.0

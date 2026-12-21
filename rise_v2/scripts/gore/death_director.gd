@@ -37,6 +37,11 @@ var _full_allowance: float = 0.0
 @onready var bursts: BloodBursts = $Bursts
 
 
+## The level's gore, from any node in it. Null if the level has none.
+static func find(node: Node) -> DeathDirector:
+	return node.get_tree().get_first_node_in_group("gore") as DeathDirector
+
+
 func _ready() -> void:
 	add_to_group("gore")
 	gibs.piece_landed.connect(_on_piece_landed)
@@ -79,6 +84,13 @@ func show_big_death(death: DeathInfo) -> void:
 	var ragdoll: Ragdoll = ragdolls.acquire()
 	if ragdoll != null:
 		ragdoll.activate(death, [])
+
+
+## Shows the death of one of the player's summons: bones thrown aside,
+## with no blood.
+func show_summon_death(death: DeathInfo) -> void:
+	if gibs.has_room(1):
+		gibs.add(GibSim.Piece.WHOLE, death, death.velocity)
 
 
 func _try_full(death: DeathInfo) -> bool:

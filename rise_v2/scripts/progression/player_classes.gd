@@ -18,10 +18,10 @@ signal changed
 const NO_CLASS_NAME: String = "Core-Touched"
 
 @export var catalog: ClassCatalog
-@export var ability_pool: AbilityPool
 
 var current: ClassDefinition
 
+@onready var _player: PlayerController = get_parent() as PlayerController
 @onready var _loadout: AbilityLoadout = $"../Abilities"
 @onready var _stats: PlayerStats = $"../Stats"
 @onready var _traits: PlayerTraits = $"../Traits"
@@ -82,6 +82,6 @@ func _grant_skill(definition: ClassDefinition, previous: ClassDefinition) -> voi
 		for candidate in definition.schools:
 			if candidate != previous.schools[0]:
 				school = candidate
-	var skill: AbilityDefinition = ability_pool.get_manual_skill(school)
+	var skill: AbilityDefinition = _player.ability_pool.get_manual_skill(school)
 	if skill != null:
 		_skills.equip(slot, skill)

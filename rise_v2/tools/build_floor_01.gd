@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tools/scene_builder.gd"
 ## Builds scenes/floors/floor_01.tscn, the graybox dungeon floor.
 ##
 ## Run from the project folder:
@@ -25,17 +25,15 @@ extends SceneTree
 ##      │ chamber   │ ROOM │   chamber   │
 ##      └───────────┴──────┴─────────────┘
 
+## Builds the Run node: the raid clock, pacing and who arrives when.
+const RunBuilder: GDScript = preload("res://tools/floor_01_run.gd")
+
 const OUTPUT_PATH: String = "res://scenes/floors/floor_01.tscn"
-const WALL_HEIGHT: float = 5.0
 const CELL: float = 1.5
 const EDGE: float = -45.0
 ## A doorway or breakable section is this many cells wide (6 m).
 const GAP_CELLS: int = 4
 
-var _root: Node3D
-var _floor_material: StandardMaterial3D
-var _wall_material: StandardMaterial3D
-var _block_material: StandardMaterial3D
 var _wall_count: int = 0
 var _breakable_count: int = 0
 
@@ -58,23 +56,20 @@ func _build() -> void:
 	_add_walls()
 	_add_platforms()
 	_add_guardian_chamber()
+	_add_chest_alcoves()
 
 	_add_scene("Horde", "res://scenes/horde/horde.tscn", Vector3.ZERO)
 	_add_scene("Gore", "res://scenes/gore/gore.tscn", Vector3.ZERO)
+	_add_scene("Army", "res://scenes/army/army.tscn", Vector3.ZERO)
 	_add_scripted(MultiMeshInstance3D.new(), "XpOrbs", "res://scripts/progression/xp_orbs.gd")
-	_add_run()
+	RunBuilder.build(_root)
 	var core: Node3D = _add_scripted(Node3D.new(), "Core", "res://scripts/run/core_altar.gd") as Node3D
 	core.position = Vector3(0.0, 0.0, 30.0)
 	_add_scene("Player", "res://scenes/player/player.tscn", Vector3(0.0, 0.0, 39.0))
 	_add_scene("Hud", "res://scenes/ui/hud.tscn", Vector3.ZERO)
 	_add_scene("DebugHud", "res://scenes/ui/debug_hud.tscn", Vector3.ZERO)
 
-	var packed: PackedScene = PackedScene.new()
-	packed.pack(_root)
-	var result: Error = ResourceSaver.save(packed, OUTPUT_PATH)
-	print("Saved ", OUTPUT_PATH, " result=", result)
-	_root.free()
-	quit()
+	_save(OUTPUT_PATH)
 
 
 ## Every wall. A wall run is given in cells: the row or column it fills,
@@ -140,19 +135,29 @@ func _add_guardian_chamber() -> void:
 	seal.position = Vector3(0.0, 0.0, -40.5)
 
 
-func _add_run() -> void:
-	var run: Node = _add_scripted(Node.new(), "Run", "res://scripts/run/run_director.gd")
-	var pacing: Node = Node.new()
-	pacing.name = "Pacing"
-	pacing.set_script(load("res://scripts/run/raid_pacing.gd"))
-	run.add_child(pacing)
-	pacing.owner = _root
-	var mini_bosses: Node = Node.new()
-	mini_bosses.name = "MiniBosses"
-	mini_bosses.set_script(load("res://scripts/run/mini_boss_schedule.gd"))
-	mini_bosses.set("adventurer_scene", load("res://scenes/enemies/knight.tscn"))
-	run.add_child(mini_bosses)
-	mini_bosses.owner = _root
+## Two sealed corners of the map, each with a chest inside. The only way
+## in is through the breakable section.
+func _add_chest_alcoves() -> void:
+	# North-west corner.
+	_add_wall("AlcoveWallNW", Vector3(-39.75, 0.0, -42.0), Vector3(CELL, WALL_HEIGHT, 3.0))
+	_add_alcove_door("AlcoveDoorNW", Vector3(-41.25, 0.0, -39.75))
+	_add_chest("ChestNW", Vector3(-42.0, 0.0, -42.0))
+	# South-east corner.
+	_add_wall("AlcoveWallSE", Vector3(39.75, 0.0, 42.0), Vector3(CELL, WALL_HEIGHT, 3.0))
+	_add_alcove_door("AlcoveDoorSE", Vector3(41.25, 0.0, 39.75))
+	_add_chest("ChestSE", Vector3(42.0, 0.0, 42.0))
+
+
+func _add_alcove_door(node_name: String, base: Vector3) -> void:
+	var door: Node3D = _add_scene(node_name, "res://scenes/props/breakable_wall.tscn", base)
+	door.set("size", Vector3(4.5, WALL_HEIGHT, CELL))
+	door.set("chunks", Vector3i(3, 4, 1))
+
+
+func _add_chest(node_name: String, position: Vector3) -> void:
+	var chest: Node3D = _add_scripted(Node3D.new(), node_name, "res://scripts/run/chest.gd") as Node3D
+	chest.position = position
+	chest.set("min_rarity", CardRarity.Tier.EPIC)
 
 
 func _add_lighting() -> void:
@@ -254,64 +259,3 @@ func _add_ramp(node_name: String, top_edge: Vector3, direction: float) -> void:
 	center += Vector3(-direction * sin(angle), -cos(angle), 0.0) * 0.25
 	var ramp: Node3D = _add_box(node_name, center, Vector3(length, 0.5, 3.0), _block_material)
 	ramp.rotation.z = -direction * angle
-
-
-## A solid wall. `base` is the middle of the wall's base.
-func _add_wall(node_name: String, base: Vector3, size: Vector3) -> void:
-	_add_box(node_name, base + Vector3.UP * size.y * 0.5, size, _wall_material)
-
-
-func _add_box(node_name: String, center: Vector3, size: Vector3, material: StandardMaterial3D) -> StaticBody3D:
-	var body: StaticBody3D = StaticBody3D.new()
-	body.name = node_name
-	body.position = center
-	_own(body)
-
-	var shape: BoxShape3D = BoxShape3D.new()
-	shape.size = size
-	var collider: CollisionShape3D = CollisionShape3D.new()
-	collider.name = "CollisionShape3D"
-	collider.shape = shape
-	body.add_child(collider)
-	collider.owner = _root
-
-	var box: BoxMesh = BoxMesh.new()
-	box.size = size
-	box.material = material
-	var mesh: MeshInstance3D = MeshInstance3D.new()
-	mesh.name = "Mesh"
-	mesh.mesh = box
-	body.add_child(mesh)
-	mesh.owner = _root
-	return body
-
-
-func _add_scene(node_name: String, path: String, position: Vector3) -> Node3D:
-	var scene: PackedScene = load(path)
-	var node: Node = scene.instantiate()
-	node.name = node_name
-	_own(node)
-	var spatial: Node3D = node as Node3D
-	if spatial != null:
-		spatial.position = position
-	return spatial
-
-
-## Adds a node that is just a built-in node with one of our scripts on it.
-func _add_scripted(node: Node, node_name: String, script_path: String) -> Node:
-	node.name = node_name
-	node.set_script(load(script_path))
-	_own(node)
-	return node
-
-
-func _own(node: Node) -> void:
-	_root.add_child(node)
-	node.owner = _root
-
-
-func _make_material(color: Color) -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.95
-	return material

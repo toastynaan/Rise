@@ -1,16 +1,19 @@
 #!/bin/sh
 # Runs the balance bot: one whole ten-minute raid, played headless at
 # full speed, with a report for every minute of the clock.
-#   tests/run_bot.sh          a build that mixes Blade and Force
-#   tests/run_bot.sh blade    a build that favours Blade cards
-#   tests/run_bot.sh force    a build that favours Force cards
+#   tests/run_bot.sh              a build that mixes Blade and Force
+#   tests/run_bot.sh blade        one school: blade, force or necro
+#   tests/run_bot.sh warlord      Necromancy and Force
+#   tests/run_bot.sh deathblade   Necromancy and Blade
+#   tests/run_bot.sh blade 3 cleave   stop after 3 minutes, start with Cleave
+#   tests/run_bot.sh blade 10 "" lap  never dodge (the default is to kite)
 # It takes one to three minutes. Set GODOT to use a different Godot binary.
 
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 cd "$(dirname "$0")/.." || exit 1
 
 log_file="$(mktemp)"
-"$GODOT" --headless --fixed-fps 60 -s tests/run_test.gd -- bot "${1:-mixed}" > "$log_file" 2>&1 &
+"$GODOT" --headless --fixed-fps 60 -s tests/run_test.gd -- bot "${1:-mixed}" "${2:-10}" "${3:-}" "${4:-kite}" > "$log_file" 2>&1 &
 godot_pid=$!
 waited=0
 while kill -0 "$godot_pid" 2> /dev/null && [ "$waited" -lt 480 ]; do

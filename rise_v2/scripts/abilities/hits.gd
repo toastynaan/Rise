@@ -1,7 +1,10 @@
 class_name Hits
 extends RefCounted
-## The one way player attacks deal damage. It reaches both kinds of enemy:
-## the swarm (HordeSim) and bosses (BigEnemy nodes).
+## How player attacks deal damage. It reaches both kinds of enemy: the
+## swarm (HordeSim) and bosses (BigEnemy nodes).
+##
+## Two things hit the swarm without it, because they need their own
+## rules: SlashWave (a hit limit) and WallChunk (swarm only).
 ##
 ## An ability builds a HitInfo with PlayerOffense.make_hit() and passes it
 ## to one of the functions here.
@@ -31,8 +34,7 @@ static func strip(source: Node, from: Vector3, to: Vector3, half_width: float, h
 	var reach: float = from.distance_to(to) * 0.5 + half_width
 	var horde: HordeSim = HordeSim.find(source)
 	if horde != null:
-		# Copy the list: hitting an enemy can start another query.
-		for index in horde.query_circle(middle, reach).duplicate():
+		for index in horde.query_circle(middle, reach):
 			if _distance_to_line(horde.get_agent_position(index), from, to) <= half_width:
 				horde.damage_agent(index, hit, push)
 				count += 1

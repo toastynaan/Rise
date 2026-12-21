@@ -38,15 +38,14 @@ func _physics_process(_delta: float) -> void:
 
 
 func _give_power() -> void:
-	var level_up: LevelUpFlow = _player.get_node("LevelUp") as LevelUpFlow
-	await level_up.offer_first_ability()
+	await _player.level_up.offer_first_ability()
 	var run: RunDirector = RunDirector.find(self)
 	if run != null:
 		run.start_raid()
 
 
 func _connect() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 	var run: RunDirector = RunDirector.find(self)
 	if run != null:
 		run.phase_changed.connect(_on_phase_changed)

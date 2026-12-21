@@ -58,13 +58,6 @@ func cell_at(position: Vector3) -> int:
 	return cell_z * width + cell_x
 
 
-func cell_center(cell: int) -> Vector3:
-	var cell_x: int = cell % width
-	@warning_ignore("integer_division")
-	var cell_z: int = cell / width
-	return Vector3(origin.x + (cell_x + 0.5) * cell_size, heights[cell], origin.z + (cell_z + 0.5) * cell_size)
-
-
 ## Floor height under a position. Off the grid this is the origin's height.
 func height_at(position: Vector3) -> float:
 	var cell: int = cell_at(position)
@@ -76,6 +69,16 @@ func height_at(position: Vector3) -> float:
 func is_walkable_at(position: Vector3) -> bool:
 	var cell: int = cell_at(position)
 	return cell != -1 and is_built and walkable[cell] == 1
+
+
+## True if no wall stands on the straight line between two points. Ledges
+## that can be climbed do not count as walls.
+func has_clear_line(from: Vector3, to: Vector3) -> bool:
+	var steps: int = maxi(ceili(from.distance_to(to) / (cell_size * 0.5)), 1)
+	for step in steps + 1:
+		if not is_walkable_at(from.lerp(to, float(step) / steps)):
+			return false
+	return true
 
 
 ## Asks for the cells inside `area` to be sampled again, for example after

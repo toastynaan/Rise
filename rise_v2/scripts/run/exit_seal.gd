@@ -34,7 +34,7 @@ func _physics_process(_delta: float) -> void:
 
 func _connect() -> void:
 	_run = RunDirector.find(self)
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 
 
 func _set_color(new_color: Color, energy: float) -> void:

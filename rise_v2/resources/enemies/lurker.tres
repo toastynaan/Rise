@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Lurker"
+max_health = 25.0
+speed = 7.0
+radius = 0.3
+body_scale = 0.85
+contact_damage = 10.0
+knockback_scale = 1.2
+tint = Color(0.2, 0.42, 0.38, 1)
+xp_value = 2

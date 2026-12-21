@@ -1,7 +1,7 @@
 extends SceneTree
 ## Starts one test file. Used by tests/run_all.sh.
 ##
-##   godot --headless --fixed-fps 60 -s tests/run_test.gd -- movement
+##   godot --headless --fixed-fps 60 -s tests/run_test.gd -- horde
 ##
 ## Why this starter exists: a script passed with -s is compiled before Godot
 ## registers autoloads such as GameEvents. A test that uses game scripts
@@ -18,7 +18,7 @@ func _start_test() -> void:
 
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	if arguments.is_empty():
-		push_error("No test name given. Example: -s tests/run_test.gd -- movement")
+		push_error("No test name given. Example: -s tests/run_test.gd -- horde")
 		quit(1)
 		return
 

@@ -36,7 +36,7 @@ Build:
 - The graybox dungeon floor from doc 02: core room, halls, chambers, platforms, guardian chamber.
 - The raid clock, spawn ramp and core breach.
 - XP orbs, levels, level-up cards.
-- Ability framework: data-driven abilities, six slots, five ranks, shared targeting.
+- Ability framework: data-driven abilities, six slots, shared targeting. (Five fixed ranks until the difficulty pass replaced them with upgrade steps.)
 - Blade: Severing Slash, Blade Orbit, Cleave. Force: Psychic Bolt, Gravity Well, Telekinetic Grasp.
 - Four behaviour passives. Two movement-slot skills.
 - Attributes, free points, the status window.
@@ -53,6 +53,10 @@ Exit criteria:
 - Sword Emperor is reachable in one run and feels like a step up.
 - The last three minutes are tense. The player can still die.
 - The designer wants to play again.
+
+Status (21 December 2026): built. Checked by tests, the benchmark and the balance bot (see `rise_v2/README.md`). The bot reaches level 20–21 with Blade, Force and mixed builds, and reaches Sword Emperor by level 9–10. The last two criteria need the designer's playtest.
+
+Not in M1 as built: the second Knight is not stronger than the first, and spawns have no line-of-sight check.
 
 ## M2 — Build depth
 
@@ -72,6 +76,22 @@ Exit criteria:
 - Three schools give at least five builds that feel different.
 - A Necromancy build feels like commanding an army and has a clear weakness.
 
+Status (21 December 2026): built. Checked by tests, the benchmark and the balance bot (see `rise_v2/README.md`).
+- 500 enemies and 50 summons run at 252 fps on the M3 Max.
+- The bot finished six builds (Blade, Force, Blade + Force, and three with Necromancy) within 23 to 35 downs of each other. Whether they feel different needs the designer's playtest.
+- A full Necromancy build holds 30–42 summons. Whether it feels like commanding an army needs the designer's playtest.
+
+The codex was already built in M1.
+
+## Review pass after M2
+
+A pass over everything built, with no new content. What it changed:
+
+- **Bugs fixed:** an area cut with Bleeding Edge hit only the first enemy it killed and skipped the rest (Cleave, Judgement Cut, Flash Step, Severing Slash and Deathblade warriors). Reused ragdolls did not come apart when cut. An adventurer wave was lost if it found no spawn spot. A held Judgement Cut stuck if a level-up opened. Boss experience lost a few points. The status window could not be closed with Tab.
+- **Balance:** see the notes marked "review pass" in docs 02 and 03. Gravity Well's cooldown is 7 s (5 s at rank 4) and its crush and release hit harder. Bleeding Edge's spray deals 3.5, down from 6. Skeleton warriors have 40 health, up from 30.
+- **Measuring:** every hit names the ability that made it. The end screen and the balance bot show each ability's share of the damage.
+- **Bot results after the pass:** all six builds reach level 21. Before it the Force build stopped at 17.
+
 ## After the prototype
 
 In rough order: real art for the player, Crawler and the crypt; controller support; floor two; the remaining schools; relics; the Sanctuary and meta progression.
@@ -84,3 +104,31 @@ In rough order: real art for the player, Crawler and the crypt; controller suppo
 - Data lives in resources, not in code.
 - Few tests. Test rules that break silently. Run only the tests for the area that changed.
 - The project README is kept current in the same change.
+
+## Difficulty pass after M2 (21 December 2026)
+
+Playtest verdict on M2: the direction is right and the game is too easy. A build was overpowered inside the first floor. Power like that belongs near the last floor, with enemies that keep up.
+
+What changed:
+- **Abilities start at their weakest form and grow in small steps.** The five fixed ranks are gone. Each ability has its own numbers that cards raise, one or two per card, as weapons do in Megabonk. See doc 03.
+- **Enemies grow in health, damage and speed** each minute, and the floor starts with twice as many. See doc 02.
+- **Levels are slower at the start,** classes need six cards (was four), and the second class needs level 16 (was 8).
+- **Might gives 3% damage a point** (was 4%). Hand-fired skills hit less hard and less often.
+- **Summons:** one skeleton at the start (was four). Spirit also raises summon health.
+- **The Seal Warden has 9,000 health** (was 6,000).
+
+Before and after:
+
+| | Before | After |
+|---|---|---|
+| Severing Slash when picked | Cuts 4 enemies, 12 damage, every 1.1 s | Cuts 1 enemy, 10 damage, every 1.3 s |
+| Raise Dead when picked | 4 warriors | 1 warrior |
+| Cards to max one ability | 4 | 21 to 33 |
+| Level at the end of the clock (bot) | 19–21 | 19–20 |
+| A build's main abilities at the end (bot) | Most at rank 3–5 of 5 | Level 8–13 of 22–34 |
+
+With the new numbers the balance bot is level 2–4 after one minute and makes 40–130 kills in that minute. The bot now runs from crowds the way a person does.
+
+Not settled by the bot: how hard this is for a person. The bot dies 26 to 50 times a raid, most of them in the last three minutes, and it is a worse dodger than a person. Play decides the numbers in doc 02's table.
+
+Not built: floors 2 to 6. One floor cannot show the late, powerful end of the curve. The sandbox arena can: set `level` on its SandboxSetup node (6 is about the end of floor 1, 20 or more is a late build).

@@ -2,12 +2,16 @@ class_name CardDealer
 extends RefCounted
 ## Decides which cards a level-up offers.
 ##
-## A card is one of: a new automatic ability, the next rank of an owned
+## A card is one of: a new automatic ability, an upgrade to an owned
 ## ability, a passive, or a movement skill. There are no plain stat cards.
 ##
-## Cards from schools the player already uses are `owned_weight` times as
+## Cards from schools the player already uses are `_OWNED_WEIGHT` times as
 ## likely, and at least one card is always from such a school when one
 ## exists. That lets a build be steered without being forced.
+##
+## Each ability card rolls a rarity, and which of the ability's numbers
+## it raises. A rarer card gives more steps. See CardRarity and
+## UpgradeRoll.
 
 const _OWNED_WEIGHT: float = 3.0
 
@@ -20,9 +24,15 @@ func _init(pool: AbilityPool, player: PlayerController) -> void:
 	_player = player
 
 
-## Up to `count` different cards.
-func deal(count: int) -> Array[ChoiceOption]:
+## Up to `count` different cards. With `min_rarity` above Common (a
+## chest), only ability cards are dealt while any are left, because only
+## they have a rarity.
+func deal(count: int, min_rarity: CardRarity.Tier = CardRarity.Tier.COMMON) -> Array[ChoiceOption]:
 	var candidates: Array[AbilityDefinition] = _get_candidates()
+	if min_rarity != CardRarity.Tier.COMMON:
+		var upgradable: Array[AbilityDefinition] = candidates.filter(_is_upgradable)
+		if not upgradable.is_empty():
+			candidates = upgradable
 	var picked: Array[AbilityDefinition] = []
 	var owned: Array[AbilityDefinition] = candidates.filter(_is_owned_school)
 	if not owned.is_empty():
@@ -34,31 +44,42 @@ func deal(count: int) -> Array[ChoiceOption]:
 
 	var options: Array[ChoiceOption] = []
 	for definition in picked:
-		options.append(ChoiceOption.for_ability(definition, _player.loadout.get_rank(definition) + 1))
+		options.append(ChoiceOption.for_ability(definition, _player.loadout.find(definition), CardRarity.roll(min_rarity)))
 	return options
 
 
-## Random automatic abilities for the first pick of a run.
+## The first pick of a run: one random automatic ability from each
+## school, so every run can start down any path. Only abilities marked
+## `can_start_run` are offered.
 func deal_first_abilities(count: int) -> Array[ChoiceOption]:
-	var abilities: Array[AbilityDefinition] = []
+	var by_school: Dictionary = {}
 	for definition in _pool.abilities:
-		if definition.kind == AbilityDefinition.Kind.AUTO:
-			abilities.append(definition)
-	abilities.shuffle()
+		if definition.kind != AbilityDefinition.Kind.AUTO or not definition.can_start_run:
+			continue
+		if not by_school.has(definition.school):
+			by_school[definition.school] = []
+		by_school[definition.school].append(definition)
 	var options: Array[ChoiceOption] = []
-	for definition in abilities.slice(0, count):
-		options.append(ChoiceOption.for_ability(definition, 1))
-	return options
+	for school: int in by_school:
+		var choices: Array = by_school[school]
+		options.append(ChoiceOption.for_ability(choices.pick_random(), null))
+	return options.slice(0, count)
 
 
 ## Gives the player what a picked card promises.
-func apply(definition: AbilityDefinition) -> void:
+func apply(option: ChoiceOption) -> void:
+	grant(option.payload as AbilityDefinition, option.rolls)
+
+
+## Gives an ability, passive or movement skill directly. `rolls` only
+## matters for abilities: the upgrade steps to add, by stat name.
+func grant(definition: AbilityDefinition, rolls: Dictionary = {}) -> void:
 	match definition.kind:
 		AbilityDefinition.Kind.AUTO:
 			if _player.loadout.find(definition) == null:
-				_player.loadout.add(definition)
+				_player.loadout.add(definition, rolls)
 			else:
-				_player.loadout.rank_up(definition)
+				_player.loadout.upgrade(definition, rolls)
 		AbilityDefinition.Kind.PASSIVE:
 			_player.traits.add(definition.id)
 			_player.loadout.count_card(definition.school)
@@ -78,16 +99,20 @@ func _get_candidates() -> Array[AbilityDefinition]:
 func _can_offer(definition: AbilityDefinition) -> bool:
 	match definition.kind:
 		AbilityDefinition.Kind.AUTO:
-			var rank: int = _player.loadout.get_rank(definition)
-			if rank == 0:
+			var owned: Ability = _player.loadout.find(definition)
+			if owned == null:
 				return _player.loadout.has_free_slot()
-			return rank < definition.get_max_rank()
+			return not owned.is_maxed()
 		AbilityDefinition.Kind.PASSIVE:
 			return not _player.traits.has(definition.id)
 		AbilityDefinition.Kind.MOVEMENT:
 			return not _player.skills.has_equipped(definition)
 	# Manual class skills come from classes, never from cards.
 	return false
+
+
+func _is_upgradable(definition: AbilityDefinition) -> bool:
+	return definition.kind == AbilityDefinition.Kind.AUTO
 
 
 func _is_owned_school(definition: AbilityDefinition) -> bool:

@@ -1,5 +1,5 @@
 extends Control
-## The bottom of the HUD: the six automatic abilities with their ranks and
+## The bottom of the HUD: the six automatic abilities with their levels and
 ## cooldowns, and the three hand-fired skills with their buttons.
 ##
 ## Attach to a full-screen Control in the HUD, named "Slots". The chips are
@@ -33,7 +33,7 @@ func _process(_delta: float) -> void:
 
 
 func _connect() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 	if _player == null:
 		return
 	_player.loadout.changed.connect(_rebuild)
@@ -48,8 +48,7 @@ func _rebuild() -> void:
 	_sources.clear()
 
 	for ability in _player.loadout.get_abilities():
-		var pips: String = "●".repeat(ability.rank) + "○".repeat(ability.definition.get_max_rank() - ability.rank)
-		_add_chip(ability.definition.display_name, pips, Schools.color_of(ability.definition.school), ability.get_cooldown_ratio)
+		_add_chip(ability.definition.display_name, "Level %d" % ability.level, Schools.color_of(ability.definition.school), ability.get_cooldown_ratio)
 	for n in AbilityLoadout.MAX_SLOTS - _player.loadout.get_abilities().size():
 		_add_chip("", "", UiKit.MUTED, Callable())
 

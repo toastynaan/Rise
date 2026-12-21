@@ -13,6 +13,9 @@ const _SUBTITLES: Array[String] = [
 	"The raiders shattered the core, and you with it.",
 ]
 
+## How many sources the damage breakdown lists.
+const _DAMAGE_LINES: int = 8
+
 var _title: Label
 var _subtitle: Label
 var _stats: Label
@@ -59,7 +62,7 @@ func _on_run_ended(outcome: RunDirector.Outcome, run: RunDirector) -> void:
 
 
 func _describe(run: RunDirector) -> String:
-	var player: PlayerController = get_tree().get_first_node_in_group("player") as PlayerController
+	var player: PlayerController = PlayerController.find(self)
 	var lines: PackedStringArray = PackedStringArray()
 	lines.append("Time survived:  " + UiKit.clock_text(run.elapsed))
 	lines.append("Enemies killed:  %d" % run.kills)
@@ -69,23 +72,20 @@ func _describe(run: RunDirector) -> String:
 	lines.append("Class:  " + player.classes.get_display_name())
 	lines.append("")
 	for ability in player.loadout.get_abilities():
-		lines.append("%s  rank %d" % [ability.definition.display_name, ability.rank])
+		lines.append("%s  level %d" % [ability.definition.display_name, ability.level])
+	var damage: PackedStringArray = player.damage_log.describe(_DAMAGE_LINES)
+	if not damage.is_empty():
+		lines.append("")
+		lines.append("DAMAGE DEALT")
+		lines.append_array(damage)
 	return "\n".join(lines)
-
-
-func _restart() -> void:
-	GamePause.reset()
-	get_tree().reload_current_scene()
 
 
 func _build() -> void:
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_flash)
-	_content = VBoxContainer.new()
-	_content.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_content.alignment = BoxContainer.ALIGNMENT_CENTER
-	_content.add_theme_constant_override("separation", 14)
+	_content = UiKit.centered_column()
 	add_child(_content)
 
 	_title = UiKit.label("", 54)
@@ -100,7 +100,7 @@ func _build() -> void:
 
 	var again: Button = UiKit.button("Run again")
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	again.pressed.connect(_restart)
+	again.pressed.connect(GamePause.restart_level)
 	_content.add_child(again)
 	var quit: Button = UiKit.button("Quit")
 	quit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

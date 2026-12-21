@@ -1,13 +1,16 @@
 extends Control
-## The health bar of the boss the player is fighting.
+## The health bars of the bosses the player is fighting.
 ##
 ## Attach to a full-screen Control in the HUD, named "BossBar". A boss
-## announces itself with GameEvents.boss_awakened. The newest one that is
-## still alive is shown.
+## announces itself with GameEvents.boss_awakened. Up to three living
+## bosses are shown, newest first, so a party of adventurers gets a bar
+## each.
+
+const _MAX_ROWS: int = 3
 
 var _bosses: Array[BigEnemy] = []
-var _name: Label
-var _bar: ProgressBar
+var _names: Array[Label] = []
+var _bars: Array[ProgressBar] = []
 var _column: VBoxContainer
 
 
@@ -17,14 +20,15 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	while not _bosses.is_empty() and not is_instance_valid(_bosses.back()):
-		_bosses.pop_back()
-	_column.visible = not _bosses.is_empty()
-	if _bosses.is_empty():
-		return
-	var boss: BigEnemy = _bosses.back()
-	_name.text = boss.display_name
-	_bar.value = boss.health.get_ratio()
+	_bosses = _bosses.filter(is_instance_valid)
+	for row in _MAX_ROWS:
+		var is_used: bool = row < _bosses.size()
+		_names[row].visible = is_used
+		_bars[row].visible = is_used
+		if is_used:
+			var boss: BigEnemy = _bosses[_bosses.size() - 1 - row]
+			_names[row].text = boss.display_name
+			_bars[row].value = boss.health.get_ratio()
 
 
 func _on_boss_awakened(enemy: BigEnemy) -> void:
@@ -37,11 +41,15 @@ func _build() -> void:
 	_column.offset_top = 112.0
 	_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_column.visible = false
 	add_child(_column)
-	_name = UiKit.label("", 20, UiKit.GOLD)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_column.add_child(_name)
-	_bar = UiKit.bar(UiKit.HEALTH, Vector2(620.0, 14.0))
-	_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_column.add_child(_bar)
+	for row in _MAX_ROWS:
+		var boss_name: Label = UiKit.label("", 20, UiKit.GOLD)
+		boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		boss_name.visible = false
+		_column.add_child(boss_name)
+		_names.append(boss_name)
+		var bar: ProgressBar = UiKit.bar(UiKit.HEALTH, Vector2(620.0, 14.0))
+		bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		bar.visible = false
+		_column.add_child(bar)
+		_bars.append(bar)

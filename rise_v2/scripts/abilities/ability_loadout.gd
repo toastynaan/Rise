@@ -35,30 +35,33 @@ func find(definition: AbilityDefinition) -> Ability:
 
 
 ## 0 when the ability is not owned.
-func get_rank(definition: AbilityDefinition) -> int:
+func get_level(definition: AbilityDefinition) -> int:
 	var ability: Ability = find(definition)
 	if ability == null:
 		return 0
-	return ability.rank
+	return ability.level
 
 
-## Adds a new ability at rank 1.
-func add(definition: AbilityDefinition) -> Ability:
+## Adds a new ability at level 1. `rolls` are upgrade steps it starts
+## with, from a rare card: stat name to steps.
+func add(definition: AbilityDefinition, rolls: Dictionary = {}) -> Ability:
 	var ability: Ability = (definition.behaviour as GDScript).new() as Ability
 	ability.setup(definition, _player)
 	add_child(ability)
-	ability.set_rank(1)
+	ability.upgrade(rolls)
 	_abilities.append(ability)
 	count_card(definition.school)
 	changed.emit()
 	return ability
 
 
-func rank_up(definition: AbilityDefinition) -> void:
+## Raises an owned ability. `rolls` maps a stat name to the steps to add.
+## However many steps, it counts as one card toward a class.
+func upgrade(definition: AbilityDefinition, rolls: Dictionary) -> void:
 	var ability: Ability = find(definition)
 	if ability == null:
 		return
-	ability.set_rank(ability.rank + 1)
+	ability.upgrade(rolls)
 	count_card(definition.school)
 	changed.emit()
 

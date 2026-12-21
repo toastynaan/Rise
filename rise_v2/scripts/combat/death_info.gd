@@ -2,8 +2,9 @@ class_name DeathInfo
 extends RefCounted
 ## Everything the gore systems need to know about one enemy death.
 ##
-## HordeSim fills one in when an enemy dies and sends it with the
-## `agent_killed` signal. DeathDirector decides what the death looks like.
+## HordeDamage fills one in when a swarm enemy dies, and HordeSim sends it
+## with the `agent_killed` signal. Bosses, summons and thrown skeletons
+## fill in their own. DeathDirector decides what the death looks like.
 
 ## Where the enemy's feet were.
 var position: Vector3 = Vector3.ZERO
@@ -21,3 +22,5 @@ var cut_diagonal: bool = false
 var is_secondary: bool = false
 var thrown: bool = false
 var xp_value: int = 1
+## The kind of swarm enemy that died. Null for bosses and summons.
+var type: EnemyType

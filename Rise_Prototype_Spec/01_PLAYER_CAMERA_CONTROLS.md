@@ -53,7 +53,7 @@ Controller support is added after M2. Keep every gameplay input behind an action
 |---|---|---|---|
 | Force | Kinetic Slam | On the ground, the character leaps. In the air, it dives. The landing launches everything nearby and breaks marked walls. A higher fall gives a larger blast. | 6 s |
 | Blade | Judgement Cut | Hold to mark a zone where the camera looks. Release for a set of simultaneous cuts. It slices every normal enemy in the zone and cuts through marked walls. | 8 s |
-| Necromancy (M2) | Command | Orders the whole army to charge a point. Summons hit harder for a few seconds. | 10 s |
+| Necromancy | Command | Orders the whole army to charge the point the camera looks at, up to 24 m away. Summons deal double damage for 4 seconds. | 10 s |
 
 ## Movement-slot skills
 
@@ -69,4 +69,5 @@ One slot. Skills are offered as level-up cards. Picking a second one replaces th
 - 100 health at the start.
 - Swarm enemies hurt by touch, with a short cooldown per enemy.
 - No health regeneration at the start. Vitality adds it.
+- After any hit the player cannot be hurt for 0.3 seconds, and the swarm lands one hit at a time, not one per enemy. Added in M1: a surrounded player was losing all their health in a single instant.
 - At 0 health the run ends. The end screen shows time survived, level, class, kills and abilities.

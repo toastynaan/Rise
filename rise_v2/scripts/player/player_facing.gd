@@ -26,10 +26,5 @@ func turn_toward(direction: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, _get_yaw_for(direction), weight)
 
 
-## Snaps to a flat direction with no smoothing.
-func face_instantly(direction: Vector3) -> void:
-	rotation.y = _get_yaw_for(direction)
-
-
 func _get_yaw_for(direction: Vector3) -> float:
 	return atan2(-direction.x, -direction.z)

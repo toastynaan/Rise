@@ -29,7 +29,7 @@ func _activate() -> bool:
 
 func _launch(direction: Vector3) -> void:
 	var bolt: BoltShot = BoltShot.new()
-	bolt.burst_radius = maxf(0.9, scaled_area(value("burst", 0.0)))
+	bolt.burst_radius = scaled_area(value("burst", 0.9))
 	Level.of(self).add_child(bolt)
 	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force", 9.0))
 	bolt.launch(global_position + Vector3.UP * _BOLT_HEIGHT, direction, hit)

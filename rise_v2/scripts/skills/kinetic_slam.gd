@@ -61,6 +61,6 @@ func after_move(on_floor: bool) -> void:
 	var position: Vector3 = player.global_position
 	var bonus: float = clampf((_peak_height - position.y) * _RADIUS_PER_METER, 0.0, _MAX_BONUS_RADIUS)
 	var radius: float = (value("radius", 6.0) + bonus) * player.stats.get_area_multiplier()
-	var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force"))
+	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force"))
 	KineticBlast.detonate(self, position, radius, hit)
 	HitStop.stop(_HIT_STOP)

@@ -5,23 +5,26 @@ extends Node
 ## Add as a child of Player, named "Experience".
 ##
 ## Experience arrives from XpOrbs. The cost of the next level is
-##   base_cost + cost_per_level x level + cost_growth x level^3
-## The first levels come every few seconds. The cubic part makes later
-## levels cost far more, because a late build kills twenty times as fast.
+##   base_cost + cost_per_level x level + cost_curve x level^2
+##     + cost_growth x level^3
+## The first level takes about twenty seconds of kills with a new
+## ability. The squared and cubed parts make later levels cost far more,
+## because a late build kills thirty times as fast.
 
 signal xp_changed(current: int, needed: int)
 signal leveled_up(new_level: int)
 
-@export var base_cost: int = 6
-@export var cost_per_level: int = 5
-@export var cost_growth: float = 0.25
+@export var base_cost: int = 8
+@export var cost_per_level: int = 8
+@export var cost_curve: float = 1.0
+@export var cost_growth: float = 0.2
 
 var level: int = 1
 var current_xp: int = 0
 
 
 func get_needed_xp() -> int:
-	return base_cost + cost_per_level * level + roundi(cost_growth * level * level * level)
+	return base_cost + cost_per_level * level + roundi(cost_curve * level * level + cost_growth * level * level * level)
 
 
 func add(amount: int) -> void:

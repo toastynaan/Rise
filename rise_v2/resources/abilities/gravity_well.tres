@@ -1,7 +1,48 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/force/gravity_well.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Well size"
+amount = 0.6
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_crush"]
+script = ExtResource("up")
+stat = "crush"
+label = "Crush damage"
+amount = 15.0
+max_steps = 8
+step_texts = PackedStringArray("The well crushes what it holds when it closes, for 15 damage")
+
+[sub_resource type="Resource" id="u_release"]
+script = ExtResource("up")
+stat = "release"
+label = "Release blast"
+amount = 15.0
+max_steps = 5
+step_texts = PackedStringArray("The well throws everything outward when it closes, for 15 damage")
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.6
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.4
+max_steps = 4
+unit = " s"
 
 [resource]
 script = ExtResource("1")
@@ -10,6 +51,7 @@ display_name = "Gravity Well"
 school = 1
 kind = 0
 behaviour = ExtResource("2")
-summary = "Opens a well in the thickest group of enemies and drags them together for 3 seconds."
-rank_texts = PackedStringArray("A well that drags enemies together.", "A much larger well.", "The well crushes what it holds when it closes.", "Cooldown 9 s to 6.5 s.", "The well throws everything outward when it closes.")
-rank_values = Array[Dictionary]([{"cooldown": 9.0, "radius": 5.0, "duration": 3.0, "range": 16.0, "crush": 0.0, "release": 0.0}, {"radius": 7.0}, {"crush": 30.0}, {"cooldown": 6.5}, {"release": 25.0, "release_force": 16.0}])
+can_start_run = false
+summary = "Opens a small well in the thickest group of enemies and drags them together."
+base_values = {"cooldown": 9.0, "radius": 3.5, "duration": 2.5, "range": 16.0, "crush": 0.0, "release": 0.0, "release_force": 16.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_crush"), SubResource("u_release"), SubResource("u_cooldown"), SubResource("u_duration")])

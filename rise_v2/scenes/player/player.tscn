@@ -21,6 +21,8 @@
 [ext_resource type="Script" path="res://scripts/skills/skill_slots.gd" id="20"]
 [ext_resource type="Script" path="res://scripts/progression/player_classes.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/progression/level_up_flow.gd" id="22"]
+[ext_resource type="Script" path="res://scripts/progression/souls.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/combat/damage_log.gd" id="24"]
 [ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="30"]
 [ext_resource type="Resource" path="res://resources/classes/class_catalog.tres" id="31"]
 
@@ -35,6 +37,7 @@ radius = 0.25
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("1")
+ability_pool = ExtResource("30")
 
 [node name="Input" type="Node" parent="."]
 script = ExtResource("2")
@@ -102,11 +105,15 @@ script = ExtResource("19")
 [node name="Skills" type="Node" parent="."]
 script = ExtResource("20")
 
+[node name="DamageLog" type="Node" parent="."]
+script = ExtResource("24")
+
+[node name="Souls" type="Node" parent="."]
+script = ExtResource("23")
+
 [node name="Classes" type="Node" parent="."]
 script = ExtResource("21")
 catalog = ExtResource("31")
-ability_pool = ExtResource("30")
 
 [node name="LevelUp" type="Node" parent="."]
 script = ExtResource("22")
-ability_pool = ExtResource("30")

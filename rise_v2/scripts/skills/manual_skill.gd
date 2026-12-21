@@ -24,7 +24,7 @@ func setup(skill_definition: AbilityDefinition, owner_player: PlayerController) 
 
 ## The number called `key` in the skill's data file.
 func value(key: String, fallback: float = 0.0) -> float:
-	return definition.get_value(1, key, fallback)
+	return definition.base_values.get(key, fallback)
 
 
 func is_ready() -> bool:
@@ -38,6 +38,13 @@ func get_cooldown_ratio() -> float:
 
 func start_cooldown() -> void:
 	_cooldown_left = value("cooldown", 1.0)
+
+
+## A finished hit with the player's bonuses, marked as dealt by this skill.
+func make_hit(kind: HitInfo.Kind, damage: float, force: float) -> HitInfo:
+	var hit: HitInfo = player.offense.make_hit(kind, damage, force)
+	hit.source = definition.id
+	return hit
 
 
 ## The button went down.

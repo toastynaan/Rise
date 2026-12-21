@@ -1,12 +1,13 @@
 extends "res://tests/test_harness.gd"
 ## The benchmark. Not a test: it opens a window, fills the arena with
-## enemies, gives the player a mid-run build and reports the frame rate.
+## enemies, gives the player a mid-run build and a full army of 50
+## summons, and reports the frame rate.
 ##
 ## Run with: tests/run_bench.sh [enemy count] [fullscreen]
 ##
 ## The player runs in a wide circle with god mode on and slams every few
 ## seconds, so every system is busy: steering, climbing, all three death
-## tiers, blood and wall breaks.
+## tiers, blood, wall breaks and the army.
 
 const WARM_UP_SECONDS: float = 8.0
 const MEASURE_SECONDS: float = 15.0
@@ -15,10 +16,13 @@ const SLAM_EVERY_SECONDS: float = 5.5
 const TURN_SPEED: float = 0.45
 ## A frame longer than this is reported as a hitch.
 const HITCH_SECONDS: float = 0.03
+## The army is kept at this size: warriors, archers, colossi.
+const ARMY: Array[int] = [37, 10, 3]
 
 var _measuring: bool = false
 var _frame_times: PackedFloat32Array = PackedFloat32Array()
 var _step_total: float = 0.0
+var _army_step_total: float = 0.0
 var _turning: bool = false
 var _screenshot_folder: String = ""
 
@@ -30,6 +34,7 @@ func _process(delta: float) -> void:
 	if _measuring:
 		_frame_times.append(delta)
 		_step_total += horde.step_msec
+		_army_step_total += army.step_msec
 		if delta > HITCH_SECONDS:
 			info("hitch %.0f ms at %.1f s  (ragdolls %d, chunks %d, splats %d)" % [
 				delta * 1000.0, _frame_times.size() / 120.0, gore.ragdolls.get_active_count(),
@@ -54,14 +59,14 @@ func _run_tests() -> void:
 	section("Benchmark: %d enemies" % enemy_count)
 	spawner.spawn_rate = 200.0
 	spawner.target_count = enemy_count
-	give(&"severing_slash", 4)
-	give(&"psychic_bolt", 3)
-	give(&"blade_orbit", 2)
-	give(&"telekinetic_grasp", 2)
-	give(&"gravity_well", 1)
+	# A build from late in the first floor.
+	for id: StringName in [&"severing_slash", &"psychic_bolt", &"blade_orbit", &"telekinetic_grasp", &"gravity_well"]:
+		give(id)
+		upgrade(id, 10)
 	_turning = true
 	Input.action_press("move_forward")
 	_slam_on_a_timer()
+	_keep_army_full()
 
 	# Screenshots stall a frame, so they are taken outside the measured time.
 	await get_tree().create_timer(WARM_UP_SECONDS - 1.0).timeout
@@ -75,10 +80,18 @@ func _run_tests() -> void:
 
 
 func _slam_on_a_timer() -> void:
-	player.skills.equip(SkillSlots.Slot.PRIMARY, level_up.ability_pool.find(&"kinetic_slam"))
+	player.skills.equip(SkillSlots.Slot.PRIMARY, player.ability_pool.find(&"kinetic_slam"))
 	while true:
 		await get_tree().create_timer(SLAM_EVERY_SECONDS).timeout
 		player.skills.press(SkillSlots.Slot.PRIMARY)
+
+
+func _keep_army_full() -> void:
+	while true:
+		for unit in ARMY.size():
+			for n in ARMY[unit] - army.count_of(unit):
+				army.raise(unit, player.global_position + Vector3(randf_range(-4.0, 4.0), 0.0, randf_range(-4.0, 4.0)))
+		await get_tree().create_timer(1.0).timeout
 
 
 func _report(enemy_count: int) -> void:
@@ -97,6 +110,7 @@ func _report(enemy_count: int) -> void:
 	info("slowest 1%% of frames %.0f fps (%.1f ms)" % [1.0 / slow_frame, slow_frame * 1000.0])
 	info("worst frame %.1f ms" % (sorted_times[frames_seen - 1] * 1000.0))
 	info("horde step average %.2f ms" % (_step_total / frames_seen))
+	info("army of %d, step average %.2f ms" % [army.get_count(), _army_step_total / frames_seen])
 	info("deaths full %d, cheap %d, minimal %d" % [gore.full_deaths, gore.cheap_deaths, gore.minimal_deaths])
 	info("splats %d, live ragdolls %d, pieces %d" % [
 		gore.splats.get_count(), gore.ragdolls.get_active_count(), gore.gibs.get_count()])

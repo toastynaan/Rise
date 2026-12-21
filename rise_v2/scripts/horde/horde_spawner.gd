@@ -8,6 +8,9 @@ extends Node
 ## enough away not to pop in at their feet. On a floor, RaidPacing sets
 ## `target_count`, `spawn_rate` and `heavy_share` from the raid clock.
 
+## How many random spots find_spot() tries before it gives up.
+const _ATTEMPTS: int = 8
+
 @export var target_count: int = 300
 ## Most enemies added per second.
 @export var spawn_rate: float = 80.0
@@ -41,23 +44,35 @@ func _spawn_one() -> void:
 
 
 ## A place on walkable ground in the ring around the player that enemies
-## can walk to the player from. Vector3.INF when none was found.
-func find_spot() -> Vector3:
+## can walk to the player from. It looks for a spot with a wall between it
+## and the player first. Vector3.INF when none was found.
+##
+## Give `toward` to look only on one side of the player: the spot is then
+## within `spread` radians of that direction.
+func find_spot(toward: Vector3 = Vector3.ZERO, spread: float = PI) -> Vector3:
 	var player: Node3D = get_tree().get_first_node_in_group("player") as Node3D
 	var center: Vector3 = Vector3.ZERO
 	if player != null:
 		center = player.global_position
+	var middle_angle: float = 0.0
+	if toward.length_squared() > 0.0001:
+		middle_angle = atan2(toward.z, toward.x)
 
-	for attempt in 6:
-		var angle: float = randf() * TAU
+	# A spot behind a wall is best. A spot in the open is kept as a second
+	# choice, for a room too large to have a hidden one.
+	var in_the_open: Vector3 = Vector3.INF
+	for attempt in _ATTEMPTS:
+		var angle: float = middle_angle + randf_range(-spread, spread)
 		var distance: float = randf_range(min_distance, max_distance)
 		var spot: Vector3 = center + Vector3(cos(angle), 0.0, sin(angle)) * distance
 		# Skip walls, and sealed rooms the enemy could never leave.
 		if not _sim.is_reachable(spot):
 			continue
 		spot.y = _sim.nav.height_at(spot)
-		return spot
-	return Vector3.INF
+		if not _sim.nav.has_clear_line(center, spot):
+			return spot
+		in_the_open = spot
+	return in_the_open
 
 
 func _pick_type() -> int:

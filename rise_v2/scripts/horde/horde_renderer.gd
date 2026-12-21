@@ -1,8 +1,11 @@
 class_name HordeRenderer
 extends MultiMeshInstance3D
-## Draws every swarm enemy in one batch.
+## Draws every swarm enemy in one batch. The summon army uses a second
+## copy of this script to draw itself.
 ##
-## Attach to a MultiMeshInstance3D child of Horde, named "Renderer".
+## Attach to a MultiMeshInstance3D child of Horde or Army, named
+## "Renderer". The parent must have `agents` (HordeAgents), `enemy_types`
+## and `max_agents`.
 ##
 ## The simulation runs at the physics rate. This script runs every rendered
 ## frame and places each body between its last two simulated positions, so
@@ -14,16 +17,16 @@ extends MultiMeshInstance3D
 const MANNEQUIN_SHADER: Shader = preload("res://shaders/mannequin.gdshader")
 ## Floats per enemy: 12 for the transform, 4 colour, 4 custom.
 const _STRIDE: int = 20
-const _FLASH_TIME: float = 0.12
 
-var _sim: HordeSim
+## The HordeSim or ArmySim that owns the bodies drawn here.
+var _sim: Node
 var _buffer: PackedFloat32Array = PackedFloat32Array()
 var _scales: PackedFloat32Array = PackedFloat32Array()
 var _tints: Array[Color] = []
 
 
 func _ready() -> void:
-	_sim = get_parent() as HordeSim
+	_sim = get_parent()
 	# This script blends positions itself. The engine must not do it again.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
@@ -32,17 +35,20 @@ func _ready() -> void:
 	multimesh.use_colors = true
 	multimesh.use_custom_data = true
 	multimesh.mesh = MannequinMesh.build(MannequinSpec.ALL_PARTS)
-	multimesh.instance_count = _sim.max_agents
+	var capacity: int = _sim.get("max_agents")
+	multimesh.instance_count = capacity
 	multimesh.visible_instance_count = 0
 	# A fixed, generous box saves the engine from measuring the horde.
 	multimesh.custom_aabb = AABB(Vector3(-500.0, -50.0, -500.0), Vector3(1000.0, 100.0, 1000.0))
-	_buffer.resize(_sim.max_agents * _STRIDE)
+	_buffer.resize(capacity * _STRIDE)
 
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = MANNEQUIN_SHADER
 	material_override = material
 
-	for type in _sim.enemy_types:
+	var types: Array[EnemyType] = []
+	types.assign(_sim.get("enemy_types"))
+	for type in types:
 		_scales.append(type.body_scale)
 		# MultiMesh colours are not converted for display the way material
 		# colours are, so convert them here.
@@ -50,7 +56,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var agents: HordeAgents = _sim.agents
+	var agents: HordeAgents = _sim.get("agents")
+	if agents == null:
+		return
 	var count: int = agents.count
 	var positions: PackedVector3Array = agents.positions
 	var previous: PackedVector3Array = agents.previous_positions
@@ -85,7 +93,7 @@ func _process(_delta: float) -> void:
 		# Custom data: walk phase, swing amount, hit flash.
 		_buffer[offset + 16] = phases[i]
 		_buffer[offset + 17] = 1.0
-		_buffer[offset + 18] = clampf(flashes[i] / _FLASH_TIME, 0.0, 1.0)
+		_buffer[offset + 18] = clampf(flashes[i] / MannequinSpec.FLASH_TIME, 0.0, 1.0)
 		offset += _STRIDE
 
 	multimesh.buffer = _buffer

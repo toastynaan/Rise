@@ -8,11 +8,14 @@ extends Node
 ## names in ClassDefinition.traits). Systems ask has() before applying a
 ## rule, for example `traits.has(&"bleeding_edge")`.
 ##
-## Trait names used in M1:
+## Trait names in use:
 ##   bleeding_edge, aftershock, momentum, whetstone   passives
 ##   execute, wave_pierce                             Severer
 ##   body_impacts                                     Kineticist
+##   army_cap_bonus, cheap_reraise                    Necromancer
 ##   orbit_follows_well, thrown_slice                 Sword Emperor
+##   army_seeks_well, hurl_skeletons                  Grave Warlord
+##   army_blades, slash_echo                          Deathblade
 
 signal changed
 

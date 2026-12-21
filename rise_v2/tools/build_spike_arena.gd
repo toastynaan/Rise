@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://tools/scene_builder.gd"
 ## Builds scenes/arenas/spike_arena.tscn, the sandbox arena. The tests and
 ## the benchmark run in it, and it is a place to try abilities.
 ##
@@ -15,12 +15,7 @@ extends SceneTree
 ## can be climbed.
 
 const OUTPUT_PATH: String = "res://scenes/arenas/spike_arena.tscn"
-const WALL_HEIGHT: float = 5.0
 
-var _root: Node3D
-var _floor_material: StandardMaterial3D
-var _wall_material: StandardMaterial3D
-var _block_material: StandardMaterial3D
 
 
 func _initialize() -> void:
@@ -47,6 +42,7 @@ func _build() -> void:
 
 	_add_scene("Horde", "res://scenes/horde/horde.tscn", Vector3.ZERO)
 	_add_scene("Gore", "res://scenes/gore/gore.tscn", Vector3.ZERO)
+	_add_scene("Army", "res://scenes/army/army.tscn", Vector3.ZERO)
 	_add_scripted(MultiMeshInstance3D.new(), "XpOrbs", "res://scripts/progression/xp_orbs.gd")
 	_add_scene("Player", "res://scenes/player/player.tscn", Vector3(0.0, 0.0, 3.0))
 	_add_scene("Hud", "res://scenes/ui/hud.tscn", Vector3.ZERO)
@@ -57,12 +53,7 @@ func _build() -> void:
 	_add_scripted(Node.new(), "SandboxSetup", "res://scripts/world/sandbox_setup.gd")
 	_add_scripted(Node.new(), "RestartOnPlayerDeath", "res://scripts/world/restart_on_player_death.gd")
 
-	var packed: PackedScene = PackedScene.new()
-	packed.pack(_root)
-	var result: Error = ResourceSaver.save(packed, OUTPUT_PATH)
-	print("Saved ", OUTPUT_PATH, " result=", result)
-	_root.free()
-	quit()
+	_save(OUTPUT_PATH)
 
 
 func _add_perimeter() -> void:
@@ -141,67 +132,6 @@ func _add_lighting() -> void:
 	_own(world)
 
 
-## A solid wall. `base` is the middle of the wall's base.
-func _add_wall(node_name: String, base: Vector3, size: Vector3) -> void:
-	_add_box(node_name, base + Vector3.UP * size.y * 0.5, size, _wall_material)
-
-
 func _add_breakable(node_name: String, base: Vector3, turn_degrees: float) -> void:
 	var wall: Node3D = _add_scene(node_name, "res://scenes/props/breakable_wall.tscn", base)
 	wall.rotation_degrees = Vector3(0.0, turn_degrees, 0.0)
-
-
-func _add_box(node_name: String, center: Vector3, size: Vector3, material: StandardMaterial3D) -> StaticBody3D:
-	var body: StaticBody3D = StaticBody3D.new()
-	body.name = node_name
-	body.position = center
-	_own(body)
-
-	var shape: BoxShape3D = BoxShape3D.new()
-	shape.size = size
-	var collider: CollisionShape3D = CollisionShape3D.new()
-	collider.name = "CollisionShape3D"
-	collider.shape = shape
-	body.add_child(collider)
-	collider.owner = _root
-
-	var box: BoxMesh = BoxMesh.new()
-	box.size = size
-	box.material = material
-	var mesh: MeshInstance3D = MeshInstance3D.new()
-	mesh.name = "Mesh"
-	mesh.mesh = box
-	body.add_child(mesh)
-	mesh.owner = _root
-	return body
-
-
-func _add_scene(node_name: String, path: String, position: Vector3) -> Node3D:
-	var scene: PackedScene = load(path)
-	var node: Node = scene.instantiate()
-	node.name = node_name
-	_own(node)
-	var spatial: Node3D = node as Node3D
-	if spatial != null:
-		spatial.position = position
-	return spatial
-
-
-## Adds a node that is just a built-in node with one of our scripts on it.
-func _add_scripted(node: Node, node_name: String, script_path: String) -> Node:
-	node.name = node_name
-	node.set_script(load(script_path))
-	_own(node)
-	return node
-
-
-func _own(node: Node) -> void:
-	_root.add_child(node)
-	node.owner = _root
-
-
-func _make_material(color: Color) -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.95
-	return material

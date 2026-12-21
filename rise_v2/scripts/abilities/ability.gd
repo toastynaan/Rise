@@ -7,13 +7,17 @@ extends Node3D
 ## A new ability extends this script and overrides _activate().
 ##
 ## Numbers come from the ability's data file through value(), for example
-## value("damage"). See AbilityDefinition.
+## value("damage"). Upgrade cards raise them. See AbilityDefinition.
 
 var definition: AbilityDefinition
-var rank: int = 1
 var player: PlayerController
+## 1 when first picked, plus one for every upgrade step taken.
+var level: int = 1
 
 var _cooldown_left: float = 0.6
+## Steps taken of each upgrade, by stat name.
+var _steps: Dictionary = {}
+var _values: Dictionary = {}
 
 
 ## Called by AbilityLoadout before the node enters the scene.
@@ -21,16 +25,50 @@ func setup(ability_definition: AbilityDefinition, owner_player: PlayerController
 	definition = ability_definition
 	player = owner_player
 	name = String(ability_definition.id).to_pascal_case()
+	_values = definition.get_values(_steps)
 
 
-func set_rank(new_rank: int) -> void:
-	rank = clampi(new_rank, 1, definition.get_max_rank())
-	_on_rank_changed()
-
-
-## The number called `key` at the current rank.
+## The number called `key` at the ability's current upgrades.
 func value(key: String, fallback: float = 0.0) -> float:
-	return definition.get_value(rank, key, fallback)
+	return _values.get(key, fallback)
+
+
+func get_steps() -> Dictionary:
+	return _steps
+
+
+func is_maxed() -> bool:
+	return level >= definition.get_max_level()
+
+
+## Adds upgrade steps. `rolls` maps a stat name to the steps to add.
+func upgrade(rolls: Dictionary) -> void:
+	for stat: String in rolls:
+		var entry: AbilityUpgrade = definition.find_upgrade(stat)
+		if entry != null:
+			_steps[stat] = mini(_steps.get(stat, 0) + int(rolls[stat]), entry.max_steps)
+	refresh()
+
+
+## Adds `count` steps, one to each upgrade in turn. For the sandbox and
+## tests, where the result should not depend on luck.
+func upgrade_evenly(count: int) -> void:
+	var left: int = count
+	while left > 0 and not is_maxed():
+		for entry in definition.upgrades:
+			if left > 0 and _steps.get(entry.stat, 0) < entry.max_steps:
+				_steps[entry.stat] = _steps.get(entry.stat, 0) + 1
+				left -= 1
+		level = _count_level()
+	refresh()
+
+
+## Works the numbers out again. Called after every upgrade, and once by
+## AbilityLoadout when the ability has entered the scene.
+func refresh() -> void:
+	_values = definition.get_values(_steps)
+	level = _count_level()
+	_on_upgraded()
 
 
 ## 0 when the ability is about to fire, 1 just after it fired.
@@ -55,16 +93,26 @@ func _activate() -> bool:
 	return false
 
 
-## Override to react to a rank change, for example to add blades.
-func _on_rank_changed() -> void:
+## Override to react to an upgrade, for example to add blades.
+func _on_upgraded() -> void:
 	pass
 
 
-## Shorthand for abilities: a finished hit with the player's bonuses.
+## Shorthand for abilities: a finished hit with the player's bonuses,
+## marked as dealt by this ability.
 func make_hit(kind: HitInfo.Kind, damage: float, force: float) -> HitInfo:
-	return player.offense.make_hit(kind, damage, force)
+	var hit: HitInfo = player.offense.make_hit(kind, damage, force)
+	hit.source = definition.id
+	return hit
 
 
 ## A radius or size with the player's area bonus.
 func scaled_area(size: float) -> float:
 	return size * player.stats.get_area_multiplier()
+
+
+func _count_level() -> int:
+	var total: int = 1
+	for stat: String in _steps:
+		total += _steps[stat]
+	return total

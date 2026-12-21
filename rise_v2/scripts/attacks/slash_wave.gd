@@ -10,6 +10,9 @@ extends Node3D
 ## strip of ground it just crossed.
 
 const WAVE_SHADER: Shader = preload("res://shaders/slash_wave.gdshader")
+## How hard a wall-cutting wave hits walls. Breakable walls need their
+## `break_force`.
+const _WALL_FORCE: float = 20.0
 
 ## Meters per second.
 var speed: float = 40.0
@@ -17,7 +20,9 @@ var max_distance: float = 14.0
 ## Half the width of the wave, in meters.
 var half_width: float = 1.7
 ## The wave stops after cutting this many enemies.
-var max_hits: int = 4
+var max_hits: int = 1
+## True for a wave that slices through breakable walls on its way.
+var cuts_walls: bool = false
 
 var _origin: Vector3 = Vector3.ZERO
 var _direction: Vector3 = Vector3.FORWARD
@@ -47,6 +52,8 @@ func _physics_process(delta: float) -> void:
 	_travelled = minf(_travelled + speed * delta, max_distance)
 	_cut_swarm(previous, _travelled)
 	_cut_bosses(previous, _travelled)
+	if cuts_walls:
+		Destruction.blast(get_tree(), _origin + _direction * _travelled, half_width, _WALL_FORCE)
 	global_position = _origin + _direction * _travelled
 	_material.set_shader_parameter("fade", 1.0 - _travelled / max_distance)
 	if _travelled >= max_distance or _hits_done >= max_hits:

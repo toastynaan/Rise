@@ -13,12 +13,10 @@ extends Node
 ##
 ## A kill caused by one of these effects never causes another.
 
-## The body's gravity while flying. Must match GibSim.gravity.
-const _BODY_GRAVITY: float = 24.0
 ## A blunt kill slower than this just drops the body, with no impact.
 const _MIN_LAUNCH_SPEED: float = 6.0
 
-@export var spray_damage: float = 6.0
+@export var spray_damage: float = 2.5
 @export var spray_radius: float = 1.7
 @export var impact_damage: float = 14.0
 @export var impact_radius: float = 1.8
@@ -58,6 +56,7 @@ func _spray(death: DeathInfo) -> void:
 	hit.damage = spray_damage * _stats.get_damage_multiplier()
 	hit.force = 2.0
 	hit.is_secondary = true
+	hit.source = &"bleeding_edge"
 	var center: Vector3 = death.position + flat.normalized() * spray_radius * 0.8
 	Hits.circle(self, center, spray_radius * _stats.get_area_multiplier(), hit)
 
@@ -69,9 +68,10 @@ func _book_landing(death: DeathInfo) -> void:
 	var scale: float = 1.0
 	if _traits.has(&"aftershock") and _traits.has(&"body_impacts"):
 		scale = double_scale
-	var flight_time: float = maxf(2.0 * death.velocity.y / _BODY_GRAVITY, 0.2)
+	var flight_time: float = maxf(2.0 * death.velocity.y / GibSim.GRAVITY, 0.2)
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = impact_damage * scale * death.body_scale * _stats.get_damage_multiplier()
 	hit.force = 5.0 * scale * death.body_scale
+	hit.source = &"launched_bodies"
 	var radius: float = impact_radius * scale * _stats.get_area_multiplier()
 	_impacts.schedule(death.position + flat * flight_time, flight_time, hit, radius)

@@ -20,13 +20,13 @@ enum Attribute { MIGHT, VITALITY, AGILITY, SPIRIT }
 const ATTRIBUTE_COUNT: int = 4
 const NAMES: Array[String] = ["Might", "Vitality", "Agility", "Spirit"]
 const DESCRIPTIONS: Array[String] = [
-	"+4% damage, +3% knockback and throw force",
+	"+3% damage, +3% knockback and throw force",
 	"+8 max health, +0.1 health per second",
 	"+1.5% run speed, +2% jump height, faster cooldowns",
-	"+3% area, +3% duration",
+	"+3% area and duration, +4% summon damage, +3% summon health, +1 skeleton warrior per 3 points",
 ]
 
-@export var damage_per_might: float = 0.04
+@export var damage_per_might: float = 0.03
 @export var knockback_per_might: float = 0.03
 @export var health_per_vitality: float = 8.0
 @export var regeneration_per_vitality: float = 0.1
@@ -35,6 +35,11 @@ const DESCRIPTIONS: Array[String] = [
 @export var cooldown_per_agility: float = 0.015
 @export var area_per_spirit: float = 0.03
 @export var duration_per_spirit: float = 0.03
+## Summons hit with Spirit, not Might.
+@export var summon_damage_per_spirit: float = 0.04
+@export var summon_health_per_spirit: float = 0.03
+## Spirit points needed for one more skeleton warrior.
+@export var spirit_per_summon: int = 3
 
 var points: PackedInt32Array = PackedInt32Array([0, 0, 0, 0])
 var free_points: int = 0
@@ -104,6 +109,19 @@ func get_area_multiplier() -> float:
 
 func get_duration_multiplier() -> float:
 	return 1.0 + points[Attribute.SPIRIT] * duration_per_spirit
+
+
+func get_summon_damage_multiplier() -> float:
+	return 1.0 + points[Attribute.SPIRIT] * summon_damage_per_spirit
+
+
+func get_summon_health_multiplier() -> float:
+	return 1.0 + points[Attribute.SPIRIT] * summon_health_per_spirit
+
+
+## Extra skeleton warriors the army may hold, from Spirit.
+func get_summon_bonus() -> int:
+	return points[Attribute.SPIRIT] / spirit_per_summon
 
 
 ## Pushes the attribute bonuses onto the nodes that own those numbers.

@@ -9,5 +9,3 @@ display_name = "Momentum"
 school = 1
 kind = 1
 summary = "Running without stopping builds knockback, up to +50%."
-rank_texts = PackedStringArray()
-rank_values = Array[Dictionary]([])

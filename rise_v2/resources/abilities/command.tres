@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/command.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"command"
+display_name = "Command"
+school = 2
+kind = 2
+behaviour = ExtResource("2")
+summary = "Orders the whole army to charge where you look. Summons deal double damage for 4 seconds."
+base_values = {"cooldown": 14.0, "range": 24.0, "time": 4.0, "damage": 2.0}

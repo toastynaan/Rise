@@ -19,11 +19,18 @@ func _test_blade() -> void:
 	give(&"severing_slash")
 	await frames(75)
 	var killed: int = 8 - horde.get_count()
-	check("Severing Slash rank 1 slices up to 4 per wave", killed >= 2 and killed <= 4, "%d killed by the first wave" % killed)
+	check("a new Severing Slash cuts one enemy per wave", killed == 1, "%d killed by the first wave" % killed)
+	raise(&"severing_slash", "pierce", 2)
+	await frames(78)
+	check("two more enemies cut after two upgrades", 8 - horde.get_count() == 4, "%d killed by two waves" % (8 - horde.get_count()))
+	raise(&"severing_slash", "pierce", 4)
+	var slash: Ability = player.loadout.get_abilities()[0]
+	check("the last step cuts everything and breakable walls", slash.value("pierce") > 100.0 and slash.value("cuts_walls") == 1.0)
 	await clear_horde()
 	_silence_abilities()
 
 	give(&"blade_orbit")
+	upgrade(&"blade_orbit", 8)
 	_spawn_ring(10, player.global_position, 2.6)
 	await frames(240)
 	check("Blade Orbit cuts enemies pressed against the player", horde.get_count() <= 1, "%d of 10 left" % horde.get_count())
@@ -44,6 +51,7 @@ func _test_force() -> void:
 	section("Force abilities")
 	await _reset()
 	give(&"psychic_bolt")
+	raise(&"psychic_bolt", "force", 2)
 	# Two tough Crawlers about the same distance away. Only the slightly
 	# nearer one, the bolt's target, is pushed back.
 	horde.spawn(0, Vector3(0.0, 0.0, -5.0))
@@ -59,6 +67,8 @@ func _test_force() -> void:
 	_silence_abilities()
 
 	give(&"gravity_well")
+	raise(&"gravity_well", "radius", 3)
+	raise(&"gravity_well", "duration", 1)
 	_spawn_ring(12, Vector3(0.0, 0.0, -9.0), 4.0)
 	_spawn_ring(12, Vector3(0.0, 0.0, -9.0), 2.0)
 	var spread_before: float = _get_spread()
@@ -73,6 +83,7 @@ func _test_force() -> void:
 	_spawn_ring(12, Vector3(0.0, 0.0, -10.0), 1.5)
 	horde.spawn(0, Vector3(1.5, 0.0, 3.0))
 	give(&"telekinetic_grasp")
+	raise(&"telekinetic_grasp", "radius", 2)
 	await frames(110)
 	check("Telekinetic Grasp hurls an enemy into the group", horde.get_count() <= 8,
 		"%d of 13 left" % horde.get_count())
@@ -82,7 +93,7 @@ func _test_skills() -> void:
 	section("Hand-fired skills")
 	await _reset()
 	_silence_abilities()
-	var pool: AbilityPool = level_up.ability_pool
+	var pool: AbilityPool = player.ability_pool
 	player.skills.equip(SkillSlots.Slot.PRIMARY, pool.find(&"kinetic_slam"))
 	player.skills.equip(SkillSlots.Slot.SECONDARY, pool.find(&"judgement_cut"))
 	player.skills.equip(SkillSlots.Slot.MOVEMENT, pool.find(&"flash_step"))
@@ -157,6 +168,15 @@ func _test_combinations() -> void:
 	horde.damage_agent(0, player.offense.make_hit(HitInfo.Kind.CUT, 1.0, 0.0), Vector3.FORWARD)
 	await frames(3)
 	check("a cut executes an enemy under a quarter health", horde.get_count() == 0)
+
+	# A kill that sprays the enemies behind it starts a second search for
+	# targets. The first attack must still reach every one of its own.
+	player.traits.add(&"bleeding_edge")
+	_spawn_ring(12, Vector3(0.0, 0.0, -10.0), 2.0)
+	await frames(2)
+	Hits.circle(self, Vector3(0.0, 0.0, -10.0), 4.0, player.offense.make_hit(HitInfo.Kind.CUT, 1000.0, 3.0))
+	await frames(3)
+	check("an area cut with Bleeding Edge kills all it covers", horde.get_count() == 0, "%d of 12 left" % horde.get_count())
 
 
 func _reset() -> void:

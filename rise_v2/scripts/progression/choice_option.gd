@@ -5,20 +5,30 @@ extends RefCounted
 ## The screen only shows these. Whoever asked the question decides what
 ## each one means, using `payload`.
 
-## Small line above the title, for example "NEW · Blade" or "Rank 3".
+## Small line above the title, for example "NEW · Blade" or "LEVEL 3".
 var tag: String = ""
 var title: String = ""
 var body: String = ""
 var color: Color = Color.WHITE
+## The colour of the card's border. Rare cards use their rarity's colour.
+var frame: Color = Color.WHITE
+var rarity: CardRarity.Tier = CardRarity.Tier.COMMON
+## What an ability card raises: stat name to steps added. Empty for a
+## new ability at Common rarity, and for anything that is not an ability.
+var rolls: Dictionary = {}
 ## Whatever the asker wants back: an AbilityDefinition, a ClassDefinition.
 var payload: Variant
 
 
-static func for_ability(definition: AbilityDefinition, new_rank: int) -> ChoiceOption:
+## A card for an ability, passive or movement skill. `owned` is the
+## player's copy of the ability, or null if they do not have it. A rarer
+## card gives more upgrade steps.
+static func for_ability(definition: AbilityDefinition, owned: Ability, tier: CardRarity.Tier = CardRarity.Tier.COMMON) -> ChoiceOption:
 	var option: ChoiceOption = ChoiceOption.new()
 	option.payload = definition
 	option.title = definition.display_name
 	option.color = Schools.color_of(definition.school)
+	option.frame = option.color.darkened(0.35)
 	var school: String = Schools.name_of(definition.school)
 	match definition.kind:
 		AbilityDefinition.Kind.PASSIVE:
@@ -28,13 +38,34 @@ static func for_ability(definition: AbilityDefinition, new_rank: int) -> ChoiceO
 			option.tag = "MOVEMENT (Shift) · " + school
 			option.body = definition.summary
 		_:
-			if new_rank <= 1:
-				option.tag = "NEW · " + school
-				option.body = definition.summary
-			else:
-				option.tag = "RANK %d · %s" % [new_rank, school]
-				option.body = definition.get_rank_text(new_rank)
+			option._fill_upgrade(definition, owned, tier, school)
 	return option
+
+
+func _fill_upgrade(definition: AbilityDefinition, owned: Ability, tier: CardRarity.Tier, school: String) -> void:
+	rarity = tier
+	var steps: Dictionary = {}
+	var budget: int = CardRarity.STEPS[tier]
+	if owned == null:
+		# The first step of a new ability's card is the ability itself.
+		budget -= 1
+		tag = "NEW · " + school
+		body = definition.summary
+	else:
+		steps = owned.get_steps()
+	rolls = UpgradeRoll.roll(definition, steps, budget)
+	if owned != null:
+		var gained: int = 0
+		for stat: String in rolls:
+			gained += rolls[stat]
+		tag = "LEVEL %d · %s" % [owned.level + gained, school]
+	if not rolls.is_empty():
+		if not body.is_empty():
+			body += "\n\n"
+		body += definition.describe_rolls(steps, rolls)
+	if tier != CardRarity.Tier.COMMON:
+		tag = "%s · %s" % [CardRarity.NAMES[tier].to_upper(), tag]
+		frame = CardRarity.COLORS[tier]
 
 
 static func for_class(definition: ClassDefinition) -> ChoiceOption:
@@ -42,6 +73,7 @@ static func for_class(definition: ClassDefinition) -> ChoiceOption:
 	option.payload = definition
 	option.title = definition.display_name
 	option.color = definition.get_color()
+	option.frame = option.color.darkened(0.35)
 	option.tag = "TIER %d CLASS" % definition.tier
 	option.body = definition.summary + "\n\n" + definition.get_points_text()
 	return option

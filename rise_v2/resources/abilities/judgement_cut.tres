@@ -11,5 +11,4 @@ school = 0
 kind = 2
 behaviour = ExtResource("2")
 summary = "Hold to mark a zone where you look. Release to fill it with cuts. Cuts through breakable walls."
-rank_texts = PackedStringArray()
-rank_values = Array[Dictionary]([{"cooldown": 8.0, "damage": 70.0, "radius": 5.0, "range": 18.0, "force": 20.0}])
+base_values = {"cooldown": 11.0, "damage": 50.0, "radius": 4.5, "range": 18.0, "force": 20.0}

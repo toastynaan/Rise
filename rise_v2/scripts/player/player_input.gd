@@ -43,6 +43,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		skill_secondary_released.emit()
 
 
+func _notification(what: int) -> void:
+	# A button let go while the game was paused never sent its release, so
+	# a held skill would stay held. Send it now.
+	if what != NOTIFICATION_UNPAUSED or not enabled:
+		return
+	if not Input.is_action_pressed("skill_primary"):
+		skill_primary_released.emit()
+	if not Input.is_action_pressed("skill_secondary"):
+		skill_secondary_released.emit()
+
+
 ## The movement keys as a 2D vector. X is right and Y is back. The length is
 ## between 0 and 1.
 func get_move_vector() -> Vector2:

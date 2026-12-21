@@ -28,6 +28,12 @@ func pop() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## Starts the current level again from the top.
+func restart_level() -> void:
+	reset()
+	get_tree().reload_current_scene()
+
+
 ## Forgets every open pause. Call before reloading the level.
 func reset() -> void:
 	_depth = 0

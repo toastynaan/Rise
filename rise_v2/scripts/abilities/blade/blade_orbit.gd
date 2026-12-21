@@ -4,8 +4,8 @@ extends Ability
 ## against the player are cut too.
 ##
 ## Values read from the data file: blades, damage, radius, spin (radians
-## per second), cooldown (seconds between flares), flare (1 from the rank
-## that flares).
+## per second), cooldown (seconds between flares), flare (1 once the
+## circle flares).
 ##
 ## With the "orbit_follows_well" trait the blades leave the player and
 ## circle an active gravity well, cutting twice as often.
@@ -18,7 +18,7 @@ const _BLADE_HEIGHT: float = 1.0
 const _FLARE_TIME: float = 0.7
 const _FLARE_REACH: float = 2.1
 const _CUT_FORCE: float = 3.0
-const _BLADE_COLOR: Color = Color(0.86, 0.88, 0.95)
+const _BLADE_COLOR: Color = Color(0.62, 0.68, 0.85)
 
 var _blades: Array[MeshInstance3D] = []
 var _cut_timers: Array[float] = []
@@ -64,15 +64,15 @@ func _physics_process(delta: float) -> void:
 			_cut_along(outward, radius)
 
 
-## The cooldown is only used for the rank 5 flare.
+## The cooldown is only used for the flare.
 func _activate() -> bool:
 	if value("flare", 0.0) >= 1.0:
 		_flare_left = _FLARE_TIME
 	return true
 
 
-func _on_rank_changed() -> void:
-	var wanted: int = int(value("blades", 2.0))
+func _on_upgraded() -> void:
+	var wanted: int = int(value("blades", 1.0))
 	while _blades.size() < wanted:
 		_add_blade()
 
@@ -88,17 +88,17 @@ func _cut_along(outward: Vector3, radius: float) -> void:
 func _find_well() -> Node3D:
 	if not player.traits.has(&"orbit_follows_well"):
 		return null
-	return get_tree().get_first_node_in_group(Targeting.WELL_GROUP) as Node3D
+	return get_tree().get_first_node_in_group(WellField.GROUP) as Node3D
 
 
 func _add_blade() -> void:
 	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(0.1, 0.45, 1.2)
+	box.size = Vector3(0.05, 0.22, 1.3)
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = _BLADE_COLOR
 	material.emission_enabled = true
 	material.emission = _BLADE_COLOR
-	material.emission_energy_multiplier = 0.6
+	material.emission_energy_multiplier = 0.25
 	box.material = material
 	var blade: MeshInstance3D = MeshInstance3D.new()
 	blade.mesh = box

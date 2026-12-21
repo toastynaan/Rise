@@ -7,7 +7,6 @@ extends RefCounted
 ## considered.
 
 const NONE: Vector3 = Vector3.INF
-const WELL_GROUP: String = "gravity_wells"
 ## How many enemies densest() tries as the middle of a group.
 const _DENSITY_SAMPLES: int = 10
 const _MIDDLE_STEPS: int = 3
@@ -67,7 +66,7 @@ static func densest(source: Node, origin: Vector3, max_range: float, group_radiu
 	if horde == null:
 		return NONE
 
-	var in_range: PackedInt32Array = horde.query_circle(origin, max_range).duplicate()
+	var in_range: PackedInt32Array = horde.query_circle(origin, max_range)
 	if in_range.is_empty():
 		return nearest(source, origin, max_range)
 	var best: Vector3 = NONE
@@ -83,7 +82,7 @@ static func densest(source: Node, origin: Vector3, max_range: float, group_radiu
 
 ## The position of an open gravity well in range, or NONE.
 static func find_well(source: Node, origin: Vector3, max_range: float) -> Vector3:
-	for node in source.get_tree().get_nodes_in_group(WELL_GROUP):
+	for node in source.get_tree().get_nodes_in_group(WellField.GROUP):
 		var well: Node3D = node as Node3D
 		if well != null and origin.distance_to(well.global_position) <= max_range:
 			return well.global_position

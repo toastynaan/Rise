@@ -69,6 +69,7 @@ func _ready() -> void:
 	_horde = HordeSim.find(self)
 	_hit.kind = HitInfo.Kind.BLUNT
 	_hit.damage = damage
+	_hit.source = &"wall_chunks"
 
 
 func _physics_process(delta: float) -> void:

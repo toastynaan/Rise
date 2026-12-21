@@ -22,6 +22,8 @@ extends CharacterBody3D
 ##   ├── Experience (Node)      <- experience.gd, XP and level
 ##   ├── Abilities (Node3D)     <- ability_loadout.gd, the six automatic slots
 ##   ├── Skills (Node)          <- skill_slots.gd, the three hand-fired slots
+##   ├── DamageLog (Node)       <- damage_log.gd, damage dealt by each ability
+##   ├── Souls (Node)           <- souls.gd, the Necromancy resource
 ##   ├── Classes (Node)         <- player_classes.gd, the current class
 ##   └── LevelUp (Node)         <- level_up_flow.gd, what a new level gives
 ##
@@ -34,6 +36,10 @@ var _move_direction: Vector3 = Vector3.ZERO
 var _run_velocity: Vector3 = Vector3.ZERO
 
 # The parts other scripts are allowed to reach, for example `player.stats`.
+## Every ability, passive and skill in the game. The player's nodes and
+## the screens all read the pool from here.
+@export var ability_pool: AbilityPool
+
 @onready var health: HealthComponent = $Health
 @onready var stats: PlayerStats = $Stats
 @onready var traits: PlayerTraits = $Traits
@@ -43,6 +49,9 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var loadout: AbilityLoadout = $Abilities
 @onready var skills: SkillSlots = $Skills
 @onready var classes: PlayerClasses = $Classes
+@onready var souls: Souls = $Souls
+@onready var damage_log: DamageLog = $DamageLog
+@onready var level_up: LevelUpFlow = $LevelUp
 
 @onready var _input: PlayerInput = $Input
 @onready var _facing: PlayerFacing = $VisualRoot
@@ -50,6 +59,11 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var _walk: PlayerWalk = $Walk
 @onready var _jump: PlayerJump = $Jump
 @onready var _crowd: PlayerCrowdPush = $CrowdPush
+
+
+## The player, from any node in the level. Null if the level has none.
+static func find(node: Node) -> PlayerController:
+	return node.get_tree().get_first_node_in_group("player") as PlayerController
 
 
 func _ready() -> void:

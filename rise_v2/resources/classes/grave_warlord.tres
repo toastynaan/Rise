@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"grave_warlord"
+display_name = "Grave Warlord"
+tier = 2
+schools = Array[int]([2, 1])
+cards_needed = 6
+level_needed = 16
+auto_points = PackedInt32Array(1, 1, 0, 1)
+traits = Array[StringName]([&"army_seeks_well", &"hurl_skeletons"])
+summary = "Your army charges into any open Gravity Well.\nTelekinetic Grasp also hurls your own skeletons. They burst where they land and rise again for free.\nGrants your second school's skill on the right mouse button."

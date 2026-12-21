@@ -7,6 +7,9 @@ extends MultiMeshInstance3D
 ##
 ## Each kill drops an orb. An orb lies still until the player comes within
 ## `pickup_radius`, then flies to them and adds its value to Experience.
+## An orb left lying for `drift_after` seconds starts to drift to the
+## player, slower than they run. Ranged builds kill far away, and without
+## the drift most of their experience stayed out of reach.
 ## When `max_orbs` is reached, a new orb's value is added to an old one,
 ## so no experience is ever lost.
 
@@ -16,12 +19,17 @@ const GROUP: String = "xp_orbs"
 @export var pickup_radius: float = 3.0
 ## How fast a pulled orb flies, in m/s.
 @export var fly_speed: float = 20.0
+## Seconds an orb lies still before it starts to drift to the player.
+@export var drift_after: float = 5.0
+## How fast a drifting orb moves, in m/s. Keep it under the run speed.
+@export var drift_speed: float = 4.0
 @export var color: Color = Color(0.35, 0.9, 0.8)
 
 var _count: int = 0
 var _positions: PackedVector3Array = PackedVector3Array()
 var _values: PackedInt32Array = PackedInt32Array()
 var _pulled: PackedByteArray = PackedByteArray()
+var _ages: PackedFloat32Array = PackedFloat32Array()
 var _player: PlayerController
 
 
@@ -30,12 +38,21 @@ func _ready() -> void:
 	_positions.resize(max_orbs)
 	_values.resize(max_orbs)
 	_pulled.resize(max_orbs)
+	_ages.resize(max_orbs)
 	_build_mesh()
 	_connect.call_deferred()
 
 
 func get_count() -> int:
 	return _count
+
+
+## The experience lying on the floor, not yet picked up.
+func get_held_xp() -> int:
+	var total: int = 0
+	for index in _count:
+		total += _values[index]
+	return total
 
 
 ## Drops an orb worth `value` experience.
@@ -46,15 +63,19 @@ func add(position: Vector3, value: int) -> void:
 	_positions[_count] = position + Vector3.UP * 0.4
 	_values[_count] = value
 	_pulled[_count] = 0
+	_ages[_count] = 0.0
 	_count += 1
 
 
 ## Drops `value` experience as a scatter of several orbs.
 func add_burst(position: Vector3, value: int, pieces: int) -> void:
 	var each: int = maxi(value / pieces, 1)
+	# The first orb carries what the division leaves over.
+	var spare: int = maxi(value - each * pieces, 0)
 	for n in pieces:
 		var offset: Vector3 = Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
-		add(position + offset, each)
+		add(position + offset, each + spare)
+		spare = 0
 
 
 func _physics_process(delta: float) -> void:
@@ -63,6 +84,7 @@ func _physics_process(delta: float) -> void:
 	var target: Vector3 = _player.global_position + Vector3.UP * 0.9
 	var reach_squared: float = pickup_radius * pickup_radius
 	var step: float = fly_speed * delta
+	var drift_step: float = drift_speed * delta
 	var gained: int = 0
 	var index: int = 0
 	while index < _count:
@@ -75,6 +97,10 @@ func _physics_process(delta: float) -> void:
 				_remove(index)
 				continue
 			_positions[index] += offset.normalized() * step
+		else:
+			_ages[index] += delta
+			if _ages[index] >= drift_after:
+				_positions[index] += offset.normalized() * drift_step
 		index += 1
 	if gained > 0:
 		_player.experience.add(gained)
@@ -93,10 +119,11 @@ func _remove(index: int) -> void:
 	_positions[index] = _positions[_count]
 	_values[index] = _values[_count]
 	_pulled[index] = _pulled[_count]
+	_ages[index] = _ages[_count]
 
 
 func _connect() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
 		horde.agent_killed.connect(_on_agent_killed)

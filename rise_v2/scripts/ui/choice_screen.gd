@@ -34,10 +34,6 @@ func _ready() -> void:
 	_build()
 
 
-func is_open() -> bool:
-	return _is_open
-
-
 ## Opens the screen and returns the index of the option the player picks.
 func ask(title: String, subtitle: String, options: Array[ChoiceOption]) -> int:
 	_title.text = title
@@ -61,10 +57,9 @@ func ask(title: String, subtitle: String, options: Array[ChoiceOption]) -> int:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	var key: InputEventKey = event as InputEventKey
-	if not _is_open or not _accepts_input or key == null or not key.pressed:
+	if not _is_open or not _accepts_input:
 		return
-	var number: int = key.physical_keycode - KEY_1
+	var number: int = UiKit.number_key_index(event)
 	if number >= 0 and number < _option_count:
 		_pick(number)
 
@@ -81,15 +76,8 @@ func _unlock_after_delay() -> void:
 
 
 func _build() -> void:
-	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.02, 0.72)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
-
-	var column: VBoxContainer = VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 14)
+	add_child(UiKit.shade(0.72))
+	var column: VBoxContainer = UiKit.centered_column()
 	add_child(column)
 
 	_title = UiKit.label("", 46, UiKit.GOLD)
@@ -108,9 +96,9 @@ func _build() -> void:
 func _make_card(option: ChoiceOption, index: int) -> Button:
 	var card: Button = Button.new()
 	card.custom_minimum_size = _CARD_SIZE
-	card.add_theme_stylebox_override("normal", UiKit.box(UiKit.PANEL, option.color.darkened(0.35), 2))
-	card.add_theme_stylebox_override("hover", UiKit.box(Color(0.12, 0.12, 0.17, 0.96), option.color, 3))
-	card.add_theme_stylebox_override("pressed", UiKit.box(Color(0.16, 0.16, 0.22, 0.96), option.color, 3))
+	card.add_theme_stylebox_override("normal", UiKit.box(UiKit.PANEL, option.frame, _get_border(option)))
+	card.add_theme_stylebox_override("hover", UiKit.box(Color(0.12, 0.12, 0.17, 0.96), option.frame.lightened(0.3), _get_border(option) + 1))
+	card.add_theme_stylebox_override("pressed", UiKit.box(Color(0.16, 0.16, 0.22, 0.96), option.frame.lightened(0.3), _get_border(option) + 1))
 	card.pressed.connect(_pick.bind(index))
 
 	var column: VBoxContainer = VBoxContainer.new()
@@ -119,7 +107,7 @@ func _make_card(option: ChoiceOption, index: int) -> Button:
 	column.add_theme_constant_override("separation", 12)
 	card.add_child(column)
 
-	column.add_child(UiKit.label(option.tag, 15, option.color))
+	column.add_child(UiKit.label(option.tag, 15, _get_tag_color(option)))
 	var title: Label = UiKit.label(option.title, 30)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title)
@@ -129,3 +117,16 @@ func _make_card(option: ChoiceOption, index: int) -> Button:
 	column.add_child(body)
 	column.add_child(UiKit.label("[%d]" % (index + 1), 16, UiKit.MUTED))
 	return card
+
+
+## Rare cards get a thicker border in their rarity's colour.
+func _get_border(option: ChoiceOption) -> int:
+	if option.rarity == CardRarity.Tier.COMMON:
+		return 2
+	return 4
+
+
+func _get_tag_color(option: ChoiceOption) -> Color:
+	if option.rarity == CardRarity.Tier.COMMON:
+		return option.color
+	return CardRarity.COLORS[option.rarity]

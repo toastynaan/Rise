@@ -2,13 +2,18 @@ class_name StatusWindow
 extends CanvasLayer
 ## The status window: spend attribute points and read the build.
 ##
-## Attach to a CanvasLayer in the HUD, named "StatusWindow". Opened and
-## closed with the "status_window" action (Tab). The game is paused while
-## it is open. The controls are built in code.
+## Attach to a CanvasLayer in the HUD, named "StatusWindow". Opened with
+## the "status_window" action (Tab). Closed with Tab or Esc. The game is
+## paused while it is open. The controls are built in code.
 ##
 ## Left side: the four attributes, each with a button to spend a point.
+## Keys 1 to 4 spend a point too.
 ## Right side: class, abilities, passives and the list of classes. A class
 ## that has never been earned is shown as "???".
+##
+## Keys are read in _input, not _unhandled_input. Once a button has been
+## clicked it holds keyboard focus, and the engine then uses Tab to move
+## that focus before _unhandled_input ever sees the key.
 
 var _player: PlayerController
 var _is_open: bool = false
@@ -26,14 +31,29 @@ func _ready() -> void:
 	_connect.call_deferred()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("status_window"):
-		return
-	if _is_open:
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("status_window"):
+		if _is_open:
+			_close()
+		elif not get_tree().paused and _player != null:
+			_open()
+		else:
+			return
+	elif _is_open and event.is_action_pressed("pause"):
 		_close()
-	elif not get_tree().paused and _player != null:
-		_open()
+	elif not (_is_open and _spend_by_key(event)):
+		return
 	get_viewport().set_input_as_handled()
+
+
+## Keys 1 to 4 spend a point on the attribute in that row. Returns true
+## if the event was one of those keys.
+func _spend_by_key(event: InputEvent) -> bool:
+	var row: int = UiKit.number_key_index(event)
+	if row < 0 or row >= PlayerStats.ATTRIBUTE_COUNT:
+		return false
+	_spend(row as PlayerStats.Attribute)
+	return true
 
 
 func _open() -> void:
@@ -74,10 +94,10 @@ func _describe_build() -> String:
 	lines.append("")
 	lines.append("ABILITIES")
 	for ability in _player.loadout.get_abilities():
-		lines.append("  %s   rank %d" % [ability.definition.display_name, ability.rank])
+		lines.append("  %s   level %d" % [ability.definition.display_name, ability.level])
 	lines.append("")
 	lines.append("PASSIVES")
-	for definition in classes.ability_pool.abilities:
+	for definition in _player.ability_pool.abilities:
 		if definition.kind == AbilityDefinition.Kind.PASSIVE and _player.traits.has(definition.id):
 			lines.append("  %s: %s" % [definition.display_name, definition.summary])
 	lines.append("")
@@ -91,14 +111,11 @@ func _describe_build() -> String:
 
 
 func _connect() -> void:
-	_player = get_tree().get_first_node_in_group("player") as PlayerController
+	_player = PlayerController.find(self)
 
 
 func _build() -> void:
-	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(0.0, 0.0, 0.02, 0.6)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
+	add_child(UiKit.shade())
 
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -119,7 +136,7 @@ func _build() -> void:
 	left.add_child(_points_title)
 	for attribute in PlayerStats.ATTRIBUTE_COUNT:
 		left.add_child(_make_attribute_row(attribute))
-	left.add_child(UiKit.label("[Tab] close", 15, UiKit.MUTED))
+	left.add_child(UiKit.label("[1-4] spend a point     [Tab] or [Esc] close", 15, UiKit.MUTED))
 
 	_build_text = UiKit.label("", 17)
 	_build_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -131,8 +148,14 @@ func _build() -> void:
 func _make_attribute_row(attribute: int) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
+	var key_hint: Label = UiKit.label("[%d]" % (attribute + 1), 16, UiKit.MUTED)
+	key_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(key_hint)
 	var button: Button = UiKit.button("+", 24)
 	button.custom_minimum_size = Vector2(48.0, 48.0)
+	# The keys do this job. Without keyboard focus, a clicked button
+	# cannot capture Tab, Space or Enter.
+	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_spend.bind(attribute))
 	row.add_child(button)
 	_spend_buttons.append(button)

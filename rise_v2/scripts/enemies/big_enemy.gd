@@ -26,6 +26,8 @@ const GROUP: String = "big_enemies"
 @export var tint: Color = Color(0.45, 0.5, 0.62)
 @export var xp_value: int = 150
 @export var gravity: float = 28.0
+## The gap the enemy leaves between its body and the player, in meters.
+@export var personal_space: float = 1.2
 ## Closer than this the enemy walks straight at the player.
 @export var direct_range: float = 9.0
 
@@ -45,14 +47,12 @@ func is_alive() -> bool:
 	return not health.is_dead()
 
 
-## The middle of the body, for aiming.
-func get_center() -> Vector3:
-	return global_position + Vector3.UP * body_scale * 0.9
-
-
 func take_hit(hit: HitInfo, _direction: Vector3) -> void:
 	if not is_alive():
 		return
+	var log: DamageLog = DamageLog.find(self)
+	if log != null:
+		log.record(hit.source, minf(hit.damage, health.get_current_health()))
 	health.take_damage(hit.damage)
 	_body.flash()
 
@@ -61,10 +61,6 @@ func take_hit(hit: HitInfo, _direction: Vector3) -> void:
 func face(direction: Vector3) -> void:
 	if direction.length_squared() > 0.0001:
 		_body.rotation.y = atan2(-direction.x, -direction.z)
-
-
-func get_facing() -> Vector3:
-	return -_body.global_basis.z.normalized()
 
 
 ## The flat direction to walk in to reach the player. Straight at them
@@ -82,9 +78,14 @@ func get_path_direction(player_position: Vector3) -> Vector3:
 	return direct.normalized()
 
 
-## Walks toward the player at `speed` for one tick.
+## Walks toward the player at `speed` for one tick. Stops just short of
+## them, so a huge body never stands on top of the player.
 func walk_toward(player_position: Vector3, speed: float, delta: float) -> void:
 	var direction: Vector3 = get_path_direction(player_position)
+	if get_flat_distance_to(player_position) <= radius + personal_space:
+		face(direction)
+		hold(delta)
+		return
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	face(direction)
@@ -112,7 +113,7 @@ func move(delta: float) -> void:
 
 
 func _on_died() -> void:
-	var gore: DeathDirector = get_tree().get_first_node_in_group("gore") as DeathDirector
+	var gore: DeathDirector = DeathDirector.find(self)
 	if gore != null:
 		var death: DeathInfo = DeathInfo.new()
 		death.position = global_position
@@ -120,7 +121,6 @@ func _on_died() -> void:
 		death.body_scale = body_scale
 		death.tint = tint
 		death.velocity = Vector3.UP * 3.0
-		death.xp_value = xp_value
 		gore.show_big_death(death)
 	var orbs: XpOrbs = get_tree().get_first_node_in_group(XpOrbs.GROUP) as XpOrbs
 	if orbs != null:

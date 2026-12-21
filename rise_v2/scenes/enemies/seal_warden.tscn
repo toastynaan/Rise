@@ -28,7 +28,7 @@ script = ExtResource("2")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3")
-max_health = 6000.0
+max_health = 9000.0
 
 [node name="AI" type="Node" parent="."]
 script = ExtResource("4")

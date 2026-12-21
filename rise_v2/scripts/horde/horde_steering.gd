@@ -12,7 +12,9 @@ extends RefCounted
 ##   5. Settle the height onto the floor, turn to face the movement, and
 ##      advance the walk animation.
 ##
-## Owned by HordeSim, which sets the tunables below from its exports.
+## Owned by HordeSim. The numbers below are plain variables, because this
+## is not a node and so cannot export them. Change them in this file.
+## HordeSim sets `speed_scale` each tick from the raid's pacing.
 
 enum { _BLOCKED, _OPEN, _CLIMB }
 
@@ -51,7 +53,7 @@ func _init(nav: NavGrid) -> void:
 
 
 func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, player: Vector3, delta: float) -> void:
-	var speed_scale: float = self.speed_scale
+	var pace: float = speed_scale
 	_tick += 1
 	player_damage = 0.0
 	var positions: PackedVector3Array = agents.positions
@@ -111,7 +113,7 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 			dir_z = to_z * inverse_distance
 
 		# 2. Touching the player.
-		var speed: float = speeds[i] * speed_scale
+		var speed: float = speeds[i] * pace
 		var move_x: float = push_x[i] * separation_strength
 		var move_z: float = push_z[i] * separation_strength
 		var cooldown: float = cooldowns[i]

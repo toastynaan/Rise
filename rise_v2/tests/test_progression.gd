@@ -45,7 +45,7 @@ func _test_attributes() -> void:
 	var speed: float = player.get_node("Walk").run_speed
 	stats.grant_free_points(3)
 	check("a free point can be spent", stats.spend_free_point(PlayerStats.Attribute.MIGHT))
-	check("Might raises damage", is_equal_approx(player.offense.make_hit(HitInfo.Kind.BLUNT, 100.0, 0.0).damage, 104.0))
+	check("Might raises damage", is_equal_approx(player.offense.make_hit(HitInfo.Kind.BLUNT, 100.0, 0.0).damage, 100.0 + 100.0 * stats.damage_per_might))
 	stats.spend_free_point(PlayerStats.Attribute.AGILITY)
 	stats.spend_free_point(PlayerStats.Attribute.VITALITY)
 	check("Agility raises run speed", player.get_node("Walk").run_speed > speed)
@@ -81,14 +81,22 @@ func _test_cards() -> void:
 	check("one card is always from a school in use", always_owned_school)
 	check("class skills never appear on cards", never_manual)
 
-	give(&"severing_slash", 4)
-	var maxed: AbilityDefinition = level_up.ability_pool.find(&"severing_slash")
+	upgrade(&"severing_slash", 5)
+	var maxed: AbilityDefinition = player.ability_pool.find(&"severing_slash")
 	var offered_again: bool = false
 	for n in 30:
 		for card in dealer.deal(3):
 			if card.payload == maxed:
 				offered_again = true
-	check("a maxed ability is not offered", player.loadout.get_rank(maxed) == 5 and not offered_again)
+	check("a card that raises an ability is offered", offered_again)
+	player.loadout.find(maxed).upgrade_evenly(100)
+	offered_again = false
+	for n in 30:
+		for card in dealer.deal(3):
+			if card.payload == maxed:
+				offered_again = true
+	check("a maxed ability is not offered", player.loadout.get_level(maxed) == maxed.get_max_level() and not offered_again,
+		"level %d of %d" % [player.loadout.get_level(maxed), maxed.get_max_level()])
 
 
 func _test_classes() -> void:
@@ -96,8 +104,8 @@ func _test_classes() -> void:
 	var classes: PlayerClasses = player.classes
 	var catalog: ClassCatalog = classes.catalog
 	check("a run starts with no class", classes.current == null and classes.get_display_name() == "Core-Touched")
-	# Five Blade cards were given above. The class comes with the next level.
-	check("four Blade cards make the Severer available", classes.get_available() == [catalog.find(&"severer")])
+	# Six Blade cards were given above. The class comes with the next level.
+	check("six Blade cards make the Severer available", classes.get_available() == [catalog.find(&"severer")])
 	var might: int = player.stats.get_points(PlayerStats.Attribute.MIGHT)
 	_gain_level()
 	await frames(3)
@@ -111,10 +119,11 @@ func _test_classes() -> void:
 		player.stats.get_points(PlayerStats.Attribute.MIGHT) == might + 1,
 		"Might %d -> %d" % [might, player.stats.get_points(PlayerStats.Attribute.MIGHT)])
 
-	give(&"psychic_bolt", 4)
-	if player.experience.level < 8:
-		check("the second class waits for level 8", classes.get_available().is_empty(), "level %d" % player.experience.level)
-	while player.experience.level < 8:
+	give(&"psychic_bolt")
+	upgrade(&"psychic_bolt", 5)
+	if player.experience.level < 16:
+		check("the second class waits for level 16", classes.get_available().is_empty(), "level %d" % player.experience.level)
+	while player.experience.level < 16:
 		_gain_level()
 		await frames(3)
 	check("Blade and Force make the Sword Emperor", classes.current == catalog.find(&"sword_emperor"), classes.get_display_name())
