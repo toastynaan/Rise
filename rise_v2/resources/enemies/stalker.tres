@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Stalker"
+max_health = 200.0
+speed = 7.3
+radius = 0.31
+body_scale = 0.9
+contact_damage = 14.0
+knockback_scale = 1.1
+tint = Color(0.24, 0.3, 0.5, 1)
+xp_value = 6

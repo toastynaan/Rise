@@ -11,6 +11,8 @@ extends Resource
 ## starts weak on purpose.
 ##
 ## `upgrades` lists the numbers its cards can raise. See AbilityUpgrade.
+## `milestones` lists the forms it can take at set levels. See
+## AbilityMilestone.
 ## The script in `behaviour` reads the numbers by name.
 
 enum Kind {
@@ -39,6 +41,7 @@ enum Kind {
 @export_multiline var summary: String = ""
 @export var base_values: Dictionary = {}
 @export var upgrades: Array[AbilityUpgrade] = []
+@export var milestones: Array[AbilityMilestone] = []
 
 
 ## The ability's level with every upgrade step taken.
@@ -56,14 +59,49 @@ func find_upgrade(stat: String) -> AbilityUpgrade:
 	return null
 
 
+## The forms offered at one milestone level.
+func get_milestone_options(level: int) -> Array[AbilityMilestone]:
+	var options: Array[AbilityMilestone] = []
+	for milestone in milestones:
+		if milestone.level == level:
+			options.append(milestone)
+	return options
+
+
+## The lowest milestone level the ability has reached without a form in
+## `chosen`. 0 when it owes no choice.
+func get_owed_milestone(level: int, chosen: Array[AbilityMilestone]) -> int:
+	var owed: int = 0
+	for milestone in milestones:
+		if milestone.level > level or (owed != 0 and milestone.level >= owed):
+			continue
+		var is_chosen: bool = false
+		for form in chosen:
+			if form.level == milestone.level:
+				is_chosen = true
+		if not is_chosen:
+			owed = milestone.level
+	return owed
+
+
+## True if going from `from_level` to `to_level` reaches a milestone.
+func crosses_milestone(from_level: int, to_level: int) -> bool:
+	for milestone in milestones:
+		if milestone.level > from_level and milestone.level <= to_level:
+			return true
+	return false
+
+
 ## Every number of the ability after the steps in `steps` (stat name to
-## steps taken).
-func get_values(steps: Dictionary) -> Dictionary:
+## steps taken) and the forms in `chosen`.
+func get_values(steps: Dictionary, chosen: Array[AbilityMilestone] = []) -> Dictionary:
 	var values: Dictionary = base_values.duplicate()
 	for upgrade in upgrades:
 		var taken: int = steps.get(upgrade.stat, 0)
 		if taken > 0:
 			values[upgrade.stat] = upgrade.get_value(base_values.get(upgrade.stat, 0.0), taken)
+	for form in chosen:
+		form.apply(values)
 	# Capstones go last so that they win over a plain step.
 	for upgrade in upgrades:
 		if steps.get(upgrade.stat, 0) >= upgrade.max_steps:

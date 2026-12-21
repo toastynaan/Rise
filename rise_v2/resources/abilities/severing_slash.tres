@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/blade/severing_slash.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
 [sub_resource type="Resource" id="u_pierce"]
 script = ExtResource("up")
@@ -44,6 +45,22 @@ amount = 0.15
 max_steps = 4
 as_percent = true
 
+[sub_resource type="Resource" id="m_crosscut"]
+script = ExtResource("ms")
+id = &"crosscut"
+level = 6
+title = "Crosscut"
+text = "Every slash also sends the same waves out behind you."
+assign = {"rear": 1.0}
+
+[sub_resource type="Resource" id="m_heavy_edge"]
+script = ExtResource("ms")
+id = &"heavy_edge"
+level = 6
+title = "Heavy Edge"
+text = "Waves hit 60% harder and are half again as wide.\nThe slash is 25% slower."
+scale = {"damage": 1.6, "size": 1.5, "cooldown": 1.25}
+
 [resource]
 script = ExtResource("1")
 id = &"severing_slash"
@@ -54,3 +71,4 @@ behaviour = ExtResource("2")
 summary = "Sends a cutting wave at the nearest enemy. It cuts the first enemy it reaches."
 base_values = {"damage": 10.0, "cooldown": 1.3, "pierce": 1.0, "waves": 1.0, "range": 13.0, "size": 1.0, "cuts_walls": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_pierce"), SubResource("u_damage"), SubResource("u_waves"), SubResource("u_cooldown"), SubResource("u_size")])
+milestones = Array[ExtResource("ms")]([SubResource("m_crosscut"), SubResource("m_heavy_edge")])

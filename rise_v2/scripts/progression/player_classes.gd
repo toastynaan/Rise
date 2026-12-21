@@ -54,6 +54,13 @@ func adopt(definition: ClassDefinition) -> void:
 	changed.emit()
 
 
+## Puts back a class carried over from the floor below. Its traits and
+## skills are carried separately. See PlayerSnapshot.
+func restore(definition: ClassDefinition) -> void:
+	current = definition
+	changed.emit()
+
+
 ## Adds the class's automatic attribute points. Called once per level.
 func grant_level_points() -> void:
 	if current == null:

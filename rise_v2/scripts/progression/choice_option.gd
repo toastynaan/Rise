@@ -1,6 +1,7 @@
 class_name ChoiceOption
 extends RefCounted
-## One card on a choice screen: a level-up card, a first ability or a class.
+## One card on a choice screen: a level-up card, a first ability, a class
+## or an ability's form.
 ##
 ## The screen only shows these. Whoever asked the question decides what
 ## each one means, using `payload`.
@@ -16,7 +17,8 @@ var rarity: CardRarity.Tier = CardRarity.Tier.COMMON
 ## What an ability card raises: stat name to steps added. Empty for a
 ## new ability at Common rarity, and for anything that is not an ability.
 var rolls: Dictionary = {}
-## Whatever the asker wants back: an AbilityDefinition, a ClassDefinition.
+## Whatever the asker wants back: an AbilityDefinition, a ClassDefinition
+## or an AbilityMilestone.
 var payload: Variant
 
 
@@ -54,18 +56,34 @@ func _fill_upgrade(definition: AbilityDefinition, owned: Ability, tier: CardRari
 	else:
 		steps = owned.get_steps()
 	rolls = UpgradeRoll.roll(definition, steps, budget)
+	var gained: int = 0
+	for stat: String in rolls:
+		gained += rolls[stat]
+	var level_before: int = 1
 	if owned != null:
-		var gained: int = 0
-		for stat: String in rolls:
-			gained += rolls[stat]
+		level_before = owned.level
 		tag = "LEVEL %d · %s" % [owned.level + gained, school]
 	if not rolls.is_empty():
 		if not body.is_empty():
 			body += "\n\n"
 		body += definition.describe_rolls(steps, rolls)
+	if definition.crosses_milestone(level_before, level_before + gained):
+		body += "\n\nMILESTONE: choose a new form"
 	if tier != CardRarity.Tier.COMMON:
 		tag = "%s · %s" % [CardRarity.NAMES[tier].to_upper(), tag]
 		frame = CardRarity.COLORS[tier]
+
+
+## A card for one of the forms an ability can take at a milestone.
+static func for_milestone(definition: AbilityDefinition, form: AbilityMilestone) -> ChoiceOption:
+	var option: ChoiceOption = ChoiceOption.new()
+	option.payload = form
+	option.title = form.title
+	option.color = Schools.color_of(definition.school)
+	option.frame = option.color
+	option.tag = "FORM · " + definition.display_name
+	option.body = form.text
+	return option
 
 
 static func for_class(definition: ClassDefinition) -> ChoiceOption:

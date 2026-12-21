@@ -19,7 +19,7 @@ signal changed
 ## Kills needed for one Soul.
 @export var kills_per_soul: int = 4
 ## Seconds between the Souls that arrive without a kill. 0 turns it off.
-@export var trickle_interval: float = 3.0
+@export var trickle_interval: float = 2.0
 
 var current: int = 0
 

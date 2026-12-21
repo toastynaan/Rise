@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/blade/blade_orbit.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
 [sub_resource type="Resource" id="u_blades"]
 script = ExtResource("up")
@@ -36,6 +37,22 @@ label = "Spin speed"
 amount = 0.4
 max_steps = 4
 
+[sub_resource type="Resource" id="m_outer_ring"]
+script = ExtResource("ms")
+id = &"outer_ring"
+level = 6
+title = "Outer Ring"
+text = "A second ring of as many blades circles further out, the other way round."
+assign = {"rings": 2.0}
+
+[sub_resource type="Resource" id="m_razor_wind"]
+script = ExtResource("ms")
+id = &"razor_wind"
+level = 6
+title = "Razor Wind"
+text = "The blades spin 70% faster and cut 40% harder."
+scale = {"spin": 1.7, "damage": 1.4}
+
 [resource]
 script = ExtResource("1")
 id = &"blade_orbit"
@@ -47,3 +64,4 @@ can_start_run = false
 summary = "A blade circles you and cuts whatever it touches."
 base_values = {"blades": 1.0, "damage": 6.0, "radius": 2.2, "spin": 2.8, "cooldown": 6.0, "flare": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_blades"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_spin")])
+milestones = Array[ExtResource("ms")]([SubResource("m_outer_ring"), SubResource("m_razor_wind")])

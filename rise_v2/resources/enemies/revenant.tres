@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Revenant"
+max_health = 300.0
+speed = 4.8
+radius = 0.38
+body_scale = 1.16
+contact_damage = 13.0
+knockback_scale = 0.8
+tint = Color(0.6, 0.6, 0.66, 1)
+xp_value = 7

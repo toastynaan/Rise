@@ -7,8 +7,9 @@ extends Node
 ## A pack arrives together at one place. With `behind_player` that place
 ## is behind the camera, so the pack flanks.
 
-## The enemy's type id: its place in the swarm's roster.
-@export var type_id: int = 2
+## The enemy's type id on each floor: its place in the swarm's roster.
+## The first entry is floor 1. A deeper floor uses the last entry.
+@export var type_ids: PackedInt32Array = PackedInt32Array([2])
 ## Seconds into the raid before the first pack.
 @export var first_at: float = 240.0
 @export var interval: float = 25.0
@@ -38,6 +39,7 @@ func _physics_process(_delta: float) -> void:
 
 func _spawn_pack() -> void:
 	var horde: HordeSim = HordeSim.find(self)
+	var type_id: int = type_ids[mini(Ascent.depth, type_ids.size()) - 1]
 	if horde == null or type_id >= horde.enemy_types.size():
 		return
 	var spot: Vector3 = horde.find_spot(_get_side(), PI * 0.3)

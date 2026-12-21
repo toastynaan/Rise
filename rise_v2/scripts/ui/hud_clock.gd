@@ -18,7 +18,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _run == null:
 		return
-	_objective.text = _run.get_objective_text()
+	_objective.text = "Floor %d of %d  ·  %s" % [Ascent.depth, Ascent.get_floor_count(), _run.get_objective_text()]
 	match _run.phase:
 		RunDirector.Phase.CORE_ROOM:
 			_clock.text = UiKit.clock_text(_run.floor_time)

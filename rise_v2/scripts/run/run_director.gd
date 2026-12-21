@@ -1,7 +1,10 @@
 class_name RunDirector
 extends Node
 ## Runs one floor from start to finish: the phases, the raid clock, the
-## objective and how the run ends.
+## objective, and how the floor ends: with the climb to the next floor,
+## or with the end of the run.
+##
+## Which floor this is, and the build carried into it, come from Ascent.
 ##
 ## Add to a floor scene as a Node named "Run". In group "run". Its
 ## children do the work that depends on the clock:
@@ -16,12 +19,14 @@ extends Node
 ##
 ## Phases:
 ##   CORE_ROOM  Nothing spawns. Ends when the player takes a power from
-##              the core (CoreAltar calls start_raid).
+##              the core (CoreAltar calls start_raid). Every floor starts
+##              here.
 ##   RAID       The clock counts down from `floor_time`.
 ##   BREACH     The clock hit zero. The raiders broke the core. The floor
 ##              collapses in `collapse_time` seconds. Escape is still
 ##              possible.
-##   ENDED      The run is over. See Outcome.
+##   ENDED      The floor is over: the run ended (see Outcome), or the
+##              player is on the way up to the next floor.
 
 signal phase_changed(phase: Phase)
 signal run_ended(outcome: Outcome)
@@ -90,9 +95,17 @@ func is_exit_open() -> bool:
 
 
 ## Called by the ExitSeal when the player steps onto the open way up.
+## From the last floor that is the escape. From any other it leads to
+## the next floor.
 func escape() -> void:
-	if phase == Phase.RAID or phase == Phase.BREACH:
+	if phase != Phase.RAID and phase != Phase.BREACH:
+		return
+	if Ascent.is_last_floor():
 		_end(Outcome.ESCAPED)
+	else:
+		_set_phase(Phase.ENDED)
+		Sfx.play(&"level_up")
+		Ascent.climb(_player, self)
 
 
 func get_objective_text() -> String:
@@ -136,6 +149,18 @@ func _connect() -> void:
 	_guardian = get_tree().get_first_node_in_group(GUARDIAN_GROUP) as BigEnemy
 	if _guardian != null:
 		_guardian.died.connect(_on_guardian_died)
+		_guardian.health.set_max_health(_guardian.health.max_health * Ascent.plan.boss_health)
+		_guardian.health.heal(_guardian.health.max_health)
+	if Ascent.has_carried():
+		_arrive()
+
+
+## The player has come up from the floor below. Hands their build back.
+func _arrive() -> void:
+	# One tick, so that every part of the new Player has finished starting.
+	await get_tree().physics_frame
+	Ascent.restore(_player)
+	GameEvents.announced.emit("FLOOR %d  ·  %s" % [Ascent.depth, Ascent.plan.display_name.to_upper()])
 
 
 func _on_agent_killed(_death: DeathInfo) -> void:

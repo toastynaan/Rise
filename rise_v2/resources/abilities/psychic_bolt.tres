@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/force/psychic_bolt.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
 [sub_resource type="Resource" id="u_bolts"]
 script = ExtResource("up")
@@ -42,6 +43,22 @@ label = "Knockback"
 amount = 2.0
 max_steps = 4
 
+[sub_resource type="Resource" id="m_lance"]
+script = ExtResource("ms")
+id = &"lance"
+level = 6
+title = "Lance"
+text = "A bolt flies on through the crowd and bursts three times."
+assign = {"pierce": 3.0}
+
+[sub_resource type="Resource" id="m_concussion"]
+script = ExtResource("ms")
+id = &"concussion"
+level = 6
+title = "Concussion"
+text = "Bursts are 80% wider and throw enemies 80% further. Bolts hit 30% harder.\nThe bolt is 20% slower."
+scale = {"burst": 1.8, "force": 1.8, "damage": 1.3, "cooldown": 1.2}
+
 [resource]
 script = ExtResource("1")
 id = &"psychic_bolt"
@@ -52,3 +69,4 @@ behaviour = ExtResource("2")
 summary = "Fires one bolt at the nearest enemy and knocks it back into the others."
 base_values = {"damage": 10.0, "cooldown": 1.2, "bolts": 1.0, "burst": 0.9, "range": 14.0, "force": 10.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_force")])
+milestones = Array[ExtResource("ms")]([SubResource("m_lance"), SubResource("m_concussion")])

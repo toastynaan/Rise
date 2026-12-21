@@ -3,7 +3,8 @@ extends Ability
 ##
 ## Values read from the data file: damage, cooldown, pierce (enemies one
 ## wave cuts), waves, range, size (wave width), cuts_walls (1 once the
-## wave slices breakable walls).
+## wave slices breakable walls), rear (1 with the Crosscut form: the same
+## waves also go out behind the player).
 ## With the "wave_pierce" trait each wave cuts one more enemy.
 ## With the "slash_echo" trait the three skeleton warriors nearest to the
 ## player each send one wave of their own.
@@ -28,7 +29,10 @@ func _activate() -> bool:
 
 	var waves: int = int(value("waves", 1.0))
 	for n in waves:
-		_launch(global_position, direction.rotated(Vector3.UP, (n - (waves - 1) * 0.5) * _FAN_ANGLE))
+		var aim: Vector3 = direction.rotated(Vector3.UP, (n - (waves - 1) * 0.5) * _FAN_ANGLE)
+		_launch(global_position, aim)
+		if value("rear", 0.0) >= 1.0:
+			_launch(global_position, -aim)
 	_echo(direction)
 	Sfx.play(&"slash", -4.0)
 	return true

@@ -11,10 +11,16 @@ extends RefCounted
 ## The player is out of an attack's reach when this far above or below it.
 const HEIGHT_REACH: float = 2.0
 
+## Multiplies every attack that comes through here. Set by RaidPacing
+## from the floor's plan, so bosses and explosions hit harder on deeper
+## floors.
+static var damage_scale: float = 1.0
+
 
 ## Hurts the player and every summon in a circle. Returns true if the
 ## player was hit.
 static func hit_circle(source: Node, center: Vector3, radius: float, damage: float, height_reach: float = HEIGHT_REACH) -> bool:
+	damage *= damage_scale
 	var army: ArmySim = ArmySim.find(source)
 	if army != null:
 		army.hurt_circle(center, radius, damage)
@@ -28,6 +34,7 @@ static func hit_circle(source: Node, center: Vector3, radius: float, damage: flo
 ## Hurts the player and every summon within `half_width` of the line that
 ## runs `length` meters from `from` along `direction`.
 static func hit_line(source: Node, from: Vector3, direction: Vector3, length: float, half_width: float, damage: float) -> bool:
+	damage *= damage_scale
 	var army: ArmySim = ArmySim.find(source)
 	if army != null:
 		army.hurt_matching(func(position: Vector3, radius: float) -> bool:
@@ -49,7 +56,7 @@ static func hurt_army_ring(source: Node, center: Vector3, inner: float, outer: f
 		return
 	army.hurt_matching(func(position: Vector3, _radius: float) -> bool:
 		var distance: float = Vector2(position.x - center.x, position.z - center.z).length()
-		return distance > inner and distance <= outer, damage)
+		return distance > inner and distance <= outer, damage * damage_scale)
 
 
 ## True if `position` is inside a flat circle and close to its height.

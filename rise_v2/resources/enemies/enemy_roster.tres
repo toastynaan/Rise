@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyRoster" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="EnemyRoster" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/horde/enemy_roster.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="2"]
@@ -6,7 +6,15 @@
 [ext_resource type="Resource" path="res://resources/enemies/brute.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/enemies/lurker.tres" id="5"]
 [ext_resource type="Resource" path="res://resources/enemies/volatile.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/enemies/ghoul.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/enemies/ravager.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/enemies/stalker.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/enemies/blight.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/enemies/revenant.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/enemies/juggernaut.tres" id="12"]
+[ext_resource type="Resource" path="res://resources/enemies/reaver.tres" id="13"]
+[ext_resource type="Resource" path="res://resources/enemies/pyre.tres" id="14"]
 
 [resource]
 script = ExtResource("1")
-types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14")])

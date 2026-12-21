@@ -3,7 +3,8 @@ extends Ability
 ## its target back into the enemies behind it.
 ##
 ## Values read from the data file: damage, cooldown, bolts, burst, range,
-## force.
+## force, pierce (with the Lance form: how many times one bolt bursts as
+## it flies on through the crowd).
 
 const _BOLT_HEIGHT: float = 1.1
 ## How far apart extra bolts are, in radians.
@@ -30,6 +31,7 @@ func _activate() -> bool:
 func _launch(direction: Vector3) -> void:
 	var bolt: BoltShot = BoltShot.new()
 	bolt.burst_radius = scaled_area(value("burst", 0.9))
+	bolt.bursts = maxi(int(value("pierce", 1.0)), 1)
 	Level.of(self).add_child(bolt)
 	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force", 9.0))
 	bolt.launch(global_position + Vector3.UP * _BOLT_HEIGHT, direction, hit)

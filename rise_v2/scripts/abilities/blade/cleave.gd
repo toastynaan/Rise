@@ -3,7 +3,9 @@ extends Ability
 ## Brutes and bosses.
 ##
 ## Values read from the data file: damage, cooldown, range, splash (how
-## wide the cut is), repeats (extra cuts after the first).
+## wide the cut is), repeats (extra cuts after the first), execute (with
+## the Headsman form: a normal enemy left with this share of its health
+## or less dies at once).
 
 const _CUT_FORCE: float = 5.0
 const _REPEAT_DELAY: float = 0.22
@@ -43,6 +45,7 @@ func _activate() -> bool:
 func _cut(target: Vector3) -> void:
 	var radius: float = maxf(_TARGET_RADIUS, scaled_area(value("splash", 0.0)))
 	var hit: HitInfo = make_hit(HitInfo.Kind.CUT, value("damage"), _CUT_FORCE)
+	hit.execute_below = maxf(hit.execute_below, value("execute", 0.0))
 	Hits.circle(self, target, radius, hit)
 	SlashFlash.spawn(Level.of(self), target + Vector3.UP * 1.1, 3.0 + radius)
 	Sfx.play(&"cleave", -3.0)

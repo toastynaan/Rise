@@ -131,4 +131,44 @@ With the new numbers the balance bot is level 2–4 after one minute and makes 4
 
 Not settled by the bot: how hard this is for a person. The bot dies 26 to 50 times a raid, most of them in the last three minutes, and it is a worse dodger than a person. Play decides the numbers in doc 02's table.
 
-Not built: floors 2 to 6. One floor cannot show the late, powerful end of the curve. The sandbox arena can: set `level` on its SandboxSetup node (6 is about the end of floor 1, 20 or more is a late build).
+Not built in that pass: floors 2 to 6. One floor cannot show the late, powerful end of the curve. The sandbox arena can: set `level` on its SandboxSetup node (6 is about the end of floor 1, 20 or more is a late build).
+
+## Formula pass (21 December 2026)
+
+Research into seven other games showed two places where the difficulty pass went against what works: it inflated the same enemies, and it handed out stats for free on top of a card. The formula is in doc 03. This pass built it, uncommitted, to be tried.
+
+What changed:
+- **Three floors.** The Crypt, The Ossuary and The Deep Vault, on the one graybox layout. The build is carried up through the exit seal. See doc 02.
+- **Enemy tiers.** Eight new swarm types, four for each new floor. Health inside a floor grows ×2, down from ×7.
+- **Forms.** Two per ability at level 6, eighteen in all. See doc 03.
+- **Reroll and banish** on the card screen.
+- **A free attribute point every second level.**
+- **Rarity by floor,** and a high-rarity pick from each new floor's core.
+- **Summons:** +5% damage and health per Spirit point (were 4% and 3%), warriors are raised again faster (0.4 s, was 0.6 s), and a Soul trickles in every 2 s (was 3 s). On floor 3 a wiped army could not come back.
+
+Bot results, one climb of all three floors per build. The bot plays each floor's whole clock and does not fight the Warden. One run varies a lot from the next.
+
+| Build asked for | Level at the end of floor 1, 2, 3 | Downs on floor 1, 2, 3 | Abilities at the end |
+|---|---|---|---|
+| blade | 21, 33, 45 | 27, 31, 23 | Severing Slash 30 (Crosscut), Cleave 23 (Reaping Arc), Blade Orbit 22 (Outer Ring) |
+| force | 22, 33, 45 | 28, 30, 26 | Psychic Bolt 30 (Concussion), Telekinetic Grasp 24 (Barrage), Gravity Well 23 (Twin Wells) |
+| necro | 21, 32, 43 | 14, 46, 61 | Raise Dead 34 (Legion), Shadow Archer 25 (Blast Arrows), Bone Colossus 23 (Twin Colossi) |
+| mixed | 20, 31, 44 | 33, 55, 36 | Severing Slash 18, Telekinetic Grasp 18, Blade Orbit 17, Psychic Bolt 13, Cleave 9 |
+| warlord | 21, 32, 43 | 31, 23, 20 | Psychic Bolt 19, Shadow Archer 18, Telekinetic Grasp 16, Raise Dead 14, Gravity Well 8 |
+| deathblade | 20, 32, 44 | 45, 70, 52 | Blade Orbit 19, Severing Slash 16, Bone Colossus 16, Shadow Archer 13, Raise Dead 10 |
+
+What the bot shows:
+- **Levels:** about 21, 32 and 44 at the end of the three floors.
+- **Abilities:** a focused build maxes its main abilities during floor 3. A spread build ends with five or six half-grown ones.
+- **Damage dealt:** about 450 a second on floor 1, 5,500 on floor 2 and 19,000 on floor 3, averaged over the floor. The player grows about forty times over, and the enemies' health absorbs it.
+- **Pressure:** a Blade or Force build dies about as often on each floor. That is the intended shape: stronger, and still challenged.
+- **Necromancy is the hardest on floors 2 and 3.** Its army holds (10 to 33 alive on floor 3), but enemies only hunt the player, and the bot is swarmed late in the floor. Before the summon changes above, one army was wiped on floor 3 and never came back.
+- **The first minutes of a new floor are calm.** The swarm starts thin again. Its enemies take two or three hits from the build that arrives.
+- **Tests and benchmark:** all eight test files pass. 500 enemies and 49 summons run at 255 fps, unchanged.
+
+Not settled by the bot: how hard any of this is for a person. Play decides.
+
+Not built:
+- A second and third milestone per ability, and evolution of a maxed ability.
+- Different layouts or schedules for floors 2 and 3.
+- Floors 4 to 6. With three floors, a focused build maxes its main abilities during floor 3.

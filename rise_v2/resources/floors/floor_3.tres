@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="FloorPlan" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/run/floor_plan.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+
+[sub_resource type="Resource" id="s0_crawler"]
+script = ExtResource("2")
+type_id = 0
+from_time = 0.0
+start_share = 0.12
+end_share = 0.05
+
+[sub_resource type="Resource" id="s1_ghoul"]
+script = ExtResource("2")
+type_id = 4
+from_time = 0.0
+start_share = 0.35
+end_share = 0.15
+
+[sub_resource type="Resource" id="s2_revenant"]
+script = ExtResource("2")
+type_id = 8
+from_time = 0.0
+start_share = 0.5
+end_share = 0.62
+
+[sub_resource type="Resource" id="s3_brute"]
+script = ExtResource("2")
+type_id = 1
+from_time = 0.0
+start_share = 0.03
+end_share = 0.02
+
+[sub_resource type="Resource" id="s4_ravager"]
+script = ExtResource("2")
+type_id = 5
+from_time = 0.0
+start_share = 0.04
+end_share = 0.06
+
+[sub_resource type="Resource" id="s5_juggernaut"]
+script = ExtResource("2")
+type_id = 9
+from_time = 150.0
+start_share = 0.0
+end_share = 0.08
+
+[resource]
+script = ExtResource("1")
+display_name = "The Deep Vault"
+start_count = 150
+peak_count = 480
+start_rate = 20.0
+ramp_curve = 1.5
+peak_rate = 56.0
+spawns = Array[ExtResource("2")]([SubResource("s0_crawler"), SubResource("s1_ghoul"), SubResource("s2_revenant"), SubResource("s3_brute"), SubResource("s4_ravager"), SubResource("s5_juggernaut")])
+growth_delay = 45.0
+health_growth = 1.1
+damage_growth = 1.045
+speed_growth = 1.012
+boss_health = 30.0
+boss_damage = 2.2
+rarity_chances = PackedFloat32Array(0.62, 0.26, 0.09, 0.03)
+core_gift = 3
+rerolls_gained = 1

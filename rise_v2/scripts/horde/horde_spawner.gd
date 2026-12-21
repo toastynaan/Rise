@@ -6,7 +6,7 @@ extends Node
 ##
 ## New enemies appear on walkable ground in a ring around the player, far
 ## enough away not to pop in at their feet. On a floor, RaidPacing sets
-## `target_count`, `spawn_rate` and `heavy_share` from the raid clock.
+## `target_count`, `spawn_rate` and `mix` from the raid clock.
 
 ## How many random spots find_spot() tries before it gives up.
 const _ATTEMPTS: int = 8
@@ -16,8 +16,13 @@ const _ATTEMPTS: int = 8
 @export var spawn_rate: float = 80.0
 @export var min_distance: float = 22.0
 @export var max_distance: float = 40.0
-## Chance that a new enemy is the second type in the Horde's list (the Brute).
+## Chance that a new enemy is the second type in the Horde's list (the
+## Brute). Only used while `mix` is empty, as in the sandbox arena.
 @export_range(0.0, 1.0) var heavy_share: float = 0.06
+
+## Each type's share of new enemies, by type id. Shares are weights and
+## need not add up to 1. Filled by RaidPacing from the floor's plan.
+var mix: PackedFloat32Array = PackedFloat32Array()
 
 var _sim: HordeSim
 var _allowance: float = 0.0
@@ -76,6 +81,16 @@ func find_spot(toward: Vector3 = Vector3.ZERO, spread: float = PI) -> Vector3:
 
 
 func _pick_type() -> int:
-	if _sim.enemy_types.size() > 1 and randf() < heavy_share:
-		return 1
+	if mix.is_empty():
+		if _sim.enemy_types.size() > 1 and randf() < heavy_share:
+			return 1
+		return 0
+	var total: float = 0.0
+	for share in mix:
+		total += share
+	var roll: float = randf() * total
+	for type_id in mix.size():
+		roll -= mix[type_id]
+		if roll < 0.0:
+			return type_id
 	return 0

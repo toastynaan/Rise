@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	offset.y = 0.0
 	if absf(offset.length() - _radius) <= _BAND and height < _CLEAR_HEIGHT and height > -1.0:
 		_has_hit = true
-		_player.health.take_damage(_damage)
+		_player.health.take_damage(_damage * EnemyAttacks.damage_scale)
 
 
 ## The ring is drawn as a low wall of light: an open tube 1 m across that

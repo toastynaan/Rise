@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Reaver"
+max_health = 520.0
+speed = 7.6
+radius = 0.32
+body_scale = 0.95
+contact_damage = 20.0
+knockback_scale = 1.0
+tint = Color(0.7, 0.72, 0.8, 1)
+xp_value = 14

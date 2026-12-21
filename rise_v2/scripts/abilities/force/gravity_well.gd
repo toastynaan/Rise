@@ -4,9 +4,13 @@ extends Ability
 ##
 ## Values read from the data file: cooldown, radius, duration, range,
 ## crush (damage when it closes), release (damage of the outward blast
-## when it closes), release_force.
+## when it closes), release_force, pull (how fast enemies are dragged in),
+## wells (2 with the Twin Wells form: a second well opens at another
+## group).
 
 const _GROUP_RADIUS: float = 4.0
+## How many enemies are tried as the middle of a second well.
+const _SECOND_SAMPLES: int = 8
 
 
 func _activate() -> bool:
@@ -14,8 +18,19 @@ func _activate() -> bool:
 	if not Targeting.found(target):
 		return false
 
+	var radius: float = scaled_area(value("radius", 5.0))
+	_open(target, radius)
+	if value("wells", 1.0) >= 2.0:
+		var second: Vector3 = _find_second(target, radius)
+		if Targeting.found(second):
+			_open(second, radius)
+	return true
+
+
+func _open(target: Vector3, radius: float) -> void:
 	var well: WellField = WellField.new()
-	well.radius = scaled_area(value("radius", 5.0))
+	well.radius = radius
+	well.pull_speed = value("pull", well.pull_speed)
 	well.duration = value("duration", 3.0) * player.stats.get_duration_multiplier()
 	if value("crush", 0.0) > 0.0:
 		well.crush_hit = make_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
@@ -23,4 +38,22 @@ func _activate() -> bool:
 		well.release_hit = make_hit(HitInfo.Kind.BLUNT, value("release"), value("release_force", 14.0))
 	Level.of(self).add_child(well)
 	well.global_position = target
-	return true
+
+
+## The thickest group of enemies that the first well does not reach.
+func _find_second(first: Vector3, radius: float) -> Vector3:
+	var horde: HordeSim = HordeSim.find(self)
+	if horde == null:
+		return Targeting.NONE
+	var in_range: PackedInt32Array = horde.query_circle(global_position, value("range", 16.0))
+	var best: Vector3 = Targeting.NONE
+	var best_count: int = 0
+	for sample in mini(_SECOND_SAMPLES, in_range.size()):
+		var position: Vector3 = horde.get_agent_position(in_range[randi() % in_range.size()])
+		if position.distance_to(first) < radius * 2.0:
+			continue
+		var count: int = horde.query_circle(position, _GROUP_RADIUS).size()
+		if count > best_count:
+			best_count = count
+			best = position
+	return best

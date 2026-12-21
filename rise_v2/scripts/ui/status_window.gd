@@ -94,7 +94,7 @@ func _describe_build() -> String:
 	lines.append("")
 	lines.append("ABILITIES")
 	for ability in _player.loadout.get_abilities():
-		lines.append("  %s   level %d" % [ability.definition.display_name, ability.level])
+		lines.append("  %s   level %d%s" % [ability.definition.display_name, ability.level, ability.get_form_text()])
 	lines.append("")
 	lines.append("PASSIVES")
 	for definition in _player.ability_pool.abilities:

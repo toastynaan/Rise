@@ -6,9 +6,9 @@ extends CanvasLayer
 ##
 ## When the core breaks, the screen goes white first, then shows the result.
 
-const _TITLES: Array[String] = ["YOU ESCAPED THE FLOOR", "THE DUNGEON KEEPS YOU", "THE CORE BROKE"]
+const _TITLES: Array[String] = ["YOU CLIMBED OUT", "THE DUNGEON KEEPS YOU", "THE CORE BROKE"]
 const _SUBTITLES: Array[String] = [
-	"The way up is open. The next floor waits.",
+	"The last seal is broken. Your soul is your own.",
 	"Your soul stays below, one more minion.",
 	"The raiders shattered the core, and you with it.",
 ]
@@ -64,15 +64,16 @@ func _on_run_ended(outcome: RunDirector.Outcome, run: RunDirector) -> void:
 func _describe(run: RunDirector) -> String:
 	var player: PlayerController = PlayerController.find(self)
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("Time survived:  " + UiKit.clock_text(run.elapsed))
-	lines.append("Enemies killed:  %d" % run.kills)
+	lines.append("Floor reached:  %d of %d" % [Ascent.depth, Ascent.get_floor_count()])
+	lines.append("Time survived:  " + UiKit.clock_text(Ascent.total_time + run.elapsed))
+	lines.append("Enemies killed:  %d" % (Ascent.total_kills + run.kills))
 	if player == null:
 		return "\n".join(lines)
 	lines.append("Level:  %d" % player.experience.level)
 	lines.append("Class:  " + player.classes.get_display_name())
 	lines.append("")
 	for ability in player.loadout.get_abilities():
-		lines.append("%s  level %d" % [ability.definition.display_name, ability.level])
+		lines.append("%s  level %d%s" % [ability.definition.display_name, ability.level, ability.get_form_text()])
 	var damage: PackedStringArray = player.damage_log.describe(_DAMAGE_LINES)
 	if not damage.is_empty():
 		lines.append("")

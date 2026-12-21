@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="FloorPlan" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/run/floor_plan.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+
+[sub_resource type="Resource" id="s0_crawler"]
+script = ExtResource("2")
+type_id = 0
+from_time = 0.0
+start_share = 0.3
+end_share = 0.14
+
+[sub_resource type="Resource" id="s1_ghoul"]
+script = ExtResource("2")
+type_id = 4
+from_time = 0.0
+start_share = 0.7
+end_share = 0.58
+
+[sub_resource type="Resource" id="s2_brute"]
+script = ExtResource("2")
+type_id = 1
+from_time = 0.0
+start_share = 0.05
+end_share = 0.06
+
+[sub_resource type="Resource" id="s3_ravager"]
+script = ExtResource("2")
+type_id = 5
+from_time = 150.0
+start_share = 0.0
+end_share = 0.1
+
+[sub_resource type="Resource" id="s4_revenant"]
+script = ExtResource("2")
+type_id = 8
+from_time = 450.0
+start_share = 0.0
+end_share = 0.08
+
+[resource]
+script = ExtResource("1")
+display_name = "The Ossuary"
+start_count = 100
+peak_count = 400
+start_rate = 16.0
+ramp_curve = 1.5
+peak_rate = 46.0
+spawns = Array[ExtResource("2")]([SubResource("s0_crawler"), SubResource("s1_ghoul"), SubResource("s2_brute"), SubResource("s3_ravager"), SubResource("s4_revenant")])
+growth_delay = 45.0
+health_growth = 1.1
+damage_growth = 1.045
+speed_growth = 1.012
+boss_health = 10.0
+boss_damage = 1.5
+rarity_chances = PackedFloat32Array(0.74, 0.2, 0.05, 0.01)
+core_gift = 2
+rerolls_gained = 1

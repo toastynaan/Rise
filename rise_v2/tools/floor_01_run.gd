@@ -3,6 +3,10 @@ extends RefCounted
 ## schedule of everything that arrives during the raid. Used by
 ## tools/build_floor_01.gd.
 ##
+## Every floor uses this schedule for now. What differs from floor to
+## floor (which enemy types, how many, how strong) is in the floor's
+## FloorPlan, in resources/floors/.
+##
 ## This is the file to change when tuning who arrives and when:
 ##   7:00 left  Lurker packs start, from behind the player
 ##   7:00 left  a Knight
@@ -27,18 +31,20 @@ static func build(root: Node3D) -> Node:
 	var mini_bosses: Node = _add(root, run, "MiniBosses", "res://scripts/run/mini_boss_schedule.gd")
 	mini_bosses.set("waves", waves)
 
-	# Lurkers are enemy type 2 in the Horde scene. Times are seconds into
-	# the raid.
+	# The fast pack enemy of each floor: Lurker, Stalker, Reaver. The
+	# numbers are type ids (see EnemyRoster). Times are seconds into the
+	# raid.
 	var lurkers: Node = _add(root, run, "LurkerPacks", "res://scripts/run/pack_spawns.gd")
-	lurkers.set("type_id", 2)
+	lurkers.set("type_ids", PackedInt32Array([2, 6, 10]))
 	lurkers.set("first_at", 180.0)
 	lurkers.set("interval", 30.0)
 	lurkers.set("pack_min", 6)
 	lurkers.set("pack_max", 9)
 
-	# Volatiles are enemy type 3. One at a time at first.
+	# The exploding elite of each floor: Volatile, Blight, Pyre. One at a
+	# time at first.
 	var elites: Node = _add(root, run, "Elites", "res://scripts/run/pack_spawns.gd")
-	elites.set("type_id", 3)
+	elites.set("type_ids", PackedInt32Array([3, 7, 11]))
 	elites.set("first_at", 300.0)
 	elites.set("interval", 40.0)
 	elites.set("pack_min", 1)

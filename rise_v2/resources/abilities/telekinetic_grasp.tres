@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/force/telekinetic_grasp.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
 [sub_resource type="Resource" id="u_count"]
 script = ExtResource("up")
@@ -44,6 +45,23 @@ max_steps = 2
 weight = 0.6
 step_texts = PackedStringArray("Also throws loose wall chunks", "Strong enough to hurl Brutes, which hit far harder")
 
+[sub_resource type="Resource" id="m_barrage"]
+script = ExtResource("ms")
+id = &"barrage"
+level = 6
+title = "Barrage"
+text = "Throws 3 more bodies.\nEach lands 25% softer."
+add = {"count": 3.0}
+scale = {"damage": 0.75}
+
+[sub_resource type="Resource" id="m_meteor"]
+script = ExtResource("ms")
+id = &"meteor"
+level = 6
+title = "Meteor"
+text = "Landings are 70% wider and hit 60% harder.\nThe grasp is 25% slower."
+scale = {"radius": 1.7, "damage": 1.6, "cooldown": 1.25}
+
 [resource]
 script = ExtResource("1")
 id = &"telekinetic_grasp"
@@ -54,3 +72,4 @@ behaviour = ExtResource("2")
 summary = "Picks up the nearest enemy and hurls it into the thickest group. Everything it lands on is hit."
 base_values = {"cooldown": 3.5, "count": 1.0, "damage": 16.0, "radius": 2.0, "range": 8.0, "strength": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_strength")])
+milestones = Array[ExtResource("ms")]([SubResource("m_barrage"), SubResource("m_meteor")])

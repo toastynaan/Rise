@@ -11,12 +11,16 @@ extends RefCounted
 ##
 ## Each ability card rolls a rarity, and which of the ability's numbers
 ## it raises. A rarer card gives more steps. See CardRarity and
-## UpgradeRoll.
+## UpgradeRoll. Deeper floors deal rarer cards (FloorPlan.rarity_chances).
+##
+## A banished card is never dealt again in this run.
 
 const _OWNED_WEIGHT: float = 3.0
 
 var _pool: AbilityPool
 var _player: PlayerController
+## The ids of banished cards.
+var _banished: Array[StringName] = []
 
 
 func _init(pool: AbilityPool, player: PlayerController) -> void:
@@ -44,7 +48,7 @@ func deal(count: int, min_rarity: CardRarity.Tier = CardRarity.Tier.COMMON) -> A
 
 	var options: Array[ChoiceOption] = []
 	for definition in picked:
-		options.append(ChoiceOption.for_ability(definition, _player.loadout.find(definition), CardRarity.roll(min_rarity)))
+		options.append(ChoiceOption.for_ability(definition, _player.loadout.find(definition), CardRarity.roll(min_rarity, Ascent.plan.rarity_chances)))
 	return options
 
 
@@ -64,6 +68,20 @@ func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 		var choices: Array = by_school[school]
 		options.append(ChoiceOption.for_ability(choices.pick_random(), null))
 	return options.slice(0, count)
+
+
+## Takes a card out of the run for good.
+func banish(definition: AbilityDefinition) -> void:
+	if definition != null and definition.id not in _banished:
+		_banished.append(definition.id)
+
+
+func get_banished() -> Array[StringName]:
+	return _banished.duplicate()
+
+
+func set_banished(ids: Array[StringName]) -> void:
+	_banished = ids.duplicate()
 
 
 ## Gives the player what a picked card promises.
@@ -97,6 +115,8 @@ func _get_candidates() -> Array[AbilityDefinition]:
 
 
 func _can_offer(definition: AbilityDefinition) -> bool:
+	if definition.id in _banished:
+		return false
 	match definition.kind:
 		AbilityDefinition.Kind.AUTO:
 			var owned: Ability = _player.loadout.find(definition)

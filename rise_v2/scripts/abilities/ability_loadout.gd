@@ -74,3 +74,13 @@ func count_card(school: int) -> void:
 
 func get_school_cards(school: int) -> int:
 	return _school_cards.get(school, 0)
+
+
+## Every school's card count, for carrying the build to the next floor.
+func get_all_school_cards() -> Dictionary:
+	return _school_cards.duplicate()
+
+
+func set_all_school_cards(cards: Dictionary) -> void:
+	_school_cards = cards.duplicate()
+	changed.emit()

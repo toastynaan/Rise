@@ -18,6 +18,8 @@ var _cooldown_left: float = 0.6
 ## Steps taken of each upgrade, by stat name.
 var _steps: Dictionary = {}
 var _values: Dictionary = {}
+## The forms picked at milestone levels, oldest first.
+var _milestones: Array[AbilityMilestone] = []
 
 
 ## Called by AbilityLoadout before the node enters the scene.
@@ -25,7 +27,7 @@ func setup(ability_definition: AbilityDefinition, owner_player: PlayerController
 	definition = ability_definition
 	player = owner_player
 	name = String(ability_definition.id).to_pascal_case()
-	_values = definition.get_values(_steps)
+	_values = definition.get_values(_steps, _milestones)
 
 
 ## The number called `key` at the ability's current upgrades.
@@ -37,8 +39,39 @@ func get_steps() -> Dictionary:
 	return _steps
 
 
+func get_milestones() -> Array[AbilityMilestone]:
+	return _milestones
+
+
+## The names of the forms picked so far, for example "  ·  Crosscut".
+## Empty when there are none.
+func get_form_text() -> String:
+	var text: String = ""
+	for form in _milestones:
+		text += "  ·  " + form.title
+	return text
+
+
 func is_maxed() -> bool:
 	return level >= definition.get_max_level()
+
+
+## The milestone level the ability has reached and not yet picked a form
+## for. 0 when it owes no choice.
+func get_owed_milestone() -> int:
+	return definition.get_owed_milestone(level, _milestones)
+
+
+func choose_milestone(form: AbilityMilestone) -> void:
+	_milestones.append(form)
+	refresh()
+
+
+## Puts back upgrades and forms carried over from the floor below.
+func restore(steps: Dictionary, milestones: Array[AbilityMilestone]) -> void:
+	_steps = steps.duplicate()
+	_milestones = milestones.duplicate()
+	refresh()
 
 
 ## Adds upgrade steps. `rolls` maps a stat name to the steps to add.
@@ -66,7 +99,7 @@ func upgrade_evenly(count: int) -> void:
 ## Works the numbers out again. Called after every upgrade, and once by
 ## AbilityLoadout when the ability has entered the scene.
 func refresh() -> void:
-	_values = definition.get_values(_steps)
+	_values = definition.get_values(_steps, _milestones)
 	level = _count_level()
 	_on_upgraded()
 

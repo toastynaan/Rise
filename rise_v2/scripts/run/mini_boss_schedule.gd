@@ -5,7 +5,8 @@ extends Node
 ## Add as a child of the RunDirector, named "MiniBosses".
 ##
 ## Each arrival is an AdventurerWave: one adventurer or a party. When the
-## last one of a wave dies, it leaves a chest where it fell.
+## last one of a wave dies, it leaves a chest where it fell. Their health
+## also grows with the floor (FloorPlan.boss_health).
 ##
 ## When the core breaks, the adventurers have what they came for: any
 ## still alive teleport out.
@@ -61,7 +62,7 @@ func _spawn(scene: PackedScene, place: Vector3, health_scale: float, wave_index:
 	Level.of(self).add_child(enemy)
 	enemy.global_position = place
 	enemy.reset_physics_interpolation()
-	enemy.health.set_max_health(enemy.health.max_health * health_scale)
+	enemy.health.set_max_health(enemy.health.max_health * health_scale * Ascent.plan.boss_health)
 	enemy.health.heal(enemy.health.max_health)
 	enemy.died.connect(_on_died.bind(wave_index))
 	_alive.append(enemy)

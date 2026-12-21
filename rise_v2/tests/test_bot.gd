@@ -1,19 +1,19 @@
 extends "res://tests/test_harness.gd"
-## The balance bot. Not a test: it plays one whole raid by itself and
-## prints how the run went, minute by minute. Use it to tune pacing
-## numbers without playing ten minutes by hand.
+## The balance bot. Not a test: it plays whole raids by itself and prints
+## how the run went, minute by minute. Use it to tune pacing numbers
+## without playing ten minutes by hand.
 ##
-## Run with: tests/run_bot.sh [build] [minutes] [first ability id] [style]
+## Run with: tests/run_bot.sh [build] [minutes] [first ability id] [style] [floors]
+## With more than one floor it plays each floor's whole clock, then climbs
+## with its build, the way a player does through the exit seal.
 ## Builds: blade, force, necro, mixed (Blade and Force), warlord
 ## (Necromancy and Force), deathblade (Necromancy and Blade).
 ## Styles: kite (the default) runs away from crowds the way a person
 ## does. See tests/bot_kite.gd. lap runs laps of the central hall and
 ## never dodges.
 ##
-## The bot picks the card worth most to the build it was asked for. See
-## tests/bot_picks.gd. It
-## spends free points on Might and Vitality in turn, or on Spirit and
-## Vitality when the build uses Necromancy. It never opens chests. When
+## The bot picks the card worth most to the build it was asked for, and
+## spends its free points. See tests/bot_picks.gd. It never opens chests. When
 ## its health runs out it is healed to full and a "down" is counted, so
 ## the run always reaches the end of the clock. A down is a death. It
 ## does not fight the Warden.
@@ -26,19 +26,11 @@ const BotPicks: GDScript = preload("res://tests/bot_picks.gd")
 ## Seconds between two looks at where to run.
 const _STEER_INTERVAL: float = 0.15
 const _CROWD_RADIUS: float = 4.0
-## The schools each build wants cards from.
-const BUILDS: Dictionary = {
-	"blade": [Schools.School.BLADE],
-	"force": [Schools.School.FORCE],
-	"necro": [Schools.School.NECROMANCY],
-	"mixed": [Schools.School.BLADE, Schools.School.FORCE],
-	"warlord": [Schools.School.NECROMANCY, Schools.School.FORCE],
-	"deathblade": [Schools.School.NECROMANCY, Schools.School.BLADE],
-}
 
 var run: RunDirector
 var _build: String = "mixed"
 var _kite: RefCounted
+var _picks: RefCounted
 var _steer_left: float = 0.0
 ## Enemies close to the bot, added up over the minute, and the ticks counted.
 var _crowd_total: int = 0
@@ -47,6 +39,8 @@ var _warden_reported: bool = false
 var _waypoint: int = 0
 var _is_running: bool = false
 var _downs: int = 0
+## The down count when the current floor began.
+var _floor_downs: int = 0
 var _damage_taken: float = 0.0
 var _skill_timer: float = 0.0
 var _peak_alive: int = 0
@@ -54,6 +48,10 @@ var _peak_alive: int = 0
 var _moved: float = 0.0
 var _stuck_time: float = 0.0
 var _detour_left: float = 0.0
+var _first_ability: StringName = &""
+## The damage total when the current floor began.
+var _floor_damage: float = 0.0
+var _use_kite: bool = true
 
 
 func _get_scene_path() -> String:
@@ -84,11 +82,36 @@ func _run_tests() -> void:
 	var minutes: int = 10
 	if arguments.size() > 2:
 		minutes = int(arguments[2])
-	var first_ability: StringName = &""
 	if arguments.size() > 3:
-		first_ability = StringName(arguments[3])
-	if arguments.size() <= 4 or arguments[4] != "lap":
+		_first_ability = StringName(arguments[3])
+	_use_kite = arguments.size() <= 4 or arguments[4] != "lap"
+	var floors: int = 1
+	if arguments.size() > 5:
+		floors = clampi(int(arguments[5]), 1, Ascent.get_floor_count())
+
+	for floor_number in floors:
+		await _enter_floor()
+		await _play_floor(minutes)
+		_report()
+		if floor_number < floors - 1:
+			await _climb()
+
+
+## Leaves the floor the way the exit seal does, and loads the next one.
+func _climb() -> void:
+	Ascent.climb(player, run)
+	await frames(2)
+	arena.free()
+	await frames(2)
+	await _load_arena()
+
+
+## Sets the bot up on a floor that has just loaded, and starts the raid.
+func _enter_floor() -> void:
+	_kite = null
+	if _use_kite:
 		_kite = BotKite.new(horde, self)
+	_warden_reported = false
 	run = arena.get_node("Run")
 	# The bot is here to measure the whole clock, so it must not escape.
 	var seal: Node = arena.find_child("ExitSeal", true, false)
@@ -99,25 +122,33 @@ func _run_tests() -> void:
 	orbs.pickup_radius = BOT_PICKUP_RADIUS
 	health.invulnerable = false
 	health.damaged.connect(_on_damaged)
-	level_up.picker = BotPicks.new(player, BUILDS.get(_build, BUILDS["mixed"])).pick
-	level_up.level_finished.connect(_spend_points)
+	# Kept in a variable: the picker only stays usable while this object lives.
+	_picks = BotPicks.new(player, _build)
+	level_up.picker = _picks.pick
+	level_up.level_finished.connect(_picks.spend_points)
 
-	section("Bot run: %s build" % _build)
-	if first_ability == &"":
+	section("Bot run: %s build, floor %d (%s)" % [_build, Ascent.depth, Ascent.plan.display_name])
+	if _first_ability == &"" or Ascent.depth > 1:
 		await place(arena.get_node("Core").global_position + Vector3(0.0, 0.0, 2.0))
 		await frames(10)
 	else:
 		# Skip the core's offer and start with the ability that was asked for.
-		level_up.dealer.grant(player.ability_pool.find(first_ability))
+		level_up.dealer.grant(player.ability_pool.find(_first_ability))
 		run.start_raid()
-	info("first ability: " + player.loadout.get_abilities()[0].definition.display_name)
+	if Ascent.depth == 1:
+		info("first ability: " + player.loadout.get_abilities()[0].definition.display_name)
 	await place(Vector3(0.0, 0.0, 11.0))
+
+
+## Plays the floor's clock and prints a line for every minute.
+func _play_floor(minutes: int) -> void:
 	_is_running = true
 	Input.action_press("move_forward")
-
 	var last_kills: int = 0
-	var last_damage: float = 0.0
-	var last_downs: int = 0
+	var last_damage: float = _damage_taken
+	var last_downs: int = _downs
+	_floor_downs = _downs
+	_floor_damage = player.damage_log.get_total()
 	for minute in minutes:
 		_peak_alive = 0
 		while run.elapsed < (minute + 1) * 60.0 and run.phase == RunDirector.Phase.RAID:
@@ -137,15 +168,16 @@ func _run_tests() -> void:
 		last_damage = _damage_taken
 		last_downs = _downs
 	_is_running = false
-	_report()
+	release_all()
 
 
 func _report() -> void:
-	section("Result")
-	info("level %d, %d kills, %d downs, class %s" % [player.experience.level, run.kills, _downs, player.classes.get_display_name()])
+	section("Result of floor %d" % Ascent.depth)
+	info("level %d, %d kills, %d downs (%d in all), class %s" % [player.experience.level, run.kills, _downs - _floor_downs, _downs, player.classes.get_display_name()])
 	for ability in player.loadout.get_abilities():
-		info("  %s level %d  %s" % [ability.definition.display_name, ability.level, ability.get_steps()])
+		info("  %s level %d%s  %s" % [ability.definition.display_name, ability.level, ability.get_form_text(), ability.get_steps()])
 	info("  damage: " + ", ".join(player.damage_log.describe(12)))
+	info("  damage dealt on this floor: %d, or %d a second" % [player.damage_log.get_total() - _floor_damage, (player.damage_log.get_total() - _floor_damage) / maxf(run.elapsed, 1.0)])
 	var points: PackedInt32Array = player.stats.points
 	info("  Might %d, Vitality %d, Agility %d, Spirit %d" % [points[0], points[1], points[2], points[3]])
 	info("horde step %.2f ms, army step %.2f ms at the end" % [horde.step_msec, army.step_msec])
@@ -198,13 +230,3 @@ func _use_skills() -> void:
 	player.skills.press(SkillSlots.Slot.SECONDARY)
 	player.skills.release(SkillSlots.Slot.SECONDARY)
 
-
-func _spend_points(level: int) -> void:
-	var first: PlayerStats.Attribute = PlayerStats.Attribute.MIGHT
-	if Schools.School.NECROMANCY in BUILDS.get(_build, []):
-		first = PlayerStats.Attribute.SPIRIT
-	while player.stats.free_points > 0:
-		if level % 2 == 0:
-			player.stats.spend_free_point(first)
-		else:
-			player.stats.spend_free_point(PlayerStats.Attribute.VITALITY)

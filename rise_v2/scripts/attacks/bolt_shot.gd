@@ -1,7 +1,8 @@
 class_name BoltShot
 extends Node3D
 ## One Psychic Bolt in flight. It flies straight and bursts on the first
-## enemy or wall it reaches.
+## enemy or wall it reaches. With more than one burst it flies on through
+## enemies and bursts again further along. A wall always stops it.
 ##
 ## Made in code by the Psychic Bolt ability: create it, add it to the
 ## level, set the values below, then call launch().
@@ -13,9 +14,14 @@ var speed: float = 28.0
 var max_distance: float = 18.0
 ## Everything within this distance of the impact is hit.
 var burst_radius: float = 0.9
+## How many times the bolt bursts before it is spent.
+var bursts: int = 1
 
 var _direction: Vector3 = Vector3.FORWARD
 var _travelled: float = 0.0
+## The bolt does not burst again until it has travelled this far, so one
+## enemy is not hit by two bursts in a row.
+var _next_burst_at: float = 0.0
 var _hit: HitInfo
 var _horde: HordeSim
 
@@ -33,18 +39,20 @@ func launch(origin: Vector3, direction: Vector3, hit: HitInfo) -> void:
 func _physics_process(delta: float) -> void:
 	global_position += _direction * speed * delta
 	_travelled += speed * delta
-	if _has_reached_something():
+	var at_wall: bool = _horde != null and not _horde.nav.is_walkable_at(global_position)
+	if at_wall or (_travelled >= _next_burst_at and _has_reached_enemy()):
 		Hits.circle(self, global_position, burst_radius, _hit)
-		queue_free()
+		bursts -= 1
+		_next_burst_at = _travelled + maxf(burst_radius * 1.5, 1.5)
+		if at_wall or bursts <= 0:
+			queue_free()
 	elif _travelled >= max_distance:
 		queue_free()
 
 
-func _has_reached_something() -> bool:
+func _has_reached_enemy() -> bool:
 	if _horde == null:
 		return false
-	if not _horde.nav.is_walkable_at(global_position):
-		return true
 	if not _horde.query_circle(global_position, _TOUCH_RADIUS).is_empty():
 		return true
 	for enemy in Hits.get_big_enemies(self):

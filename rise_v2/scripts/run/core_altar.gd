@@ -1,7 +1,8 @@
 class_name CoreAltar
 extends Node3D
-## The dungeon core. Walking up to it gives the player their first power
-## and starts the raid clock.
+## The dungeon core. Walking up to it gives the player a power and starts
+## the raid clock. On floor 1 the power is their first ability. On a
+## deeper floor it is a pick from three cards of a high rarity.
 ##
 ## Add to the core room as a Node3D named "Core". The glowing mesh and
 ## light are built in code.
@@ -38,7 +39,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _give_power() -> void:
-	await _player.level_up.offer_first_ability()
+	if Ascent.depth == 1:
+		await _player.level_up.offer_first_ability()
+	else:
+		await _player.level_up.offer_core_gift(Ascent.plan)
 	var run: RunDirector = RunDirector.find(self)
 	if run != null:
 		run.start_raid()

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/blade/cleave.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
 [sub_resource type="Resource" id="u_damage"]
 script = ExtResource("up")
@@ -35,6 +36,23 @@ amount = 1.0
 max_steps = 2
 weight = 0.6
 
+[sub_resource type="Resource" id="m_headsman"]
+script = ExtResource("ms")
+id = &"headsman"
+level = 6
+title = "Headsman"
+text = "Cleave hits 50% harder, and kills any normal enemy it leaves under 40% health."
+scale = {"damage": 1.5}
+assign = {"execute": 0.4}
+
+[sub_resource type="Resource" id="m_reaping_arc"]
+script = ExtResource("ms")
+id = &"reaping_arc"
+level = 6
+title = "Reaping Arc"
+text = "The cut is three times as wide.\nIt hits 20% softer."
+scale = {"splash": 3.0, "damage": 0.8}
+
 [resource]
 script = ExtResource("1")
 id = &"cleave"
@@ -46,3 +64,4 @@ can_start_run = false
 summary = "One heavy cut at the toughest enemy nearby. Made for Brutes and bosses."
 base_values = {"damage": 30.0, "cooldown": 3.0, "range": 6.0, "splash": 1.1, "repeats": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_splash"), SubResource("u_repeats")])
+milestones = Array[ExtResource("ms")]([SubResource("m_headsman"), SubResource("m_reaping_arc")])

@@ -23,7 +23,7 @@ const DESCRIPTIONS: Array[String] = [
 	"+3% damage, +3% knockback and throw force",
 	"+8 max health, +0.1 health per second",
 	"+1.5% run speed, +2% jump height, faster cooldowns",
-	"+3% area and duration, +4% summon damage, +3% summon health, +1 skeleton warrior per 3 points",
+	"+3% area and duration, +5% summon damage and health, +1 skeleton warrior per 3 points",
 ]
 
 @export var damage_per_might: float = 0.03
@@ -36,8 +36,8 @@ const DESCRIPTIONS: Array[String] = [
 @export var area_per_spirit: float = 0.03
 @export var duration_per_spirit: float = 0.03
 ## Summons hit with Spirit, not Might.
-@export var summon_damage_per_spirit: float = 0.04
-@export var summon_health_per_spirit: float = 0.03
+@export var summon_damage_per_spirit: float = 0.05
+@export var summon_health_per_spirit: float = 0.05
 ## Spirit points needed for one more skeleton warrior.
 @export var spirit_per_summon: int = 3
 
@@ -87,6 +87,13 @@ func spend_free_point(attribute: Attribute) -> bool:
 	free_points -= 1
 	add_points(attribute, 1)
 	return true
+
+
+## Puts back points carried over from the floor below.
+func restore(carried_points: PackedInt32Array, carried_free_points: int) -> void:
+	points = carried_points.duplicate()
+	free_points = carried_free_points
+	_apply()
 
 
 func get_damage_multiplier() -> float:

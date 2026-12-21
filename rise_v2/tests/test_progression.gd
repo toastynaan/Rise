@@ -7,6 +7,7 @@ func _run_tests() -> void:
 	await _test_experience()
 	await _test_attributes()
 	await _test_cards()
+	await _test_forms()
 	await _test_classes()
 
 
@@ -34,7 +35,10 @@ func _test_experience() -> void:
 	await frames(3)
 	check("filling the bar gives a level", experience.level == 2, "level %d" % experience.level)
 	check("each level costs more", experience.get_needed_xp() > needed, "%d then %d" % [needed, experience.get_needed_xp()])
-	check("a level gives a free point", player.stats.free_points == 1)
+	check("an even level gives a free point", player.stats.free_points == 1)
+	experience.add(experience.get_needed_xp() - experience.current_xp)
+	await frames(3)
+	check("an odd level gives none", experience.level == 3 and player.stats.free_points == 1, "%d points" % player.stats.free_points)
 	check("a level gives one card", player.loadout.get_abilities().size() + player.traits.get_all().size() >= 1
 		or player.skills.get_skill(SkillSlots.Slot.MOVEMENT) != null)
 
@@ -97,6 +101,33 @@ func _test_cards() -> void:
 				offered_again = true
 	check("a maxed ability is not offered", player.loadout.get_level(maxed) == maxed.get_max_level() and not offered_again,
 		"level %d of %d" % [player.loadout.get_level(maxed), maxed.get_max_level()])
+
+
+func _test_forms() -> void:
+	section("Forms, reroll and banish")
+	var slash: Ability = player.loadout.find(player.ability_pool.find(&"severing_slash"))
+	slash.restore({}, [])
+	check("a fresh ability owes no form", slash.get_owed_milestone() == 0)
+	raise(&"severing_slash", "damage", 5)
+	check("level 6 owes a form", slash.level == 6 and slash.get_owed_milestone() == 6, "level %d owes %d" % [slash.level, slash.get_owed_milestone()])
+	var forms: Array[AbilityMilestone] = slash.definition.get_milestone_options(6)
+	check("a milestone offers two forms", forms.size() == 2, "%d forms" % forms.size())
+	slash.choose_milestone(forms[1])
+	check("Heavy Edge multiplies the damage", is_equal_approx(slash.value("damage"), 25.0 * 1.6), "%.1f" % slash.value("damage"))
+	raise(&"severing_slash", "damage", 1)
+	check("later upgrades are multiplied too", is_equal_approx(slash.value("damage"), 28.0 * 1.6), "%.1f" % slash.value("damage"))
+	check("a form is chosen once", slash.get_owed_milestone() == 0)
+
+	var dealer: CardDealer = level_up.dealer
+	var cleave: AbilityDefinition = player.ability_pool.find(&"cleave")
+	dealer.banish(cleave)
+	var was_dealt: bool = false
+	for n in 60:
+		for card in dealer.deal(3):
+			if card.payload == cleave:
+				was_dealt = true
+	check("a banished card is never dealt again", not was_dealt)
+	dealer.set_banished([])
 
 
 func _test_classes() -> void:

@@ -41,6 +41,15 @@ func record(source: StringName, amount: float) -> void:
 	_totals[source] = _totals.get(source, 0.0) + amount
 
 
+## The totals by source, for carrying to the next floor.
+func get_totals() -> Dictionary:
+	return _totals.duplicate()
+
+
+func set_totals(totals: Dictionary) -> void:
+	_totals = totals.duplicate()
+
+
 func get_total() -> float:
 	var total: float = 0.0
 	for amount: float in _totals.values():

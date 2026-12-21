@@ -27,7 +27,7 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 | Base movement | Run and jump. No sprint. No dodge by default. |
 | Evasion | Comes from the build. It sits in a separate movement slot (Shift). |
 | Direction of travel | Up. The run starts at the core and ends at the surface. |
-| Floor shape | One compact open dungeon floor with continuous spawns and things to seek out. Handcrafted graybox for the prototype. |
+| Floor shape | One compact open dungeon floor with continuous spawns and things to seek out. Handcrafted graybox for the prototype. Three floors share it since the formula pass. |
 | Floor length | 10 minutes. Extend to 15 only if play shows it helps. |
 | Floor clock | A raid clock. At zero the core is breached and the run ends in a collapse. |
 | Floor exit | Kill the floor guardian to open the way up. |
@@ -35,7 +35,8 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 | Horde size | Starts small. 300 or more at peak. Tech target is 500 at 60 fps on the dev Mac. |
 | Corpses | Do not persist. Blood stays. Pieces fade. |
 | Destruction | Marked wall sections break into chunks. Heavy hits break them. |
-| Progression | Level-up cards give abilities, ability upgrades and behaviour passives. No plain stat cards. |
+| Progression | Level-up cards give abilities, ability upgrades and behaviour passives. No plain stat cards. Abilities grow in small random steps, take one of two forms at level 6, and cards can be rerolled or banished. |
+| Difficulty | Enemies are replaced more than inflated: each floor brings tougher types, and old types stay weak. See docs 02 and 03. |
 | Stats | Four attributes: Might, Vitality, Agility, Spirit. |
 | Classes | LitRPG classes replace school mastery, awakenings and pairings. |
 | Levels | One about every 30–40 seconds. 15–20 per floor. |
@@ -53,7 +54,7 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 | Player descends (docs 01, 02) | Player climbs. The floor order is reversed later, when more floors exist. |
 | Dash or evade in the base kit (doc 08) | Jump only. Evasion is a movement-slot skill from the build. |
 | School mastery stages, awakenings and pairing unlocks as separate systems (docs 02, 04, 05) | One class system. See doc 03. |
-| 25–40 levels across six floors (doc 02) | 15–20 levels per floor. |
+| 25–40 levels across six floors (doc 02) | About 21 levels on floor 1 and 11 on each floor after. |
 | Stat upgrades on level-up cards (doc 02) | Stats come from class growth and free points. |
 | Corpses and bones as Force ammunition (docs 03, 05) | No persistent corpses. Force throws live enemies and wall chunks. Grave Warlord is redesigned in M2. |
 | Blade cuts tagged props (doc 04) | Destruction is about walls. Only heavy hits and the Blade manual skill break them. |
@@ -71,5 +72,6 @@ These were chosen by the developer agent and can be changed by the designer at a
 - The first ability is picked from three offered by the core, one from each school (doc 03). Changed in M2 from three at random, so every run can start down any path.
 - Souls are a Necromancy-only resource (doc 03).
 - The Hades II colour weighting given for Everfall is not carried over. Art direction is decided when art starts.
+- Formula pass choices, each marked in its doc: three floors on one layout, the enemy tiers and their numbers (doc 02), the eighteen forms, reroll and banish counts, rarity by floor, a free point every second level (doc 03).
 - M2 choices made while building, each marked in its doc: what rarity gives and what a chest holds (doc 03), Soul income (doc 03), the Volatile as the one elite (doc 02), who arrives at 4:30 and 2:00 (doc 02), health growth (doc 02).
 - M1 tuning made while building, each marked in its doc: the XP curve (doc 03), the Severer's perk (doc 03), spawn speed and health growth (doc 02), the grace period after a hit (doc 01).

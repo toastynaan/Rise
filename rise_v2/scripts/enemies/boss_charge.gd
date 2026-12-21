@@ -81,7 +81,7 @@ func _trample(delta: float) -> void:
 	_trample_wait = _TRAMPLE_INTERVAL
 	var army: ArmySim = ArmySim.find(_enemy)
 	if army != null:
-		army.hurt_circle(_enemy.global_position, width * 0.5 + 0.5, damage)
+		army.hurt_circle(_enemy.global_position, width * 0.5 + 0.5, damage * EnemyAttacks.damage_scale)
 
 
 func _try_hit(player: PlayerController) -> void:
@@ -89,4 +89,4 @@ func _try_hit(player: PlayerController) -> void:
 		return
 	if EnemyAttacks.is_in_circle(player.global_position, _enemy.global_position, width * 0.5 + 0.5):
 		_has_hit_player = true
-		player.health.take_damage(damage)
+		player.health.take_damage(damage * EnemyAttacks.damage_scale)
