@@ -1,15 +1,65 @@
-[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Living Shot"
+text = "Enemies killed by knockback fly on as projectiles and damage what they hit."
+trait_name = &"living_shot"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Loaded Bodies"
+text = "A thrown enemy that carries another school's state lands as if it were armored. It breaks marked walls and knocks down everything within 2 m."
+trait_name = &"loaded_bodies"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Stepping Stones"
+text = "Landing on a Staggered enemy kicks it away and bounces you back into the air, up to three times in a row."
+trait_name = &"stepping_stones"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Impact Warlord"
+title = "Third Step"
+text = "The third bounce makes your class skill ready."
+trait_name = &"third_step"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Aftermath"
+text = "Everything Kinetic Slam throws is dragged back into the crater a second later and crushed together."
+trait_name = &"aftermath"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Unstoppable Force"
+title = "Unstoppable Force"
+text = "After three seconds at full run the crowd cannot block you. Light enemies in the way are thrown aside."
+trait_name = &"unstoppable_force"
 
 [resource]
 script = ExtResource("1")
 id = &"kineticist"
 display_name = "Kineticist"
-tier = 1
+archetype = "Battlemage"
 schools = Array[int]([1])
-cards_needed = 6
-level_needed = 1
-auto_points = PackedInt32Array(1, 0, 0, 1)
-traits = Array[StringName]([&"body_impacts"])
-summary = "Enemies killed by knockback are launched as projectiles and hurt what they land on.\nGrants Kinetic Slam on the left mouse button."
+fusion = &""
+summary = "The heaviest thing in the room. Fights from the air and lands on people."
+fixed_attributes = Array[int]([0, 2])
+primary_skill = &"kinetic_slam"
+movement_skill = &"kinetic_leap"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

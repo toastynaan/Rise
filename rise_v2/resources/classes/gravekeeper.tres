@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Gravedigger"
+text = "Every fifteenth enemy that dies within 12 m leaves a grave. Graves stay open for 20 seconds."
+trait_name = &"gravedigger"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Tainted Ground"
+text = "When an enemy with a status dies near a grave, the grave keeps it and gives it to whoever steps on it."
+trait_name = &"tainted_ground"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Grasping Hands"
+text = "Hands reach out of every grave and hold up to three normal enemies that cross it, for one second."
+trait_name = &"grasping_hands"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Barrow Lord"
+title = "Iron Grip"
+text = "The hands also hold heavy enemies, for half as long. An enemy that dies in their grip gives a Soul."
+trait_name = &"iron_grip"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "One Body"
+text = "If Exhume opens six graves or more, the dead climb out as one Bone Colossus that lasts ten seconds."
+trait_name = &"one_body"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "King of the Endless Graveyard"
+title = "The Endless Graveyard"
+text = "Graves never close until used, and 24 can be open. Grave Step can come up at any grave you look at."
+trait_name = &"endless_graveyard"
+
+[resource]
+script = ExtResource("1")
+id = &"gravekeeper"
+display_name = "Gravekeeper"
+archetype = "Guardian"
+schools = Array[int]([2])
+fusion = &""
+summary = "Spends the dead. Turns a piece of the room into a graveyard and fights around it."
+fixed_attributes = Array[int]([4, 5])
+primary_skill = &"exhume"
+movement_skill = &"grave_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

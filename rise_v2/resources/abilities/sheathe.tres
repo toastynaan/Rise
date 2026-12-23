@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/sheathe.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sheathe"
+display_name = "Sheathe"
+school = 0
+kind = 2
+behaviour = ExtResource("2")
+summary = "Put the sword away: every enemy you ran past in the last five seconds is cut at once, wherever it is now."
+base_values = {"cooldown": 9.0, "damage": 45.0, "reach": 3.0, "memory": 5.0, "limit": 60.0}

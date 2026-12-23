@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Abbot of Bones"
+title = "Morning Drill"
+text = "A heavy blow makes all hollow skeletons strike at once, in step with you. At most once a second."
+trait_name = &"morning_drill"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Grandmaster of the Dead"
+title = "Passing the Fist"
+text = "When its time ends, a hollow skeleton lands a last heavy blow around it. Those it kills leave skeletons of their own, which do not pass it on."
+trait_name = &"passing_the_fist"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Second Skin"
+text = "Out of Their Skins recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_monk"
+display_name = "Hollow Monk"
+archetype = "Fusion"
+schools = Array[int]([8, 2])
+fusion = &"hollow_fist"
+summary = "Strike the dead out of the living and fight beside them."
+fixed_attributes = Array[int]([0, 4])
+primary_skill = &"out_of_their_skins"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

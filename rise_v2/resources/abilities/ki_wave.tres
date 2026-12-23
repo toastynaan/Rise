@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ki/ki_wave.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 11
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.4
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_distance"]
+script = ExtResource("up")
+stat = "distance"
+label = "Distance"
+amount = 0.8
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_down"]
+script = ExtResource("up")
+stat = "down"
+label = "Time on the floor"
+amount = 0.15
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="m_trips"]
+script = ExtResource("ms")
+id = &"trips"
+tier = 1
+title = "Pile On"
+text = "Fallen enemies trip the ones running up behind them."
+assign = {"trips": 1.0}
+
+[sub_resource type="Resource" id="m_long_river"]
+script = ExtResource("ms")
+id = &"long_river"
+tier = 2
+title = "Long River"
+text = "The wave is half as wide and rolls more than twice as far."
+scale = {"width": 0.5, "distance": 2.2}
+
+[sub_resource type="Resource" id="m_two_shores"]
+script = ExtResource("ms")
+id = &"two_shores"
+tier = 2
+title = "Two Shores"
+text = "A second wave rolls out behind you.\nBoth roll 30% less far."
+scale = {"distance": 0.7}
+assign = {"two_shores": 1.0}
+
+[sub_resource type="Resource" id="m_undertow"]
+script = ExtResource("ms")
+id = &"undertow"
+tier = 3
+title = "Undertow"
+text = "A wave that meets a wall rolls back once and knocks down whoever has just stood up. It breaks marked walls."
+assign = {"rolls_back": 1.0}
+
+[sub_resource type="Resource" id="m_unbroken_breath"]
+script = ExtResource("ms")
+id = &"unbroken_breath"
+tier = 4
+title = "Unbroken Breath"
+text = "Every fourth wave is held. A beam pours from your palms for 2 seconds and turns with the camera."
+assign = {"breath": 4.0}
+
+[sub_resource type="Resource" id="m_carried_off"]
+script = ExtResource("ms")
+id = &"carried_off"
+tier = 3
+fusion = &"borrowed_strength"
+title = "Carried Off"
+text = "Fading enemies the wave knocks down do not get up. They are executed, and each carries the wave 1 m further, up to 20 m."
+assign = {"carried_off": 20.0}
+
+[sub_resource type="Resource" id="m_wake_the_floor"]
+script = ExtResource("ms")
+id = &"wake_the_floor"
+tier = 3
+fusion = &"hollow_fist"
+title = "Wake the Floor"
+text = "Every open grave the wave rolls over sends up one of the dead, up to six. They run behind the wave, strike whoever it knocked down and crumble after 3 seconds. The graves stay open."
+assign = {"wakes": 1.0}
+
+[sub_resource type="Resource" id="m_frozen_road"]
+script = ExtResource("ms")
+id = &"frozen_road"
+tier = 3
+fusion = &"white_crane"
+title = "Frozen Road"
+text = "The wave freezes up to ten enemies standing, one every 3 m along its path. The rest are knocked down. It rolls 6 m further."
+add = {"distance": 6.0}
+assign = {"road": 10.0}
+
+[resource]
+script = ExtResource("1")
+id = &"ki_wave"
+display_name = "Ki Wave"
+school = 8
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 4 seconds a low wave rolls along the floor toward the thickest group and knocks normal enemies down for a second."
+base_values = {"damage": 10.0, "cooldown": 4.0, "width": 5.0, "distance": 9.0, "down": 1.0, "speed": 11.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_width"), SubResource("u_cooldown"), SubResource("u_distance"), SubResource("u_down")])
+milestones = Array[ExtResource("ms")]([SubResource("m_trips"), SubResource("m_long_river"), SubResource("m_two_shores"), SubResource("m_undertow"), SubResource("m_unbroken_breath"), SubResource("m_carried_off"), SubResource("m_wake_the_floor"), SubResource("m_frozen_road")])

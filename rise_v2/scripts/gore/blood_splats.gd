@@ -1,6 +1,6 @@
 class_name BloodSplats
 extends MultiMeshInstance3D
-## Blood on the floor. Every splat is drawn in one batch.
+## Blood on the floor and the walls. Every splat is drawn in one batch.
 ##
 ## Attach to a MultiMeshInstance3D child of Gore, named "Splats".
 ##
@@ -9,9 +9,14 @@ extends MultiMeshInstance3D
 
 const SPLAT_SHADER: Shader = preload("res://shaders/blood_splat.gdshader")
 
-@export var capacity: int = 2048
+## Seconds a pool under a body takes to spread.
+const _POOL_TIME: float = 2.5
+
+@export var capacity: int = 4096
 
 var _added: int = 0
+## Pools that are still spreading: [slot, transform at full size, age].
+var _pools: Array[Array] = []
 
 
 func _ready() -> void:
@@ -34,6 +39,17 @@ func _ready() -> void:
 	material_override = material
 
 
+func _process(delta: float) -> void:
+	for n in range(_pools.size() - 1, -1, -1):
+		var pool: Array = _pools[n]
+		pool[2] += delta / _POOL_TIME
+		var share: float = 1.0 - pow(1.0 - minf(pool[2], 1.0), 2.0)
+		var place: Transform3D = pool[1]
+		multimesh.set_instance_transform(pool[0], Transform3D(place.basis * Basis.from_scale(Vector3(share, 1.0, share)), place.origin))
+		if pool[2] >= 1.0:
+			_pools.remove_at(n)
+
+
 ## How many splats are on the floor right now.
 func get_count() -> int:
 	return mini(_added, capacity)
@@ -49,3 +65,21 @@ func add(position: Vector3, size: float) -> void:
 	multimesh.set_instance_transform(slot, Transform3D(basis, lifted))
 	multimesh.set_instance_custom_data(slot, Color(randf(), 0.0, 0.0, 0.0))
 	multimesh.visible_instance_count = get_count()
+
+
+## Adds a splat to a wall. `normal` points away from the wall.
+func add_on_wall(position: Vector3, normal: Vector3, size: float) -> void:
+	var slot: int = _added % capacity
+	_added += 1
+	var side: Vector3 = normal.cross(Vector3.UP).normalized()
+	var basis: Basis = Basis(side * size, normal, side.cross(normal) * size * 1.3)
+	multimesh.set_instance_transform(slot, Transform3D(basis, position + normal * randf_range(0.02, 0.05)))
+	multimesh.set_instance_custom_data(slot, Color(randf(), 0.0, 0.0, 0.0))
+	multimesh.visible_instance_count = get_count()
+
+
+## Adds a splat that spreads slowly, for blood running out of a body.
+func add_pool(position: Vector3, size: float) -> void:
+	var slot: int = _added % capacity
+	add(position, size)
+	_pools.append([slot, multimesh.get_instance_transform(slot), 0.0])

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"borrowed_strength"
+display_name = "Borrowed Strength"
+schools = Array[int]([7, 8])
+rule = "A heavy blow executes a Fading enemy and bites a heavy one, and your fists take its strength for the next heavy blow. A crawler lunges, a chaser strikes three ways, a brute slams the ground, an exploding elite blasts a cone, and an adventurer or guardian strikes 15 m far."

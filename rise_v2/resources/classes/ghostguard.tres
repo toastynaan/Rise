@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Twice-Sworn Knight"
+title = "Sworn Twice"
+text = "As you turn solid again, every Marked enemy within 10 m is answered as if it had struck you, up to 30."
+trait_name = &"sworn_twice"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Oath That Outlived Death"
+title = "Outlived"
+text = "Every time your barrier breaks, an empty suit of light is left behind. The suit now walks at the thickest crowd."
+trait_name = &"outlives_death"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Give Up the Ghost recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"ghostguard"
+display_name = "Ghostguard"
+archetype = "Fusion"
+schools = Array[int]([7, 10])
+fusion = &"afterlife"
+summary = "Let the barrier break on purpose, and take what is Fading while you are a ghost."
+fixed_attributes = Array[int]([5, 4])
+primary_skill = &"give_up_the_ghost"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

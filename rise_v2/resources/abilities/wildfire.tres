@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wildfire"
+display_name = "Wildfire"
+school = 3
+kind = 1
+summary = "The fire of a burning body jumps to 4 enemies, not 2, and keeps 85% of its strength."

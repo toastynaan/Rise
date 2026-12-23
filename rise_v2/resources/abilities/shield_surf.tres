@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/shield_surf.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shield_surf"
+display_name = "Shield Surf"
+school = 10
+kind = 3
+behaviour = ExtResource("2")
+status = 8
+summary = "Ride a shield over the heads of the crowd for 1.5 seconds. Everything you ride over is hurt and Branded. Jump to end it with a high leap."
+base_values = {"cooldown": 6.0, "time": 1.5, "speed": 11.0, "damage": 12.0, "leap": 14.0, "width": 1.2, "status_time": 6.0}

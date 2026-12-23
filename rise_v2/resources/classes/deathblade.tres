@@ -1,15 +1,40 @@
-[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Undead Sword Monarch"
+title = "Answering Cut"
+text = "As One is followed a second later by the same cut in the opposite direction."
+trait_name = &"answering_cut"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Thousand Silent Blades"
+title = "A Thousand Silent Blades"
+text = "As One also raises every open grave to swing, and each of the dead cuts twice as far."
+trait_name = &"thousand_silent_blades"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "As One recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
 
 [resource]
 script = ExtResource("1")
 id = &"deathblade"
 display_name = "Deathblade"
-tier = 2
+archetype = "Fusion"
 schools = Array[int]([2, 0])
-cards_needed = 6
-level_needed = 16
-auto_points = PackedInt32Array(1, 0, 1, 1)
-traits = Array[StringName]([&"army_blades", &"slash_echo"])
-summary = "Your skeleton warriors carry spectral blades, and their kills slice.\nEvery Severing Slash is copied by the three warriors nearest to you.\nGrants your second school's skill on the right mouse button."
+fusion = &"deathblade"
+summary = "One cut, and the dead around you make the same cut."
+fixed_attributes = Array[int]([0, 4])
+primary_skill = &"as_one"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

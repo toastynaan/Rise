@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/storm_edge/returning_thunder.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.5
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_bodies"]
+script = ExtResource("up")
+stat = "bodies"
+label = "Bodies"
+amount = 2.0
+max_steps = 4
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 2.0
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"returning_thunder"
+display_name = "Returning Thunder"
+school = 5
+kind = 0
+fusion = &"storm_edge"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "A blade of lightning falls on the furthest enemy in reach and cuts its way back to you, body to body. Each is cut from behind. Run, and you bend its path."
+base_values = {"cooldown": 8.0, "damage": 16.0, "range": 18.0, "bodies": 15.0, "status_time": 4.0, "status_power": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_bodies"), SubResource("u_range")])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/follow_the_blade.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"follow_the_blade"
+display_name = "Follow the Blade"
+school = 5
+kind = 2
+fusion = &"storm_edge"
+behaviour = ExtResource("2")
+status = 3
+summary = "Throw your sword where you aim, up to 18 m. It sticks in the first tough enemy, or in the floor under the thickest group, and shocks everyone within 5 m. Half a second later you arrive as lightning and cut them all. Nothing can hurt you on the way."
+base_values = {"cooldown": 10.0, "damage": 45.0, "range": 18.0, "radius": 5.0, "wait": 0.5, "status_time": 4.0, "status_power": 8.0}

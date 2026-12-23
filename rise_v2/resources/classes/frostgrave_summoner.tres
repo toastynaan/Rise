@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Marshal of the Frozen Legion"
+title = "Winter Muster"
+text = "Each embrace that breaks sends out a ring of cold, which hurts and freezes the enemies around it."
+trait_name = &"winter_muster"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "King of the Iron Winter"
+title = "The Iron Winter"
+text = "For ten seconds after Cold Embrace it snows, and every enemy that dies Frozen gets up in its own ice and fights for you."
+trait_name = &"iron_winter"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Cold Embrace recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"frostgrave_summoner"
+display_name = "Frostgrave Summoner"
+archetype = "Fusion"
+schools = Array[int]([4, 2])
+fusion = &"frozen_legion"
+summary = "Your dead wear the ice of the fallen, and whatever strikes them freezes."
+fixed_attributes = Array[int]([4, 1])
+primary_skill = &"cold_embrace"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

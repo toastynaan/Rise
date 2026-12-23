@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Displacement"
+text = "A normal enemy about to touch you is sent to the back of the crowd instead, Corrupted. Once every two seconds."
+trait_name = &"displacement"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Carrier"
+text = "An enemy that Void relocates gives what another school did to it, at half strength, to two enemies where it lands."
+trait_name = &"carrier"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Left Open"
+text = "Rift Step leaves a portal behind. Its near mouth stands where you were for five seconds."
+trait_name = &"left_open"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Rift Sovereign"
+title = "No Vacancy"
+text = "Displacement drops its enemy inside the toughest enemy nearby. The body bursts and hurts it."
+trait_name = &"no_vacancy"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "White Hole"
+text = "What survives the crush of Black Hole falls out of a White Hole onto the next thickest group, hurting both."
+trait_name = &"white_hole"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Worldbreaker"
+title = "No Walls"
+text = "A shot that would hit a wall comes out of the wall opposite and flies on, up to three times."
+trait_name = &"no_walls"
+
+[resource]
+script = ExtResource("1")
+id = &"riftwalker"
+display_name = "Riftwalker"
+archetype = "Mage"
+schools = Array[int]([6])
+fusion = &""
+summary = "Sends the crowd away and fights a room that never reaches them."
+fixed_attributes = Array[int]([1, 2])
+primary_skill = &"black_hole"
+movement_skill = &"rift_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

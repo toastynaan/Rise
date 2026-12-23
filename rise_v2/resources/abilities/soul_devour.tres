@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soul/soul_devour.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_line"]
+script = ExtResource("up")
+stat = "line"
+label = "Health at which enemies fade"
+amount = 0.02
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 0.4
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.15
+max_steps = 9
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage to the rest"
+amount = 5.0
+max_steps = 12
+
+[sub_resource type="Resource" id="m_dragged_through"]
+script = ExtResource("ms")
+id = &"dragged_through"
+tier = 1
+title = "Dragged Through"
+text = "The bodies hurt and Mark the living enemies they are pulled through."
+assign = {"drag": 1.0}
+
+[sub_resource type="Resource" id="m_feast"]
+script = ExtResource("ms")
+id = &"feast"
+tier = 2
+title = "Feast"
+text = "What you swallow comes back out as one howling skull, thrown at the toughest enemy. It is larger for each body, up to 20."
+assign = {"skull": 0.6}
+
+[sub_resource type="Resource" id="m_gluttony"]
+script = ExtResource("ms")
+id = &"gluttony"
+tier = 2
+title = "Gluttony"
+text = "Reaches half again as far. Enemies fade at a quarter more health, for every Soul power."
+scale = {"range": 1.5, "line": 1.25}
+
+[sub_resource type="Resource" id="m_still_hungry"]
+script = ExtResource("ms")
+id = &"still_hungry"
+tier = 3
+title = "Still Hungry"
+text = "A devour that takes ten enemies or more is followed by a second one a moment later."
+assign = {"again": 10.0}
+
+[sub_resource type="Resource" id="m_the_maw"]
+script = ExtResource("ms")
+id = &"the_maw"
+tier = 4
+title = "The Maw"
+text = "A pale jaw closes on the toughest Marked enemy in reach. A heavy enemy or boss is bitten for double. A heavy one is held still for a second."
+assign = {"jaw": 2.0}
+
+[sub_resource type="Resource" id="m_world_eater"]
+script = ExtResource("ms")
+id = &"world_eater"
+tier = 5
+title = "World Eater"
+text = "After a devour that takes 20, the next one has no reach. It takes every Fading enemy you can see."
+assign = {"world": 20.0}
+
+[sub_resource type="Resource" id="m_feast_of_two_cups"]
+script = ExtResource("ms")
+id = &"feast_of_two_cups"
+tier = 3
+fusion = &"soul_reaver"
+title = "Feast of Two Cups"
+text = "Each body you devour bursts and wounds those beside it. The blood flows to you and heals you."
+assign = {"cups": 0.008}
+
+[sub_resource type="Resource" id="m_parting_breath"]
+script = ExtResource("ms")
+id = &"parting_breath"
+tier = 3
+fusion = &"afterlife"
+title = "Parting Breath"
+text = "Also devours at the moment your barrier breaks, and again when it returns."
+assign = {"parting": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"soul_devour"
+display_name = "Soul Devour"
+school = 7
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Executes every Fading enemy within 8 m and drags the bodies to you. Other Marked enemies in reach are hurt."
+base_values = {"damage": 18.0, "cooldown": 4.0, "range": 8.0, "line": 0.3, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_line"), SubResource("u_range"), SubResource("u_cooldown"), SubResource("u_damage")])
+milestones = Array[ExtResource("ms")]([SubResource("m_dragged_through"), SubResource("m_feast"), SubResource("m_gluttony"), SubResource("m_still_hungry"), SubResource("m_the_maw"), SubResource("m_world_eater"), SubResource("m_feast_of_two_cups"), SubResource("m_parting_breath")])

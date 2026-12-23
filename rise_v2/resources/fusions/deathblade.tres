@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deathblade"
+display_name = "Deathblade"
+schools = Array[int]([2, 0])
+rule = "Warriors carry spectral blades, and their kills slice. When a Blade ability cuts, the three nearest summons make the same cut from where they stand. A normal enemy cut from two sides within half a second loses its next limb."

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Keeper of the Frozen Dimension"
+title = "Keeper of the Frozen Dimension"
+text = "The normal enemies you walked through leave the world when it starts again, up to 25. Three seconds later they fall back into it."
+trait_name = &"keeper_of_the_frozen_dimension"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Still World"
+title = "The Still World"
+text = "The path you walked stays behind as ice for five seconds. Whoever steps on it freezes."
+trait_name = &"the_still_world"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Quick Exit"
+text = "Step Outside recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"stillwalker"
+display_name = "Stillwalker"
+archetype = "Fusion"
+schools = Array[int]([4, 6])
+fusion = &"frozen_dimension"
+summary = "Take the front rank and keep running. Whoever chases you is under it when it lands."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"step_outside"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

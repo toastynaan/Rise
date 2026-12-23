@@ -39,11 +39,12 @@ func begin(target: Vector3) -> void:
 	_direction = target - _enemy.global_position
 	_direction.y = 0.0
 	_direction = _direction.normalized()
-	_windup_left = windup
+	var wait: float = windup + _enemy.claim_delay()
+	_windup_left = wait
 	_time_left = duration
 	_has_hit_player = false
 	_enemy.face(_direction)
-	Telegraph.line(Level.of(_enemy), _enemy.global_position, _direction, speed * duration, width, windup)
+	Telegraph.line(Level.of(_enemy), _enemy.global_position, _direction, speed * duration, width, wait)
 
 
 func tick(player: PlayerController, delta: float) -> Result:
@@ -54,8 +55,8 @@ func tick(player: PlayerController, delta: float) -> Result:
 		return Result.RUNNING
 
 	_time_left -= delta
-	_enemy.velocity.x = _direction.x * speed
-	_enemy.velocity.z = _direction.z * speed
+	_enemy.velocity.x = _direction.x * speed * EnemyAttacks.tempo
+	_enemy.velocity.z = _direction.z * speed * EnemyAttacks.tempo
 	_enemy.move(delta)
 	_try_hit(player)
 	_trample(delta)
@@ -81,12 +82,14 @@ func _trample(delta: float) -> void:
 	_trample_wait = _TRAMPLE_INTERVAL
 	var army: ArmySim = ArmySim.find(_enemy)
 	if army != null:
-		army.hurt_circle(_enemy.global_position, width * 0.5 + 0.5, damage * EnemyAttacks.damage_scale)
+		army.hurt_circle(_enemy.global_position, width * 0.5 + 0.5, damage * EnemyAttacks.damage_scale, Foe.from_boss(_enemy))
 
 
 func _try_hit(player: PlayerController) -> void:
 	if _has_hit_player:
 		return
+	if RiftCell.blocks(_enemy, _enemy.global_position, player.global_position):
+		return
 	if EnemyAttacks.is_in_circle(player.global_position, _enemy.global_position, width * 0.5 + 0.5):
 		_has_hit_player = true
-		player.health.take_damage(damage * EnemyAttacks.damage_scale)
+		EnemyAttacks.strike_player(_enemy, player, damage * EnemyAttacks.damage_scale)

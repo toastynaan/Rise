@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soul_reaver"
+display_name = "Soul Reaver"
+schools = Array[int]([9, 7])
+rule = "Healing above full health becomes Souls. When a Blood ability asks for health you cannot spare, Souls pay for it."

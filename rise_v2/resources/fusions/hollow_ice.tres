@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_ice"
+display_name = "Hollow Ice"
+schools = Array[int]([4, 10])
+rule = "When your barrier breaks, it freezes into a hollow shell where you stood, for 3 seconds. Up to 20 normal enemies near go on striking the shell, and each one that does is Frozen to it. It shatters when your attack hits it, or when its time is up, and hurts all who are stuck."

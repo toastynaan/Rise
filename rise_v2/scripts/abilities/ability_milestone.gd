@@ -1,21 +1,26 @@
 class_name AbilityMilestone
 extends Resource
-## One of the forms an ability can take when it reaches a milestone level.
-## The player picks one of two and keeps it for the rest of the run.
+## One thing an ability gains when it reaches a tier.
 ##
-## Listed in AbilityDefinition.milestones. Entries with the same `level`
-## are offered against each other.
+## Listed in AbilityDefinition.milestones. When a tier has one entry the
+## ability simply gains it. When it has more, the player picks one and
+## keeps it for the rest of the run. Rare always has two: the forms.
 ##
-## A form changes the ability's numbers. It is worked out after the
-## upgrade steps, so later upgrades still count:
+## An entry with a `fusion` is a Fusion transformation. It only counts
+## once the player holds that Fusion.
+##
+## An entry changes the ability's numbers. It is worked out after the
+## upgrade steps, so later ranks still count:
 ##   add     added to a number, for example {"count": 3.0}
 ##   scale   multiplies a number, for example {"damage": 1.6}
 ##   assign  sets a number outright. Used for switches the ability's
 ##           script reads, for example {"rear": 1.0}
 
 @export var id: StringName = &""
-## The ability level that offers this form.
-@export var level: int = 6
+## The tier that gives this. Rare by default.
+@export var tier: AbilityTier.Tier = AbilityTier.Tier.RARE
+## The Fusion this belongs to. Empty for the ability's own school.
+@export var fusion: StringName = &""
 @export var title: String = ""
 @export_multiline var text: String = ""
 @export var add: Dictionary = {}

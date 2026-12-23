@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/bloodbound/abomination.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 7.0
+max_steps = 4
+weight = 1.5
+
+[sub_resource type="Resource" id="u_health"]
+script = ExtResource("up")
+stat = "health"
+label = "Health"
+amount = 90.0
+max_steps = 3
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -2.0
+max_steps = 3
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"abomination"
+display_name = "Abomination"
+school = 2
+kind = 0
+fusion = &"bloodbound"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Stitches a giant from spilled blood and bodies. Its blows open wounds. It grows with every kill, up to twice its size, and falls apart after 20 seconds."
+base_values = {"cooldown": 32.0, "damage": 24.0, "health": 320.0, "life": 20.0, "growth": 0.05, "range": 14.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_health"), SubResource("u_cooldown")])

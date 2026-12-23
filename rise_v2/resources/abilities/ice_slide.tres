@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/ice_slide.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ice_slide"
+display_name = "Ice Slide"
+school = 4
+kind = 3
+behaviour = ExtResource("2")
+status = 0
+summary = "Shoot forward on a ribbon of ice, steering as you slide. You run faster on the ribbon, and enemies on it walk slower."
+base_values = {"cooldown": 5.0, "speed": 17.0, "time": 0.6, "ribbon_time": 4.0, "ribbon_pace": 0.35, "slow": 0.45}

@@ -1,15 +1,65 @@
-[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Clean Cut"
+text = "The next cut that touches a crawling enemy kills it. Cutting waves go one enemy further."
+trait_name = &"clean_cut"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Weak Seams"
+text = "Enemies carrying another school's state come apart sooner: an arm under 85% health, a leg under 55%."
+trait_name = &"weak_seams"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "The Standing Dead"
+text = "An enemy killed by Clean Cut stays on its feet for a second before it falls apart, and blocks those behind it."
+trait_name = &"standing_dead"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Grand Executioner"
+title = "Falling Timber"
+text = "The Standing Dead fall away from you, and each takes the legs from one enemy behind it."
+trait_name = &"falling_timber"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Verdict"
+text = "Judgement Cut also cuts every Maimed enemy in view, inside the zone or not."
+trait_name = &"verdict"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Sovereign of Severance"
+title = "Nothing Is Whole"
+text = "A normal enemy that comes within 10 m of you loses an arm. The first cut that lands on it takes its leg."
+trait_name = &"nothing_is_whole"
 
 [resource]
 script = ExtResource("1")
 id = &"severer"
 display_name = "Severer"
-tier = 1
+archetype = "Warrior"
 schools = Array[int]([0])
-cards_needed = 6
-level_needed = 1
-auto_points = PackedInt32Array(1, 0, 1, 0)
-traits = Array[StringName]([&"execute", &"wave_pierce"])
-summary = "Your cuts kill any normal enemy left under a quarter of its health.\nCutting waves slice one enemy further.\nGrants Judgement Cut on the left mouse button."
+fusion = &""
+summary = "Stands off, cuts the front rank down and decides who dies."
+fixed_attributes = Array[int]([0, 3])
+primary_skill = &"judgement_cut"
+movement_skill = &"flash_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

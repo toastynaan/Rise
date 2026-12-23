@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"frozen_dimension"
+display_name = "Frozen Dimension"
+schools = Array[int]([4, 6])
+rule = "A Void hit on a Frozen normal enemy knocks it out of the world. Three seconds later it falls back where it stood, still Frozen, and hurts everything it lands on. If a Brittle enemy is near, it falls on that."

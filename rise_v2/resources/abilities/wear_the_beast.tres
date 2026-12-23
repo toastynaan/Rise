@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/wear_the_beast.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"wear_the_beast"
+display_name = "Wear the Beast"
+school = 7
+kind = 2
+fusion = &"borrowed_strength"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Leap into the enemy you aim at, within 15 m, and wear its body for five seconds. It takes the blows for you, up to 40% of your health, and strikes what it runs into. It bursts open at the end and you land a heavy blow. An adventurer or guardian only takes the blow."
+base_values = {"cooldown": 12.0, "damage": 16.0, "range": 15.0, "time": 5.0, "absorb": 0.4, "burst": 45.0, "radius": 3.5, "status_time": 6.0, "status_power": 0.15}

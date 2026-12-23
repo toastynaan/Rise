@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Through the Gap"
+text = "While you keep running, normal enemies cannot block or slow you. They can still hurt."
+trait_name = &"through_the_gap"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Carried on the Wind"
+text = "Running past an enemy with a status carries it to the next three enemies you pass. Once a second."
+trait_name = &"carried_on_the_wind"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Untouched"
+text = "After five seconds without being hit, every cut lands a second time from the other side. A hit ends it."
+trait_name = &"untouched"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Sword Saint"
+title = "Parting Gift"
+text = "The hit that ends Untouched sets off Sheathe for free, at most once every 20 seconds."
+trait_name = &"parting_gift"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Second Pass"
+text = "After Sheathe, a phantom of you runs the same five seconds of path again and cuts what stands on it."
+trait_name = &"second_pass"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Unseen Edge"
+title = "The Unseen Edge"
+text = "While you run, the swarm strikes at where you stood half a second ago. Bosses and adventurers are not fooled."
+trait_name = &"unseen_edge"
+
+[resource]
+script = ExtResource("1")
+id = &"bladedancer"
+display_name = "Bladedancer"
+archetype = "Assassin"
+schools = Array[int]([0])
+fusion = &""
+summary = "Runs through the crowd and lets the cuts arrive later."
+fixed_attributes = Array[int]([2, 0])
+primary_skill = &"sheathe"
+movement_skill = &"flash_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

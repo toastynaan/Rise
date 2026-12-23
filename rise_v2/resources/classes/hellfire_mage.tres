@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Crimson Warlock"
+title = "Blood Downpour"
+text = "What Hellmouth throws up comes down again. A moment after the column, wet blood rains on the floor around it and wounds who stands there. It is ready to be lit once more."
+trait_name = &"blood_downpour"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Sovereign of the Burning Blood"
+title = "Sovereign of the Burning Blood"
+text = "The fire no longer needs a trail. From each enemy it sets off, it leaps to the nearest Bleeding enemy within 8 m."
+trait_name = &"sovereign_flame"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Hellmouth recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"hellfire_mage"
+display_name = "Hellfire Mage"
+archetype = "Fusion"
+schools = Array[int]([3, 9])
+fusion = &"hellfire"
+summary = "Bleed the crowd, lead it around, then light the trail."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"hellmouth"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

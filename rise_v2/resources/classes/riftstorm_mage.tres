@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Dimensional Stormlord"
+title = "The Ring Closes"
+text = "A second and a half after they appear, the ring of Banishing Thunder folds in on its middle, and a great bolt strikes the heap."
+trait_name = &"the_ring_closes"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Thunder Without a Sky"
+title = "Thunder Without a Sky"
+text = "The bolts of Banishing Thunder do not fade. For five seconds they hang in the ring as a turning wheel of lightning and strike whoever they sweep over, twice a second at most."
+trait_name = &"thunder_without_a_sky"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Banishing Thunder recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"riftstorm_mage"
+display_name = "Riftstorm Mage"
+archetype = "Fusion"
+schools = Array[int]([5, 6])
+fusion = &"dimensional_storm"
+summary = "Send the crowd away, so that the lightning has to cross everyone in between."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"banishing_thunder"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

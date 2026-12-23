@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/void/rift_prison.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Lasts"
+amount = 0.5
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Rift size"
+amount = 0.25
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each tick"
+amount = 1.5
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.5
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Extra damage taken"
+amount = 0.04
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="m_under_the_giant"]
+script = ExtResource("ms")
+id = &"under_the_giant"
+tier = 1
+title = "Under the Giant"
+text = "It opens under the toughest enemy nearby. Heavy enemies and bosses are not held, but inside it their Corruption is twice as strong."
+assign = {"hunts": 1.0}
+
+[sub_resource type="Resource" id="m_maw"]
+script = ExtResource("ms")
+id = &"maw"
+tier = 2
+title = "Maw"
+text = "The rift snaps shut and hurts everything still inside."
+add = {"burst": 45.0}
+
+[sub_resource type="Resource" id="m_wide_rift"]
+script = ExtResource("ms")
+id = &"wide_rift"
+tier = 2
+title = "Wide Rift"
+text = "The rift is half again as large and holds 30% harder."
+scale = {"radius": 1.5, "hold": 1.3}
+
+[sub_resource type="Resource" id="m_no_empty_cells"]
+script = ExtResource("ms")
+id = &"no_empty_cells"
+tier = 3
+title = "No Empty Cells"
+text = "When a prisoner dies, the nearest normal enemy within 12 m takes its place. Up to 10 for each rift."
+assign = {"refills": 1.0}
+
+[sub_resource type="Resource" id="m_sealed_cell"]
+script = ExtResource("ms")
+id = &"sealed_cell"
+tier = 4
+title = "Sealed Cell"
+text = "No attack made inside the rift can leave it, and nobody walks out. It holds a boss for two seconds, once every 12 s."
+assign = {"seals": 1.0}
+
+[sub_resource type="Resource" id="m_red_cell"]
+script = ExtResource("ms")
+id = &"red_cell"
+tier = 3
+fusion = &"open_vein"
+title = "Red Cell"
+text = "Each second the rift pulls in the most wounded enemy in view, up to eight. It must have five wounds. Heavy enemies and bosses are not pulled."
+assign = {"pulls": 8.0}
+
+[sub_resource type="Resource" id="m_furnace_cell"]
+script = ExtResource("ms")
+id = &"furnace_cell"
+tier = 3
+fusion = &"riftfire"
+title = "Furnace Cell"
+text = "Fire that enters the prison cannot leave. It bounces from wall to wall until the prison ends, up to eight flames."
+assign = {"furnace": 9.0}
+
+[resource]
+script = ExtResource("1")
+id = &"rift_prison"
+display_name = "Rift Prison"
+school = 6
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Opens a rift under the thickest group. Enemies inside are held there, hurt and Corrupted."
+base_values = {"damage": 4.0, "cooldown": 8.0, "radius": 3.2, "duration": 4.0, "range": 13.0, "tick": 0.5, "hold": 7.0, "status_time": 2.0, "status_power": 0.2}
+upgrades = Array[ExtResource("up")]([SubResource("u_duration"), SubResource("u_radius"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_under_the_giant"), SubResource("m_maw"), SubResource("m_wide_rift"), SubResource("m_no_empty_cells"), SubResource("m_sealed_cell"), SubResource("m_red_cell"), SubResource("m_furnace_cell")])

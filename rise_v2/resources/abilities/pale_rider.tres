@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/death_warrant/pale_rider.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 8.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Lane width"
+amount = 0.2
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_lane"]
+script = ExtResource("up")
+stat = "lane"
+label = "Lane stays clear"
+amount = 0.4
+max_steps = 3
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"pale_rider"
+display_name = "Pale Rider"
+school = 7
+kind = 0
+fusion = &"death_warrant"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Every nine seconds a ghost on horseback charges from you to the Condemned enemy. It cuts and knocks aside everyone in between, but leaves the Condemned to you. The lane stays clear for a moment. Run down it."
+base_values = {"cooldown": 9.0, "damage": 26.0, "range": 18.0, "width": 1.2, "lane": 1.5, "force": 8.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_lane")])

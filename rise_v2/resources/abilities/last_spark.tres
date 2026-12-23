@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"last_spark"
+display_name = "Last Spark"
+school = 5
+kind = 1
+summary = "An enemy that dies Shocked throws its charge at the toughest enemy within 8 m."

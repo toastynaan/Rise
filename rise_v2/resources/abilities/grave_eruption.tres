@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/necromancy/grave_eruption.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.2
+max_steps = 10
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.15
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_lift"]
+script = ExtResource("up")
+stat = "lift"
+label = "Height of the throw"
+amount = 0.12
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="u_graves"]
+script = ExtResource("up")
+stat = "graves"
+label = "Graves that join"
+amount = 1.0
+max_steps = 4
+
+[sub_resource type="Resource" id="m_graves_join"]
+script = ExtResource("ms")
+id = &"graves_join"
+tier = 1
+title = "Restless Ground"
+text = "Open graves within 15 m of you erupt with it, up to six, at half the size."
+assign = {"graves_join": 1.0}
+
+[sub_resource type="Resource" id="m_mass_grave"]
+script = ExtResource("ms")
+id = &"mass_grave"
+tier = 2
+title = "Mass Grave"
+text = "Three passing dead climb out and fight for eight seconds."
+assign = {"mass_grave": 1.0}
+
+[sub_resource type="Resource" id="m_falling_bones"]
+script = ExtResource("ms")
+id = &"falling_bones"
+tier = 2
+title = "Falling Bones"
+text = "What flew up comes down a second later, over twice the area."
+assign = {"falling_bones": 1.0}
+
+[sub_resource type="Resource" id="m_grave_road"]
+script = ExtResource("ms")
+id = &"grave_road"
+tier = 3
+title = "Grave Road"
+text = "The floor splits from grave to grave, up to six. Whoever stands on the crack is hit."
+assign = {"grave_road": 1.0}
+
+[sub_resource type="Resource" id="m_crypt"]
+script = ExtResource("ms")
+id = &"crypt"
+tier = 4
+title = "The Crypt Opens"
+text = "Every fifth eruption a crypt gate rises. For six seconds the passing dead pour out and run straight through the crowd, twelve in all."
+assign = {"crypt": 1.0}
+
+[sub_resource type="Resource" id="m_great_grave"]
+script = ExtResource("ms")
+id = &"great_grave"
+tier = 5
+title = "The Great Grave"
+text = "After the crypt closes, the floor sinks 6 m wide under the thickest group and swallows normal enemies."
+assign = {"great_grave": 1.0}
+
+[sub_resource type="Resource" id="m_open_mouths"]
+script = ExtResource("ms")
+id = &"open_mouths"
+tier = 3
+fusion = &"death_dominion"
+title = "Open Mouths"
+text = "Fading enemies that stand on a grave as it erupts are pulled under and executed. The next summon to climb out of that grave is a wraith."
+assign = {"mouths": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"grave_eruption"
+display_name = "Grave Eruption"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 6 seconds bones burst up under the thickest group and throw light enemies into the air. The spot becomes a grave."
+base_values = {"cooldown": 6.0, "damage": 16.0, "radius": 2.4, "range": 16.0, "lift": 1.5, "graves": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_lift"), SubResource("u_graves")])
+milestones = Array[ExtResource("ms")]([SubResource("m_graves_join"), SubResource("m_mass_grave"), SubResource("m_falling_bones"), SubResource("m_grave_road"), SubResource("m_crypt"), SubResource("m_great_grave"), SubResource("m_open_mouths")])

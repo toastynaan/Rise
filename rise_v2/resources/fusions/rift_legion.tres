@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rift_legion"
+display_name = "Rift Legion"
+schools = Array[int]([6, 2])
+rule = "Every open grave leads to every other. A summon with nobody to fight drops into the nearest grave and climbs out of the one closest to the thickest group. A warrior that holds an enemy beside a grave falls in backward and takes it along to the far side. Each summon travels once every 3 seconds."

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Marshal of the Hollow Roads"
+title = "Hollow Roads"
+text = "Three of the places where the army fell through stay open as graves, and three more open where it lands. Your summons travel between them."
+trait_name = &"hollow_roads"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Emperor of Every Grave"
+title = "Every Grave"
+text = "As the army lands, one of the passing dead climbs out of every open grave within 30 m, up to ten. They fight for 10 seconds."
+trait_name = &"every_grave"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Deep Roads"
+text = "Down Together recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"rift_summoner"
+display_name = "Rift Summoner"
+archetype = "Fusion"
+schools = Array[int]([6, 2])
+fusion = &"rift_legion"
+summary = "Your army falls through the floor with the crowd in its arms and lands where you point."
+fixed_attributes = Array[int]([4, 1])
+primary_skill = &"down_together"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

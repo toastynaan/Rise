@@ -1,69 +1,202 @@
 extends Ability
-## Telekinetic Grasp (Force). Picks up the nearest enemies and hurls them
-## at the thickest group. Where a body lands, everything near it is hit.
+## Telekinetic Grasp (Force). Picks up the nearest light enemies, alive,
+## and hurls them at the thickest group. A body and everything it lands on
+## is hurt.
 ##
 ## Values read from the data file: cooldown, count, damage, radius, range,
-## strength (1: also throws loose wall chunks, 2: can lift Brutes).
+## chunks (1: throws loose wall chunks too, at the toughest enemy), heavy
+## (1: also throws one armored enemy, half as far), ball (1: Wrecking
+## Ball), moons (1: Twin Moons), ball_cooldown, flat_throw (1: Spinning
+## Throw, bodies go flat and spinning. Needs Sword Dominion, see FlightCuts),
+## strings (Red Strings: whips up to this many Bleeding enemies around. Needs
+## Bloodgrip, see StringWhip), hail (Burning Hail: bodies are lit, thrown
+## high and burst into flame where they come down. Needs Kinetic Inferno.
+## The number is the damage of that burst).
 ##
-## With the "hurl_skeletons" trait it also throws the player's own
-## skeleton warriors, half as many as the enemies it can lift. They burst
-## where they land and are raised again for free.
+## With the "grave_tide" trait it also throws the player's own summons,
+## half as many as the enemies it can lift. See SummonThrows.
 
-## A throw crosses this many meters a second, within the time limits below.
-const _THROW_SPEED: float = 18.0
-const _MIN_FLIGHT_TIME: float = 0.4
-const _MAX_FLIGHT_TIME: float = 0.75
+const _MAX_COUNT: int = 12
 const _GROUP_RADIUS: float = 3.5
-const _CHUNK_SPEED: float = 22.0
 const _AIM_RANGE: float = 18.0
 ## Roughly how fast a crowd walks, and how long a throw is in the air.
 const _CROWD_SPEED: float = 4.0
 const _LEAD_TIME: float = 0.55
-## A thrown skeleton hits this much harder than a thrown enemy.
-const _BONE_BURST: float = 1.5
-## The grip strength needed to throw wall chunks, and to lift Brutes.
-const _CHUNK_STRENGTH: float = 1.0
-const _HEAVY_STRENGTH: float = 2.0
-const _BONE_TINT: Color = Color(0.86, 0.84, 0.74)
+const _MAX_CHUNKS: int = 3
+const _CHUNK_SPEED: float = 24.0
+const _CHUNK_WEIGHT: float = 4.0
+## An armored enemy flies this share of the way.
+const _HEAVY_DISTANCE: float = 0.5
+const _BALL_BODIES: int = 10
+const _MIN_BALL_BODIES: int = 5
+const _BALL_DAMAGE: float = 0.7
+const _BALL_FORCE: float = 14.0
+const _BALL_TIME: float = 3.0
+const _MOON_REST: float = 1.0
+const _STRING_REACH: float = 13.0
+const _LEAST_STRUNG: int = 3
+const _WHIP_DAMAGE: float = 0.8
+const _WHIP_FORCE: float = 13.0
+## Hail stays longer in the air, so it falls from higher up.
+const _HAIL_TIME: float = 1.05
+const _HAIL_BURN_TIME: float = 4.0
+const _HAIL_BURN: float = 4.0
+const _HAIL_RADIUS: float = 1.7
+
+## The balls in the air: one, or two with Twin Moons.
+var _balls: Array[WreckingBall] = [null, null]
+var _ball_waits: Array[float] = [1.0, 1.5]
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if not is_on("ball"):
+		return
+	var wanted: int = 1
+	if is_on("moons"):
+		wanted = 2
+	for n in wanted:
+		if is_instance_valid(_balls[n]):
+			continue
+		_ball_waits[n] -= delta
+		if _ball_waits[n] <= 0.0:
+			_ball_waits[n] = 0.3
+			_start_ball(n)
+
+
+func _exit_tree() -> void:
+	for ball in _balls:
+		if is_instance_valid(ball):
+			ball.queue_free()
 
 
 func _activate() -> bool:
 	var horde: HordeSim = HordeSim.find(self)
 	if horde == null:
 		return false
+	if is_on("flat_throw"):
+		horde.bodies.force.flight.flat_source = definition.id
+	elif horde.bodies.force.flight.flat_source == definition.id:
+		horde.bodies.force.flight.flat_source = &""
+	if value("strings") >= 1.0 and _whip(horde):
+		return true
 	var reach: float = value("range", 9.0)
-	var count: int = int(value("count", 1.0))
+	var count: int = mini(int(value("count", 1.0)), _MAX_COUNT)
 	var target: Vector3 = Targeting.densest(self, global_position, _AIM_RANGE, _GROUP_RADIUS)
 	if not Targeting.found(target):
 		return false
 	if not Targeting.found(Targeting.find_well(self, global_position, _AIM_RANGE)):
 		target = _lead(target)
 
-	var grabbed: Array[int] = _pick_nearest(horde, reach, count)
-	var skeletons: Array[Vector3] = _take_skeletons(reach, ceili(count * 0.5))
-	if grabbed.is_empty() and skeletons.is_empty():
+	var has_thrown: bool = is_on("chunks") and _throw_chunks(reach)
+	has_thrown = _throw_light(horde, reach, count, target) or has_thrown
+	has_thrown = (is_on("heavy") and _throw_heavy(horde, reach, target)) or has_thrown
+	has_thrown = _throw_summons(ceili(count * 0.5), reach, target) or has_thrown
+	if has_thrown:
+		Sfx.play(&"grasp")
+	return has_thrown
+
+
+## Strings the Bleeding enemies near on one line and swings it at the
+## thickest group. False with fewer than three to string.
+func _whip(horde: HordeSim) -> bool:
+	var bodies: Array[int] = []
+	for serial in horde.bodies.force.pick_light(global_position, _STRING_REACH, horde.get_count()):
+		if bodies.size() >= int(value("strings")):
+			break
+		if horde.agents.wounds[horde.agents.find(serial)] > 0:
+			bodies.append(serial)
+	if bodies.size() < _LEAST_STRUNG:
 		return false
-	for index in grabbed:
-		_throw(horde, index, target)
-	for start in skeletons:
-		_throw_skeleton(start, target)
-	if value("strength", 0.0) >= _CHUNK_STRENGTH:
-		_throw_chunks(target, reach)
+	var target: Vector3 = Targeting.densest(self, global_position, _STRING_REACH, _GROUP_RADIUS)
+	if not Targeting.found(target):
+		target = horde.get_agent_position(horde.agents.find(bodies[0]))
+	var whip: StringWhip = StringWhip.new()
+	whip.player = player
+	whip.bodies = bodies
+	whip.aim = atan2(target.z - global_position.z, target.x - global_position.x)
+	whip.hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _WHIP_DAMAGE, _WHIP_FORCE)
+	whip.hit.wounds = 1
+	whip.hit.impact_damage = whip.hit.damage * 0.4
+	whip.landing_damage = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
+	Level.of(self).add_child(whip)
 	Sfx.play(&"grasp")
 	return true
 
 
-## The nearest enemies the grasp is strong enough to lift.
-func _pick_nearest(horde: HordeSim, reach: float, count: int) -> Array[int]:
-	var can_lift_heavy: bool = value("strength", 0.0) >= _HEAVY_STRENGTH
-	var candidates: Array[int] = []
+func _throw_light(horde: HordeSim, reach: float, count: int, target: Vector3) -> bool:
+	var grabbed: Array[int] = horde.bodies.force.pick_light(global_position, reach, count)
+	var radius: float = scaled_area(value("radius", 2.0))
+	var damage: float = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
+	for n in grabbed.size():
+		var spot: Vector3 = target
+		if n > 0:
+			# The first body lands on the group, the rest around it.
+			spot += Vector3.FORWARD.rotated(Vector3.UP, n * 2.4) * radius * 0.7
+		_throw(horde, horde.agents.find(grabbed[n]), spot, damage, radius)
+	return not grabbed.is_empty()
+
+
+## Lifts the armored enemy nearest to the player.
+func _throw_heavy(horde: HordeSim, reach: float, target: Vector3) -> bool:
+	var index: int = _find_heavy(horde, reach, false)
+	if index == -1:
+		return false
+	var start: Vector3 = horde.get_agent_position(index)
+	var damage: float = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
+	var spot: Vector3 = start.lerp(target, _HEAVY_DISTANCE)
+	if spot.distance_to(start) < 4.0:
+		var away: Vector3 = start - global_position
+		away.y = 0.0
+		spot = start + away.normalized() * 6.0
+	_throw(horde, index, spot, damage, scaled_area(value("radius", 2.0)) * 1.4)
+	return true
+
+
+func _throw(horde: HordeSim, index: int, target: Vector3, damage: float, radius: float) -> void:
+	var start: Vector3 = horde.get_agent_position(index)
+	if value("hail", 0.0) > 0.0:
+		_throw_hail(horde, index, target, damage, radius)
+	else:
+		horde.bodies.force.hurl(index, target, damage, radius, definition.id)
+	ForceFx.beam(self, global_position + Vector3.UP * 1.3, start + Vector3.UP, 0.05)
+
+
+## Sets a body alight and lobs it high. An ember flies the same arc and
+## bursts where the body lands.
+func _throw_hail(horde: HordeSim, index: int, target: Vector3, damage: float, radius: float) -> void:
+	var start: Vector3 = horde.get_agent_position(index)
+	var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, value("hail"), 5.0, Schools.School.FIRE)
+	player.offense.add_status(hit, Status.Kind.BURNING, _HAIL_BURN_TIME, _HAIL_BURN)
+	hit.source = definition.id
+	_light_body(horde, index)
+	FireFx.embers(self, start + Vector3.UP)
+	horde.bodies.force.lob(index, target, damage, radius, definition.id, _HAIL_TIME)
+	FlyingEmbers.toss(self, start + Vector3.UP * 0.7, target, _HAIL_TIME, hit, scaled_area(_HAIL_RADIUS), 0.42)
+
+
+func _light_body(horde: HordeSim, index: int) -> void:
+	var power: float = _HAIL_BURN * player.stats.get_damage_multiplier(Schools.School.FIRE)
+	horde.status.burn.ignite(index, _HAIL_BURN_TIME * player.stats.get_duration_multiplier(), power, definition.id)
+
+
+## The nearest armored enemy in reach, or the one with the most health. -1
+## if there is none. Bosses are not swarm enemies, so it never finds one.
+func _find_heavy(horde: HordeSim, reach: float, want_toughest: bool) -> int:
+	var best: int = -1
+	var best_score: float = -INF
 	for index in horde.query_circle(global_position, reach):
-		if can_lift_heavy or not horde.is_agent_heavy(index):
-			candidates.append(index)
-	var origin: Vector3 = global_position
-	candidates.sort_custom(func(a: int, b: int) -> bool:
-		return origin.distance_squared_to(horde.get_agent_position(a)) < origin.distance_squared_to(horde.get_agent_position(b)))
-	return candidates.slice(0, count)
+		if not horde.is_agent_heavy(index) or horde.agents.throw_marks[index] & ForceThrows.Mark.CARRIED:
+			continue
+		if horde.bodies.has(index, HordeBodies.Flag.FLYING):
+			continue
+		var score: float = -global_position.distance_to(horde.get_agent_position(index))
+		if want_toughest:
+			score = horde.get_agent_health(index)
+		if score > best_score:
+			best_score = score
+			best = index
+	return best
 
 
 ## A group that is not held in a well keeps walking at the player while
@@ -75,75 +208,76 @@ func _lead(target: Vector3) -> Vector3:
 	return target + to_player.normalized() * walked
 
 
-## Kills the enemy with a hit that sends its body along an arc to `target`,
-## and books the landing.
-func _throw(horde: HordeSim, index: int, target: Vector3) -> void:
-	var start: Vector3 = horde.get_agent_position(index)
-	var flat: Vector3 = target - start
-	flat.y = 0.0
-	var distance: float = maxf(flat.length(), 1.0)
-	var flight_time: float = _get_flight_time(distance)
-	var heavy_scale: float = 1.0
-	if horde.is_agent_heavy(index):
-		heavy_scale = 1.8
-
-	var throw: HitInfo = HitInfo.new()
-	throw.damage = 100000.0
-	throw.thrown = true
-	throw.source = definition.id
-	throw.force = distance / flight_time
-	throw.lift = _get_rise_speed(flight_time) / throw.force
-	horde.damage_agent(index, throw, flat.normalized())
-
-	var landing: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage") * heavy_scale, 9.0 * heavy_scale)
-	player.impacts.schedule(target, flight_time, landing, scaled_area(value("radius", 2.4)) * heavy_scale)
+## Sends loose wall chunks near the player flying at the toughest enemy.
+func _throw_chunks(reach: float) -> bool:
+	var target: Vector3 = Targeting.toughest(self, global_position, _AIM_RANGE)
+	if not Targeting.found(target):
+		return false
+	var thrown: int = 0
+	for chunk in ChunkFlight.find_loose(self, global_position, reach):
+		if thrown >= _MAX_CHUNKS:
+			break
+		thrown += 1
+		var gap: Vector3 = target + Vector3.UP - chunk.global_position
+		var time: float = maxf(gap.length() / _CHUNK_SPEED, 0.15)
+		var velocity: Vector3 = gap / time + Vector3.UP * 9.8 * time * 0.5
+		var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage") * _CHUNK_WEIGHT, 14.0)
+		hit.throws = true
+		ChunkFlight.hurl(chunk, velocity, hit)
+		ForceFx.beam(self, global_position + Vector3.UP * 1.3, chunk.global_position, 0.08)
+	return thrown > 0
 
 
-## Takes skeleton warriors out of the army to be thrown. Each one comes
-## back as a free raise.
-func _take_skeletons(reach: float, count: int) -> Array[Vector3]:
-	var none: Array[Vector3] = []
+## Seizes something for ball `n`: the heaviest enemy it can lift, or ten
+## light ones.
+func _start_ball(n: int) -> void:
+	var horde: HordeSim = HordeSim.find(self)
+	if horde == null:
+		return
+	var reach: float = value("range", 9.0) + 2.0
+	var bodies: Array[int] = []
+	var heavy: int = _find_heavy(horde, reach, true)
+	if heavy != -1:
+		bodies.append(horde.agents.serials[heavy])
+	else:
+		bodies = horde.bodies.force.pick_light(global_position, reach, _BALL_BODIES)
+		if bodies.size() < _MIN_BALL_BODIES:
+			return
+	if value("hail", 0.0) > 0.0:
+		for serial in bodies:
+			_light_body(horde, horde.agents.find(serial))
+	var ball: WreckingBall = WreckingBall.new()
+	ball.player = player
+	ball.bodies = bodies
+	ball.hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _BALL_DAMAGE, _BALL_FORCE)
+	ball.hit.impact_damage = ball.hit.damage * 0.5
+	ball.landing_damage = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
+	ball.landing_radius = scaled_area(value("radius", 2.0)) * 1.3
+	ball.time_left = _BALL_TIME
+	_ball_waits[n] = value("ball_cooldown", 7.0)
+	if is_on("moons"):
+		ball.time_left = INF
+		_ball_waits[n] = _MOON_REST
+	# The two moons start on opposite sides and pass each other.
+	var other: WreckingBall = _balls[1 - n]
+	if is_instance_valid(other):
+		ball.spin = -other.spin
+		ball.angle = other.angle + PI
+	else:
+		var start: Vector3 = horde.get_agent_position(horde.agents.find(bodies[0])) - global_position
+		ball.angle = atan2(start.z, start.x)
+	Level.of(self).add_child(ball)
+	_balls[n] = ball
+
+
+## Throws the player's own summons over the group. They burst on its far
+## side and climb out of the floor there. See SummonThrows.
+func _throw_summons(count: int, reach: float, target: Vector3) -> bool:
 	var army: ArmySim = ArmySim.find(self)
-	if army == null or not player.traits.has(&"hurl_skeletons"):
-		return none
-	var taken: Array[Vector3] = army.take_units(ArmySim.Unit.WARRIOR, global_position, count)
-	army.add_free_raises(ArmySim.Unit.WARRIOR, taken.size())
-	return taken
-
-
-## Shows a skeleton flying along an arc to `target` and books the landing.
-func _throw_skeleton(start: Vector3, target: Vector3) -> void:
-	var flat: Vector3 = target - start
-	flat.y = 0.0
-	var distance: float = maxf(flat.length(), 1.0)
-	var flight_time: float = _get_flight_time(distance)
-	var gore: DeathDirector = DeathDirector.find(self)
-	if gore != null:
-		var body: DeathInfo = DeathInfo.new()
-		body.position = start
-		body.body_scale = 0.95
-		body.tint = _BONE_TINT
-		body.velocity = flat.normalized() * (distance / flight_time) + Vector3.UP * _get_rise_speed(flight_time)
-		gore.show_summon_death(body)
-	var landing: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage") * _BONE_BURST, 10.0)
-	player.impacts.schedule(target, flight_time, landing, scaled_area(value("radius", 2.4)))
-
-
-## Sends loose wall chunks near the player flying at the target.
-func _throw_chunks(target: Vector3, reach: float) -> void:
-	for node in get_tree().get_nodes_in_group(WallChunk.GROUP):
-		var chunk: WallChunk = node as WallChunk
-		if chunk == null or chunk.global_position.distance_to(global_position) > reach:
-			continue
-		var direction: Vector3 = (target + Vector3.UP - chunk.global_position).normalized()
-		chunk.linear_velocity = direction * _CHUNK_SPEED + Vector3.UP * 3.0
-
-
-## Seconds a thrown body spends in the air to cross `distance` meters.
-func _get_flight_time(distance: float) -> float:
-	return clampf(distance / _THROW_SPEED, _MIN_FLIGHT_TIME, _MAX_FLIGHT_TIME)
-
-
-## The upward speed that brings a body back to the floor after `flight_time`.
-func _get_rise_speed(flight_time: float) -> float:
-	return GibSim.GRAVITY * flight_time * 0.5
+	if army == null or not player.traits.has(&"grave_tide"):
+		return false
+	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage") * SummonThrows.BURST_SCALE, 10.0)
+	var thrown: Array[Summon] = army.throws.throw_over(global_position, reach, count, target, hit, scaled_area(value("radius", 2.4)))
+	for summon in thrown:
+		ForceFx.beam(self, global_position + Vector3.UP * 1.3, summon.position + Vector3.UP, 0.05)
+	return not thrown.is_empty()

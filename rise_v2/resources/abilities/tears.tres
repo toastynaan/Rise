@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tears"
+display_name = "Tears"
+school = 6
+kind = 1
+summary = "A Corrupted enemy that dies leaves a small tear for two seconds. The next normal enemy to step in it is sent to the back of the crowd."

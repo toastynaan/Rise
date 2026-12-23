@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"slip_through"
+display_name = "Slip Through"
+school = 5
+kind = 1
+summary = "Running through a numb enemy makes you 25% faster for a second."

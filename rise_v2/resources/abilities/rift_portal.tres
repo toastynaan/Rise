@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/void/rift_portal.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Stays open"
+amount = 0.5
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.4
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Mouth size"
+amount = 0.2
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_enemies"]
+script = ExtResource("up")
+stat = "enemies"
+label = "Enemies let through"
+amount = 2.0
+max_steps = 6
+
+[sub_resource type="Resource" id="u_landing"]
+script = ExtResource("up")
+stat = "landing"
+label = "Landing damage"
+amount = 8.0
+max_steps = 6
+
+[sub_resource type="Resource" id="m_long_drop"]
+script = ExtResource("ms")
+id = &"long_drop"
+tier = 1
+title = "Long Drop"
+text = "The far mouth opens 3 m up in the air. Enemies fall out of it and hurt what they land on."
+assign = {"drops": 1.0}
+
+[sub_resource type="Resource" id="m_gunport"]
+script = ExtResource("ms")
+id = &"gunport"
+tier = 2
+title = "Gunport"
+text = "A shot that goes through comes out as two, each at 60% strength."
+assign = {"copies": 2.0, "share": 0.6}
+
+[sub_resource type="Resource" id="m_pitfall"]
+script = ExtResource("ms")
+id = &"pitfall"
+tier = 2
+title = "Pitfall"
+text = "The near mouth lies flat on the floor, is twice as wide and swallows twice as many enemies."
+assign = {"flat": 1.0, "enemy_scale": 2.0}
+scale = {"width": 2.0}
+
+[sub_resource type="Resource" id="m_the_door_shuts"]
+script = ExtResource("ms")
+id = &"the_door_shuts"
+tier = 3
+title = "The Door Shuts"
+text = "When the portal closes, both mouths snap shut like a blade. Normal enemies in one are cut in half. Tough ones take a heavy cut."
+assign = {"snap": 90.0}
+
+[sub_resource type="Resource" id="m_crossroads"]
+script = ExtResource("ms")
+id = &"crossroads"
+tier = 4
+title = "Crossroads"
+text = "Two portals open at once, on two sides of you. They lead to the same crowd from two sides."
+assign = {"crossroads": 1.0}
+
+[sub_resource type="Resource" id="m_worldgate"]
+script = ExtResource("ms")
+id = &"worldgate"
+tier = 5
+title = "Worldgate"
+text = "Every 40 s a gate 8 m wide opens before you for six seconds. Every attack passes through it, and up to 60 enemies run in and fall out of the ceiling over the furthest crowd."
+assign = {"worldgate": 40.0}
+
+[sub_resource type="Resource" id="m_storm_door"]
+script = ExtResource("ms")
+id = &"storm_door"
+tier = 3
+fusion = &"dimensional_storm"
+title = "Storm Door"
+text = "The near mouth Shocks whoever runs into it. Lightning then chases each of them across the room to the far mouth."
+assign = {"storm_door": 6.0}
+
+[sub_resource type="Resource" id="m_cannon_mouth"]
+script = ExtResource("ms")
+id = &"cannon_mouth"
+tier = 3
+fusion = &"terminal_velocity"
+title = "Cannon Mouth"
+text = "Enemies that run into the near mouth are shot out of the far one at full speed. They fly as thrown bodies and mow down those in their way."
+assign = {"cannon": 14.0}
+
+[sub_resource type="Resource" id="m_return_fare"]
+script = ExtResource("ms")
+id = &"return_fare"
+tier = 3
+fusion = &"rift_legion"
+title = "Return Fare"
+text = "For every five enemies that go into the near mouth, one of the passing dead walks back out of it and fights for you, up to four for each portal."
+assign = {"fare": 14.0}
+
+[sub_resource type="Resource" id="m_cold_door"]
+script = ExtResource("ms")
+id = &"cold_door"
+tier = 3
+fusion = &"frozen_dimension"
+title = "Cold Door"
+text = "The far mouth stands on the floor, and enemies step out of it Frozen. Your shots come through the same mouth and hit the statues before it."
+assign = {"cold": 2.5, "drops": 0.0}
+
+[sub_resource type="Resource" id="m_shield_door"]
+script = ExtResource("ms")
+id = &"shield_door"
+tier = 3
+fusion = &"misdirection"
+title = "Shield Door"
+text = "The near mouth rides on your leading side and turns with you. Whoever runs into it comes out of the far mouth."
+assign = {"rides": 1.0, "flat": 0.0}
+
+[resource]
+script = ExtResource("1")
+id = &"rift_portal"
+display_name = "Rift Portal"
+school = 6
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Opens a door before you and another in a far crowd. Your shots go through it, and enemies that run into it are sent away, Corrupted."
+base_values = {"cooldown": 10.0, "duration": 5.0, "width": 2.0, "enemies": 20.0, "landing": 18.0, "status_time": 4.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_duration"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_enemies"), SubResource("u_landing")])
+milestones = Array[ExtResource("ms")]([SubResource("m_long_drop"), SubResource("m_gunport"), SubResource("m_pitfall"), SubResource("m_the_door_shuts"), SubResource("m_crossroads"), SubResource("m_worldgate"), SubResource("m_storm_door"), SubResource("m_cannon_mouth"), SubResource("m_return_fare"), SubResource("m_cold_door"), SubResource("m_shield_door")])

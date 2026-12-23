@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"skyhold"
+display_name = "Skyhold"
+schools = Array[int]([5, 1])
+rule = "A Shocked enemy that is off the ground is a piece of thundercloud. Three times a second it strikes the enemy beneath it."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dead_weight"
+display_name = "Dead Weight"
+school = 2
+kind = 1
+summary = "A warrior that falls keeps its grip. The enemies it held drag the bones along, half as fast for four seconds."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"broken_guard"
+display_name = "Broken Guard"
+schools = Array[int]([8, 10])
+rule = "When your barrier breaks, its pieces close around your fists as eight plates of light in place of flying out. Each heavy blow sends one plate 10 m through the crowd. It shoves light enemies ahead of it and Brands. Plates left over vanish when the barrier returns."

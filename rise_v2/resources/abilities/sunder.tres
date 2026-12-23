@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soul_reaver/sunder.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 12.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_share"]
+script = ExtResource("up")
+stat = "share"
+label = "Pain shared"
+amount = 0.1
+max_steps = 4
+as_percent = true
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time apart"
+amount = 0.5
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 4
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"sunder"
+display_name = "Sunder"
+school = 7
+kind = 0
+fusion = &"soul_reaver"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Tears the soul of the toughest enemy near out of its body. Both stand there for five seconds, and what hurts the soul hurts the body. A boss walks at half speed instead."
+base_values = {"cooldown": 9.0, "range": 14.0, "damage": 40.0, "time": 5.0, "share": 0.7, "targets": 1.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_share"), SubResource("u_time"), SubResource("u_cooldown")])

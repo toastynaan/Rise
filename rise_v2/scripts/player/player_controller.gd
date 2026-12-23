@@ -14,16 +14,29 @@ extends CharacterBody3D
 ##   ├── CrowdPush (Node)       <- player_crowd_push.gd, the swarm pushes back
 ##   ├── Health (Node)          <- health_component.gd
 ##   ├── Death (Node)           <- player_death.gd
-##   ├── Stats (Node)           <- player_stats.gd, the four attributes
+##   ├── Stats (Node)           <- player_stats.gd, the six attributes
 ##   ├── Traits (Node)          <- player_traits.gd, rule changes owned
 ##   ├── Offense (Node)         <- player_offense.gd, builds every hit
 ##   ├── Impacts (Node)         <- body_impacts.gd, landing bodies
 ##   ├── Effects (Node)         <- secondary_effects.gd, kill side effects
+##   ├── BladeRules (Node)      <- blade_rules.gd, Blade passives and class steps
+##   ├── ForceTraits (Node)     <- force/force_traits.gd, Force's class steps
+##   ├── FireRules (Node)       <- fire_rules.gd, Fire passives and class steps
+##   ├── FrostRules (Node)      <- frost_rules.gd, Frost passives and class steps
+##   ├── LightningRules (Node)  <- lightning_rules.gd, Lightning passives and steps
+##   ├── VoidRules (Node)       <- void_rules.gd, Void passives and class steps
+##   ├── SoulRules (Node)       <- soul_rules.gd, Soul passives and class steps
+##   ├── KiRules (Node)         <- ki_rules.gd, heavy blows, Ki passives and steps
+##   ├── Blood (Node)           <- player_blood.gd, Blood's healing and prices
+##   ├── BloodRules (Node)      <- blood_rules.gd, Blood passives and class steps
+##   ├── Barrier (Node)         <- aegis_barrier.gd, the one barrier of Aegis
+##   ├── AegisRules (Node)      <- aegis_rules.gd, answers, Aegis passives and steps
 ##   ├── Experience (Node)      <- experience.gd, XP and level
 ##   ├── Abilities (Node3D)     <- ability_loadout.gd, the six automatic slots
-##   ├── Skills (Node)          <- skill_slots.gd, the three hand-fired slots
+##   ├── Skills (Node)          <- skill_slots.gd, the two hand-fired slots
 ##   ├── DamageLog (Node)       <- damage_log.gd, damage dealt by each ability
 ##   ├── Souls (Node)           <- souls.gd, the Necromancy resource
+##   ├── Fusions (Node)         <- fusions.gd, what two schools make together
 ##   ├── Classes (Node)         <- player_classes.gd, the current class
 ##   └── LevelUp (Node)         <- level_up_flow.gd, what a new level gives
 ##
@@ -48,8 +61,11 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var experience: Experience = $Experience
 @onready var loadout: AbilityLoadout = $Abilities
 @onready var skills: SkillSlots = $Skills
+@onready var fusions: Fusions = $Fusions
 @onready var classes: PlayerClasses = $Classes
 @onready var souls: Souls = $Souls
+@onready var blood: PlayerBlood = $Blood
+@onready var barrier: AegisBarrier = $Barrier
 @onready var damage_log: DamageLog = $DamageLog
 @onready var level_up: LevelUpFlow = $LevelUp
 
@@ -71,8 +87,6 @@ func _ready() -> void:
 	_input.jump_pressed.connect(_jump.request)
 	_input.skill_primary_pressed.connect(skills.press.bind(SkillSlots.Slot.PRIMARY))
 	_input.skill_primary_released.connect(skills.release.bind(SkillSlots.Slot.PRIMARY))
-	_input.skill_secondary_pressed.connect(skills.press.bind(SkillSlots.Slot.SECONDARY))
-	_input.skill_secondary_released.connect(skills.release.bind(SkillSlots.Slot.SECONDARY))
 	_input.movement_skill_pressed.connect(skills.press.bind(SkillSlots.Slot.MOVEMENT))
 
 

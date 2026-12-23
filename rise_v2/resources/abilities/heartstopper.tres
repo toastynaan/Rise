@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/live_blood/heartstopper.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 12.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_spray"]
+script = ExtResource("up")
+stat = "spray"
+label = "Burst size"
+amount = 0.3
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_targets"]
+script = ExtResource("up")
+stat = "targets"
+label = "Hearts"
+amount = 1.0
+max_steps = 2
+weight = 0.5
+
+[resource]
+script = ExtResource("1")
+id = &"heartstopper"
+display_name = "Heartstopper"
+school = 9
+kind = 0
+fusion = &"live_blood"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Stops the heart of the toughest enemy near. It stands rigid for two seconds, then its wounds burst and shock everyone around. A heavy enemy or a boss walks at half speed instead."
+base_values = {"cooldown": 8.0, "damage": 45.0, "range": 14.0, "targets": 1.0, "time": 2.0, "spray": 2.4, "charge": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_spray"), SubResource("u_targets")])

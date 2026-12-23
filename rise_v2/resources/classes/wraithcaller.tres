@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Shadow Monarch"
+title = "Fed by the Fallen"
+text = "Each enemy a wraith executes keeps it a wraith two seconds longer, up to 20."
+trait_name = &"fed_by_the_fallen"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Emperor of the Unburied"
+title = "The Unburied Court"
+text = "When eight wraiths stand at once, every other summon but the Colossi turns too, for six seconds. Again after 30 seconds."
+trait_name = &"unburied_court"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Standing Orders"
+text = "Last Order recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"wraithcaller"
+display_name = "Wraithcaller"
+archetype = "Fusion"
+schools = Array[int]([7, 2])
+fusion = &"death_dominion"
+summary = "Lead a weakened crowd into your dead, and let them shed their bones."
+fixed_attributes = Array[int]([4, 1])
+primary_skill = &"last_order"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

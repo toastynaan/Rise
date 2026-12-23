@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/plasma/arc_furnace.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Reach"
+amount = 0.5
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"arc_furnace"
+display_name = "Arc Furnace"
+school = 3
+kind = 0
+fusion = &"plasma"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Two orbs circle wide of you for six seconds, on opposite sides, with a beam between them. It turns like the hand of a clock with you at the center. What the orbs touch is left Burning and Shocked."
+base_values = {"cooldown": 12.0, "damage": 8.0, "duration": 6.0, "radius": 5.5, "turn": 2.0, "range": 14.0, "status_time": 4.0, "status_power": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_radius")])

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/rift_legion/long_march.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 1.5
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"the_long_march"
+display_name = "The Long March"
+school = 2
+kind = 0
+fusion = &"rift_legion"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "A rift opens in one wall. Eight of the passing dead walk out in single file, trample through the thickest group and leave through the opposite wall. Each takes up to two normal enemies along, and nobody comes back. Needs room for all eight in your army."
+base_values = {"cooldown": 16.0, "damage": 14.0, "range": 16.0, "dead": 8.0, "force": 4.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])

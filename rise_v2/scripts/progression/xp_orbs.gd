@@ -78,6 +78,15 @@ func add_burst(position: Vector3, value: int, pieces: int) -> void:
 		spare = 0
 
 
+## Orbs within `radius` of one place fly out of another, to the player. For
+## portals.
+func send(from: Vector3, radius: float, to: Vector3) -> void:
+	for index in _count:
+		if _pulled[index] == 0 and _positions[index].distance_squared_to(from) <= radius * radius:
+			_positions[index] = to + Vector3.UP
+			_pulled[index] = 1
+
+
 func _physics_process(delta: float) -> void:
 	if _player == null:
 		return
@@ -135,8 +144,8 @@ func _on_agent_killed(death: DeathInfo) -> void:
 
 func _build_mesh() -> void:
 	var sphere: SphereMesh = SphereMesh.new()
-	sphere.radius = 0.16
-	sphere.height = 0.32
+	sphere.radius = 0.1
+	sphere.height = 0.2
 	sphere.radial_segments = 8
 	sphere.rings = 4
 	var material: StandardMaterial3D = StandardMaterial3D.new()

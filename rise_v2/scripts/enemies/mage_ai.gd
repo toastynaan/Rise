@@ -44,6 +44,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _player == null or not _enemy.is_alive():
 		return
+	delta *= EnemyAttacks.tempo
 	_cast_wait -= delta
 	var distance: float = _enemy.get_flat_distance_to(_player.global_position)
 	if not _has_blinked and (distance <= blink_range or _enemy.health.get_ratio() <= blink_health):
@@ -53,7 +54,7 @@ func _physics_process(delta: float) -> void:
 		State.MOVE:
 			if _cast_wait <= 0.0 and distance <= max_range:
 				_state = State.CAST
-				_timer = cast_time
+				_timer = cast_time + _enemy.claim_delay()
 			elif distance > max_range:
 				_enemy.walk_toward(_player.global_position, move_speed, delta)
 			else:
@@ -65,6 +66,15 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_cast()
+
+
+## Stops the spell it is preparing. See BigEnemy.interrupt().
+func interrupt() -> bool:
+	if _state != State.CAST:
+		return false
+	_cast_wait = cast_cooldown
+	_state = State.MOVE
+	return true
 
 
 func _cast() -> void:
@@ -80,7 +90,7 @@ func _cast() -> void:
 			var angle: float = randf() * TAU
 			center += Vector3(cos(angle), 0.0, sin(angle)) * randf_range(3.5, 6.5)
 		center.y = _get_ground_height(center)
-		HazardCircle.spawn(level, center, circle_radius, circle_delay, circle_damage)
+		HazardCircle.spawn(level, RiftCell.stop(self, _enemy.global_position, center), circle_radius, circle_delay, circle_damage).striker = _enemy
 	Sfx.play(&"spell", -4.0)
 	_cast_wait = cast_cooldown
 	_state = State.MOVE

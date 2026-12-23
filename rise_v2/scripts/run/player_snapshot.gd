@@ -20,6 +20,7 @@ static func save(player: PlayerController) -> Dictionary:
 			"definition": ability.definition,
 			"steps": ability.get_steps().duplicate(),
 			"milestones": ability.get_milestones().duplicate(),
+			"tier": ability.tier,
 		})
 	var skills: Array[AbilityDefinition] = []
 	for slot in SkillSlots.SLOT_COUNT:
@@ -38,6 +39,8 @@ static func save(player: PlayerController) -> Dictionary:
 		"school_cards": player.loadout.get_all_school_cards(),
 		"skills": skills,
 		"class": player.classes.current,
+		"starter_class": player.classes.starter,
+		"class_tier": player.classes.tier,
 		"souls": player.souls.current,
 		"damage": player.damage_log.get_totals(),
 		"rerolls": player.level_up.rerolls,
@@ -49,18 +52,21 @@ static func save(player: PlayerController) -> Dictionary:
 static func restore(player: PlayerController, data: Dictionary) -> void:
 	for trait_name: StringName in data["traits"]:
 		player.traits.add(trait_name)
+	# The school cards come first: they unlock the Fusions that the
+	# abilities' transformations belong to.
+	player.loadout.set_all_school_cards(data["school_cards"])
 	for entry: Dictionary in data["abilities"]:
 		var ability: Ability = player.loadout.add(entry["definition"])
 		var milestones: Array[AbilityMilestone] = []
 		milestones.assign(entry["milestones"])
-		ability.restore(entry["steps"], milestones)
+		ability.restore(entry["steps"], milestones, entry["tier"])
 	# Adding the abilities counted a card each. The real counts go on top.
 	player.loadout.set_all_school_cards(data["school_cards"])
 	var skills: Array = data["skills"]
 	for slot in skills.size():
 		if skills[slot] != null:
 			player.skills.equip(slot, skills[slot])
-	player.classes.restore(data["class"])
+	player.classes.restore(data["class"], data["starter_class"], data["class_tier"])
 	player.stats.restore(data["points"], data["free_points"])
 	player.experience.restore(data["level"], data["xp"])
 	player.souls.add(data["souls"])

@@ -21,6 +21,7 @@ const FLOORS: Array[String] = [
 	"res://scenes/floors/floor_01.tscn",
 	"res://scenes/floors/floor_01.tscn",
 ]
+const TRAINING: String = "res://scenes/arenas/spike_arena.tscn"
 const _PLANS: Array[FloorPlan] = [
 	preload("res://resources/floors/floor_1.tres"),
 	preload("res://resources/floors/floor_2.tres"),
@@ -75,16 +76,21 @@ func reset() -> void:
 	_carried = {}
 
 
+## Leaves the run for the training arena. "Restart run" in the arena's
+## pause menu leads back to floor 1.
+func open_training() -> void:
+	reset()
+	GamePause.reset()
+	get_tree().change_scene_to_file(TRAINING)
+
+
 ## Starts a new run from floor 1. In a level that is not a floor (the
-## sandbox arena) it reloads that level.
+## training arena) it goes to floor 1 too.
 func restart() -> void:
 	reset()
 	GamePause.reset()
 	var tree: SceneTree = get_tree()
-	if tree.current_scene != null and tree.current_scene.scene_file_path in FLOORS:
-		tree.change_scene_to_file(FLOORS[0])
-	else:
-		tree.reload_current_scene()
+	tree.change_scene_to_file(FLOORS[0])
 
 
 func _load_floor() -> void:

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/kinetic_inferno/comet.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 7.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_gather"]
+script = ExtResource("up")
+stat = "gather"
+label = "Size of the first group"
+amount = 0.3
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"comet"
+display_name = "Comet"
+school = 3
+kind = 0
+fusion = &"kinetic_inferno"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Crushes a group into a burning ball that rolls away from you through the swarm. It picks up light enemies and grows, up to forty, then bursts at a wall."
+base_values = {"cooldown": 11.0, "damage": 26.0, "range": 13.0, "gather": 2.6, "bodies": 40.0, "ground": 2.5, "status_time": 4.0, "status_power": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_gather")])

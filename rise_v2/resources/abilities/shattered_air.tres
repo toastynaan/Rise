@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/shattered_air.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shattered_air"
+display_name = "Shattered Air"
+school = 6
+kind = 2
+fusion = &"vanishing_blow"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Punch the air and it cracks like glass, 10 m deep. Up to 30 normal enemies are knocked out of the world at once, and all of them come back two seconds later. Heavy enemies and bosses take the blow, and take it again."
+base_values = {"cooldown": 10.0, "damage": 40.0, "reach": 10.0, "width": 0.8, "most": 30.0, "force": 12.0, "status_time": 4.0, "status_power": 0.15}

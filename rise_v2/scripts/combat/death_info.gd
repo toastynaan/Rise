@@ -18,9 +18,27 @@ var velocity: Vector3 = Vector3.ZERO
 var kind: HitInfo.Kind = HitInfo.Kind.BLUNT
 var cut_height: float = 0.6
 var cut_diagonal: bool = false
+## The limbs it had already lost, one bit per MannequinSpec.Part.
+var missing: int = 0
+## How far past zero the last hit went, as a share of its full health. A
+## body hit far too hard comes apart.
+var overkill: float = 0.0
 ## Copied from the hit. See HitInfo.
+var source: StringName = &""
+var school: int = Schools.School.BLADE
+var feeds: float = 0.0
 var is_secondary: bool = false
 var thrown: bool = false
+var pins: bool = false
+var vanishes: bool = false
+## True if a heavy blow of the player killed it. See KiRules.
+var is_heavy_blow: bool = false
+## True if it died Frozen or Brittle: a statue that shatters. See IceShatter.
+var iced: bool = false
 var xp_value: int = 1
+## The statuses the enemy had when it died, as Status flags. 0 for none.
+var statuses: int = 0
+## The health a Marked enemy gives the player by dying.
+var mark_power: float = 0.0
 ## The kind of swarm enemy that died. Null for bosses and summons.
 var type: EnemyType

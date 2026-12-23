@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rebound"
+display_name = "Rebound"
+schools = Array[int]([8, 1])
+rule = "A heavy blow turns a light enemy into a ball. It bounces off the first wall or heavy enemy and returns to where you stood. Be within 3 m and you strike it again by yourself, faster and harder. Miss it and it drops, Staggered. Three balls at once, five returns each. A return is not a heavy blow."

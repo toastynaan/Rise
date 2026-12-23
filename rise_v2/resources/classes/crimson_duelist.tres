@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Sanguine Executioner"
+title = "Standing Blood"
+text = "When you hold back Red Draw, the spilled blood within 8 m rises onto the blade as well, up to twenty needles of it."
+trait_name = &"standing_blood"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Red Severance"
+title = "The Red Severance"
+text = "Red Draw goes all the way round you. Every normal enemy that lives through it loses a leg."
+trait_name = &"red_severance"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Red Draw recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"crimson_duelist"
+display_name = "Crimson Duelist"
+archetype = "Fusion"
+schools = Array[int]([9, 0])
+fusion = &"crimson_edge"
+summary = "The blood from every cut becomes the next blade."
+fixed_attributes = Array[int]([0, 1])
+primary_skill = &"red_draw"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

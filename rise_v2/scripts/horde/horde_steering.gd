@@ -5,12 +5,17 @@ extends RefCounted
 ## For each enemy, in order:
 ##   1. Pick a direction: straight at the player when close, otherwise
 ##      follow the flow field.
+##      One that has lost the player wanders instead. See LostEnemies.
 ##   2. If it is touching the player, stop and hurt the player.
 ##   3. Add knockback and the push from HordeSeparation.
 ##   4. Move, one axis at a time, and refuse to enter walls. A low ledge in
 ##      the way is climbed.
 ##   5. Settle the height onto the floor, turn to face the movement, and
 ##      advance the walk animation.
+##
+## An enemy in the air (see HordeBodies) does not walk. It keeps its speed,
+## falls, and is written down in `landings` when it meets the floor and in
+## `wall_hits` when it meets a wall. HordeBodies settles both.
 ##
 ## Owned by HordeSim. The numbers below are plain variables, because this
 ## is not a node and so cannot export them. Change them in this file.
@@ -22,6 +27,9 @@ enum { _BLOCKED, _OPEN, _CLIMB }
 const _FLOW_REFRESH_TICKS: int = 6
 const _WALK_STRIDE: float = 2.6
 const _PLAYER_HEIGHT_REACH: float = 1.4
+## An enemy pushed into a wall faster than this slams into it, in m/s.
+const _SLAM_SPEED: float = 7.0
+const IN_AIR: int = HordeBodies.Flag.FLYING | HordeBodies.Flag.HANGING
 
 ## Closer than this, enemies walk straight at the player.
 var direct_range: float = 5.0
@@ -40,9 +48,24 @@ var attack_interval: float = 0.8
 ## during the core breach.
 var speed_scale: float = 1.0
 
+## What the damage of an enemy that carries any state is multiplied by.
+## Smother lowers it.
+var state_damage_scale: float = 1.0
+
 ## Damage dealt to the player during the last step: the single hardest
 ## hit of the enemies that attacked. Hits do not add up within a step.
 var player_damage: float = 0.0
+## True while enemies wind up before they strike. Then they do no harm by
+## touch. Those that could strike in this step are listed in `strikers`. See
+## HordeStrikes, which sets it.
+var winds_up: bool = false
+var strikers: PackedInt32Array = PackedInt32Array()
+## Enemies that met the floor or a wall in the last step, and how fast.
+var landings: PackedInt32Array = PackedInt32Array()
+var wall_hits: PackedInt32Array = PackedInt32Array()
+var wall_speeds: PackedFloat32Array = PackedFloat32Array()
+## Where the swarm believes the player stands. Null means where they are.
+var decoy: Variant = null
 
 var _nav: NavGrid
 var _tick: int = 0
@@ -56,11 +79,22 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 	var pace: float = speed_scale
 	_tick += 1
 	player_damage = 0.0
+	strikers.clear()
+	landings.clear()
+	wall_hits.clear()
+	wall_speeds.clear()
+	if decoy != null:
+		player = decoy
 	var positions: PackedVector3Array = agents.positions
 	var previous: PackedVector3Array = agents.previous_positions
 	var cells: PackedInt32Array = agents.cells
 	var radii: PackedFloat32Array = agents.radii
 	var speeds: PackedFloat32Array = agents.speeds
+	var slows: PackedFloat32Array = agents.slows
+	var body_flags: PackedInt32Array = agents.body_flags
+	var move_scales: PackedFloat32Array = agents.move_scales
+	var attack_scales: PackedFloat32Array = agents.attack_scales
+	var falls: PackedFloat32Array = agents.fall_speeds
 	var cooldowns: PackedFloat32Array = agents.attack_cooldowns
 	var knock_x: PackedFloat32Array = agents.knock_x
 	var knock_z: PackedFloat32Array = agents.knock_z
@@ -69,6 +103,8 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 	var yaws: PackedFloat32Array = agents.yaws
 	var phases: PackedFloat32Array = agents.walk_phases
 	var flashes: PackedFloat32Array = agents.flash_times
+	var lost_times: PackedFloat32Array = agents.lost_times
+	var wander_yaws: PackedFloat32Array = agents.wander_yaws
 	var push_x: PackedFloat32Array = separation.push_x
 	var push_z: PackedFloat32Array = separation.push_z
 	var heights: PackedFloat32Array = _nav.heights
@@ -82,6 +118,7 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 	var direct_range_squared: float = direct_range * direct_range
 	var knock_keep: float = maxf(1.0 - knockback_friction * delta, 0.0)
 	var turn_weight: float = 1.0 - exp(-turn_speed * delta)
+	var now: int = Engine.get_physics_frames()
 
 	for i in agents.count:
 		var position: Vector3 = positions[i]
@@ -111,21 +148,44 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 			var inverse_distance: float = 1.0 / sqrt(maxf(distance_squared, 0.0001))
 			dir_x = to_x * inverse_distance
 			dir_z = to_z * inverse_distance
+		var is_lost: bool = lost_times[i] > 0.0
+		if is_lost:
+			dir_x = -sin(wander_yaws[i])
+			dir_z = -cos(wander_yaws[i])
 
 		# 2. Touching the player.
-		var speed: float = speeds[i] * pace
+		var in_air: bool = body_flags[i] & IN_AIR != 0
+		var slow: float = slows[i] * move_scales[i]
+		var speed: float = speeds[i] * pace * slow
+		if is_lost:
+			speed *= LostEnemies.PACE
 		var move_x: float = push_x[i] * separation_strength
 		var move_z: float = push_z[i] * separation_strength
+		# A body in flight goes over or through the crowd. It is not held up.
+		if body_flags[i] & HordeBodies.Flag.FLYING:
+			move_x = 0.0
+			move_z = 0.0
 		var cooldown: float = cooldowns[i]
 		if cooldown > 0.0:
 			cooldowns[i] = cooldown - delta
 		var touch: float = radius + player_radius
 		var hit_range: float = touch + attack_reach
 		if distance_squared < hit_range * hit_range and height_gap < _PLAYER_HEIGHT_REACH:
-			if cooldown <= 0.0:
+			# A numb enemy does no harm and does not stand in the way. A heavy
+			# one hurts half as much and still does.
+			var numb_harm: float = 1.0
+			if agents.numb_ends[i] > now:
+				numb_harm = agents.numb_harms[i]
+			if winds_up:
+				if cooldown <= 0.0 and slow > 0.0 and not is_lost and attack_scales[i] * numb_harm > 0.0:
+					strikers.append(i)
+			elif cooldown <= 0.0 and slow > 0.0 and not is_lost and attack_scales[i] * numb_harm > 0.0:
 				cooldowns[i] = attack_interval
-				player_damage = maxf(player_damage, agents.damages[i])
-			if distance_squared < touch * touch:
+				var harm: float = agents.damages[i] * attack_scales[i] * numb_harm
+				if state_damage_scale != 1.0 and agents.status_flags[i] != 0:
+					harm *= state_damage_scale
+				player_damage = maxf(player_damage, harm)
+			if distance_squared < touch * touch and not in_air and numb_harm > 0.0:
 				speed = 0.0
 				var distance: float = sqrt(maxf(distance_squared, 0.0001))
 				var away: float = (touch - distance) / distance * 0.5
@@ -137,7 +197,8 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 		var knock_now_z: float = knock_z[i]
 		move_x += (dir_x * speed + knock_now_x) * delta
 		move_z += (dir_z * speed + knock_now_z) * delta
-		if knock_now_x != 0.0 or knock_now_z != 0.0:
+		var is_coasting: bool = body_flags[i] & HordeBodies.Flag.FLYING != 0
+		if not is_coasting and (knock_now_x != 0.0 or knock_now_z != 0.0):
 			knock_now_x *= knock_keep
 			knock_now_z *= knock_keep
 			if absf(knock_now_x) + absf(knock_now_z) < 0.05:
@@ -167,8 +228,12 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 						support = heights[probe_cell]
 			if status == _OPEN:
 				new_x += move_x
-			elif status == _CLIMB:
+			elif status == _CLIMB and not in_air:
 				climbing = true
+			elif absf(knock_now_x) > _SLAM_SPEED:
+				wall_hits.append(i)
+				wall_speeds.append(absf(knock_now_x))
+				knock_x[i] = -knock_now_x * 0.15
 		if move_z != 0.0:
 			var probe_z: int = floori((position.z + move_z + signf(move_z) * radius - origin_z) * inverse_cell)
 			var status: int = _BLOCKED
@@ -181,8 +246,12 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 						support = heights[probe_cell]
 			if status == _OPEN:
 				new_z += move_z
-			elif status == _CLIMB:
+			elif status == _CLIMB and not in_air:
 				climbing = true
+			elif absf(knock_now_z) > _SLAM_SPEED:
+				wall_hits.append(i)
+				wall_speeds.append(absf(knock_now_z))
+				knock_z[i] = -knock_now_z * 0.15
 		# Both axes were fine alone, but together they may land in a wall
 		# that sits diagonally ahead.
 		if new_x != position.x and new_z != position.z:
@@ -191,7 +260,16 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 				new_z = position.z
 
 		# 5. Height, facing, animation.
-		if climbing:
+		if in_air:
+			if body_flags[i] & HordeBodies.Flag.HANGING:
+				y = lerpf(y, support + agents.hover_heights[i], minf(6.0 * delta, 1.0))
+			else:
+				falls[i] -= GibSim.GRAVITY * delta
+				y += falls[i] * delta
+				if y <= support and falls[i] < 0.0:
+					y = support
+					landings.append(i)
+		elif climbing:
 			y = minf(y + climb_speed * delta, heights[cell] + max_climb)
 		elif y < support:
 			y = minf(y + rise_speed * delta, support)

@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/aegis/bastion.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Ring size"
+amount = 0.3
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time it lasts"
+amount = 0.5
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.5
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_inside"]
+script = ExtResource("up")
+stat = "inside"
+label = "Answer damage inside"
+amount = 0.15
+max_steps = 8
+as_percent = true
+
+[sub_resource type="Resource" id="m_brands_line"]
+script = ExtResource("ms")
+id = &"brands_line"
+tier = 1
+title = "Over the Line"
+text = "Enemies that step over the line are Branded."
+assign = {"brands_line": 1.0}
+
+[sub_resource type="Resource" id="m_citadel"]
+script = ExtResource("ms")
+id = &"citadel"
+tier = 2
+title = "Citadel"
+text = "The ring is far larger, and enemies inside walk slower."
+assign = {"citadel": 1.6}
+
+[sub_resource type="Resource" id="m_marching"]
+script = ExtResource("ms")
+id = &"marching"
+tier = 2
+title = "Marching Order"
+text = "A smaller ring that moves with you."
+assign = {"marching": 0.75}
+
+[sub_resource type="Resource" id="m_towers"]
+script = ExtResource("ms")
+id = &"towers"
+tier = 3
+title = "Tower Shields"
+text = "Each blow you take in the ring raises a tower shield at its edge, up to eight. When the ring ends they topple outward and crush what they fall on."
+assign = {"towers": 1.0}
+scale = {"damage": 1.2}
+
+[sub_resource type="Resource" id="m_keep"]
+script = ExtResource("ms")
+id = &"keep"
+tier = 4
+title = "Falling Keep"
+text = "As the ring ends, a shadow follows you for one second. Then a keep of light drops there. It crushes everything within 7 m, leaves you unharmed and breaks marked walls."
+assign = {"keep": 1.0}
+
+[sub_resource type="Resource" id="m_fortress"]
+script = ExtResource("ms")
+id = &"fortress"
+tier = 5
+title = "Walking Fortress"
+text = "The ring never ends and moves with you. The towers topple every time eight have risen, and a keep falls every fourth time."
+assign = {"fortress": 1.0}
+scale = {"damage": 1.3}
+
+[sub_resource type="Resource" id="m_two_rings"]
+script = ExtResource("ms")
+id = &"two_rings"
+tier = 3
+fusion = &"misdirection"
+title = "Two Rings"
+text = "A second ring opens under your target. While you stand in the first, each blow you take is answered against everyone in both."
+assign = {"two_rings": 1.0}
+
+[sub_resource type="Resource" id="m_funeral_ring"]
+script = ExtResource("ms")
+id = &"funeral_ring"
+tier = 3
+fusion = &"afterlife"
+title = "Funeral Ring"
+text = "If your barrier breaks inside the ring, it turns grey and stays until you are solid again. Marked normal enemies in it start Fading at half health."
+assign = {"funeral": 1.0}
+
+[sub_resource type="Resource" id="m_the_ring"]
+script = ExtResource("ms")
+id = &"the_ring"
+tier = 3
+fusion = &"broken_guard"
+title = "The Ring"
+text = "Ropes of light stand around the edge. An enemy that is knocked into them from inside bounces back toward your fists, twice at most. Enemies walk in freely."
+assign = {"ropes": 1.0}
+
+[sub_resource type="Resource" id="m_mausoleum"]
+script = ExtResource("ms")
+id = &"mausoleum"
+tier = 3
+fusion = &"deathwatch"
+title = "Mausoleum"
+text = "Summons that fall inside the ring stand at its edge as stone statues, up to eight. When the ring ends they topple outward and leave their graves where they land."
+assign = {"mausoleum": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"bastion"
+display_name = "Bastion"
+school = 10
+behaviour = ExtResource("2")
+status = 8
+summary = "A great shield slams down at your feet and leaves a ring of light for 4 seconds. While you stand in it, each blow you take is answered against every enemy inside."
+base_values = {"damage": 14.0, "cooldown": 9.0, "radius": 4.0, "time": 4.0, "inside": 1.0, "status_time": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_time"), SubResource("u_cooldown"), SubResource("u_inside")])
+milestones = Array[ExtResource("ms")]([SubResource("m_brands_line"), SubResource("m_citadel"), SubResource("m_marching"), SubResource("m_towers"), SubResource("m_keep"), SubResource("m_fortress"), SubResource("m_two_rings"), SubResource("m_funeral_ring"), SubResource("m_the_ring"), SubResource("m_mausoleum")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/one_stroke.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"one_stroke"
+display_name = "One Stroke"
+school = 8
+kind = 2
+fusion = &"empty_sword"
+behaviour = ExtResource("2")
+summary = "Stand with your hand at your hip for up to a second. Nothing can hurt you. The first enemy that strikes sets it off: one cut through everything within 9 m on that side. If nobody strikes, the cut goes where you look, half as long. Heavy enemies and bosses take its full damage."
+base_values = {"cooldown": 10.0, "damage": 110.0, "radius": 9.0, "time": 1.0, "force": 6.0}

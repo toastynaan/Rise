@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"glacial_cataclysm"
+display_name = "Glacial Cataclysm"
+schools = Array[int]([1, 4])
+rule = "A Frozen enemy pushed by Force slides across the floor without slowing. Each Frozen enemy it strikes slides too, up to 20 for one push. A slider under half health shatters at the first wall."

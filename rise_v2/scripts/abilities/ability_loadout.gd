@@ -5,10 +5,13 @@ extends Node3D
 ## Attach to a Node3D child of Player, named "Abilities". Each owned
 ## ability is a child node running its own script.
 ##
-## It also counts how many cards the player has spent on each school.
-## Classes are earned from those counts.
+## It also counts how many cards the player has spent on each school. That
+## count is the player's mastery of the school. Classes and Fusions are
+## earned with it.
 
 signal changed
+## A card was spent on a school.
+signal mastery_changed
 
 const MAX_SLOTS: int = 6
 
@@ -35,28 +38,33 @@ func find(definition: AbilityDefinition) -> Ability:
 
 
 ## 0 when the ability is not owned.
-func get_level(definition: AbilityDefinition) -> int:
+func get_rank(definition: AbilityDefinition) -> int:
 	var ability: Ability = find(definition)
 	if ability == null:
 		return 0
-	return ability.level
+	return ability.rank
 
 
-## Adds a new ability at level 1. `rolls` are upgrade steps it starts
-## with, from a rare card: stat name to steps.
-func add(definition: AbilityDefinition, rolls: Dictionary = {}) -> Ability:
+## Adds a new ability at rank 1 and the given tier.
+func add(definition: AbilityDefinition, tier: int = AbilityTier.Tier.COMMON) -> Ability:
 	var ability: Ability = (definition.behaviour as GDScript).new() as Ability
 	ability.setup(definition, _player)
 	add_child(ability)
-	ability.upgrade(rolls)
+	ability.set_tier(tier)
 	_abilities.append(ability)
 	count_card(definition.school)
 	changed.emit()
 	return ability
 
 
+## Takes an ability away. The cards spent on its school stay counted.
+func remove(ability: Ability) -> void:
+	_abilities.erase(ability)
+	ability.queue_free()
+	changed.emit()
+
+
 ## Raises an owned ability. `rolls` maps a stat name to the steps to add.
-## However many steps, it counts as one card toward a class.
 func upgrade(definition: AbilityDefinition, rolls: Dictionary) -> void:
 	var ability: Ability = find(definition)
 	if ability == null:
@@ -66,10 +74,21 @@ func upgrade(definition: AbilityDefinition, rolls: Dictionary) -> void:
 	changed.emit()
 
 
+## Raises an owned ability's tier by a card.
+func raise_tier(definition: AbilityDefinition, tier: int) -> void:
+	var ability: Ability = find(definition)
+	if ability == null:
+		return
+	ability.set_tier(tier)
+	count_card(definition.school)
+	changed.emit()
+
+
 ## Records one card spent on a school. Passives and movement skills call
 ## this too, because every card counts toward a class.
 func count_card(school: int) -> void:
 	_school_cards[school] = get_school_cards(school) + 1
+	mastery_changed.emit()
 
 
 func get_school_cards(school: int) -> int:
@@ -83,4 +102,5 @@ func get_all_school_cards() -> Dictionary:
 
 func set_all_school_cards(cards: Dictionary) -> void:
 	_school_cards = cards.duplicate()
+	mastery_changed.emit()
 	changed.emit()

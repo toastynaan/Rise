@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/break_the_vow.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"break_the_vow"
+display_name = "Break the Vow"
+school = 0
+kind = 2
+fusion = &"shatterguard"
+behaviour = ExtResource("2")
+summary = "Shatter your own barrier. Its pieces fly 15 m where you aim as swords, cut all they meet and come back to circle you. The fuller the barrier, the more swords. If you are already Broken, the circling swords are thrown."
+base_values = {"cooldown": 9.0, "few": 4.0}

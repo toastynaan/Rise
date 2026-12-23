@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thermal_shock"
+display_name = "Thermal Shock"
+schools = Array[int]([3, 4])
+rule = "Fire on ice, or ice on fire, ends both in a burst that leaves a cloud of steam for three seconds. Enemies in it lose sight of you and wander, up to 40 at once. Bosses see through it. At most eight clouds hang at once."

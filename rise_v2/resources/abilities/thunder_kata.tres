@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/galvanic_fist/thunder_kata.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 7
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_most"]
+script = ExtResource("up")
+stat = "most"
+label = "Pupils"
+amount = 2.0
+max_steps = 5
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Reach"
+amount = 0.6
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"thunder_kata"
+display_name = "Thunder Kata"
+school = 8
+kind = 0
+fusion = &"galvanic_fist"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "Up to 20 enemies near you are Shocked and made to perform a form together: a punch ahead, left, right and behind, half a second apart. Each hits whoever stands there."
+base_values = {"damage": 16.0, "cooldown": 14.0, "most": 20.0, "radius": 9.0, "status_time": 6.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_most"), SubResource("u_radius")])

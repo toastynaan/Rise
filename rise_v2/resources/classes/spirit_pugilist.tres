@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Master of a Hundred Souls"
+title = "A Row of Ghosts"
+text = "Your fists hold up to three strengths. Each heavy blow uses the oldest."
+trait_name = &"row_of_ghosts"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Borrowed God"
+title = "The Borrowed God"
+text = "While you wear a body, every heavy blow has its strength, up to twice a second."
+trait_name = &"the_borrowed_god"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Wear the Beast recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_pugilist"
+display_name = "Spirit Pugilist"
+archetype = "Fusion"
+schools = Array[int]([7, 8])
+fusion = &"borrowed_strength"
+summary = "Choose who to finish, because it decides your next blow."
+fixed_attributes = Array[int]([0, 4])
+primary_skill = &"wear_the_beast"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

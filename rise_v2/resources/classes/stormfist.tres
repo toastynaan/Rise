@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Thunder Sifu"
+title = "Passed Along"
+text = "Everyone One-Inch Punch runs through throws a punch to the side as it goes by, left and right by turns."
+trait_name = &"passed_along_the_line"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Thousand-Fisted Storm"
+title = "The Thousand-Fisted Storm"
+text = "Up to 24 enemies copy each heavy blow, and whoever they hit is left Shocked for the next one."
+trait_name = &"thousand_fisted_storm"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "One-Inch Punch recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"stormfist"
+display_name = "Stormfist"
+archetype = "Fusion"
+schools = Array[int]([8, 5])
+fusion = &"galvanic_fist"
+summary = "Shock the crowd, pick your side, and let every row punch the next."
+fixed_attributes = Array[int]([0, 1])
+primary_skill = &"one_inch_punch"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

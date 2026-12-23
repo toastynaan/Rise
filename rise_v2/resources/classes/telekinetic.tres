@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Third Hand"
+text = "Every fourth body you throw is caught before it lands and thrown again at another group."
+trait_name = &"third_hand"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Suspension"
+text = "A light enemy that carries another school's state hangs in the air for a second before Force throws it. Every ability can hit it there."
+trait_name = &"suspension"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Backstop"
+text = "An enemy driven into a wall is pinned there for two seconds. Up to 20 at once."
+trait_name = &"backstop"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Psychic Overlord"
+title = "Fourth Hand"
+text = "Third Hand also plucks a charging armored enemy off its feet and holds it for two seconds, once every ten seconds."
+trait_name = &"fourth_hand"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Torn Floor"
+text = "Upheaval tears loose the slab of floor under its targets. The slab lands with them and crushes a 6 m circle."
+trait_name = &"torn_floor"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Sovereign of Gravity"
+title = "Which Way Is Down"
+text = "Every 30 seconds the room tips toward where you look. For two seconds every light enemy within 20 m falls that way until it meets a wall."
+trait_name = &"which_way_is_down"
+
+[resource]
+script = ExtResource("1")
+id = &"telekinetic"
+display_name = "Telekinetic"
+archetype = "Mage"
+schools = Array[int]([1])
+fusion = &""
+summary = "Never touches anyone. Picks the room up and puts it down somewhere worse."
+fixed_attributes = Array[int]([0, 4])
+primary_skill = &"upheaval"
+movement_skill = &"kinetic_leap"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

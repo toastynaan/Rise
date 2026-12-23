@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"white_crane"
+display_name = "White Crane"
+schools = Array[int]([8, 4])
+rule = "Jump into a Frozen or Brittle enemy to kick off it: a heavy blow, and you fly up to 8 m where you look. Come down on another and you kick again, six times in a row at most. Then stay on the floor for two seconds."

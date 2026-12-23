@@ -1,13 +1,12 @@
 class_name Chest
 extends Node3D
-## A chest. Walking up to it opens it and offers three cards that are at
-## least `min_rarity`.
+## A chest. Walking up to it opens it and offers three treasure
+## cards. See CardDealer.deal_treasure().
 ##
 ## Place one in a level as a Node3D with this script, or make one in code
 ## with Chest.spawn(). Mini-bosses drop one, and the floor hides some
 ## behind breakable walls. The box and its glow are built in code.
 
-@export var min_rarity: CardRarity.Tier = CardRarity.Tier.RARE
 @export var open_radius: float = 2.2
 @export var color: Color = Color(1.0, 0.72, 0.2)
 
@@ -16,9 +15,8 @@ var _player: PlayerController
 var _box: MeshInstance3D
 
 
-static func spawn(level: Node, position: Vector3, rarity: CardRarity.Tier) -> Chest:
+static func spawn(level: Node, position: Vector3) -> Chest:
 	var chest: Chest = Chest.new()
-	chest.min_rarity = rarity
 	level.add_child(chest)
 	chest.global_position = position
 	return chest
@@ -44,7 +42,7 @@ func _open() -> void:
 	_is_open = true
 	Sfx.play(&"chest")
 	BlastRing.spawn(Level.of(self), global_position, 2.5)
-	_player.level_up.offer_chest(min_rarity)
+	_player.level_up.offer_chest()
 	queue_free()
 
 

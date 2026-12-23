@@ -23,9 +23,9 @@ func _test_blade() -> void:
 	raise(&"severing_slash", "pierce", 2)
 	await frames(78)
 	check("two more enemies cut after two upgrades", 8 - horde.get_count() == 4, "%d killed by two waves" % (8 - horde.get_count()))
-	raise(&"severing_slash", "pierce", 4)
 	var slash: Ability = player.loadout.get_abilities()[0]
-	check("the last step cuts everything and breakable walls", slash.value("pierce") > 100.0 and slash.value("cuts_walls") == 1.0)
+	slash.set_tier(AbilityTier.Tier.LEGENDARY)
+	check("at Legendary it cuts everything and breakable walls", slash.value("pierce") > 100.0 and slash.value("cuts_walls") == 1.0)
 	await clear_horde()
 	_silence_abilities()
 
@@ -95,7 +95,6 @@ func _test_skills() -> void:
 	_silence_abilities()
 	var pool: AbilityPool = player.ability_pool
 	player.skills.equip(SkillSlots.Slot.PRIMARY, pool.find(&"kinetic_slam"))
-	player.skills.equip(SkillSlots.Slot.SECONDARY, pool.find(&"judgement_cut"))
 	player.skills.equip(SkillSlots.Slot.MOVEMENT, pool.find(&"flash_step"))
 	await frames(2)
 
@@ -106,11 +105,13 @@ func _test_skills() -> void:
 	check("Kinetic Slam goes on cooldown", not player.skills.get_skill(SkillSlots.Slot.PRIMARY).is_ready())
 	await clear_horde()
 
-	var cut: ManualSkill = player.skills.get_skill(SkillSlots.Slot.SECONDARY)
+	player.skills.equip(SkillSlots.Slot.PRIMARY, pool.find(&"judgement_cut"))
+	await frames(2)
+	var cut: ManualSkill = player.skills.get_skill(SkillSlots.Slot.PRIMARY)
 	_spawn_ring(12, cut.call("_get_aim_point"), 2.5)
-	player.skills.press(SkillSlots.Slot.SECONDARY)
+	player.skills.press(SkillSlots.Slot.PRIMARY)
 	await frames(10)
-	player.skills.release(SkillSlots.Slot.SECONDARY)
+	player.skills.release(SkillSlots.Slot.PRIMARY)
 	await frames(30)
 	check("Judgement Cut slices everything in the marked zone", horde.get_count() <= 1, "%d of 12 left" % horde.get_count())
 	await clear_horde()
@@ -147,7 +148,7 @@ func _test_combinations() -> void:
 	await clear_horde()
 
 	# A launched body hurts what it lands on, once.
-	player.traits.add(&"body_impacts")
+	player.traits.add(&"living_shot")
 	horde.spawn(0, Vector3(0.0, 0.0, -4.0))
 	_spawn_ring(8, Vector3(0.0, 0.0, -12.0), 1.0)
 	await frames(2)
@@ -158,16 +159,13 @@ func _test_combinations() -> void:
 	check("a launched body kills where it lands", horde.get_count() < 8, "%d of 8 left" % horde.get_count())
 	await clear_horde()
 
-	# The Severer's execute.
-	player.traits.add(&"execute")
-	horde.spawn(1, Vector3(0.0, 0.0, -4.0))
-	await frames(2)
-	var chip: HitInfo = HitInfo.new()
-	chip.damage = 70.0
-	horde.damage_agent(0, chip, Vector3.FORWARD)
-	horde.damage_agent(0, player.offense.make_hit(HitInfo.Kind.CUT, 1.0, 0.0), Vector3.FORWARD)
+	# The Severer's Clean Cut.
+	player.traits.add(&"clean_cut")
+	var crawler: int = spawn_tough(Vector3(0.0, 0.0, -4.0))
+	horde.bodies.fell(crawler)
+	horde.damage_agent(crawler, player.offense.make_hit(HitInfo.Kind.CUT, 1.0, 0.0), Vector3.FORWARD)
 	await frames(3)
-	check("a cut executes an enemy under a quarter health", horde.get_count() == 0)
+	check("Clean Cut kills a crawling enemy at a touch", horde.get_count() == 0)
 
 	# A kill that sprays the enemies behind it starts a second search for
 	# targets. The first attack must still reach every one of its own.

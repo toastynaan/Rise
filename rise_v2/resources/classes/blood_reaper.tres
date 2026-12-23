@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Bloodthirst"
+text = "Every enemy that bursts heals you."
+trait_name = &"bloodthirst"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Thin Blood"
+text = "Enemies carrying another school's state take two wounds instead of one."
+trait_name = &"thin_blood"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Ripe"
+text = "A normal enemy at ten wounds dies at once and wounds those beside it."
+trait_name = &"ripe"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Crimson Harvester"
+title = "Red Shell"
+text = "Healing above full health becomes a red shell that absorbs damage, up to 30% of your health."
+trait_name = &"red_shell"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Blood Returned"
+text = "Exsanguinate's blood turns into lances and flies back out."
+trait_name = &"blood_returned"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Red Harvest"
+title = "The Red Harvest"
+text = "All spilled blood on the floor crawls toward you and wounds what it passes."
+trait_name = &"red_harvest"
+
+[resource]
+script = ExtResource("1")
+id = &"blood_reaper"
+display_name = "Blood Reaper"
+archetype = "Reaper"
+schools = Array[int]([9])
+fusion = &""
+summary = "Lives on what others lose."
+fixed_attributes = Array[int]([1, 3])
+primary_skill = &"exsanguinate"
+movement_skill = &"blood_mist"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

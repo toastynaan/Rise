@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/vanishing_blow/room_of_fists.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.5
+max_steps = 7
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size of the circle"
+amount = 0.25
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_last"]
+script = ExtResource("up")
+stat = "last"
+label = "The twelfth fist"
+amount = 0.4
+max_steps = 4
+as_percent = true
+
+[resource]
+script = ExtResource("1")
+id = &"room_of_fists"
+display_name = "Room of Fists"
+school = 8
+kind = 0
+fusion = &"vanishing_blow"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Twelve fists reach out of the air in a circle around the thickest group. They strike inward one after another, like the hours on a clock. The twelfth comes down from above and is a heavy blow."
+base_values = {"damage": 13.0, "cooldown": 11.0, "radius": 3.4, "range": 14.0, "last": 3.0, "status_time": 3.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius"), SubResource("u_last")])

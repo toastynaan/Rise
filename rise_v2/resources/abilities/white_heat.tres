@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/white_heat.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"white_heat"
+display_name = "White Heat"
+school = 3
+kind = 2
+fusion = &"divine_flame"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "All the heat in your barrier leaps to the point you aim at and comes down as a pillar of white fire. More heat makes it wider. The barrier stays up, but cold. With no heat the pillar is thin."
+base_values = {"cooldown": 9.0, "damage": 45.0, "per_heat": 1.2, "width": 1.1, "full_width": 4.2, "range": 20.0, "status_time": 4.0, "status_power": 5.0}

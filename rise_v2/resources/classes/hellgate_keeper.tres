@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Rift Pyrarch"
+title = "Rift Pyrarch"
+text = "When the Trapdoor shuts, a pillar of fire comes back up where it lay. Every enemy that fell makes it wider."
+trait_name = &"rift_pyrarch"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Lord of the Burning Door"
+title = "Lord of the Burning Door"
+text = "While the Trapdoor is open, a Hellgate stands over the far rift and burns whoever lands there."
+trait_name = &"lord_of_the_burning_door"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Quick Hinges"
+text = "Trapdoor recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"hellgate_keeper"
+display_name = "Hellgate Keeper"
+archetype = "Fusion"
+schools = Array[int]([3, 6])
+fusion = &"riftfire"
+summary = "Stand by the near rift and burn the far side of the room."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"trapdoor"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

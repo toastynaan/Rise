@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/the_spilled_cup.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_spilled_cup"
+display_name = "The Spilled Cup"
+school = 9
+kind = 2
+fusion = &"soul_reaver"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Spends up to 30 Souls and pours them forward as a red flood. More Souls make it wider. The life it drains flows back to you, worth up to half of the Souls spent."
+base_values = {"cooldown": 9.0, "damage": 70.0, "force": 7.0, "souls": 30.0, "width": 1.2, "per_soul": 0.07, "wounds": 2.0, "status_time": 6.0, "status_power": 0.15}

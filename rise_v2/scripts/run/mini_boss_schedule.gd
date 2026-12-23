@@ -74,7 +74,7 @@ func _on_died(enemy: BigEnemy, wave_index: int) -> void:
 	_alive.erase(enemy)
 	_wave_left[wave_index] -= 1
 	if _wave_left[wave_index] == 0:
-		Chest.spawn(Level.of(self), enemy.global_position, CardRarity.Tier.RARE)
+		Chest.spawn(Level.of(self), enemy.global_position)
 
 
 func _on_phase_changed(phase: RunDirector.Phase) -> void:

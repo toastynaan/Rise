@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/frost/frost_nova.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Ring size"
+amount = 0.3
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_time"]
+script = ExtResource("up")
+stat = "status_time"
+label = "Freeze time"
+amount = 0.2
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.3
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.5
+max_steps = 9
+
+[sub_resource type="Resource" id="m_frozen_floor"]
+script = ExtResource("ms")
+id = &"frozen_floor"
+tier = 1
+title = "Frozen Floor"
+text = "The ring leaves frost on the floor for two seconds. Enemies that step on it are Chilled."
+assign = {"frost": 2.0}
+
+[sub_resource type="Resource" id="m_deep_freeze"]
+script = ExtResource("ms")
+id = &"deep_freeze"
+tier = 2
+title = "Deep Freeze"
+text = "Enemies stay Frozen 60% longer."
+scale = {"status_time": 1.6}
+
+[sub_resource type="Resource" id="m_ice_burst"]
+script = ExtResource("ms")
+id = &"ice_burst"
+tier = 2
+title = "Ice Burst"
+text = "A second, wider ring follows the first."
+assign = {"pulses": 2.0}
+
+[sub_resource type="Resource" id="m_catching_cold"]
+script = ExtResource("ms")
+id = &"catching_cold"
+tier = 3
+title = "Catching Cold"
+text = "An enemy that bumps into one the ring froze is Frozen too, for half as long. It goes no further than that."
+assign = {"catching": 1.0}
+
+[sub_resource type="Resource" id="m_undertow"]
+script = ExtResource("ms")
+id = &"undertow"
+tier = 4
+title = "Undertow"
+text = "After two seconds the ring rushes back to you. Frozen normal enemies below half health die, and Brittle ice breaks at once."
+assign = {"undertow": 2.0}
+
+[sub_resource type="Resource" id="m_cold_muster"]
+script = ExtResource("ms")
+id = &"cold_muster"
+tier = 3
+fusion = &"frozen_legion"
+title = "Cold Muster"
+text = "The ring also comes from the army. Up to eight summons in a plate of ice send out a small ring of their own, and keep the plate."
+assign = {"muster": 8.0}
+
+[sub_resource type="Resource" id="m_red_rime"]
+script = ExtResource("ms")
+id = &"red_rime"
+tier = 3
+fusion = &"red_ice"
+title = "Red Rime"
+text = "Bleeding enemies it freezes grow spikes of red ice. The next enemy to run into one takes three wounds and breaks them."
+assign = {"red_rime": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"frost_nova"
+display_name = "Frost Nova"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 2
+summary = "A ring of frost bursts from you when enemies are close. It freezes them for two seconds."
+base_values = {"damage": 12.0, "cooldown": 4.0, "radius": 3.2, "force": 0.0, "status_time": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_status_time"), SubResource("u_cooldown"), SubResource("u_damage")])
+milestones = Array[ExtResource("ms")]([SubResource("m_frozen_floor"), SubResource("m_deep_freeze"), SubResource("m_ice_burst"), SubResource("m_catching_cold"), SubResource("m_undertow"), SubResource("m_cold_muster"), SubResource("m_red_rime")])

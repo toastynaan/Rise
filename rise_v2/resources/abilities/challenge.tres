@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/challenge.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"challenge"
+display_name = "Challenge"
+school = 10
+kind = 2
+behaviour = ExtResource("2")
+status = 8
+summary = "Brand every enemy within 14 m and call them in. For 3 seconds your barrier cannot break. Then it breaks in one huge wave, stronger for each blow it took."
+base_values = {"cooldown": 14.0, "reach": 14.0, "time": 3.0, "damage": 30.0, "per_blow": 0.25, "radius": 7.0, "wider": 3.0, "force": 13.0, "status_time": 6.0}

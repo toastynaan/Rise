@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Comet Lord"
+title = "Rolling Fire"
+text = "Where Firelift lands, the bodies it threw are crushed into a Comet that rolls on."
+trait_name = &"rolling_fire"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "World Annihilator"
+title = "World Annihilator"
+text = "Firelift tears up all burning floor within 20 m, and three Comets roll on from where it lands."
+trait_name = &"world_annihilator"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Firelift recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"kinetic_pyre"
+display_name = "Kinetic Pyre"
+archetype = "Fusion"
+schools = Array[int]([3, 1])
+fusion = &"kinetic_inferno"
+summary = "Your fire has weight, and you decide where it falls."
+fixed_attributes = Array[int]([1, 0])
+primary_skill = &"firelift"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

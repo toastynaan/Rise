@@ -44,6 +44,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _player == null or not _enemy.is_alive():
 		return
+	delta *= EnemyAttacks.tempo
 	_charge_wait -= delta
 	match _state:
 		State.CHASE:
@@ -82,8 +83,8 @@ func _start_cleave() -> void:
 	_enemy.face(direction)
 	_cleave_center = _enemy.global_position + direction * cleave_radius * 0.6
 	_state = State.CLEAVE
-	_timer = cleave_windup
-	Telegraph.circle(Level.of(self), _cleave_center, cleave_radius, cleave_windup)
+	_timer = cleave_windup + _enemy.claim_delay()
+	Telegraph.circle(Level.of(self), _cleave_center, cleave_radius, _timer)
 
 
 func _land_cleave() -> void:

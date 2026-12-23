@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/hollow_fist/stiff_procession.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Landing damage"
+amount = 3.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.2
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "They hop"
+amount = 1.0
+max_steps = 3
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Radius of a landing"
+amount = 0.25
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"stiff_procession"
+display_name = "Stiff Procession"
+school = 8
+kind = 0
+fusion = &"hollow_fist"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 14 seconds four stiff corpses with paper seals on their brows rise and hop in step for six seconds, toward the last place you landed a heavy blow. Each landing knocks down the normal enemies within 2 m."
+base_values = {"cooldown": 14.0, "damage": 9.0, "count": 4.0, "time": 6.0, "radius": 2.0, "down": 0.8}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_time"), SubResource("u_radius")])

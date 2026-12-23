@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/empty_sword/other_duelist.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 14.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.0
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width of the cut"
+amount = 0.4
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_wait"]
+script = ExtResource("up")
+stat = "wait"
+label = "It waits"
+amount = 1.0
+max_steps = 3
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"other_duelist"
+display_name = "The Other Duelist"
+school = 8
+kind = 0
+fusion = &"empty_sword"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 12 seconds a shadow of you appears on the far side of the thickest group and waits. Run at it and it runs at you. When you pass each other, everything between the two places you started from is cut."
+base_values = {"cooldown": 12.0, "damage": 48.0, "distance": 14.0, "width": 2.5, "wait": 6.0, "force": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_wait")])

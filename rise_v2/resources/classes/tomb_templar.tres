@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Deathless Sentinel"
+title = "Shield Bash"
+text = "Each blow a shield-bearer catches throws back everyone in front of it."
+trait_name = &"shield_bash"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Keeper of the Eternal Watch"
+title = "Last Relief"
+text = "When your barrier returns, the shield-bearers still standing charge 8 m outward behind their shields."
+trait_name = &"last_relief"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Second Oath"
+text = "Break the Oath recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"tomb_templar"
+display_name = "Tomb Templar"
+archetype = "Fusion"
+schools = Array[int]([2, 10])
+fusion = &"deathwatch"
+summary = "Choose where to break, then run from shield to shield."
+fixed_attributes = Array[int]([4, 5])
+primary_skill = &"break_the_oath"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

@@ -5,16 +5,18 @@
 [resource]
 script = ExtResource("1")
 display_name = "Skeleton Warrior"
-max_health = 40.0
+max_health = 60.0
 speed = 8.0
-radius = 0.35
+radius = 0.36
 body_scale = 0.95
 contact_damage = 8.0
-knockback_scale = 1.0
-tint = Color(0.86, 0.84, 0.74, 1)
+tint = Color(0.6, 0.54, 0.4, 1)
+look = 0
 attack = 0
 attack_range = 1.6
 attack_interval = 0.8
+wind_up = 0.18
 hit_radius = 1.1
 hit_force = 3.0
-home_radius = 4.5
+home_radius = 4.0
+grip = 3

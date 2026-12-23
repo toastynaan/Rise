@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/out_of_body/soul_flail.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_cord"]
+script = ExtResource("up")
+stat = "cord"
+label = "Cord length"
+amount = 0.4
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.5
+max_steps = 3
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"soul_flail"
+display_name = "Soul Flail"
+school = 7
+kind = 0
+fusion = &"out_of_body"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Every ten seconds an unseen hand grips the soul of the toughest enemy by its cord and swings it around its own body for three seconds, through the crowd. Lead the swarm around that enemy."
+base_values = {"cooldown": 10.0, "damage": 16.0, "range": 14.0, "cord": 4.0, "duration": 3.0, "force": 9.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_cord"), SubResource("u_duration")])

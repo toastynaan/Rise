@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/shell_game.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shell_game"
+display_name = "Shell Game"
+school = 4
+kind = 2
+fusion = &"hollow_ice"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 1
+summary = "Four hollow shells of you appear in a ring where you aim. For 3 seconds up to 40 normal enemies near turn on them instead and freeze to them. Then all four shatter. Your barrier is untouched."
+base_values = {"cooldown": 16.0, "damage": 48.0, "time": 3.0, "range": 15.0, "ring": 3.0, "reach": 12.0, "bodies": 40.0, "status_time": 2.5, "status_power": 0.4}

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/martyr/martyrs_ring.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 6.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_wounds"]
+script = ExtResource("up")
+stat = "wounds"
+label = "Wounds"
+amount = 1.0
+max_steps = 3
+
+[sub_resource type="Resource" id="u_crowd"]
+script = ExtResource("up")
+stat = "crowd"
+label = "Enemies needed"
+amount = -1.0
+max_steps = 2
+
+[resource]
+script = ExtResource("1")
+id = &"martyrs_ring"
+display_name = "Martyr's Ring"
+school = 10
+kind = 0
+fusion = &"martyr"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "When five enemies are close and your barrier is up, you stand fast for half a second and take every blow into the barrier. It cannot break in that time. Everyone who struck it is wounded. A jump ends it."
+base_values = {"cooldown": 10.0, "damage": 18.0, "radius": 3.5, "wounds": 3.0, "time": 0.5, "crowd": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_wounds"), SubResource("u_crowd")])

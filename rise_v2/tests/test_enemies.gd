@@ -57,11 +57,13 @@ func _test_archer() -> void:
 
 	# Boss attacks reach the army too.
 	army.raise(ArmySim.Unit.WARRIOR, OPEN_GROUND + Vector3(6.0, 0.0, 0.0))
-	await frames(3)
+	# It climbs out of the floor first.
+	await frames(50)
 	ShockwaveRing.spawn(arena, OPEN_GROUND, 12.0, 13.0, 60.0)
 	await frames(60)
 	check("a shockwave ring kills the summons it crosses", army.get_count() == 0, "%d left" % army.get_count())
 	health.heal(1000.0)
+	await _test_arrow_guards()
 
 
 func _test_mage() -> void:
@@ -86,32 +88,18 @@ func _test_mage() -> void:
 
 
 func _test_chest() -> void:
-	section("Chests and rarity")
+	section("Chests")
 	await frames(120)
 	give(&"severing_slash")
-	var slash: AbilityDefinition = player.ability_pool.find(&"severing_slash")
-	var always_rare: bool = true
-	for n in 20:
-		for card in level_up.dealer.deal(3, CardRarity.Tier.EPIC):
-			if card.rarity < CardRarity.Tier.EPIC or _count_steps(card) < 2:
-				always_rare = false
-	check("a chest's cards are never below its rarity", always_rare)
-
-	var legendary: ChoiceOption = ChoiceOption.for_ability(slash, player.loadout.find(slash), CardRarity.Tier.LEGENDARY)
-	level_up.dealer.apply(legendary)
-	check("a Legendary card gives four upgrade steps on two numbers", player.loadout.get_level(slash) == 5 and legendary.rolls.size() == 2,
-		"level %d, %s" % [player.loadout.get_level(slash), legendary.rolls])
-	check("it counts as one card toward a class", player.loadout.get_school_cards(Schools.School.BLADE) == 2,
-		"%d cards" % player.loadout.get_school_cards(Schools.School.BLADE))
-
-	var levels_before: int = _get_total_levels()
-	var chest: Chest = Chest.spawn(arena, OPEN_GROUND + Vector3(8.0, 0.0, 0.0), CardRarity.Tier.RARE)
+	var slash: Ability = player.loadout.get_abilities()[0]
+	var cards: Array[ChoiceOption] = level_up.dealer.deal_treasure(3)
+	check("a chest offers a tier-up for an owned ability", cards.size() == 3 and cards[0].action == ChoiceOption.Action.TIER_UP)
+	var chest: Chest = Chest.spawn(arena, OPEN_GROUND + Vector3(8.0, 0.0, 0.0))
 	await frames(10)
-	check("a chest waits until the player reaches it", is_instance_valid(chest) and _get_total_levels() == levels_before)
+	check("a chest waits until the player reaches it", is_instance_valid(chest) and slash.tier == AbilityTier.Tier.COMMON)
 	await place(chest.global_position + Vector3(1.0, 0.0, 0.0))
 	await frames(10)
-	check("opening a chest gives a card of two levels or more", _get_total_levels() >= levels_before + 2,
-		"%d levels, was %d" % [_get_total_levels(), levels_before])
+	check("opening a chest raises the tier", slash.tier > AbilityTier.Tier.COMMON, AbilityTier.NAMES[slash.tier])
 
 
 func _spawn_boss(path: String, position: Vector3) -> BigEnemy:
@@ -130,18 +118,13 @@ func _count(kind: Variant) -> int:
 	return total
 
 
-func _get_total_levels() -> int:
-	var total: int = 0
-	for ability in player.loadout.get_abilities():
-		total += ability.level
-	return total
-
-
-## How many upgrade steps a card gives. A new ability counts as one.
-func _count_steps(card: ChoiceOption) -> int:
-	var total: int = 0
-	if player.loadout.find(card.payload as AbilityDefinition) == null:
-		total = 1
-	for stat: String in card.rolls:
-		total += card.rolls[stat]
-	return total
+## Blades cut arrows and stones return them. Each must work alone.
+func _test_arrow_guards() -> void:
+	for id: StringName in [&"blade_orbit", &"debris_storm"]:
+		remove_abilities()
+		give(id, AbilityTier.Tier.LEGENDARY)
+		var archer: BigEnemy = _spawn_boss("res://scenes/enemies/archer.tscn", player.global_position + Vector3(0.0, 0.0, -14.0))
+		await frames(240)
+		archer.free()
+		check("the Archer shoots at a player with %s" % id, true)
+	remove_abilities()

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/home_run.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"home_run"
+display_name = "Home Run"
+school = 8
+kind = 2
+fusion = &"rebound"
+behaviour = ExtResource("2")
+summary = "Wind up for half a second and hit the nearest enemy where you look. A light one flies through everything and bounces off up to six walls. A heavy enemy or boss takes the whole blow, and the light enemies behind it are thrown instead."
+base_values = {"cooldown": 11.0, "damage": 80.0, "reach": 5.0, "wind_up": 0.5, "width": 1.4, "bounces": 6.0, "throw_force": 13.0, "throw_reach": 5.0}

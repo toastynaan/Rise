@@ -34,6 +34,18 @@ static func nearest(source: Node, origin: Vector3, max_range: float) -> Vector3:
 	return best
 
 
+## The closest enemy whose body is within `reach`. Unlike nearest(), a
+## boss counts from its edge, not its middle. For attacks at arm's length.
+static func nearest_touching(source: Node, origin: Vector3, reach: float) -> Vector3:
+	var best: Vector3 = nearest(source, origin, reach)
+	if found(best):
+		return best
+	for enemy in Hits.get_big_enemies(source):
+		if enemy.get_flat_distance_to(origin) <= reach + enemy.radius:
+			return enemy.global_position
+	return NONE
+
+
 ## The enemy with the most health. A boss in range always wins.
 static func toughest(source: Node, origin: Vector3, max_range: float) -> Vector3:
 	for enemy in Hits.get_big_enemies(source):

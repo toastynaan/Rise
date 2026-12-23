@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "War Drum"
+title = "Passed On"
+text = "When the enemy with the second heart dies, its heart leaps into the toughest enemy within 9 m, and beats at once as it lands."
+trait_name = &"passed_on"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Last Heartbeat"
+title = "The Last Heartbeat"
+text = "When Second Heart ends, both hearts beat one last time, 9 m wide. Every wound it reaches bursts."
+trait_name = &"last_heartbeat"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Second Heart recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"crimson_fist"
+display_name = "Crimson Fist"
+archetype = "Fusion"
+schools = Array[int]([9, 8])
+fusion = &"heartbeat"
+summary = "Stay hurt and stay close. Step in for the beat, and out between beats."
+fixed_attributes = Array[int]([0, 3])
+primary_skill = &"second_heart"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

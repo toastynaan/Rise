@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Knight of Shards"
+title = "Fallen Arms"
+text = "Every third enemy your circling swords kill adds a sword to them, up to eight more."
+trait_name = &"fallen_arms"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Unbroken Oath"
+title = "The Last Word"
+text = "Just before your barrier returns, each sword is driven into another enemy within 10 m and cuts its way back."
+trait_name = &"the_last_word"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Sworn Again"
+text = "Break the Vow recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"oathblade"
+display_name = "Oathblade"
+archetype = "Fusion"
+schools = Array[int]([0, 10])
+fusion = &"shatterguard"
+summary = "Wait for the barrier to break. Then go in."
+fixed_attributes = Array[int]([0, 5])
+primary_skill = &"break_the_vow"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

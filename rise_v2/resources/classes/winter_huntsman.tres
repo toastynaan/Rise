@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Master of the White Hunt"
+title = "White Pack"
+text = "Six small white wolves run beside you on the ride, bite all they pass, and stay with the Spirit afterwards."
+trait_name = &"white_pack"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Spirit of Winter"
+title = "Long Night"
+text = "Where the ride ends, the Spirit howls all round. Within 18 m every Frozen enemy breaks and the Fading die. Then it hunts on at its full size."
+trait_name = &"long_night"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Winter Ride recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"winter_huntsman"
+display_name = "Winter Huntsman"
+archetype = "Fusion"
+schools = Array[int]([4, 7])
+fusion = &"spirit_of_winter"
+summary = "Keep the crowd between you and the wolf."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"winter_ride"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

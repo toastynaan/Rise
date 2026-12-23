@@ -25,7 +25,7 @@ func _test_raising() -> void:
 	check("upgrades raise more warriors for free", army.count_of(ArmySim.Unit.WARRIOR) == 4,
 		"%d warriors" % army.count_of(ArmySim.Unit.WARRIOR))
 
-	army.remove(0)
+	army.dismiss(army.summons[0])
 	await frames(120)
 	check("with no Souls a fallen warrior stays down", army.get_count() == 3, "%d in the army" % army.get_count())
 	player.souls.add(10)
@@ -67,11 +67,11 @@ func _test_fighting() -> void:
 	# Command.
 	player.souls.add(50)
 	player.skills.equip(SkillSlots.Slot.PRIMARY, player.ability_pool.find(&"command"))
-	army.command(Vector3(0.0, 0.0, -10.0), 4.0, 2.0)
+	army.command.give(Vector3(0.0, 0.0, -10.0), 4.0, 2.0)
 	await frames(150)
 	var total: float = 0.0
-	for index in army.get_count():
-		total += army.agents.positions[index].distance_to(Vector3(0.0, 0.0, -10.0))
+	for summon in army.summons:
+		total += summon.position.distance_to(Vector3(0.0, 0.0, -10.0))
 	check("Command sends the army to a point", total / army.get_count() < 5.0, "%.1f m from it" % (total / army.get_count()))
 	await frames(200)
 
@@ -91,35 +91,40 @@ func _test_classes() -> void:
 	for ability in player.loadout.get_abilities():
 		ability.set_physics_process(false)
 	while army.get_count() > 0:
-		army.remove(0)
+		army.dismiss(army.summons[0])
 	for n in 6:
 		army.raise(ArmySim.Unit.WARRIOR, OPEN_GROUND + Vector3(n - 2.5, 0.0, 1.5))
+	# They climb out of the floor first.
+	await frames(50)
 
 	# Deathblade: warriors copy the slash.
-	player.traits.add(&"slash_echo")
+	player.traits.add(&"deathblade")
 	_spawn_group(Vector3(0.0, 0.0, -9.0))
 	give(&"severing_slash")
-	await frames(40)
+	for n in 30:
+		await frames(4)
+		if _count_waves() >= 2:
+			break
 	check("warriors copy Severing Slash", _count_waves() >= 2,
 		"%d waves in flight" % _count_waves())
 	player.loadout.get_abilities().back().set_physics_process(false)
 	await clear_horde()
 
 	# Grave Warlord: Grasp throws skeletons.
-	player.traits.add(&"hurl_skeletons")
+	player.traits.add(&"grave_tide")
 	_spawn_group(Vector3(0.0, 0.0, -13.0))
 	await frames(2)
 	var enemies: int = horde.get_count()
 	give(&"telekinetic_grasp")
 	# The throw and the landing come at slightly different times from
 	# run to run, so watch for two seconds.
-	var smallest_army: int = army.get_count()
+	var most_thrown: int = 0
 	var fewest_enemies: int = enemies
-	for n in 12:
-		await frames(10)
-		smallest_army = mini(smallest_army, army.get_count())
+	for n in 24:
+		await frames(5)
+		most_thrown = maxi(most_thrown, army.throws.count_in_air())
 		fewest_enemies = mini(fewest_enemies, horde.get_count())
-	check("Grasp hurls a skeleton out of the army", smallest_army == 5, "%d of 6 in the army" % smallest_army)
+	check("Grasp hurls a skeleton", most_thrown > 0 and army.get_count() == 6, "%d thrown, %d in the army" % [most_thrown, army.get_count()])
 	check("the thrown skeleton kills where it lands", fewest_enemies < enemies, "%d of %d left" % [fewest_enemies, enemies])
 
 
@@ -139,6 +144,6 @@ func _count_waves() -> int:
 
 func _get_army_distance() -> float:
 	var total: float = 0.0
-	for index in army.get_count():
-		total += army.agents.positions[index].distance_to(player.global_position)
+	for summon in army.summons:
+		total += summon.position.distance_to(player.global_position)
 	return total / maxf(army.get_count(), 1.0)

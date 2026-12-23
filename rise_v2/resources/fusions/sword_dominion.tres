@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sword_dominion"
+display_name = "Sword Dominion"
+schools = Array[int]([0, 1])
+rule = "A thrown body slices what it flies through and what it lands on, up to six enemies. Orbiting blades fly to an open well, cut what it holds twice as fast, and return."

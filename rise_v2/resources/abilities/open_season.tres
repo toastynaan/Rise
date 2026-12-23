@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/open_season.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"open_season"
+display_name = "Open Season"
+school = 7
+kind = 2
+fusion = &"death_warrant"
+behaviour = ExtResource("2")
+status = 5
+summary = "Blades hang over up to 25 Marked enemies ahead of you for three seconds. All of them are Condemned: the next cut on each takes its head and adds to the row. With nobody Marked it Marks the nearest five first."
+base_values = {"cooldown": 12.0, "range": 16.0, "width": 0.4, "most": 25.0, "first": 5.0, "time": 3.0, "status_time": 6.0, "status_power": 0.15}

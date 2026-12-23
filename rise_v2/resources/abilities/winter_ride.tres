@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/winter_ride.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"winter_ride"
+display_name = "Winter Ride"
+school = 4
+kind = 2
+fusion = &"spirit_of_winter"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "The Spirit takes you on its back. For three seconds you ride where you look, at twice your run speed. Normal enemies in the way are Frozen and cannot hurt you. Tough ones turn Brittle, and can."
+base_values = {"cooldown": 12.0, "damage": 24.0, "time": 3.0, "freeze": 3.0}

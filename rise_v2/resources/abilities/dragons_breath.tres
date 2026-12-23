@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/dragon_fist/dragons_breath.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 6
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_punches"]
+script = ExtResource("up")
+stat = "punches"
+label = "Punches needed"
+amount = -1
+max_steps = 4
+
+[sub_resource type="Resource" id="u_leaps"]
+script = ExtResource("up")
+stat = "leaps"
+label = "Enemies it flies to"
+amount = 1
+max_steps = 4
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.2
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"dragons_breath"
+display_name = "Dragon's Breath"
+school = 3
+kind = 0
+fusion = &"dragon_fist"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Every tenth punch from any Ki ability lets a dragon of flame go. It flies from one Burning enemy to the next, up to eight, and burns everyone along the way."
+base_values = {"damage": 26.0, "cooldown": 0.5, "punches": 10.0, "leaps": 8.0, "width": 1.3, "range": 14.0, "force": 5.0, "status_time": 4.0, "status_power": 4.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_punches"), SubResource("u_leaps"), SubResource("u_width")])

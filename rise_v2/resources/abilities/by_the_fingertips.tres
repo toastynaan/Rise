@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/by_the_fingertips.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"by_the_fingertips"
+display_name = "By the Fingertips"
+school = 7
+kind = 2
+fusion = &"devouring_abyss"
+behaviour = ExtResource("2")
+status = 5
+summary = "The hole jumps to where you aim and opens to its full width for three seconds. Up to 30 normal enemies drop and hang from the rim, Marked and harmless. Those that start Fading lose their grip. The rest climb out when it shrinks."
+base_values = {"cooldown": 12.0, "duration": 3.0, "most": 30.0, "range": 16.0}

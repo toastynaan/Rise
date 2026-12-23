@@ -6,8 +6,9 @@ extends "res://tests/test_harness.gd"
 ## Run with: tests/run_bot.sh [build] [minutes] [first ability id] [style] [floors]
 ## With more than one floor it plays each floor's whole clock, then climbs
 ## with its build, the way a player does through the exit seal.
-## Builds: blade, force, necro, mixed (Blade and Force), warlord
-## (Necromancy and Force), deathblade (Necromancy and Blade).
+## Builds: one school (blade, force, necro, fire, frost, lightning,
+## void, soul) or two (mixed, warlord, deathblade, firefrost,
+## stormblade, voidforce, soulnecro). The list is in tests/bot_picks.gd.
 ## Styles: kite (the default) runs away from crowds the way a person
 ## does. See tests/bot_kite.gd. lap runs laps of the central hall and
 ## never dodges.
@@ -52,6 +53,11 @@ var _first_ability: StringName = &""
 ## The damage total when the current floor began.
 var _floor_damage: float = 0.0
 var _use_kite: bool = true
+
+
+var _landed: Array[int] = [0, 0, 0, 0]
+var _hardest: float = 0.0
+var _breaks: int = 0
 
 
 func _get_scene_path() -> String:
@@ -128,12 +134,18 @@ func _enter_floor() -> void:
 	level_up.level_finished.connect(_picks.spend_points)
 
 	section("Bot run: %s build, floor %d (%s)" % [_build, Ascent.depth, Ascent.plan.display_name])
-	if _first_ability == &"" or Ascent.depth > 1:
+	if Ascent.depth > 1:
 		await place(arena.get_node("Core").global_position + Vector3(0.0, 0.0, 2.0))
 		await frames(10)
 	else:
-		# Skip the core's offer and start with the ability that was asked for.
-		level_up.dealer.grant(player.ability_pool.find(_first_ability))
+		# Skip the core's offer: start with the ability that was asked
+		# for, or one of the build's first school.
+		var first: AbilityDefinition = _picks.pick_first_ability()
+		if _first_ability != &"":
+			first = player.ability_pool.find(_first_ability)
+		level_up.dealer.grant(first)
+		# The core must not make its offer when the bot runs past it later.
+		arena.get_node("Core").set_physics_process(false)
 		run.start_raid()
 	if Ascent.depth == 1:
 		info("first ability: " + player.loadout.get_abilities()[0].definition.display_name)
@@ -153,11 +165,12 @@ func _play_floor(minutes: int) -> void:
 		_peak_alive = 0
 		while run.elapsed < (minute + 1) * 60.0 and run.phase == RunDirector.Phase.RAID:
 			await frames(30)
-		info("%s left  level %2d  kills %4d (+%4d)  alive %3d of %3d  near %4.1f  hurt %4.0f  downs %d  army %2d  souls %2d  moved %3.0f m  orbs %d holding %d  %s" % [
+		info("%s left  level %2d  kills %4d (+%4d)  alive %3d of %3d  near %4.1f  hurt %4.0f  downs %d  army %2d  souls %2d (%d spent on the dead)  moved %3.0f m  orbs %d holding %d  %s" % [
 			UiKit.clock_text(run.time_left), player.experience.level, run.kills, run.kills - last_kills,
 			_peak_alive, spawner.target_count, float(_crowd_total) / maxi(_crowd_ticks, 1), _damage_taken - last_damage,
-			_downs - last_downs, army.get_count(), player.souls.current, _moved,
+			_downs - last_downs, army.get_count(), player.souls.current, player.souls.spent_on_dead, _moved,
 			orbs.get_count(), orbs.get_held_xp(), player.classes.get_display_name()])
+		_report_barrier()
 		if run.is_exit_open() and not _warden_reported:
 			_warden_reported = true
 			info("the Seal Warden died before %s left" % UiKit.clock_text(run.time_left))
@@ -173,13 +186,12 @@ func _play_floor(minutes: int) -> void:
 
 func _report() -> void:
 	section("Result of floor %d" % Ascent.depth)
-	info("level %d, %d kills, %d downs (%d in all), class %s" % [player.experience.level, run.kills, _downs - _floor_downs, _downs, player.classes.get_display_name()])
+	info("level %d, %d kills, %d downs (%d in all), class %s" % [player.experience.level, run.kills, _downs - _floor_downs, _downs, player.classes.get_title()])
 	for ability in player.loadout.get_abilities():
-		info("  %s level %d%s  %s" % [ability.definition.display_name, ability.level, ability.get_form_text(), ability.get_steps()])
+		info("  %s %s rank %d%s  %s" % [ability.definition.display_name, AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text(), ability.get_steps()])
 	info("  damage: " + ", ".join(player.damage_log.describe(12)))
 	info("  damage dealt on this floor: %d, or %d a second" % [player.damage_log.get_total() - _floor_damage, (player.damage_log.get_total() - _floor_damage) / maxf(run.elapsed, 1.0)])
-	var points: PackedInt32Array = player.stats.points
-	info("  Might %d, Vitality %d, Agility %d, Spirit %d" % [points[0], points[1], points[2], points[3]])
+	info("  %s: %s" % [", ".join(PlayerStats.NAMES), player.stats.points])
 	info("horde step %.2f ms, army step %.2f ms at the end" % [horde.step_msec, army.step_msec])
 
 
@@ -203,12 +215,11 @@ func _steer() -> void:
 		_stuck_time += delta
 	else:
 		_stuck_time = 0.0
-	Input.action_release("jump")
 	if _stuck_time > 1.0:
 		_stuck_time = 0.0
 		_detour_left = 1.5
 		# A person jumps out of a crowd that has closed round them.
-		Input.action_press("jump")
+		player.get_node("Jump").request()
 	if _detour_left > 0.0:
 		_detour_left -= delta
 		goal = ROOM_MIDDLE
@@ -227,6 +238,21 @@ func _use_skills() -> void:
 	player.skills.press(SkillSlots.Slot.MOVEMENT)
 	player.skills.press(SkillSlots.Slot.PRIMARY)
 	player.skills.release(SkillSlots.Slot.PRIMARY)
-	player.skills.press(SkillSlots.Slot.SECONDARY)
-	player.skills.release(SkillSlots.Slot.SECONDARY)
 
+
+## Aegis: where the blows of the last minute landed.
+func _report_barrier() -> void:
+	var barrier: AegisBarrier = player.barrier
+	if not barrier.struck.is_connected(_on_blow):
+		barrier.struck.connect(_on_blow)
+		barrier.broke.connect(func(_broken: BarrierBreak) -> void: _breaks += 1)
+	if barrier.is_active():
+		info("  barrier %.0f of %.0f health  blows: %d on it, %d on health, %d caught, %d diverted  hardest %.0f  broke %d times" % [barrier.get_full(), player.health.max_health, _landed[0], _landed[1], _landed[2], _landed[3], _hardest, _breaks])
+	_landed = [0, 0, 0, 0]
+	_hardest = 0.0
+	_breaks = 0
+
+
+func _on_blow(blow: AegisBlow) -> void:
+	_landed[blow.landing] += 1
+	_hardest = maxf(_hardest, blow.amount)

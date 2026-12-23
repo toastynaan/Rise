@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_of_winter"
+display_name = "Spirit of Winter"
+schools = Array[int]([4, 7])
+rule = "A Marked enemy that dies Frozen calls a great white wolf. It hunts on the far side of the crowd, Chills and Marks all it passes, and takes the Fading. Each further one makes it stay and grow."

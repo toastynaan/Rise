@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/exit_wound.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"exit_wound"
+display_name = "Exit Wound"
+school = 6
+kind = 2
+fusion = &"open_vein"
+behaviour = ExtResource("2")
+status = 4
+summary = "Drags up to thirty light enemies near you into a red tear and throws them out of the most wounded enemy in view. Each body hurts it. With nobody wounded they fall down 10 m away."
+base_values = {"cooldown": 9.0, "radius": 5.0, "most": 30.0, "range": 24.0, "damage": 9.0, "landing": 16.0, "drop": 10.0, "status_time": 4.0, "status_power": 0.2}

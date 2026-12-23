@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/signature.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"signature"
+display_name = "Signature"
+school = 3
+kind = 2
+fusion = &"searing_edge"
+behaviour = ExtResource("2")
+status = 0
+summary = "Stamps the pattern of your hanging lines again where you aim, at twice the size. The copy ignites at once. With nothing hanging it stamps a single cross."
+base_values = {"cooldown": 9.0, "damage": 34.0, "range": 22.0, "size": 2.0, "delay": 0.18, "status_time": 4.0, "status_power": 5.0}

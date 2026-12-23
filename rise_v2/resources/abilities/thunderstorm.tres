@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/lightning/thunderstorm.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.5
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_interval"]
+script = ExtResource("up")
+stat = "interval"
+label = "Time between strikes"
+amount = -0.03
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Storm size"
+amount = 0.6
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.5
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="m_rod"]
+script = ExtResource("ms")
+id = &"rod"
+tier = 1
+title = "Rod"
+text = "A strike on a heavy enemy or a boss runs on to three enemies at its feet."
+assign = {"rod": 3.0}
+
+[sub_resource type="Resource" id="m_tempest"]
+script = ExtResource("ms")
+id = &"tempest"
+tier = 2
+title = "Tempest"
+text = "The storm strikes twice as often.\nEach strike deals 30% less."
+scale = {"interval": 0.5, "damage": 0.7}
+
+[sub_resource type="Resource" id="m_eye_of_the_storm"]
+script = ExtResource("ms")
+id = &"eye_of_the_storm"
+tier = 2
+title = "Eye of the Storm"
+text = "The storm stays over you and moves with you.\nIt is 20% smaller."
+scale = {"radius": 0.8}
+assign = {"follow": 1.0}
+
+[sub_resource type="Resource" id="m_downpour"]
+script = ExtResource("ms")
+id = &"downpour"
+tier = 3
+title = "Downpour"
+text = "It rains beneath the storm. Shock arcs jump twice as far from wet enemies. They stay wet for four seconds."
+assign = {"rain": 4.0}
+
+[sub_resource type="Resource" id="m_hammer_of_the_sky"]
+script = ExtResource("ms")
+id = &"hammer_of_the_sky"
+tier = 4
+title = "Hammer of the Sky"
+text = "The cloud darkens for its last second. Then one huge bolt strikes the biggest enemy beneath it and breaks weak walls."
+assign = {"hammer": 8.0}
+
+[sub_resource type="Resource" id="m_waking_storm"]
+script = ExtResource("ms")
+id = &"waking_storm"
+tier = 3
+fusion = &"storm_legion"
+title = "Waking Storm"
+text = "The storm opens over the most graves. Every second strike hits a grave and wakes it."
+assign = {"wakes": 1.0}
+
+[sub_resource type="Resource" id="m_storm_below"]
+script = ExtResource("ms")
+id = &"storm_below"
+tier = 3
+fusion = &"dimensional_storm"
+title = "Storm Below"
+text = "Every bolt goes through the floor and comes up under the second thickest group at 70% strength. One storm strikes two crowds."
+assign = {"below": 0.7}
+
+[sub_resource type="Resource" id="m_call_and_answer"]
+script = ExtResource("ms")
+id = &"call_and_answer"
+tier = 3
+fusion = &"galvanic_fist"
+title = "Call and Answer"
+text = "The storm holds its strikes until you land a heavy blow. Then they fall as one on the biggest enemy beneath it, and that enemy throws a wide punch at everyone around it. At most once a second."
+assign = {"answers": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"thunderstorm"
+display_name = "Thunderstorm"
+school = 5
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "Calls a storm over the thickest group of enemies. It strikes again and again, every third time the biggest."
+base_values = {"damage": 20.0, "cooldown": 8.0, "duration": 4.0, "radius": 6.0, "interval": 0.4, "burst": 1.6, "range": 14.0, "status_time": 4.0, "status_power": 2.2}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_duration"), SubResource("u_interval"), SubResource("u_radius"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_rod"), SubResource("m_tempest"), SubResource("m_eye_of_the_storm"), SubResource("m_downpour"), SubResource("m_hammer_of_the_sky"), SubResource("m_waking_storm"), SubResource("m_storm_below"), SubResource("m_call_and_answer")])

@@ -7,6 +7,8 @@ extends RefCounted
 ## its own cell and in four of the eight cells around it. The enemies in
 ## the other four cells look back at it, so no pair is missed.
 ##
+## A body with a radius below zero is in nobody's way. See OutOfBodyRule.
+##
 ## Owned by HordeSim. HordeSteering applies the result.
 
 ## Own cell, east, south-west, south, south-east.
@@ -61,7 +63,7 @@ func step(agents: HordeAgents, grid: HordeGrid) -> void:
 					var offset_z: float = position.z - other.z
 					var reach: float = radius + radii[j]
 					var distance_squared: float = offset_x * offset_x + offset_z * offset_z
-					if distance_squared < reach * reach and absf(position.y - other.y) < _HEIGHT_LIMIT:
+					if distance_squared < reach * reach and absf(position.y - other.y) < _HEIGHT_LIMIT and reach > 0.0:
 						if distance_squared < 0.0001:
 							# Exactly on top of each other. Pick any direction.
 							offset_x = 0.01 + 0.01 * float(i % 3)

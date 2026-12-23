@@ -1,21 +1,24 @@
 class_name BoltShot
 extends Node3D
-## One Psychic Bolt in flight. It flies straight and bursts on the first
+## One bolt in flight: a Psychic Bolt, a Fireball, an Ice Shard, a Soul
+## Shard or a Spirit Fist. It flies straight and bursts on the first
 ## enemy or wall it reaches. With more than one burst it flies on through
 ## enemies and bursts again further along. A wall always stops it.
 ##
-## Made in code by the Psychic Bolt ability: create it, add it to the
+## Made in code by the bolt abilities (common/shot_ability.gd): create it, add it to the
 ## level, set the values below, then call launch().
 
-const _COLOR: Color = Color(0.95, 0.8, 0.45)
 const _TOUCH_RADIUS: float = 0.75
 
+var color: Color = Color(0.95, 0.8, 0.45)
 var speed: float = 28.0
 var max_distance: float = 18.0
 ## Everything within this distance of the impact is hit.
 var burst_radius: float = 0.9
 ## How many times the bolt bursts before it is spent.
 var bursts: int = 1
+## How big the bolt looks, in meters. It changes nothing about what it hits.
+var visual_radius: float = 0.28
 
 var _direction: Vector3 = Vector3.FORWARD
 var _travelled: float = 0.0
@@ -31,6 +34,7 @@ func launch(origin: Vector3, direction: Vector3, hit: HitInfo) -> void:
 	_direction = direction
 	_hit = hit
 	_horde = HordeSim.find(self)
+	add_to_group(PortalShots.SHOTS)
 	_add_visual()
 	global_position = origin
 	reset_physics_interpolation()
@@ -41,13 +45,28 @@ func _physics_process(delta: float) -> void:
 	_travelled += speed * delta
 	var at_wall: bool = _horde != null and not _horde.nav.is_walkable_at(global_position)
 	if at_wall or (_travelled >= _next_burst_at and _has_reached_enemy()):
-		Hits.circle(self, global_position, burst_radius, _hit)
+		_burst()
 		bursts -= 1
 		_next_burst_at = _travelled + maxf(burst_radius * 1.5, 1.5)
 		if at_wall or bursts <= 0:
 			queue_free()
 	elif _travelled >= max_distance:
 		queue_free()
+
+
+## Puts it somewhere else, flying another way. See PortalShots.
+func pass_portal(place: Vector3, direction: Vector3, more_range: float) -> void:
+	rotate_y(_direction.signed_angle_to(direction, Vector3.UP))
+	_direction = direction
+	_travelled = maxf(_travelled - more_range, 0.0)
+	_next_burst_at = minf(_next_burst_at, _travelled)
+	global_position = place
+	reset_physics_interpolation()
+
+
+## Override to do more than hurt everything in reach.
+func _burst() -> void:
+	Hits.circle(self, global_position, burst_radius, _hit)
 
 
 func _has_reached_enemy() -> bool:
@@ -65,13 +84,13 @@ func _has_reached_enemy() -> bool:
 
 func _add_visual() -> void:
 	var sphere: SphereMesh = SphereMesh.new()
-	sphere.radius = 0.28
-	sphere.height = 0.56
+	sphere.radius = visual_radius
+	sphere.height = visual_radius * 2.0
 	sphere.radial_segments = 10
 	sphere.rings = 5
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = _COLOR
+	material.albedo_color = color
 	sphere.material = material
 	var visual: MeshInstance3D = MeshInstance3D.new()
 	visual.mesh = sphere

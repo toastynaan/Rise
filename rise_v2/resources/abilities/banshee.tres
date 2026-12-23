@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/spirit_storm/banshee.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 7
+weight = 1.5
+
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.6
+max_steps = 5
+unit = " s"
+
+
+[sub_resource type="Resource" id="u_stops"]
+script = ExtResource("up")
+stat = "stops"
+label = "Souls she visits"
+amount = 1.0
+max_steps = 4
+
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Reach of a scream"
+amount = 0.25
+max_steps = 4
+unit = " m"
+
+
+[resource]
+script = ExtResource("1")
+id = &"banshee"
+display_name = "Banshee"
+school = 5
+kind = 0
+fusion = &"spirit_storm"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "A woman of lightning runs from standing soul to standing soul, up to eight. At each she screams, and everything within 3 m is Shocked and Marked. With no souls she visits the three nearest enemies."
+base_values = {"damage": 16.0, "cooldown": 9.0, "stops": 8.0, "few": 3.0, "radius": 3.0, "range": 16.0, "status_time": 4.0, "status_power": 4.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_stops"), SubResource("u_radius")])

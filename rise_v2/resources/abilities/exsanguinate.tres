@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/exsanguinate.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"exsanguinate"
+display_name = "Exsanguinate"
+school = 9
+kind = 2
+behaviour = ExtResource("2")
+summary = "Tears the blood from every Bleeding enemy in view. Their wounds burst and the blood streams to you as health."
+base_values = {"cooldown": 12.0, "damage": 6.0, "range": 24.0, "heal": 0.4, "lances": 12.0, "lance_damage": 40.0, "weak_targets": 8.0}

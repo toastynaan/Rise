@@ -1,12 +1,32 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/army/army_sim.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/horde/horde_renderer.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/army/looks/army_renderer.gd" id="2"]
 [ext_resource type="Resource" path="res://resources/summons/summon_roster.tres" id="3"]
+[ext_resource type="Script" path="res://scripts/army/graves/graves.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/army/effects/bone_bits.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/army/effects/floor_sprouts.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/army/effects/dead_arrows.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/army/rites/army_rites.gd" id="8"]
 
 [node name="Army" type="Node3D" groups=["army"]]
 script = ExtResource("1")
 roster = ExtResource("3")
 
-[node name="Renderer" type="MultiMeshInstance3D" parent="."]
+[node name="Renderer" type="Node3D" parent="."]
 script = ExtResource("2")
+
+[node name="Graves" type="Node3D" parent="."]
+script = ExtResource("4")
+
+[node name="Bones" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="Sprouts" type="Node3D" parent="."]
+script = ExtResource("6")
+
+[node name="Arrows" type="Node3D" parent="."]
+script = ExtResource("7")
+
+[node name="Rites" type="Node" parent="."]
+script = ExtResource("8")

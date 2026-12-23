@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Iron Champion"
+title = "There and Back"
+text = "A plate turns round at the end of its flight and flies back to your fist. It hits again and drags light enemies toward you."
+trait_name = &"there_and_back"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Unbroken Fist"
+title = "The Unbroken Fist"
+text = "The last plate of each break leaves as one huge fist of light, 5 m wide. It flies 14 m and breaks marked walls."
+trait_name = &"unbroken_fist"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Shell Breaker recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"gauntlet_knight"
+display_name = "Gauntlet Knight"
+archetype = "Fusion"
+schools = Array[int]([8, 10])
+fusion = &"broken_guard"
+summary = "Break your own shell, and punch the pieces through the crowd."
+fixed_attributes = Array[int]([0, 5])
+primary_skill = &"shell_breaker"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

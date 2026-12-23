@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/terminal_velocity/bottomless_pillar.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.25
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_falls"]
+script = ExtResource("up")
+stat = "falls"
+label = "Falls"
+amount = 1.0
+max_steps = 2
+
+[resource]
+script = ExtResource("1")
+id = &"bottomless_pillar"
+display_name = "Bottomless Pillar"
+school = 1
+kind = 0
+fusion = &"terminal_velocity"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "A stone pillar falls out of a rift onto the thickest group. It goes straight through the floor and falls on the next group, harder, four times. The fifth time it shatters. Heavy enemies and bosses are hit by it twice at most."
+base_values = {"cooldown": 12.0, "damage": 24.0, "range": 16.0, "radius": 2.2, "falls": 4.0, "force": 9.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius"), SubResource("u_falls")])

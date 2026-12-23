@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soul_feast"
+display_name = "Soul Feast"
+school = 7
+kind = 1
+summary = "A Marked enemy that dies gives two Souls and twice the trace of health. Up to eight Souls a second instead of four."

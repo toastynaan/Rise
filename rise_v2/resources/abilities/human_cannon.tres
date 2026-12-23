@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/human_cannon.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"human_cannon"
+display_name = "Human Cannon"
+school = 1
+kind = 2
+fusion = &"recoil"
+behaviour = ExtResource("2")
+summary = "Fires you 15 m where you aim, as if your barrier had five dents. Real dents are used up too, and each makes the crater wider. Half as far while Broken."
+base_values = {"cooldown": 8.0, "dents": 5.0, "broken": 0.5}

@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/blade/cross_slash.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.0
+max_steps = 11
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.12
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_length"]
+script = ExtResource("up")
+stat = "length"
+label = "Length of the cuts"
+amount = 0.6
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.1
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_hang"]
+script = ExtResource("up")
+stat = "hang"
+label = "Time it hangs"
+amount = 0.4
+max_steps = 3
+unit = " s"
+
+[sub_resource type="Resource" id="m_quartered"]
+script = ExtResource("ms")
+id = &"quartered"
+tier = 1
+title = "Quartered"
+text = "An enemy killed at the crossing comes apart, and the pieces knock back those around it."
+assign = {"quarters": 1.0}
+
+[sub_resource type="Resource" id="m_star_cut"]
+script = ExtResource("ms")
+id = &"star_cut"
+tier = 2
+title = "Star Cut"
+text = "Four cuts go through the same point, not two."
+assign = {"lines": 4.0}
+
+[sub_resource type="Resource" id="m_scissors"]
+script = ExtResource("ms")
+id = &"scissors"
+tier = 2
+title = "Scissors"
+text = "The two cuts start wide apart and close, driving the crowd into the crossing.
+They hit 40% harder."
+scale = {"damage": 1.4}
+assign = {"scissors": 1.0}
+
+[sub_resource type="Resource" id="m_hanging_cross"]
+script = ExtResource("ms")
+id = &"hanging_cross"
+tier = 3
+title = "Hanging Cross"
+text = "The cross stays in the air three seconds longer. Each enemy that walks into it is cut once."
+add = {"hang": 3.0}
+
+[sub_resource type="Resource" id="m_the_mill"]
+script = ExtResource("ms")
+id = &"the_mill"
+tier = 4
+title = "The Mill"
+text = "The hanging cross turns like the sails of a windmill. Lead the swarm through it."
+assign = {"mill": 1.0}
+
+[sub_resource type="Resource" id="m_crossing_swords"]
+script = ExtResource("ms")
+id = &"crossing_swords"
+tier = 3
+fusion = &"deathblade"
+title = "Crossing Swords"
+text = "Two warriors dash through the group along the two cuts and stay on the far side, behind the crowd."
+assign = {"warriors": 1.0}
+
+[sub_resource type="Resource" id="m_dead_queue"]
+script = ExtResource("ms")
+id = &"dead_queue"
+tier = 3
+fusion = &"storm_edge"
+title = "Dead Queue"
+text = "The cross hangs there for four seconds. The first enemy to walk into the crossing is cut, and the cut runs back through those lined up behind it, up to five."
+assign = {"queue": 5.0}
+add = {"hang": 4.0}
+
+[resource]
+script = ExtResource("1")
+id = &"cross_slash"
+display_name = "Cross Slash"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Two cuts cross through the thickest group. Whoever stands where they meet is cut twice."
+base_values = {"damage": 8.0, "cooldown": 2.5, "range": 11.0, "length": 5.0, "width": 0.7, "lines": 2.0, "hang": 0.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_length"), SubResource("u_width"), SubResource("u_hang")])
+milestones = Array[ExtResource("ms")]([SubResource("m_quartered"), SubResource("m_star_cut"), SubResource("m_scissors"), SubResource("m_hanging_cross"), SubResource("m_the_mill"), SubResource("m_crossing_swords"), SubResource("m_dead_queue")])

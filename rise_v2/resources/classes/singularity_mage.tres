@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Master of the Endless Fall"
+title = "The Endless Fall"
+text = "Once everybody has been fired, the floor opens a second time by itself, under the thickest group within 18 m. A second later you fire again."
+trait_name = &"endless_fall"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Point of No Return"
+title = "Point of No Return"
+text = "Where the first body lands a black hole opens. For a second and a half it drags in everybody within 5 m, then it crushes them."
+trait_name = &"point_of_no_return"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Free Fall"
+text = "The Bottom Falls Out recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"singularity_mage"
+display_name = "Singularity Mage"
+archetype = "Fusion"
+schools = Array[int]([6, 1])
+fusion = &"terminal_velocity"
+summary = "Drop the crowd out of the room and fire it back at the rest."
+fixed_attributes = Array[int]([1, 0])
+primary_skill = &"the_bottom_falls_out"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

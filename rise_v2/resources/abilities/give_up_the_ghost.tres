@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/give_up_the_ghost.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"give_up_the_ghost"
+display_name = "Give Up the Ghost"
+school = 7
+kind = 2
+fusion = &"afterlife"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Leave your barrier standing as an empty suit of light and fly 12 m out of it as a ghost. You are Broken from that moment. For 3 seconds the suit answers up to 30 enemies near it once a second, then it breaks like a full barrier. If you are Broken already you only make the flight."
+base_values = {"cooldown": 12.0, "distance": 12.0, "speed": 27.0}

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"martyr"
+display_name = "Martyr"
+schools = Array[int]([9, 10])
+rule = "Health you pay for Blood abilities becomes barrier, up to 10% of the full barrier a second. When your barrier breaks, it wounds everyone within 5 m, at most once every 4 seconds."

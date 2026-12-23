@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/heartbeat/hundred_pulse.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.2
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Reach"
+amount = 0.6
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 5
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"hundred_pulse"
+display_name = "Hundred Pulse"
+school = 9
+kind = 0
+fusion = &"heartbeat"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Ten beats at once, each wider than the last, out to 8 m. The closer an enemy stands, the more of them it feels."
+base_values = {"damage": 5.0, "cooldown": 9.0, "radius": 8.0, "beats": 10.0, "force": 1.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown")])

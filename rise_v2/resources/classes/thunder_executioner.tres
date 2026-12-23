@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Heaven's Verdict"
+title = "Heaven's Verdict"
+text = "Six swords fall in a ring around the place where you arrive and stand there. Run out through them and they fly at whoever is behind you."
+trait_name = &"heavens_verdict"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Edge of the Storm"
+title = "The Edge of the Storm"
+text = "The sword throws itself on at the next tough enemy within 14 m, twice, and you follow it each time."
+trait_name = &"edge_of_the_storm"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "The Blade Returns"
+text = "Follow the Blade recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"thunder_executioner"
+display_name = "Thunder Executioner"
+archetype = "Fusion"
+schools = Array[int]([5, 0])
+fusion = &"storm_edge"
+summary = "Throw your sword into the worst of them and arrive with it."
+fixed_attributes = Array[int]([2, 0])
+primary_skill = &"follow_the_blade"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

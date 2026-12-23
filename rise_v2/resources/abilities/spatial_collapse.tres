@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/void/spatial_collapse.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_crush"]
+script = ExtResource("up")
+stat = "crush"
+label = "Damage"
+amount = 10.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.35
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.35
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Extra damage taken"
+amount = 0.04
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="m_held_fast"]
+script = ExtResource("ms")
+id = &"held_fast"
+tier = 1
+title = "Held Fast"
+text = "Survivors stay packed on that point for one second."
+assign = {"hold": 1.0}
+
+[sub_resource type="Resource" id="m_twin_collapse"]
+script = ExtResource("ms")
+id = &"twin_collapse"
+tier = 2
+title = "Twin Collapse"
+text = "A second collapse opens at another group."
+assign = {"wells": 2.0}
+
+[sub_resource type="Resource" id="m_aftermath"]
+script = ExtResource("ms")
+id = &"aftermath"
+tier = 2
+title = "Aftermath"
+text = "The space springs open again, hurts the survivors and scatters them."
+add = {"release": 25.0}
+
+[sub_resource type="Resource" id="m_pressed_into_it"]
+script = ExtResource("ms")
+id = &"pressed_into_it"
+tier = 3
+title = "Pressed Into It"
+text = "If a tough enemy is within reach, the fold closes on it. Each body pressed into it hurts it, up to 15."
+assign = {"press": 0.25}
+
+[sub_resource type="Resource" id="m_folded_room"]
+script = ExtResource("ms")
+id = &"folded_room"
+tier = 4
+title = "Folded Room"
+text = "The floor between the two thickest groups folds away, and they slam into each other. A marked wall between them breaks."
+assign = {"folds": 1.0}
+
+[sub_resource type="Resource" id="m_snapback"]
+script = ExtResource("ms")
+id = &"snapback"
+tier = 3
+fusion = &"dimensional_storm"
+title = "Snapback"
+text = "A second after the fold, up to 12 normal survivors are put back where they stood, six at a time. Lightning follows each one out."
+assign = {"snapback": 12.0}
+
+[sub_resource type="Resource" id="m_single_file"]
+script = ExtResource("ms")
+id = &"single_file"
+tier = 3
+fusion = &"world_cut"
+title = "Single File"
+text = "The group is folded into a line that points at you, not onto a point. It holds for a second, and every cut that lands on one of them lands on all of them."
+assign = {"file": 1.0}
+
+[sub_resource type="Resource" id="m_snow_globe"]
+script = ExtResource("ms")
+id = &"snow_globe"
+tier = 3
+fusion = &"frozen_dimension"
+title = "Snow Globe"
+text = "The folded group, up to 20, is shut inside a ball of ice for three seconds. Attacks can enter it and nothing can leave. Then it breaks, and the snow inside freezes everyone within 3 m."
+assign = {"globe": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"spatial_collapse"
+display_name = "Spatial Collapse"
+school = 6
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Folds the floor under the thickest group. Enemies end up on one point and are crushed."
+base_values = {"cooldown": 7.0, "radius": 4.5, "range": 14.0, "crush": 28.0, "wells": 1.0, "status_time": 4.0, "status_power": 0.2}
+upgrades = Array[ExtResource("up")]([SubResource("u_crush"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_held_fast"), SubResource("m_twin_collapse"), SubResource("m_aftermath"), SubResource("m_pressed_into_it"), SubResource("m_folded_room"), SubResource("m_snapback"), SubResource("m_single_file"), SubResource("m_snow_globe")])

@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/aegis/retribution.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 1.0
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.15
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_most"]
+script = ExtResource("up")
+stat = "most"
+label = "Most extra hammers"
+amount = 1.0
+max_steps = 3
+rank_gap = 3
+
+[sub_resource type="Resource" id="m_brands"]
+script = ExtResource("ms")
+id = &"brands"
+tier = 1
+title = "Branded by the Law"
+text = "Each hammer Brands the enemies around its target."
+assign = {"brands": 2.5}
+
+[sub_resource type="Resource" id="m_one_hammer"]
+script = ExtResource("ms")
+id = &"one_hammer"
+tier = 2
+title = "Eye for an Eye"
+text = "All the hammers become one, which hits half again as hard as they would together."
+assign = {"one_hammer": 1.5}
+
+[sub_resource type="Resource" id="m_judgment"]
+script = ExtResource("ms")
+id = &"judgment"
+tier = 2
+title = "Judgment"
+text = "The hammers fall on different Branded enemies and hit everything within 2 m."
+assign = {"judgment": 2.0}
+
+[sub_resource type="Resource" id="m_heavy_count"]
+script = ExtResource("ms")
+id = &"heavy_count"
+tier = 3
+title = "The Weight of the Blow"
+text = "A blow from a heavy enemy or boss counts as three. Three more hammers may fall."
+assign = {"heavy_count": 1.0}
+add = {"most": 3.0}
+
+[sub_resource type="Resource" id="m_sentence"]
+script = ExtResource("ms")
+id = &"sentence"
+tier = 4
+title = "The Sentence"
+text = "Every 12 seconds a hammer appears above the toughest enemy. For 5 seconds it grows with each blow you take. Then it falls."
+assign = {"sentence": 12.0}
+
+[sub_resource type="Resource" id="m_reckoning"]
+script = ExtResource("ms")
+id = &"reckoning"
+tier = 5
+title = "Day of Reckoning"
+text = "When your barrier breaks, a hammer falls on every Branded enemy in the room, up to 30. At most once every 20 seconds."
+assign = {"reckoning": 20.0}
+scale = {"damage": 1.3}
+
+[sub_resource type="Resource" id="m_long_drop"]
+script = ExtResource("ms")
+id = &"long_drop"
+tier = 3
+fusion = &"recoil"
+title = "Long Drop"
+text = "The hammers hang over you for up to three seconds. When you land from a launch they fall around the crater, the toughest enemy first."
+assign = {"long_drop": 1.0}
+
+[sub_resource type="Resource" id="m_verdict_of_the_fallen"]
+script = ExtResource("ms")
+id = &"verdict_of_the_fallen"
+tier = 3
+fusion = &"deathwatch"
+title = "Verdict of the Fallen"
+text = "A hammer also falls for each summon that fell since last time, on the enemy nearest its grave. The usual limit holds."
+assign = {"verdict": 1.0}
+
+[sub_resource type="Resource" id="m_thunder_hammer"]
+script = ExtResource("ms")
+id = &"thunder_hammer"
+tier = 3
+fusion = &"countercurrent"
+title = "Thunder Hammer"
+text = "A hammer also falls for each numb enemy you ran through. They land as lightning and leave the target Shocked. The limit on hammers holds."
+assign = {"thunder": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"retribution"
+display_name = "Retribution"
+school = 10
+behaviour = ExtResource("2")
+status = 8
+summary = "A hammer of light falls on the toughest enemy near you. It falls once more for each blow you have taken since last time, up to five more."
+base_values = {"damage": 20.0, "cooldown": 4.0, "reach": 10.0, "width": 1.0, "most": 5.0, "status_time": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_reach"), SubResource("u_width"), SubResource("u_most")])
+milestones = Array[ExtResource("ms")]([SubResource("m_brands"), SubResource("m_one_hammer"), SubResource("m_judgment"), SubResource("m_heavy_count"), SubResource("m_sentence"), SubResource("m_reckoning"), SubResource("m_long_drop"), SubResource("m_verdict_of_the_fallen"), SubResource("m_thunder_hammer")])

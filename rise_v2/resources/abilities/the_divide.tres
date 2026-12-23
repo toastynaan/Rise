@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/the_divide.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_divide"
+display_name = "The Divide"
+school = 6
+kind = 2
+fusion = &"world_cut"
+behaviour = ExtResource("2")
+status = 4
+summary = "One cut, 20 m straight ahead, splits the room. A black gap 3 m wide stays open for two seconds. Up to 40 normal enemies drop or run into it and hang there. Then it slams shut and cuts them in two. Heavy enemies and bosses stop at its edge and are cut as it closes."
+base_values = {"cooldown": 13.0, "damage": 30.0, "slam": 60.0, "length": 20.0, "width": 3.0, "time": 2.0, "most": 40.0, "status_time": 4.0, "status_power": 0.2}

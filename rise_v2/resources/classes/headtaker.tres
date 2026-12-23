@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Reaper Sovereign"
+title = "Two Necks"
+text = "Two enemies are Condemned at a time. Choose which way to go."
+trait_name = &"two_necks"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Blade Above Every Neck"
+title = "The Blade Above Every Neck"
+text = "The tenth beheading in a row hangs a blade over every Marked enemy within 15 m for three seconds. Once for each row."
+trait_name = &"above_every_neck"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Year-Round"
+text = "Open Season recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"headtaker"
+display_name = "Headtaker"
+archetype = "Fusion"
+schools = Array[int]([7, 0])
+fusion = &"death_warrant"
+summary = "Follow the blade through the crowd, one neck to the next."
+fixed_attributes = Array[int]([0, 1])
+primary_skill = &"open_season"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

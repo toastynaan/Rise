@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/lightning/ball_lightning.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.35
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Time it lasts"
+amount = 0.6
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 0.35
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Speed"
+amount = 1.2
+max_steps = 6
+unit = " m/s"
+
+[sub_resource type="Resource" id="m_rebound"]
+script = ExtResource("ms")
+id = &"rebound"
+tier = 1
+title = "Rebound"
+text = "Each bounce off a wall makes the ball faster and stronger, up to five times."
+assign = {"bounce": 0.18}
+
+[sub_resource type="Resource" id="m_scatter"]
+script = ExtResource("ms")
+id = &"scatter"
+tier = 2
+title = "Scatter"
+text = "Hitting the ball breaks it into three small ones that fly apart."
+assign = {"scatter": 1.0}
+
+[sub_resource type="Resource" id="m_great_ball"]
+script = ExtResource("ms")
+id = &"great_ball"
+tier = 2
+title = "Great Ball"
+text = "A big, slow ball that hits 60% harder and lasts twice as long."
+scale = {"size": 1.7, "damage": 1.6, "duration": 2.0, "speed": 0.6}
+
+[sub_resource type="Resource" id="m_caught_in_orbit"]
+script = ExtResource("ms")
+id = &"caught_in_orbit"
+tier = 3
+title = "Caught in Orbit"
+text = "A flying ball that meets a heavy enemy or a boss circles it and strikes until you knock it loose."
+assign = {"orbits": 1.0}
+
+[sub_resource type="Resource" id="m_keep_it_alive"]
+script = ExtResource("ms")
+id = &"keep_it_alive"
+tier = 4
+title = "Keep It Alive"
+text = "Each time you hit the ball its time starts anew and it grows, up to three sizes."
+assign = {"grows": 1.0}
+
+[sub_resource type="Resource" id="m_storm_heart"]
+script = ExtResource("ms")
+id = &"storm_heart"
+tier = 5
+title = "Storm Heart"
+text = "Hit a full-sized ball once more and it shoots up and becomes a thunderhead. For five seconds it strikes every Shocked enemy in the chamber, once a second."
+assign = {"heart": 5.0}
+
+[sub_resource type="Resource" id="m_rising_ball"]
+script = ExtResource("ms")
+id = &"rising_ball"
+tier = 3
+fusion = &"skyhold"
+title = "Rising Ball"
+text = "The ball sweeps up the light enemies it touches, up to six, and carries them over the crowd as it flies. They fall when it hits a wall."
+assign = {"lifts": 6.0}
+
+[sub_resource type="Resource" id="m_pinball"]
+script = ExtResource("ms")
+id = &"pinball"
+tier = 3
+fusion = &"absolute_storm"
+title = "Pinball"
+text = "A flying ball bounces off Frozen and Brittle enemies as if they were walls, up to ten times a flight. Each bounce sets off the one it hit."
+assign = {"pinball": 10.0}
+
+[sub_resource type="Resource" id="m_ghost_ball"]
+script = ExtResource("ms")
+id = &"ghost_ball"
+tier = 3
+fusion = &"spirit_storm"
+title = "Ghost Ball"
+text = "The ball gathers up to six standing souls. Where it hits a wall it sets them down again, and their three seconds start over."
+assign = {"gathers": 6.0}
+
+[sub_resource type="Resource" id="m_speed_bag"]
+script = ExtResource("ms")
+id = &"speed_bag"
+tier = 3
+fusion = &"galvanic_fist"
+title = "Speed Bag"
+text = "The ball hangs at arm's length in front of you. Each of your punches knocks it 5 m into the crowd and it snaps back. It leaves everyone it passes Shocked and sets nobody off."
+assign = {"bag": 5.0}
+
+[sub_resource type="Resource" id="m_rally"]
+script = ExtResource("ms")
+id = &"rally"
+tier = 3
+fusion = &"countercurrent"
+title = "Rally"
+text = "The ball comes back to you by itself and bounces off your barrier toward the thickest group, faster each time, up to six bounces. While you are Broken it flies past."
+assign = {"rally": 6.0}
+
+[resource]
+script = ExtResource("1")
+id = &"ball_lightning"
+display_name = "Ball Lightning"
+school = 5
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "Hangs a ball of lightning ahead of you that strikes what comes near. Run into it to send it flying."
+base_values = {"damage": 14.0, "cooldown": 5.0, "duration": 6.0, "reach": 4.0, "speed": 12.0, "size": 0.5, "interval": 0.6, "range": 14.0, "status_time": 4.0, "status_power": 2.2}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_reach"), SubResource("u_speed")])
+milestones = Array[ExtResource("ms")]([SubResource("m_rebound"), SubResource("m_scatter"), SubResource("m_great_ball"), SubResource("m_caught_in_orbit"), SubResource("m_keep_it_alive"), SubResource("m_storm_heart"), SubResource("m_rising_ball"), SubResource("m_pinball"), SubResource("m_ghost_ball"), SubResource("m_speed_bag"), SubResource("m_rally")])

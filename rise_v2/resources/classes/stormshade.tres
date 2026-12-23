@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Thunder Medium"
+title = "Open Line"
+text = "When Last March stops, a current runs from you through every soul in it and strikes everyone in between."
+trait_name = &"open_line"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Voice of the Silent Sky"
+title = "Voice of the Silent Sky"
+text = "Then every standing soul calls a bolt from the sky on the toughest enemy near it, one after another. Whoever dies Marked stands up and calls one too, up to 30."
+trait_name = &"voice_of_the_silent_sky"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Last March recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"stormshade"
+display_name = "Stormshade"
+archetype = "Fusion"
+schools = Array[int]([5, 7])
+fusion = &"spirit_storm"
+summary = "Kill your way toward the next crowd, and the lightning follows over the dead."
+fixed_attributes = Array[int]([1, 2])
+primary_skill = &"last_march"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

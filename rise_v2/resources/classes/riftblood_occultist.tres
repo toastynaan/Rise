@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Abyssal Hemomancer"
+title = "Both Ends Open"
+text = "The red tear of Exit Wound stays open for four seconds. Up to 15 more normal enemies that run into it are thrown out of the same wound."
+trait_name = &"both_ends_open"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Wound in the World"
+title = "The Wound in the World"
+text = "For eight seconds after Exit Wound every wound is a door: one is enough for Open Vein, and an attack that goes in comes out of three enemies at once."
+trait_name = &"wound_in_the_world"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Exit Wound recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"riftblood_occultist"
+display_name = "Riftblood Occultist"
+archetype = "Fusion"
+schools = Array[int]([9, 6])
+fusion = &"open_vein"
+summary = "Wound somebody far away. Then throw the front rank out of them."
+fixed_attributes = Array[int]([1, 3])
+primary_skill = &"exit_wound"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

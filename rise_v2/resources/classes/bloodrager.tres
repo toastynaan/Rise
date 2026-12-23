@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Red Haze"
+text = "The less health you have, the faster you attack."
+trait_name = &"red_haze"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Blood Price"
+text = "After you pay health, your next ability from another school fires twice."
+trait_name = &"blood_price"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Cornered"
+text = "Below 40% health the crowd cannot push you, and kills heal."
+trait_name = &"cornered"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Crimson Warlord"
+title = "Nothing to Lose"
+text = "While Cornered, Blood abilities are free."
+trait_name = &"nothing_to_lose"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Paid in Full"
+text = "If Offering kills ten enemies, all the health it cost comes back."
+trait_name = &"paid_in_full"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Avatar of Carnage"
+title = "Too Angry to Die"
+text = "At zero health you fight on for five seconds. Thirty kills in that time bring you back at 30%. Once a floor."
+trait_name = &"too_angry_to_die"
+
+[resource]
+script = ExtResource("1")
+id = &"bloodrager"
+display_name = "Bloodrager"
+archetype = "Berserker"
+schools = Array[int]([9])
+fusion = &""
+summary = "Fights best when nearly dead."
+fixed_attributes = Array[int]([3, 2])
+primary_skill = &"offering"
+movement_skill = &"blood_mist"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

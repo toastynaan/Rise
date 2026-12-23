@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/open_vein/heart_of_the_abyss.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage of each wound"
+amount = 2.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_wounded"]
+script = ExtResource("up")
+stat = "wounded"
+label = "Enemies for each beat"
+amount = 3.0
+max_steps = 3
+
+[resource]
+script = ExtResource("1")
+id = &"heart_of_the_abyss"
+display_name = "Heart of the Abyss"
+school = 9
+kind = 0
+fusion = &"open_vein"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "A black heart hangs over the thickest group for six seconds. With each beat it opens a wound in up to twenty Bleeding enemies across the room, and starts a few beneath it."
+base_values = {"cooldown": 11.0, "damage": 6.0, "range": 15.0, "duration": 6.0, "beat": 1.0, "wounded": 20.0, "reach": 25.0, "status_time": 4.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_wounded")])

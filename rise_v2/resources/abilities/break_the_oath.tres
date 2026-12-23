@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/break_the_oath.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"break_the_oath"
+display_name = "Break the Oath"
+school = 2
+kind = 2
+fusion = &"deathwatch"
+behaviour = ExtResource("2")
+summary = "Break your own barrier. Up to eight summons appear before you, lock shields and march 10 m where you aim, pushing up to 30 enemies. Then they plant themselves as shield-bearers. If you are already Broken, three passing dead march."
+base_values = {"cooldown": 12.0}

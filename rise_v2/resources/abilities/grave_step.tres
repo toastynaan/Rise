@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/grave_step.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"grave_step"
+display_name = "Grave Step"
+school = 2
+kind = 3
+behaviour = ExtResource("2")
+summary = "Sink into the floor and climb out 8 m ahead. Nothing can hurt you on the way. Summons close by come with you, and a grave stays where you sank."
+base_values = {"cooldown": 7.0, "distance": 8.0, "time": 0.35}

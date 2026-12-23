@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/blood/hemorrhage.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage for each wound"
+amount = 2.2
+max_steps = 14
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 0.6
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_spray"]
+script = ExtResource("up")
+stat = "spray"
+label = "Enemies sprayed"
+amount = 1.0
+max_steps = 7
+
+[sub_resource type="Resource" id="m_spray"]
+script = ExtResource("ms")
+id = &"spray"
+tier = 1
+title = "Red Spray"
+text = "The burst sprays wounds onto the enemies around it."
+add = {"spray": 4.0}
+
+[sub_resource type="Resource" id="m_arterial"]
+script = ExtResource("ms")
+id = &"arterial"
+tier = 2
+title = "Arterial"
+text = "It hits twice as hard and leaves half the wounds open."
+scale = {"damage": 2.0}
+assign = {"keep": 0.5}
+
+[sub_resource type="Resource" id="m_mass_hemorrhage"]
+script = ExtResource("ms")
+id = &"mass_hemorrhage"
+tier = 2
+title = "Mass Hemorrhage"
+text = "It bursts three enemies at once."
+add = {"targets": 2.0}
+
+[sub_resource type="Resource" id="m_slow_death"]
+script = ExtResource("ms")
+id = &"slow_death"
+tier = 3
+title = "Slow Death"
+text = "A boss or heavy enemy it bursts keeps bleeding: a wound every second for six seconds."
+assign = {"bleeds_on": 1.0}
+
+[sub_resource type="Resource" id="m_bursting_heart"]
+script = ExtResource("ms")
+id = &"bursting_heart"
+tier = 4
+title = "Bursting Heart"
+text = "A target it kills explodes and bursts the wounds of everything within 5 m."
+assign = {"bursting_heart": 1.0}
+
+[sub_resource type="Resource" id="m_implode"]
+script = ExtResource("ms")
+id = &"implode"
+tier = 3
+fusion = &"bloodgrip"
+title = "Implode"
+text = "The target is crushed inward and drags up to twelve neighbors with it."
+assign = {"implode": 12.0}
+
+[resource]
+script = ExtResource("1")
+id = &"hemorrhage"
+display_name = "Hemorrhage"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Bursts every wound on the most wounded tough enemy near. If nothing is Bleeding, it opens three wounds instead."
+base_values = {"damage": 10.0, "cooldown": 4.5, "range": 10.0, "spray": 0.0, "targets": 1.0, "keep": 0.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range"), SubResource("u_spray")])
+milestones = Array[ExtResource("ms")]([SubResource("m_spray"), SubResource("m_arterial"), SubResource("m_mass_hemorrhage"), SubResource("m_slow_death"), SubResource("m_bursting_heart"), SubResource("m_implode")])

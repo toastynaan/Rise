@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"open_ground"
+display_name = "Open Ground"
+school = 8
+kind = 1
+summary = "An enemy that survives a burst is knocked down for a second, at most once every 3 seconds. Heavy enemies and bosses stay up."

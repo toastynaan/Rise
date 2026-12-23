@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Combustion"
+text = "Hitting a Burning enemy with a different fire ability makes it burst."
+trait_name = &"combustion"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Open Flame"
+text = "A Burning enemy that also carries another school's state burns twice as fast."
+trait_name = &"open_flame"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Critical Mass"
+text = "When 30 enemies burn at once, every fire flares together, at most every eight seconds."
+trait_name = &"critical_mass"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Solar Magus"
+title = "Second Dawn"
+text = "Critical Mass also makes Meteor ready again."
+trait_name = &"second_dawn"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Meteor Shower"
+text = "Meteor becomes a shower of five."
+trait_name = &"meteor_shower"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Walking Cataclysm"
+title = "Undying Flame"
+text = "Fires you light never go out until their victim dies."
+trait_name = &"undying_flame"
+
+[resource]
+script = ExtResource("1")
+id = &"pyromancer"
+display_name = "Pyromancer"
+archetype = "Mage"
+schools = Array[int]([3])
+fusion = &""
+summary = "Burns the whole room from a distance."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"meteor"
+movement_skill = &"comet_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

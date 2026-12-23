@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/as_one.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"as_one"
+display_name = "As One"
+school = 0
+kind = 2
+fusion = &"deathblade"
+behaviour = ExtResource("2")
+summary = "One long cut the way you look. Every summon standing makes the same cut at the same instant. With no army, four of the dead rise to swing."
+base_values = {"cooldown": 13.0, "damage": 50.0, "length": 14.0, "width": 1.6, "dead_damage": 28.0, "dead_length": 8.0, "dead_width": 0.9, "life": 5.0}

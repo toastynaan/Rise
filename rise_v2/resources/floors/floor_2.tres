@@ -53,6 +53,5 @@ damage_growth = 1.045
 speed_growth = 1.012
 boss_health = 10.0
 boss_damage = 1.5
-rarity_chances = PackedFloat32Array(0.74, 0.2, 0.05, 0.01)
-core_gift = 2
+new_ability_tier = 1
 rerolls_gained = 1

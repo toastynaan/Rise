@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/cold_embrace.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cold_embrace"
+display_name = "Cold Embrace"
+school = 4
+kind = 2
+fusion = &"frozen_legion"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Every summon throws its arms around the nearest enemy and freezes together with it for three seconds, up to three on a tough one. When the ice breaks, the enemy is struck hard and the summon steps out in a plate of ice. With no army, four of the dead rise to do it."
+base_values = {"cooldown": 16.0, "damage": 60.0, "force": 6.0, "time": 3.0, "range": 15.0, "least": 4.0}

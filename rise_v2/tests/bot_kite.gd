@@ -50,7 +50,12 @@ func pick_direction(position: Vector3, goal: Vector3) -> Vector3:
 ## How many enemies are close to `position`: a measure of how crowded
 ## the bot is.
 func count_near(position: Vector3, radius: float) -> int:
-	return _horde.query_circle(position, radius).size()
+	var count: int = 0
+	for index in _horde.query_circle(position, radius):
+		# A numb enemy is a gap in the ring. See ShockRules.
+		if not _horde.status.shock.is_open(index):
+			count += 1
+	return count
 
 
 func _score(position: Vector3, direction: Vector3) -> float:

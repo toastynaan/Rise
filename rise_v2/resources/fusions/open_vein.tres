@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"open_vein"
+display_name = "Open Vein"
+schools = Array[int]([9, 6])
+rule = "A Blood or Void attack that hits an enemy with five wounds also comes out of the furthest other one within 20 m. Each attack does this once, and what comes out goes into no other wound."

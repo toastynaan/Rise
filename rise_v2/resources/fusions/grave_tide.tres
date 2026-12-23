@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"grave_tide"
+display_name = "Grave Tide"
+schools = Array[int]([2, 1])
+rule = "The army charges into any open well. Force also throws your own summons. A thrown one bursts where it lands, and gets up there."

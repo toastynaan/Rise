@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Void Templar"
+title = "A Second Front"
+text = "Each blow comes out twice: beside the toughest enemy you can see, and beside the second toughest."
+trait_name = &"second_front"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Hand from Nowhere"
+title = "The Hand from Nowhere"
+text = "Every fifteenth blow out of a rift is followed by a giant hand. It slams down on your target, hurts all within 4 m and throws the light ones."
+trait_name = &"hand_from_nowhere"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Wrong Target recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"riftguard"
+display_name = "Riftguard"
+archetype = "Fusion"
+schools = Array[int]([10, 6])
+fusion = &"misdirection"
+summary = "Hold still for the crowd, and let its blows land on somebody else."
+fixed_attributes = Array[int]([5, 1])
+primary_skill = &"wrong_target"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

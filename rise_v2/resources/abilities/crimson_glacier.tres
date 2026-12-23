@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/red_ice/crimson_glacier.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 6.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 1.0
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"crimson_glacier"
+display_name = "Crimson Glacier"
+school = 9
+kind = 0
+fusion = &"red_ice"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "All spilled blood nearby erupts as red ice. It throws light enemies up, and they come down on the spikes. With no blood near, it draws some from the closest crowd first."
+base_values = {"damage": 26.0, "cooldown": 11.0, "range": 11.0, "force": 8.5, "cells": 45.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])

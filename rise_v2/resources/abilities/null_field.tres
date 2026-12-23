@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/void/null_field.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.5
+max_steps = 10
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Field size"
+amount = 0.3
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_force"]
+script = ExtResource("up")
+stat = "force"
+label = "Push"
+amount = 1.0
+max_steps = 5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between pulses"
+amount = -0.08
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Extra damage taken"
+amount = 0.03
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="m_erasure"]
+script = ExtResource("ms")
+id = &"erasure"
+tier = 1
+title = "Erasure"
+text = "Each pulse erases an arrow or small shot that enters the field."
+assign = {"erases": 1.0}
+
+[sub_resource type="Resource" id="m_repulsor"]
+script = ExtResource("ms")
+id = &"repulsor"
+tier = 2
+title = "Repulsor"
+text = "Pushes twice as hard, and the field is 25% larger."
+scale = {"force": 2.0, "radius": 1.25}
+
+[sub_resource type="Resource" id="m_decay"]
+script = ExtResource("ms")
+id = &"decay"
+tier = 2
+title = "Decay"
+text = "Deals more than twice the damage.\nIt pushes half as hard."
+scale = {"damage": 2.2, "force": 0.5}
+assign = {"skip_share": 0.5}
+
+[sub_resource type="Resource" id="m_skipped_ground"]
+script = ExtResource("ms")
+id = &"skipped_ground"
+tier = 3
+title = "Skipped Ground"
+text = "The push becomes a skip. Normal enemies vanish and stand 5 m further back, behind the ones who followed them.\nWith Decay they skip half as far."
+assign = {"skip": 5.0}
+
+[sub_resource type="Resource" id="m_inversion"]
+script = ExtResource("ms")
+id = &"inversion"
+tier = 4
+title = "Inversion"
+text = "Every fifth pulse turns inside out. Normal enemies within twice the field's size are folded onto its edge, in a tight ring around you."
+assign = {"inversion": 5.0}
+
+[sub_resource type="Resource" id="m_far_breath"]
+script = ExtResource("ms")
+id = &"far_breath"
+tier = 3
+fusion = &"devouring_abyss"
+title = "Far Breath"
+text = "A second field sits on the hole and works the other way round. Each of its pulses moves up to ten normal enemies to the rim."
+assign = {"far": 1.0}
+
+[sub_resource type="Resource" id="m_nobody_behind"]
+script = ExtResource("ms")
+id = &"nobody_behind"
+tier = 3
+fusion = &"vanishing_blow"
+title = "Nobody Behind"
+text = "The field no longer pushes. Each pulse moves up to ten normal enemies from behind you to the space in front of your fists."
+assign = {"fetches": 10.0, "force": 0.0}
+
+[sub_resource type="Resource" id="m_swing_at_nothing"]
+script = ExtResource("ms")
+id = &"swing_at_nothing"
+tier = 3
+fusion = &"misdirection"
+title = "Swing at Nothing"
+text = "Enemies that the field pushes away swing once at the air. Up to five of those blows each pulse also land on your target."
+assign = {"swings": 5.0}
+
+[resource]
+script = ExtResource("1")
+id = &"null_field"
+display_name = "Null Field"
+school = 6
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "A field around you. Each pulse hurts, Corrupts and shoves back every enemy inside it."
+base_values = {"damage": 4.0, "cooldown": 1.1, "radius": 3.0, "force": 6.0, "status_time": 3.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_radius"), SubResource("u_force"), SubResource("u_cooldown"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_erasure"), SubResource("m_repulsor"), SubResource("m_decay"), SubResource("m_skipped_ground"), SubResource("m_inversion"), SubResource("m_far_breath"), SubResource("m_nobody_behind"), SubResource("m_swing_at_nothing")])

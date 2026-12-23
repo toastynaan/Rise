@@ -10,6 +10,10 @@ extends RefCounted
 ## to one of the functions here.
 
 
+## A blunt area hit at least this hard also throws the ragdolls it reaches.
+const _DEAD_FORCE: float = 8.0
+
+
 ## Hits everything within `radius` of `center`. Swarm enemies are pushed
 ## away from the centre. Returns how many enemies were hit.
 static func circle(source: Node, center: Vector3, radius: float, hit: HitInfo) -> int:
@@ -23,6 +27,16 @@ static func circle(source: Node, center: Vector3, radius: float, hit: HitInfo) -
 		if offset.length() <= radius + enemy.radius:
 			enemy.take_hit(hit, offset.normalized())
 			count += 1
+	if Portals.gate != null:
+		Portals.echo_circle(source, center, radius, hit)
+	if hit.school == Schools.School.FIRE:
+		HellfireRule.touch(source, center, radius)
+		ThermalShockRule.touch(source, center, radius)
+		RiftfireRule.touch(source, center, radius, hit)
+	if hit.kind == HitInfo.Kind.BLUNT and hit.force >= _DEAD_FORCE:
+		var gore: DeathDirector = DeathDirector.find(source)
+		if gore != null:
+			gore.push_dead(center, radius, hit.force * 0.6)
 	return count
 
 
@@ -35,18 +49,18 @@ static func strip(source: Node, from: Vector3, to: Vector3, half_width: float, h
 	var horde: HordeSim = HordeSim.find(source)
 	if horde != null:
 		for index in horde.query_circle(middle, reach):
-			if _distance_to_line(horde.get_agent_position(index), from, to) <= half_width:
+			if distance_to_line(horde.get_agent_position(index), from, to) <= half_width:
 				horde.damage_agent(index, hit, push)
 				count += 1
 	for enemy in get_big_enemies(source):
-		if _distance_to_line(enemy.global_position, from, to) <= half_width + enemy.radius:
+		if distance_to_line(enemy.global_position, from, to) <= half_width + enemy.radius:
 			enemy.take_hit(hit, push)
 			count += 1
 	return count
 
 
 ## Flat distance from a point to the nearest point of a line segment.
-static func _distance_to_line(point: Vector3, from: Vector3, to: Vector3) -> float:
+static func distance_to_line(point: Vector3, from: Vector3, to: Vector3) -> float:
 	var line: Vector2 = Vector2(to.x - from.x, to.z - from.z)
 	var offset: Vector2 = Vector2(point.x - from.x, point.z - from.z)
 	var along: float = 0.0

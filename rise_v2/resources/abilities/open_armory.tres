@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/world_cut/open_armory.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.6
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_pin"]
+script = ExtResource("up")
+stat = "pin"
+label = "Pinned for"
+amount = 0.25
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 1.5
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"open_armory"
+display_name = "The Open Armory"
+school = 6
+kind = 0
+fusion = &"world_cut"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Twelve tears open behind you and a sword flies out of each, at twelve different enemies. Normal ones are pinned to the floor for a second. Then every sword is pulled straight back to you, through whoever stands between."
+base_values = {"cooldown": 10.0, "damage": 17.0, "back": 0.6, "swords": 12.0, "range": 16.0, "pin": 1.0, "status_time": 4.0, "status_power": 0.18}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pin"), SubResource("u_range")])

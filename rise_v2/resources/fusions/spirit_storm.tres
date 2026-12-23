@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_storm"
+display_name = "Spirit Storm"
+schools = Array[int]([5, 7])
+rule = "The soul of a Marked enemy that dies stands for three seconds before it flies to you, twenty at most. Lightning jumps over standing souls to the next enemy. They cost no jump, and each makes it 10% stronger, up to double."

@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/lightning/electric_field.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_targets"]
+script = ExtResource("up")
+stat = "targets"
+label = "Enemies struck"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.5
+max_steps = 10
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Field size"
+amount = 0.3
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between strikes"
+amount = -0.05
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Arc damage"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="m_contact"]
+script = ExtResource("ms")
+id = &"contact"
+tier = 1
+title = "Contact"
+text = "An enemy that touches you is Shocked at once."
+assign = {"touch": 1.0}
+
+[sub_resource type="Resource" id="m_faraday_cage"]
+script = ExtResource("ms")
+id = &"faraday_cage"
+tier = 2
+title = "Faraday Cage"
+text = "Strikes twice as many enemies.\nEach strike deals 30% less."
+scale = {"targets": 2.0, "damage": 0.7}
+
+[sub_resource type="Resource" id="m_live_wire"]
+script = ExtResource("ms")
+id = &"live_wire"
+tier = 2
+title = "Live Wire"
+text = "Strikes hit 50% harder and arc twice as hard.\nThe field is 15% smaller."
+scale = {"damage": 1.5, "status_power": 2.0, "radius": 0.85}
+
+[sub_resource type="Resource" id="m_slipstream"]
+script = ExtResource("ms")
+id = &"slipstream"
+tier = 3
+title = "Slipstream"
+text = "While you run, the field stretches into a long wedge ahead of you."
+assign = {"slipstream": 1.0}
+
+[sub_resource type="Resource" id="m_trip_switch"]
+script = ExtResource("ms")
+id = &"trip_switch"
+tier = 4
+title = "Trip Switch"
+text = "When enemies close in on every side, every Shocked enemy in the field goes off at once and the ring goes numb. Once every 8 seconds."
+assign = {"trip": 8.0}
+
+[sub_resource type="Resource" id="m_second_pulse"]
+script = ExtResource("ms")
+id = &"second_pulse"
+tier = 3
+fusion = &"countercurrent"
+title = "Second Pulse"
+text = "Each time you run through a numb enemy, the field flashes to twice its size and strikes everything in it once. At most once a second."
+assign = {"pulse": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"electric_field"
+display_name = "Electric Field"
+school = 5
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "A field around you. Arcs strike three enemies inside it again and again, first those in your way."
+base_values = {"damage": 13.0, "cooldown": 0.7, "radius": 3.4, "targets": 3.0, "status_time": 4.0, "status_power": 1.7}
+upgrades = Array[ExtResource("up")]([SubResource("u_targets"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_contact"), SubResource("m_faraday_cage"), SubResource("m_live_wire"), SubResource("m_slipstream"), SubResource("m_trip_switch"), SubResource("m_second_pulse")])

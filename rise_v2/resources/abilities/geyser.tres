@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/thermal_shock/geyser.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.35
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Width"
+amount = 0.2
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_spouts"]
+script = ExtResource("up")
+stat = "spouts"
+label = "Geysers"
+amount = 1.0
+max_steps = 3
+rank_gap = 3
+weight = 1.5
+
+[resource]
+script = ExtResource("1")
+id = &"geyser"
+display_name = "Geyser"
+school = 3
+kind = 0
+fusion = &"thermal_shock"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Bursts out of the floor under an enemy inside steam. It throws light enemies up and spreads the cloud. With nobody in steam, a smaller one bursts under the thickest group and leaves a small cloud."
+base_values = {"cooldown": 4.0, "damage": 28.0, "range": 14.0, "radius": 1.7, "spouts": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius"), SubResource("u_spouts")])

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Elemental Magus"
+title = "Long Breath"
+text = "The jet leaves a cloud of steam where it ends."
+trait_name = &"long_breath"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Elemental Cataclysm"
+title = "Elemental Cataclysm"
+text = "A second after the jet, its whole path turns to ice. Whoever stands there is Frozen, and the floor stays iced for three seconds."
+trait_name = &"elemental_cataclysm"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Under Pressure"
+text = "Pressure Jet recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"steamcaller"
+display_name = "Steamcaller"
+archetype = "Fusion"
+schools = Array[int]([3, 4])
+fusion = &"thermal_shock"
+summary = "Make a cloud, fight from inside it, and move to the next before it fades."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"pressure_jet"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

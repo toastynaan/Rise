@@ -1,0 +1,126 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soul/soul_drain.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_targets"]
+script = ExtResource("up")
+stat = "targets"
+label = "Threads"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.5
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between drains"
+amount = -0.08
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 0.4
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="m_tightening_grip"]
+script = ExtResource("ms")
+id = &"tightening_grip"
+tier = 1
+title = "Tightening Grip"
+text = "The longer a thread holds, the harder it drains, up to double after three seconds."
+assign = {"tighten": 1.0}
+
+[sub_resource type="Resource" id="m_siphon"]
+script = ExtResource("ms")
+id = &"siphon"
+tier = 2
+title = "Siphon"
+text = "A thread also pulls a Soul from its living victim every two seconds."
+assign = {"siphon": 2.0}
+
+[sub_resource type="Resource" id="m_wither"]
+script = ExtResource("ms")
+id = &"wither"
+tier = 2
+title = "Wither"
+text = "Three more threads."
+add = {"targets": 3.0}
+
+[sub_resource type="Resource" id="m_tripwire"]
+script = ExtResource("ms")
+id = &"tripwire"
+tier = 3
+title = "Tripwire"
+text = "Threads hurt and Mark every enemy they pass through, each once a second. Circle, and they sweep the crowd."
+assign = {"sweep": 0.8}
+
+[sub_resource type="Resource" id="m_the_long_pull"]
+script = ExtResource("ms")
+id = &"the_long_pull"
+tier = 4
+title = "The Long Pull"
+text = "A thread that holds for four seconds rips the soul out. A normal enemy drops dead at any health. A heavy enemy or boss is bitten."
+assign = {"rip": 4.0}
+
+[sub_resource type="Resource" id="m_reavers_kiss"]
+script = ExtResource("ms")
+id = &"reavers_kiss"
+tier = 3
+fusion = &"soul_reaver"
+title = "Reaver's Kiss"
+text = "Each drain also opens a wound, and hurts 12% more for each wound that is open."
+assign = {"kiss": 0.12}
+
+[sub_resource type="Resource" id="m_drawn_flame"]
+script = ExtResource("ms")
+id = &"drawn_flame"
+tier = 3
+fusion = &"soulflame"
+title = "Drawn Flame"
+text = "A drain pulls the fire out of a Burning enemy, which suffers the rest of it at once. The fire streams to you and burns everyone standing in between."
+assign = {"flame": 1.0}
+
+[sub_resource type="Resource" id="m_held_hands"]
+script = ExtResource("ms")
+id = &"held_hands"
+tier = 3
+fusion = &"spirit_storm"
+title = "Held Hands"
+text = "Threads also catch up to six standing souls. A soul on a thread stays for up to eight seconds and walks after you."
+assign = {"hands": 6.0}
+
+[sub_resource type="Resource" id="m_short_leash"]
+script = ExtResource("ms")
+id = &"short_leash"
+tier = 3
+fusion = &"borrowed_strength"
+title = "Short Leash"
+text = "Each heavy blow pulls every threaded enemy one step closer, up to three steps. A heavy enemy or boss stays put, and you are drawn one step to it."
+assign = {"leash": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"soul_drain"
+display_name = "Soul Drain"
+school = 7
+kind = 0
+behaviour = ExtResource("2")
+status = 5
+summary = "Pale threads tie you to the three nearest enemies within 9 m, drain them and Mark them. A thread snaps when its enemy is out of reach."
+base_values = {"damage": 10.0, "cooldown": 1.3, "targets": 3.0, "range": 9.0, "heal": 0.3, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_targets"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_tightening_grip"), SubResource("m_siphon"), SubResource("m_wither"), SubResource("m_tripwire"), SubResource("m_the_long_pull"), SubResource("m_reavers_kiss"), SubResource("m_drawn_flame"), SubResource("m_held_hands"), SubResource("m_short_leash")])

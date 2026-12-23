@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/meteor.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"meteor"
+display_name = "Meteor"
+school = 3
+kind = 2
+behaviour = ExtResource("2")
+status = 0
+summary = "Calls a meteor onto the spot you aim at. It launches and burns what it lands on, breaks walls and leaves the ground on fire."
+base_values = {"cooldown": 10.0, "damage": 60.0, "radius": 5.0, "range": 22.0, "force": 16.0, "delay": 0.7, "fire": 4.0, "fire_time": 4.0, "status_time": 4.0, "status_power": 6.0}

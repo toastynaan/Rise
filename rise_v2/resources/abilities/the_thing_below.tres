@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/devouring_abyss/the_thing_below.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage beneath it"
+amount = 6.0
+max_steps = 7
+weight = 1.5
+
+
+[sub_resource type="Resource" id="u_crash"]
+script = ExtResource("up")
+stat = "crash"
+label = "Damage where it dives"
+amount = 8.0
+max_steps = 7
+
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 6
+unit = " s"
+
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Width"
+amount = 0.18
+max_steps = 5
+unit = " m"
+
+
+[resource]
+script = ExtResource("1")
+id = &"the_thing_below"
+display_name = "The Thing Below"
+school = 7
+kind = 0
+fusion = &"devouring_abyss"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Something lives in the hole. It breaches like a whale, arcs over the crowd and dives into the thickest group within 12 m. It executes the Fading beneath it and hurts the rest. The hole is then where it dived."
+base_values = {"damage": 26.0, "crash": 34.0, "cooldown": 14.0, "radius": 2.2, "range": 12.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_crash"), SubResource("u_cooldown"), SubResource("u_radius")])

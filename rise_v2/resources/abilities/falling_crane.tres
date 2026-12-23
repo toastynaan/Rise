@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/falling_crane.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"falling_crane"
+display_name = "Falling Crane"
+school = 4
+kind = 2
+fusion = &"white_crane"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Rise straight up and hang for a moment, then dive foot first where you look, up to 12 m away. Frozen enemies within 5 m take a heavy blow. The others freeze for two seconds. Your count of six kicks starts again."
+base_values = {"cooldown": 10.0, "damage": 70.0, "radius": 5.0, "range": 12.0, "freeze": 2.0, "force": 10.0}

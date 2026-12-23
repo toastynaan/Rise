@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soul/spirit_spiral.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_spirits"]
+script = ExtResource("up")
+stat = "spirits"
+label = "Spirits"
+amount = 1.0
+max_steps = 6
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.5
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 0.45
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="m_last_breath"]
+script = ExtResource("ms")
+id = &"last_breath"
+tier = 1
+title = "Last Breath"
+text = "At the end of its path, each spirit dives into the toughest enemy nearby."
+assign = {"dive": 2.0}
+
+[sub_resource type="Resource" id="m_wraith_swarm"]
+script = ExtResource("ms")
+id = &"wraith_swarm"
+tier = 2
+title = "Wraith Swarm"
+text = "Twice as many spirits.\nEach deals 35% less."
+scale = {"spirits": 2.0, "damage": 0.65}
+
+[sub_resource type="Resource" id="m_haunt"]
+script = ExtResource("ms")
+id = &"haunt"
+tier = 2
+title = "Haunt"
+text = "The spirits circle twice as long and hit 20% harder."
+scale = {"life": 2.0, "turns": 2.0, "damage": 1.2}
+
+[sub_resource type="Resource" id="m_homeward"]
+script = ExtResource("ms")
+id = &"homeward"
+tier = 3
+title = "Homeward"
+text = "Before they dive, the spirits wind back in to wherever you are, and cross the crowd a second time."
+assign = {"returns": 1.0}
+
+[sub_resource type="Resource" id="m_the_procession"]
+script = ExtResource("ms")
+id = &"the_procession"
+tier = 4
+title = "The Procession"
+text = "An enemy killed by a spirit joins the spiral as another spirit, up to twelve in all."
+assign = {"most": 12.0}
+
+[sub_resource type="Resource" id="m_snow_pack"]
+script = ExtResource("ms")
+id = &"snow_pack"
+tier = 3
+fusion = &"spirit_of_winter"
+title = "Snow Pack"
+text = "At the end of the spiral the spirits become small white wolves. They run with the Spirit for six seconds and bite what they pass, twelve at most."
+assign = {"pack": 1.0}
+
+[sub_resource type="Resource" id="m_scythe_dance"]
+script = ExtResource("ms")
+id = &"scythe_dance"
+tier = 3
+fusion = &"death_warrant"
+title = "Scythe Dance"
+text = "The spirits carry scythes, and their hits are cuts. They take arms and legs, and behead the Condemned."
+assign = {"scythes": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_spiral"
+display_name = "Spirit Spiral"
+school = 7
+kind = 0
+behaviour = ExtResource("2")
+status = 5
+summary = "With enemies close, two spirits spiral outward from you. They hurt and Mark all they pass."
+base_values = {"damage": 7.0, "cooldown": 4.0, "spirits": 2.0, "reach": 7.0, "life": 2.6, "turns": 1.5, "size": 1.0, "force": 2.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_spirits"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_reach")])
+milestones = Array[ExtResource("ms")]([SubResource("m_last_breath"), SubResource("m_wraith_swarm"), SubResource("m_haunt"), SubResource("m_homeward"), SubResource("m_the_procession"), SubResource("m_snow_pack"), SubResource("m_scythe_dance")])

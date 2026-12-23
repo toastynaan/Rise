@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Gravity Fist"
+title = "It Comes to You"
+text = "Balls come to where you are now, and you strike them from up to 6 m away."
+trait_name = &"it_comes_to_you"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Fist That Moves Mountains"
+title = "Mountains Move"
+text = "Your heavy blows make balls of heavy enemies too, one at a time. They fly slower and knock down everybody they pass."
+trait_name = &"moves_mountains"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Next Pitch"
+text = "Home Run recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"rebound_fighter"
+display_name = "Rebound Fighter"
+archetype = "Fusion"
+schools = Array[int]([8, 1])
+fusion = &"rebound"
+summary = "Keep the ball in play. The crowd is the court."
+fixed_attributes = Array[int]([0, 1])
+primary_skill = &"home_run"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

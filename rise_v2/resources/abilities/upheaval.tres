@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/upheaval.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"upheaval"
+display_name = "Upheaval"
+school = 1
+kind = 2
+behaviour = ExtResource("2")
+summary = "Lifts every light enemy where you look, up to 30. A second later they fly where you look then."
+base_values = {"cooldown": 10.0, "damage": 40.0, "force": 14.0, "radius": 7.0, "range": 18.0, "throw_range": 26.0, "count": 30.0, "impact": 3.5, "slab": 130.0}

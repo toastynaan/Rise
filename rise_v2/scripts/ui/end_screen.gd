@@ -73,7 +73,7 @@ func _describe(run: RunDirector) -> String:
 	lines.append("Class:  " + player.classes.get_display_name())
 	lines.append("")
 	for ability in player.loadout.get_abilities():
-		lines.append("%s  level %d%s" % [ability.definition.display_name, ability.level, ability.get_form_text()])
+		lines.append("%s  %s, rank %d%s" % [ability.definition.display_name, AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text()])
 	var damage: PackedStringArray = player.damage_log.describe(_DAMAGE_LINES)
 	if not damage.is_empty():
 		lines.append("")

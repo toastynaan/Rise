@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/reapers_stride.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"reapers_stride"
+display_name = "Reaper's Stride"
+school = 7
+kind = 3
+behaviour = ExtResource("2")
+status = 5
+summary = "Dash 7 m and Mark everything you pass. Each Fading enemy in the way is executed and carries you 1 m further, up to 14 m."
+base_values = {"cooldown": 5.0, "distance": 7.0, "bonus": 1.0, "most": 14.0, "speed": 24.0, "radius": 1.2, "status_time": 6.0, "status_power": 0.15}

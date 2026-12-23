@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hellfire"
+display_name = "Hellfire"
+schools = Array[int]([3, 9])
+rule = "Blood is fuel. Bleeding enemies drip an unbroken trail as they walk. Fire that touches the blood races along it, bursts every wound of each enemy it reaches and sets them burning. Each stretch of blood burns once."

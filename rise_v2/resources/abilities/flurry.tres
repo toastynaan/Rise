@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ki/flurry.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between punches"
+amount = -0.025
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_heavy"]
+script = ExtResource("up")
+stat = "heavy"
+label = "Heavy blow damage"
+amount = 0.3
+max_steps = 7
+weight = 1.5
+as_percent = true
+
+[sub_resource type="Resource" id="u_heavy_width"]
+script = ExtResource("up")
+stat = "heavy_width"
+label = "Heavy blow width"
+amount = 0.2
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 0.25
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="m_fists_find_the_next"]
+script = ExtResource("ms")
+id = &"fists_find_the_next"
+tier = 1
+title = "Next!"
+text = "A punch that kills is followed at once by a punch at the next enemy, up to 3 in a row."
+assign = {"chain": 3.0}
+
+[sub_resource type="Resource" id="m_hundred_fists"]
+script = ExtResource("ms")
+id = &"hundred_fists"
+tier = 2
+title = "Hundred Fists"
+text = "Punches come 40% faster.\nEach deals 20% less."
+scale = {"cooldown": 0.6, "damage": 0.8}
+
+[sub_resource type="Resource" id="m_iron_fist"]
+script = ExtResource("ms")
+id = &"iron_fist"
+tier = 2
+title = "Iron Fist"
+text = "Every second punch is a heavy blow, and it reaches 30% further."
+scale = {"heavy_reach": 1.3}
+assign = {"combo": 2.0}
+
+[sub_resource type="Resource" id="m_back_kick"]
+script = ExtResource("ms")
+id = &"back_kick"
+tier = 3
+title = "Back Kick"
+text = "Each heavy blow is followed by a kick that clears the space behind you."
+assign = {"back_kick": 1.0}
+
+[sub_resource type="Resource" id="m_six_arms"]
+script = ExtResource("ms")
+id = &"six_arms"
+tier = 4
+title = "Six Arms"
+text = "Four ghost arms unfold from your back. Each punches a different enemy, in every direction."
+assign = {"arms": 4.0}
+
+[sub_resource type="Resource" id="m_the_last_punch"]
+script = ExtResource("ms")
+id = &"the_last_punch"
+tier = 5
+title = "The Last Punch"
+text = "Every 20 seconds your fists turn white. The next heavy blow crosses the whole room where you look and breaks marked walls. Normal enemies in the lane die. Heavy enemies and bosses take ten punches' worth."
+assign = {"last_punch": 20.0}
+
+[sub_resource type="Resource" id="m_bladed_hands"]
+script = ExtResource("ms")
+id = &"bladed_hands"
+tier = 3
+fusion = &"empty_sword"
+title = "Bladed Hands"
+text = "Your punches cut. They pass over the Felled and go for whoever still stands. The heavy blow sweeps low and finishes every Felled enemy in front of you."
+assign = {"bladed": 1.0}
+
+[sub_resource type="Resource" id="m_racing_fists"]
+script = ExtResource("ms")
+id = &"racing_fists"
+tier = 3
+fusion = &"heartbeat"
+title = "Racing Fists"
+text = "Every beat of your heart turns the next punch into a heavy blow."
+assign = {"racing": 1.0}
+
+[sub_resource type="Resource" id="m_bellows"]
+script = ExtResource("ms")
+id = &"bellows"
+tier = 3
+fusion = &"dragon_fist"
+title = "Bellows"
+text = "Each light punch on a Burning enemy counts as one more second of burning, so the heavy blow that follows throws a longer cone."
+assign = {"bellows": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"flurry"
+display_name = "Flurry"
+school = 8
+kind = 0
+behaviour = ExtResource("2")
+summary = "Fast punches at the nearest enemy. Every third is a heavy blow that knocks back everything in front of you. For a moment after it you cannot be hurt."
+base_values = {"damage": 7.0, "cooldown": 0.42, "reach": 2.6, "combo": 3.0, "heavy": 2.5, "heavy_reach": 3.2, "heavy_width": 1.5, "force": 16.0, "guard": 0.2}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_heavy"), SubResource("u_heavy_width"), SubResource("u_reach")])
+milestones = Array[ExtResource("ms")]([SubResource("m_fists_find_the_next"), SubResource("m_hundred_fists"), SubResource("m_iron_fist"), SubResource("m_back_kick"), SubResource("m_six_arms"), SubResource("m_the_last_punch"), SubResource("m_bladed_hands"), SubResource("m_racing_fists"), SubResource("m_bellows")])

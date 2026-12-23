@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Flesh Weaver"
+title = "Woven Flesh"
+text = "A summon that falls while the ranks are closed is sewn together again with spilled blood from inside the ring. Once each."
+trait_name = &"woven_flesh"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Lord of the Red Host"
+title = "The Red Host"
+text = "Enemies killed by the charge of Close Ranks get up as Blood Thralls for eight seconds, twelve at most."
+trait_name = &"red_host"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Close Ranks recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"bloodbinder"
+display_name = "Bloodbinder"
+archetype = "Fusion"
+schools = Array[int]([9, 2])
+fusion = &"bloodbound"
+summary = "Your army bleeds so that you do not have to."
+fixed_attributes = Array[int]([4, 3])
+primary_skill = &"close_ranks"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

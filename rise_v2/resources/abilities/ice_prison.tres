@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/frost/ice_prison.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 8.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.3
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_hold"]
+script = ExtResource("up")
+stat = "hold"
+label = "Time held"
+amount = 0.15
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach of the bars"
+amount = 0.15
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="m_breaking_bars"]
+script = ExtResource("ms")
+id = &"breaking_bars"
+tier = 1
+title = "Breaking Bars"
+text = "When the bars break they fly outward, and leave everything they hit Chilled."
+assign = {"bars": 1.0}
+
+[sub_resource type="Resource" id="m_ice_tomb"]
+script = ExtResource("ms")
+id = &"ice_tomb"
+tier = 2
+title = "Ice Tomb"
+text = "Holds half again as long.\nThe ice stores half of the damage taken instead of 30%."
+scale = {"hold": 1.5}
+assign = {"store": 0.5}
+
+[sub_resource type="Resource" id="m_cell_block"]
+script = ExtResource("ms")
+id = &"cell_block"
+tier = 2
+title = "Cell Block"
+text = "Three smaller prisons, on three different enemies."
+scale = {"reach": 0.85}
+assign = {"cells": 3.0}
+
+[sub_resource type="Resource" id="m_icicles"]
+script = ExtResource("ms")
+id = &"icicles"
+tier = 3
+title = "Icicles"
+text = "Each time the prisoner loses a tenth of its health, an icicle flies out and freezes the enemy it hits. At most six for each prison."
+assign = {"icicles": 6.0}
+
+[sub_resource type="Resource" id="m_glass_coffin"]
+script = ExtResource("ms")
+id = &"glass_coffin"
+tier = 4
+title = "Glass Coffin"
+text = "When the ice of the prisoner breaks, the stored damage also strikes every enemy within 5 m."
+assign = {"coffin": 1.0}
+
+[sub_resource type="Resource" id="m_oubliette"]
+script = ExtResource("ms")
+id = &"oubliette"
+tier = 3
+fusion = &"frozen_dimension"
+title = "Oubliette"
+text = "Up to twelve normal enemies around the prison freeze and sink through the floor. They then fall on the prisoner one at a time, four a second."
+assign = {"oubliette": 12.0}
+
+[sub_resource type="Resource" id="m_the_perch"]
+script = ExtResource("ms")
+id = &"the_perch"
+tier = 3
+fusion = &"white_crane"
+title = "The Perch"
+text = "The bars grow into a pillar. Land on top and stand there for two seconds, out of reach, while your punches hit the prisoner. Then it cracks, and leaping off it is not counted as a kick."
+assign = {"perch": 2.0}
+
+[sub_resource type="Resource" id="m_shared_sentence"]
+script = ExtResource("ms")
+id = &"shared_sentence"
+tier = 3
+fusion = &"hollow_ice"
+title = "Shared Sentence"
+text = "The prisoner's ice also stores every answer your barrier gives, wherever you are."
+assign = {"sentence": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"ice_prison"
+display_name = "Ice Prison"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 2
+summary = "Bars of ice close around the toughest enemy nearby. A heavy enemy is held and Brittle. A boss is slowed and Brittle."
+base_values = {"damage": 14.0, "cooldown": 7.0, "range": 13.0, "reach": 1.5, "hold": 3.0, "store": 0.3, "cells": 1.0, "status_time": 2.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_hold"), SubResource("u_reach")])
+milestones = Array[ExtResource("ms")]([SubResource("m_breaking_bars"), SubResource("m_ice_tomb"), SubResource("m_cell_block"), SubResource("m_icicles"), SubResource("m_glass_coffin"), SubResource("m_oubliette"), SubResource("m_the_perch"), SubResource("m_shared_sentence")])

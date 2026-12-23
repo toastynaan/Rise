@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/ten_thousand_swords.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ten_thousand_swords"
+display_name = "Ten Thousand Swords"
+school = 0
+kind = 2
+fusion = &"sword_dominion"
+behaviour = ExtResource("2")
+summary = "Forty swords rise behind you and fly as one flock for four seconds. The flock goes wherever you look."
+base_values = {"cooldown": 18.0, "damage": 16.0, "duration": 4.0, "range": 24.0, "radius": 1.6}

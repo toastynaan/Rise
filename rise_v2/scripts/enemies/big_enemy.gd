@@ -12,11 +12,14 @@ extends CharacterBody3D
 ##   └── AI (Node)             <- the enemy's brain, for example knight_ai.gd
 ##
 ## Player attacks reach it through Hits. It cannot be thrown, pulled,
-## executed or sliced while alive.
+## executed or sliced while alive. It can burn, be chilled and be
+## corrupted. See BossStatus. Cuts take its armor off side by side. See
+## ArmorSides.
 
 signal died(enemy: BigEnemy)
 
 const GROUP: String = "big_enemies"
+const _STOP_GUARD: int = 3
 
 @export var display_name: String = "Adventurer"
 ## How wide the enemy is for attacks, in meters.
@@ -30,6 +33,15 @@ const GROUP: String = "big_enemies"
 @export var personal_space: float = 1.2
 ## Closer than this the enemy walks straight at the player.
 @export var direct_range: float = 9.0
+
+var status: BossStatus = BossStatus.new()
+## The sides that have lost their armor, one bit per ArmorSides.Side.
+var openings: int = 0
+## The next attack is prepared this many seconds longer. Then it is 0 again.
+var late_by: float = 0.0
+
+## The tick from which its attack can be stopped again.
+var _stop_guard: int = 0
 
 @onready var health: HealthComponent = $Health
 @onready var _body: MannequinDisplay = $Body
@@ -47,14 +59,126 @@ func is_alive() -> bool:
 	return not health.is_dead()
 
 
-func take_hit(hit: HitInfo, _direction: Vector3) -> void:
+func _physics_process(delta: float) -> void:
+	var burn: float = status.step(delta)
+	if burn > 0.0 and is_alive():
+		_lose_health(burn, &"burning")
+
+
+func take_hit(hit: HitInfo, direction: Vector3) -> void:
+	_strike(hit, direction)
+	if hit.strikes_twice:
+		SlashFlash.repeat(self, global_position, direction)
+		_strike(hit, direction)
+	if hit.strikes_back:
+		SlashFlash.repeat(self, global_position, -direction)
+		_strike(hit, -direction)
+
+
+func _strike(hit: HitInfo, direction: Vector3) -> void:
 	if not is_alive():
 		return
+	var damage: float = hit.damage * status.get_damage_scale()
+	var is_cut: bool = hit.kind == HitInfo.Kind.CUT
+	if is_cut and (hit.finds_gap or ArmorSides.is_open(openings, direction, _body.rotation.y)):
+		damage *= ArmorSides.OPEN_DAMAGE
+		var steel: ColdSteelRule = HordeSim.find(self).status.ice.steel
+		if steel != null:
+			steel.note_boss_cut(self, hit, damage)
+	if status.has(Status.Kind.SHOCKED) and not hit.is_secondary:
+		HordeSim.find(self).status.shock.discharge_boss(self, hit)
+	if hit.school == Schools.School.LIGHTNING:
+		_note_lightning()
+		if not hit.is_secondary:
+			HordeSim.find(self).status.shock.struck.emit(global_position, hit)
+	var thermal: ThermalShockRule = ThermalShockRule.find(self)
+	if thermal != null and thermal.react_boss(self, hit):
+		pass
+	elif hit.status == Status.Kind.FROZEN:
+		HordeSim.find(self).status.ice.freeze_boss(self, hit.status_time)
+	else:
+		status.apply(hit)
+	HordeSim.find(self).status.marks.note_boss_hit(self, hit, damage)
+	_lose_health(damage, hit.source)
+	_body.flash()
+	if is_cut:
+		SteelSparks.fire(self, global_position + Vector3.UP * body_scale - direction * radius, -direction)
+	if hit.school == Schools.School.FORCE and not hit.is_secondary and status.wounds > 0:
+		var grip: BloodgripRule = HordeSim.find(self).wounds.grip
+		if grip != null:
+			grip.note_boss_hit(self)
+	if hit.school == Schools.School.FORCE and hit.force > 0.0 and not hit.is_secondary and is_alive():
+		var out: OutOfBodyRule = OutOfBodyRule.find(self)
+		if out != null:
+			out.take_boss(self, direction)
+	if status.wounds > 0 and not hit.is_secondary:
+		var vein: OpenVeinRule = HordeSim.find(self).wounds.vein
+		if vein != null:
+			vein.note_boss_hit(self, hit)
+	if hit.wounds > 0:
+		HordeSim.find(self).wounds.open_boss(self, hit.wounds, hit.damage)
+	if hit.bursts_wounds:
+		HordeSim.find(self).wounds.burst_boss(self)
+	if is_cut and is_alive():
+		_open_armor(hit, direction)
+
+
+## Storm Edge: lightning drives in the blades that stand in it.
+func _note_lightning() -> void:
+	var edge: StormEdgeRule = StormEdgeRule.find(self)
+	if edge != null:
+		edge.note_lightning(-get_instance_id())
+
+
+## The way its body faces.
+func get_yaw() -> float:
+	return _body.rotation.y
+
+
+func _open_armor(hit: HitInfo, direction: Vector3) -> void:
+	var after: int = ArmorSides.open(openings, hit, direction, _body.rotation.y, health.get_ratio())
+	if after == openings:
+		return
+	openings = after
+	_body.show_missing(after << MannequinSpec.PART_COUNT)
+	ArmorShards.burst(Level.of(self), global_position + Vector3.UP * body_scale * 1.2, -direction, body_scale)
+
+
+func _lose_health(amount: float, source: StringName) -> void:
 	var log: DamageLog = DamageLog.find(self)
 	if log != null:
-		log.record(hit.source, minf(hit.damage, health.get_current_health()))
-	health.take_damage(hit.damage)
-	_body.flash()
+		log.record(source, minf(amount, health.get_current_health()))
+	var ice: IceRules = IceRules.find(self)
+	if ice != null:
+		ice.note_boss_damage(self, amount)
+		MarkRules.find(self).note_boss_loss(self, amount)
+	health.take_damage(amount)
+
+
+## Covers the body with ice. `bits` come from IceRules.
+func show_ice(bits: int) -> void:
+	_body.show_ice(bits)
+
+
+## Its brain asks this as it starts to prepare an attack.
+func claim_delay() -> float:
+	var delay: float = late_by
+	late_by = 0.0
+	return delay + HordeSim.find(self).strikes.get_boss_delay(self)
+
+
+## True for one that fights from afar: an Archer or a Mage.
+func is_shooter() -> bool:
+	return get_node("AI").has_method("interrupt")
+
+
+## Stops the attack an Archer or a Mage is preparing, once in three seconds.
+## Returns false if there was none, or it is no shooter.
+func interrupt() -> bool:
+	if not is_shooter() or Engine.get_physics_frames() < _stop_guard or not get_node("AI").call("interrupt"):
+		return false
+	_stop_guard = Engine.get_physics_frames() + _STOP_GUARD * Engine.physics_ticks_per_second
+	return true
 
 
 ## Turns the body to face a flat direction.
@@ -86,8 +210,9 @@ func walk_toward(player_position: Vector3, speed: float, delta: float) -> void:
 		face(direction)
 		hold(delta)
 		return
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
+	var pace: float = speed * status.get_speed_scale() * EnemyAttacks.tempo
+	velocity.x = direction.x * pace
+	velocity.z = direction.z * pace
 	face(direction)
 	move(delta)
 

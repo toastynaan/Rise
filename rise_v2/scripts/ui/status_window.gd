@@ -6,8 +6,8 @@ extends CanvasLayer
 ## the "status_window" action (Tab). Closed with Tab or Esc. The game is
 ## paused while it is open. The controls are built in code.
 ##
-## Left side: the four attributes, each with a button to spend a point.
-## Keys 1 to 4 spend a point too.
+## Left side: the six attributes, each with a button to spend a point.
+## Keys 1 to 6 spend a point too.
 ## Right side: class, abilities, passives and the list of classes. A class
 ## that has never been earned is shown as "???".
 ##
@@ -46,7 +46,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Keys 1 to 4 spend a point on the attribute in that row. Returns true
+## Keys 1 to 6 spend a point on the attribute in that row. Returns true
 ## if the event was one of those keys.
 func _spend_by_key(event: InputEvent) -> bool:
 	var row: int = UiKit.number_key_index(event)
@@ -87,14 +87,21 @@ func _refresh() -> void:
 func _describe_build() -> String:
 	var lines: PackedStringArray = PackedStringArray()
 	var classes: PlayerClasses = _player.classes
-	lines.append("CLASS:  " + classes.get_display_name())
+	lines.append("CLASS:  " + classes.get_title())
 	if classes.current != null:
-		lines.append(classes.current.summary)
+		for step in classes.get_steps():
+			lines.append("  %s: %s" % [step.title, step.text])
 		lines.append(classes.current.get_points_text())
 	lines.append("")
 	lines.append("ABILITIES")
 	for ability in _player.loadout.get_abilities():
-		lines.append("  %s   level %d%s" % [ability.definition.display_name, ability.level, ability.get_form_text()])
+		lines.append("  %s   %s, rank %d%s" % [ability.definition.display_name, AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text()])
+	if not _player.fusions.get_held().is_empty():
+		lines.append("")
+		lines.append("FUSIONS")
+		for id in _player.fusions.get_held():
+			var fusion: FusionDefinition = Fusions.find_definition(id)
+			lines.append("  %s: %s" % [fusion.display_name, fusion.rule])
 	lines.append("")
 	lines.append("PASSIVES")
 	for definition in _player.ability_pool.abilities:
@@ -104,7 +111,7 @@ func _describe_build() -> String:
 	lines.append("CLASSES FOUND")
 	for definition in classes.catalog.classes:
 		if Codex.is_discovered(definition.id):
-			lines.append("  %s  (tier %d)" % [definition.display_name, definition.tier])
+			lines.append("  " + definition.display_name)
 		else:
 			lines.append("  ???")
 	return "\n".join(lines)
@@ -121,7 +128,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(1080.0, 620.0)
+	panel.custom_minimum_size = Vector2(1280.0, 720.0)
 	panel.add_theme_stylebox_override("panel", UiKit.box(UiKit.PANEL, UiKit.GOLD.darkened(0.4), 2))
 	center.add_child(panel)
 	var columns: HBoxContainer = HBoxContainer.new()
@@ -136,11 +143,11 @@ func _build() -> void:
 	left.add_child(_points_title)
 	for attribute in PlayerStats.ATTRIBUTE_COUNT:
 		left.add_child(_make_attribute_row(attribute))
-	left.add_child(UiKit.label("[1-4] spend a point     [Tab] or [Esc] close", 15, UiKit.MUTED))
+	left.add_child(UiKit.label("[1-6] spend a point     [Tab] or [Esc] close", 15, UiKit.MUTED))
 
-	_build_text = UiKit.label("", 17)
+	_build_text = UiKit.label("", 15)
 	_build_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_build_text.custom_minimum_size = Vector2(500.0, 0.0)
+	_build_text.custom_minimum_size = Vector2(700.0, 0.0)
 	_build_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(_build_text)
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"friendly_fire"
+display_name = "Friendly Fire"
+school = 10
+kind = 1
+summary = "When a Branded enemy strikes you, its blow also hits every enemy within 2 m of it."

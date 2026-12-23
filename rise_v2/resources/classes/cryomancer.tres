@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "One Block"
+text = "Frozen enemies that stand close together freeze into one block. A third of every hit on one is also felt by up to five others."
+trait_name = &"one_block"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Preserved"
+text = "States of other schools do not run out while an enemy is Frozen or Brittle. They wait for the thaw."
+trait_name = &"preserved"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Glass Floor"
+text = "When five enemies of one block die, their ice covers the floor for four seconds. While you stand on it, Frost abilities recover twice as fast."
+trait_name = &"glass_floor"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Archon of Ice"
+title = "One Mass"
+text = "One Block also takes in Brittle enemies. Hits on the frozen crowd reach the heavy enemy or boss standing in it."
+trait_name = &"archon_of_ice"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Frozen Domain"
+text = "Absolute Zero leaves the floor frozen for five seconds. Whatever walks onto it freezes."
+trait_name = &"frozen_domain"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Winter's Dominion"
+title = "Winter's Dominion"
+text = "When you stand still, cold spreads from your feet, up to 12 m, and freezes all it reaches. It sinks away when you move, and needs 8 seconds to start again."
+trait_name = &"winters_dominion"
+
+[resource]
+script = ExtResource("1")
+id = &"cryomancer"
+display_name = "Cryomancer"
+archetype = "Mage"
+schools = Array[int]([4])
+fusion = &""
+summary = "Gathers the swarm into one block of ice, then cracks it."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"absolute_zero"
+movement_skill = &"ice_slide"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Shepherd of the Pit"
+title = "Lead the Pit"
+text = "While it is held open, the hole follows your aim and takes the hanging along. Whoever it reaches drops in too, up to 30."
+trait_name = &"lead_the_pit"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Devouring Abyss"
+title = "What the Pit Gives Back"
+text = "Those who still hang when it shrinks fall in. Two seconds later the hole throws them up again, Marked and Fading."
+trait_name = &"what_the_pit_gives_back"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "By the Fingertips recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_reaper"
+display_name = "Hollow Reaper"
+archetype = "Fusion"
+schools = Array[int]([6, 7])
+fusion = &"devouring_abyss"
+summary = "Run so that everyone who follows must cross the hole behind you."
+fixed_attributes = Array[int]([1, 3])
+primary_skill = &"by_the_fingertips"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

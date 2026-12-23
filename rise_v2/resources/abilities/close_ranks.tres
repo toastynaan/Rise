@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/close_ranks.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"close_ranks"
+display_name = "Close Ranks"
+school = 9
+kind = 2
+fusion = &"bloodbound"
+behaviour = ExtResource("2")
+summary = "The threads pull the whole army into a ring around you for five seconds. It moves with you and takes all of your damage. Then the survivors charge outward. With no army, three thralls rise."
+base_values = {"cooldown": 18.0, "time": 5.0, "charge_damage": 24.0, "charge_length": 8.0}

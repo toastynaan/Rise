@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Living Siege"
+title = "Battering Body"
+text = "Your flight breaks marked walls and takes up to eight light enemies along. They land in the crater with you."
+trait_name = &"battering_body"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Immovable Object"
+title = "Immovable"
+text = "While you carry five dents the crowd cannot push you, and each blow on your barrier throws back everyone within 5 m on that side."
+trait_name = &"immovable_object"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Reloaded"
+text = "Human Cannon recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"recoil_knight"
+display_name = "Recoil Knight"
+archetype = "Fusion"
+schools = Array[int]([1, 10])
+fusion = &"recoil"
+summary = "Take one more dent, or get out in time."
+fixed_attributes = Array[int]([5, 2])
+primary_skill = &"human_cannon"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

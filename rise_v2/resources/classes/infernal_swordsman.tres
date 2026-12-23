@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Cinder Blademaster"
+title = "Falling Cinders"
+text = "The lines do not go out. Once they have ignited they fall, and burn on the floor for two seconds."
+trait_name = &"cinder_lines"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Sun's Edge"
+title = "The Sun's Edge"
+text = "After the flash each line turns a quarter about its middle and ignites once more."
+trait_name = &"suns_edge"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Signature recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"infernal_swordsman"
+display_name = "Infernal Swordsman"
+archetype = "Fusion"
+schools = Array[int]([3, 0])
+fusion = &"searing_edge"
+summary = "Paint the room with cuts, then wait for the flash."
+fixed_attributes = Array[int]([0, 1])
+primary_skill = &"signature"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

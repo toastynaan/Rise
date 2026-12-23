@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Dread Reaver"
+title = "Ebb"
+text = "The flood turns where it ends and runs back to you. It hits everyone again and drags them along."
+trait_name = &"ebb"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Devourer of Life"
+title = "The Bottomless Cup"
+text = "Where the flood ends, a whirlpool stays for four seconds. It drags the crowd in and drinks the Fading. Each one heals you."
+trait_name = &"bottomless_cup"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "The Spilled Cup recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"soul_reaver"
+display_name = "Soul Reaver"
+archetype = "Fusion"
+schools = Array[int]([9, 7])
+fusion = &"soul_reaver"
+summary = "Drink until you overflow. Then pour it all out at once."
+fixed_attributes = Array[int]([1, 3])
+primary_skill = &"the_spilled_cup"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

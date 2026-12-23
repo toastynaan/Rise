@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/sheer_ice.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sheer_ice"
+display_name = "Sheer Ice"
+school = 4
+kind = 2
+fusion = &"glacial_cataclysm"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 2
+summary = "The floor turns to glass in a lane 14 m long where you look. Up to 30 normal enemies on it freeze, and a second later all of them shoot down the lane. Heavy enemies turn Brittle and stand in the way."
+base_values = {"cooldown": 14.0, "damage": 16.0, "length": 14.0, "width": 4.6, "bodies": 30.0, "status_time": 3.0}

@@ -15,10 +15,15 @@ extends Node
 ## Steering while in the air. High values give strong air control.
 @export var air_acceleration: float = 35.0
 
+## True while the player stands fast. They can still jump. See Martyr's Ring.
+var is_rooted: bool = false
+
 
 ## Returns the player's horizontal velocity for this physics tick.
 ## `direction` is where the player is steering. Its length is 0 to 1.
 func get_next_velocity(current: Vector3, direction: Vector3, on_floor: bool, delta: float) -> Vector3:
+	if is_rooted:
+		return Vector3.ZERO
 	var rate: float = ground_acceleration
 	if not on_floor:
 		rate = air_acceleration

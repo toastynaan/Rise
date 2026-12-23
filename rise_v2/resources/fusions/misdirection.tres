@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"misdirection"
+display_name = "Misdirection"
+schools = Array[int]([10, 6])
+rule = "When your barrier is struck, small rifts open around the toughest enemy you can see within 25 m. The blow comes out there, and one more from each enemy that touches you, up to five in all. Each hits as hard as your answer and Corrupts. Your barrier still takes the blow in full."

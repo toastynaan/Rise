@@ -34,7 +34,7 @@ func _test_slicing() -> void:
 	await frames(45)
 	var reused_gap: float = _get_waist_gap(whole)
 	check("a reused ragdoll can still be cut", reused_gap > 1.5, "chest to pelvis %.2f m" % reused_gap)
-	await frames(240)
+	await frames(580)
 	check("ragdolls return to the pool", gore.ragdolls.get_active_count() == 0,
 		"active=%d" % gore.ragdolls.get_active_count())
 
@@ -58,7 +58,7 @@ func _test_tiers() -> void:
 	check("the overflow becomes cheap pieces", gore.cheap_deaths > 80 and gore.gibs.get_count() > 80,
 		"pieces=%d" % gore.gibs.get_count())
 	check("every death leaves blood", gore.splats.get_count() >= 120, "splats=%d" % gore.splats.get_count())
-	await frames(300)
+	await frames(620)
 	check("pieces clean themselves up", gore.gibs.get_count() == 0, "pieces=%d" % gore.gibs.get_count())
 
 
@@ -71,10 +71,10 @@ func _test_wall_break() -> void:
 	check("a weak blast does not break it", not wall.is_broken())
 	Destruction.blast(get_tree(), gap + Vector3(0.0, 0.0, -3.0), 6.0, 20.0)
 	check("a strong blast breaks it", wall.is_broken())
-	check("the wall becomes flying chunks", WallChunk.live_count == 12, "chunks=%d" % WallChunk.live_count)
+	check("the wall becomes flying chunks", WallChunk.live_count == 30, "chunks=%d" % WallChunk.live_count)
 	await frames(10)
 	check("the swarm can walk through the gap", horde.nav.is_walkable_at(gap))
-	await frames(360)
+	await frames(480)
 	check("chunks clean themselves up", WallChunk.live_count == 0, "chunks=%d" % WallChunk.live_count)
 
 

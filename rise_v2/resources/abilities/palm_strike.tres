@@ -1,0 +1,119 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ki/palm_strike.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burst damage"
+amount = 2.5
+max_steps = 9
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_targets"]
+script = ExtResource("up")
+stat = "targets"
+label = "Enemies struck"
+amount = 1.0
+max_steps = 3
+weight = 1.5
+
+[sub_resource type="Resource" id="m_reel"]
+script = ExtResource("ms")
+id = &"reel"
+tier = 1
+title = "Reeling"
+text = "The target reels back into the crowd and Ruptures the first two enemies it bumps into. Heavy enemies and bosses stand, and Rupture the two nearest instead."
+assign = {"reel": 2.0}
+
+[sub_resource type="Resource" id="m_open_palm"]
+script = ExtResource("ms")
+id = &"open_palm"
+tier = 2
+title = "Open Palm"
+text = "Strikes 2 more enemies.\nEach strike deals 20% less."
+add = {"targets": 2.0}
+scale = {"damage": 0.8}
+
+[sub_resource type="Resource" id="m_death_touch"]
+script = ExtResource("ms")
+id = &"death_touch"
+tier = 2
+title = "Death Touch"
+text = "A normal enemy left under 25% health dies at once.\nBursts hit 25% harder."
+scale = {"status_power": 1.25}
+assign = {"execute": 0.25}
+
+[sub_resource type="Resource" id="m_from_inside"]
+script = ExtResource("ms")
+id = &"from_inside"
+tier = 3
+title = "From Inside"
+text = "The palm lands twice: once on the skin, and once from inside a second later. The second hit ignores armor."
+assign = {"echo": 1.0}
+
+[sub_resource type="Resource" id="m_five_steps"]
+script = ExtResource("ms")
+id = &"five_steps"
+tier = 4
+title = "Five Steps"
+text = "A struck normal enemy walks five more steps and drops dead. A heavy enemy or boss takes a hit from inside with each step instead."
+assign = {"five_steps": 1.0}
+
+[sub_resource type="Resource" id="m_arms_length"]
+script = ExtResource("ms")
+id = &"arms_length"
+tier = 3
+fusion = &"vanishing_blow"
+title = "Arm's Length"
+text = "The palm goes into a hole in front of you and comes out in front of the toughest enemy within 15 m."
+assign = {"far_palm": 15.0}
+
+[sub_resource type="Resource" id="m_sparring_post"]
+script = ExtResource("ms")
+id = &"sparring_post"
+tier = 3
+fusion = &"rebound"
+title = "Sparring Post"
+text = "The heavy enemy or boss you strike becomes the wall for 5 seconds. Every ball flies at it and comes straight back to you."
+assign = {"post": 5.0}
+
+[sub_resource type="Resource" id="m_sleeping_sun"]
+script = ExtResource("ms")
+id = &"sleeping_sun"
+tier = 3
+fusion = &"dragon_fist"
+title = "Sleeping Sun"
+text = "The palm seals the fire inside. The enemy walks on for two seconds, glowing. Then the cone leaves on the side that faces away from you. Run around it to aim."
+assign = {"sleeping_sun": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"palm_strike"
+display_name = "Palm Strike"
+school = 8
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 6
+summary = "Strikes the toughest enemy in reach and Ruptures it. A Ruptured enemy bursts when it dies, and the burst Ruptures another."
+base_values = {"damage": 14.0, "cooldown": 3.0, "reach": 3.6, "targets": 1.0, "execute": 0.0, "status_time": 5.0, "status_power": 16.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_status_power"), SubResource("u_cooldown"), SubResource("u_targets")])
+milestones = Array[ExtResource("ms")]([SubResource("m_reel"), SubResource("m_open_palm"), SubResource("m_death_touch"), SubResource("m_from_inside"), SubResource("m_five_steps"), SubResource("m_arms_length"), SubResource("m_sparring_post"), SubResource("m_sleeping_sun")])

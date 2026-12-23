@@ -7,7 +7,7 @@ extends Node
 ##
 ## These are the systemic rules that let builds combine:
 ##   bleeding_edge  a sliced enemy sprays, hurting enemies behind it
-##   body_impacts   a body launched by a blunt kill hurts what it lands on
+##   living_shot   a body launched by a blunt kill hurts what it lands on
 ##   aftershock     the same. Holding both makes the landings bigger and
 ##                  stronger.
 ##
@@ -44,7 +44,7 @@ func _on_agent_killed(death: DeathInfo) -> void:
 	if death.kind == HitInfo.Kind.CUT:
 		if _traits.has(&"bleeding_edge"):
 			_spray(death)
-	elif _traits.has(&"body_impacts") or _traits.has(&"aftershock"):
+	elif _traits.has(&"living_shot") or _traits.has(&"aftershock"):
 		_book_landing(death)
 
 
@@ -59,6 +59,10 @@ func _spray(death: DeathInfo) -> void:
 	hit.source = &"bleeding_edge"
 	var center: Vector3 = death.position + flat.normalized() * spray_radius * 0.8
 	Hits.circle(self, center, spray_radius * _stats.get_area_multiplier(), hit)
+	var gore: DeathDirector = DeathDirector.find(self)
+	if gore != null:
+		gore.bursts.fire(death.position + Vector3.UP * 1.1, flat, death.body_scale * 1.5)
+		gore.splats.add(center, randf_range(1.0, 1.6))
 
 
 func _book_landing(death: DeathInfo) -> void:
@@ -66,7 +70,7 @@ func _book_landing(death: DeathInfo) -> void:
 	if flat.length() < _MIN_LAUNCH_SPEED:
 		return
 	var scale: float = 1.0
-	if _traits.has(&"aftershock") and _traits.has(&"body_impacts"):
+	if _traits.has(&"aftershock") and _traits.has(&"living_shot"):
 		scale = double_scale
 	var flight_time: float = maxf(2.0 * death.velocity.y / GibSim.GRAVITY, 0.2)
 	var hit: HitInfo = HitInfo.new()

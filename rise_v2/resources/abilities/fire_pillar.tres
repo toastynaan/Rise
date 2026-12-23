@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/fire/fire_pillar.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 8.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.3
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Pillar width"
+amount = 0.15
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.5
+max_steps = 6
+
+[sub_resource type="Resource" id="u_pillars"]
+script = ExtResource("up")
+stat = "pillars"
+label = "Pillars"
+amount = 1.0
+max_steps = 2
+rank_gap = 8
+weight = 1.5
+
+[sub_resource type="Resource" id="m_molten_crack"]
+script = ExtResource("ms")
+id = &"molten_crack"
+tier = 1
+title = "Molten Crack"
+text = "The pillar leaves a molten crack that burns whoever stands on it."
+assign = {"crack": 3.0}
+
+[sub_resource type="Resource" id="m_twin_pillars"]
+script = ExtResource("ms")
+id = &"twin_pillars"
+tier = 2
+title = "Twin Pillars"
+text = "A second pillar erupts under another tough enemy."
+add = {"pillars": 1.0}
+
+[sub_resource type="Resource" id="m_volcano"]
+script = ExtResource("ms")
+id = &"volcano"
+tier = 2
+title = "Volcano"
+text = "The pillar keeps erupting for two seconds and spits embers."
+assign = {"erupts": 2.0}
+
+[sub_resource type="Resource" id="m_melted_armor"]
+script = ExtResource("ms")
+id = &"melted_armor"
+tier = 3
+title = "Melted Armor"
+text = "An armored enemy or boss it hits takes 20% more damage from everything for four seconds.\nThe pillar breaks marked walls."
+assign = {"melts": 4.0}
+
+[sub_resource type="Resource" id="m_fault_line"]
+script = ExtResource("ms")
+id = &"fault_line"
+tier = 4
+title = "Fault Line"
+text = "A row of pillars chases the target across the floor."
+assign = {"fault": 1.0}
+
+[sub_resource type="Resource" id="m_open_grave"]
+script = ExtResource("ms")
+id = &"open_grave"
+tier = 3
+fusion = &"infernal_legion"
+title = "Open Grave"
+text = "Three burning skeletons climb out of the crack of every pillar."
+assign = {"dead": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"fire_pillar"
+display_name = "Fire Pillar"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "A pillar of fire erupts under the toughest enemy nearby and throws light ones into the air."
+base_values = {"damage": 38.0, "cooldown": 4.0, "range": 14.0, "width": 1.2, "pillars": 1.0, "status_time": 4.0, "status_power": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_pillars")])
+milestones = Array[ExtResource("ms")]([SubResource("m_molten_crack"), SubResource("m_twin_pillars"), SubResource("m_volcano"), SubResource("m_melted_armor"), SubResource("m_fault_line"), SubResource("m_open_grave")])

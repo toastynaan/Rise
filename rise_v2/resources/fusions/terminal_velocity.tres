@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"terminal_velocity"
+display_name = "Terminal Velocity"
+schools = Array[int]([6, 1])
+rule = "A light body that Force throws does not stop where it lands. It drops through the floor or the wall, comes out 6 m above the toughest enemy within 15 m of you and falls again, half as hard again each time. After three falls it stays down. An armored body falls once more. 12 bodies at a time."

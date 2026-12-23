@@ -16,6 +16,9 @@ extends Resource
 ## a cooldown.
 @export var amount: float = 1.0
 @export_range(1, 30) var max_steps: int = 5
+## Only every so many of the ability's ranks may raise this number. 3 means
+## at most every third rank. 1 is no limit.
+@export_range(1, 10) var rank_gap: int = 1
 ## How likely a card is to roll this upgrade next to the ability's others.
 @export var weight: float = 1.0
 ## Show the number as a percentage: 1.2 becomes "120%".
@@ -32,6 +35,11 @@ extends Resource
 
 func get_value(base: float, steps: int) -> float:
 	return base + amount * steps
+
+
+## True when one more step may be taken by an ability of `rank`.
+func has_room(taken: int, rank: int) -> bool:
+	return taken < max_steps and (taken + 1) * rank_gap <= rank + 1
 
 
 ## What a card shows for going from `from_steps` to `to_steps`, for

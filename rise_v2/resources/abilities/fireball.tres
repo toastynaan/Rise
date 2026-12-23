@@ -1,0 +1,151 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/fire/fireball.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Fireballs"
+amount = 1.0
+max_steps = 4
+rank_gap = 3
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.1
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_burst"]
+script = ExtResource("up")
+stat = "burst"
+label = "Burst size"
+amount = 0.25
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.5
+max_steps = 8
+
+[sub_resource type="Resource" id="m_ember_shower"]
+script = ExtResource("ms")
+id = &"ember_shower"
+tier = 1
+title = "Ember Shower"
+text = "The burst throws embers that land just outside it and set enemies burning there."
+assign = {"embers": 5.0}
+
+[sub_resource type="Resource" id="m_cluster_bomb"]
+script = ExtResource("ms")
+id = &"cluster_bomb"
+tier = 2
+title = "Cluster Bomb"
+text = "The burst breaks into three small fireballs that hop on and burst again."
+assign = {"split": 3.0}
+
+[sub_resource type="Resource" id="m_scorch"]
+script = ExtResource("ms")
+id = &"scorch"
+tier = 2
+title = "Scorch"
+text = "Enemies burn twice as hard, and half again as long."
+scale = {"status_power": 2.0, "status_time": 1.5}
+
+[sub_resource type="Resource" id="m_burning_ground"]
+script = ExtResource("ms")
+id = &"burning_ground"
+tier = 3
+title = "Burning Ground"
+text = "The burst leaves the floor on fire."
+assign = {"ground": 2.5}
+
+[sub_resource type="Resource" id="m_little_sun"]
+script = ExtResource("ms")
+id = &"little_sun"
+tier = 4
+title = "Little Sun"
+text = "Every fifth fireball is a slow sun that rolls through the crowd and burns all it touches."
+assign = {"sun_every": 5.0}
+
+[sub_resource type="Resource" id="m_solar_event"]
+script = ExtResource("ms")
+id = &"solar_event"
+tier = 5
+title = "Solar Event"
+text = "The sun stops at the thickest group, swells for two seconds, then goes nova."
+assign = {"nova": 1.0}
+
+[sub_resource type="Resource" id="m_orbiting_suns"]
+script = ExtResource("ms")
+id = &"orbiting_suns"
+tier = 3
+fusion = &"kinetic_inferno"
+title = "Orbiting Suns"
+text = "Fireballs circle you and burn whom they touch. When six are gathered, they launch together at the thickest group."
+assign = {"orbit": 6.0}
+
+[sub_resource type="Resource" id="m_hellfire_fireball"]
+script = ExtResource("ms")
+id = &"hellfire_fireball"
+tier = 3
+fusion = &"hellfire"
+title = "Hellfire Fireball"
+text = "The burst splashes six lines of blood outward, like the spokes of a wheel, ready to be lit. They wound the enemies they splash."
+assign = {"spokes": 6.0}
+
+[sub_resource type="Resource" id="m_split_sun"]
+script = ExtResource("ms")
+id = &"split_sun"
+tier = 3
+fusion = &"searing_edge"
+title = "Split Sun"
+text = "A hanging line cuts a fireball that crosses it in two, and both halves fly on. One fireball becomes eight at most."
+assign = {"sun_splits": 3.0}
+
+[sub_resource type="Resource" id="m_tethered_sun"]
+script = ExtResource("ms")
+id = &"tethered_sun"
+tier = 3
+fusion = &"plasma"
+title = "Tethered Sun"
+text = "The fireball flies slowly and drags a beam back to your hand until it bursts. Run sideways to sweep it."
+assign = {"tether": 1.0}
+
+[sub_resource type="Resource" id="m_round_trip"]
+script = ExtResource("ms")
+id = &"round_trip"
+tier = 3
+fusion = &"riftfire"
+title = "Round Trip"
+text = "The fireball goes through the near rift and bursts at the far crowd. Its flame then flies back to you and burns everything between."
+assign = {"round_trip": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"fireball"
+display_name = "Fireball"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+status = 0
+summary = "Throws one fireball at the thickest group of enemies. It bursts and sets them burning."
+base_values = {"damage": 11.0, "cooldown": 1.6, "bolts": 1.0, "burst": 1.4, "range": 14.0, "force": 7.0, "speed": 20.0, "aim": 1.0, "size": 0.34, "status_time": 3.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_ember_shower"), SubResource("m_cluster_bomb"), SubResource("m_scorch"), SubResource("m_burning_ground"), SubResource("m_little_sun"), SubResource("m_solar_event"), SubResource("m_orbiting_suns"), SubResource("m_hellfire_fireball"), SubResource("m_split_sun"), SubResource("m_tethered_sun"), SubResource("m_round_trip")])

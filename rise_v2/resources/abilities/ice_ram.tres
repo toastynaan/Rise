@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/ice_ram.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ice_ram"
+display_name = "Ice Ram"
+school = 4
+kind = 2
+behaviour = ExtResource("2")
+status = 2
+summary = "Charge 14 m behind a prow of ice and scoop up to 25 enemies, then crush them all. A heavy enemy or boss stops you, takes the whole impact and turns Brittle."
+base_values = {"cooldown": 9.0, "damage": 60.0, "distance": 14.0, "speed": 19.0, "force": 14.0, "catch": 25.0, "status_time": 3.0}

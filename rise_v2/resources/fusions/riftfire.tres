@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"riftfire"
+display_name = "Riftfire"
+schools = Array[int]([3, 6])
+rule = "A pair of rifts stays open: one near you, one at the furthest crowd. Fire that enters one leaves the other. Each flame crosses once."

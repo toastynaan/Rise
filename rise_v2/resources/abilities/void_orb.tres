@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/void/void_orb.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each tick"
+amount = 1.5
+max_steps = 10
+
+[sub_resource type="Resource" id="u_burst"]
+script = ExtResource("up")
+stat = "burst"
+label = "Implosion damage"
+amount = 3.0
+max_steps = 8
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Orb size"
+amount = 0.2
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_orbs"]
+script = ExtResource("up")
+stat = "orbs"
+label = "Orbs at half strength"
+amount = 1.0
+max_steps = 2
+weight = 1.5
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Extra damage taken"
+amount = 0.03
+max_steps = 4
+as_percent = true
+
+[sub_resource type="Resource" id="m_last_jump"]
+script = ExtResource("ms")
+id = &"last_jump"
+tier = 1
+title = "Last Jump"
+text = "At the end of its path the orb blinks into the thickest group within 6 m and implodes there."
+assign = {"blink": 6.0}
+
+[sub_resource type="Resource" id="m_event_horizon"]
+script = ExtResource("ms")
+id = &"event_horizon"
+tier = 2
+title = "Event Horizon"
+text = "The orb is half again as large and drags enemies twice as hard."
+scale = {"radius": 1.5, "pull": 2.0}
+
+[sub_resource type="Resource" id="m_unstable"]
+script = ExtResource("ms")
+id = &"unstable"
+tier = 2
+title = "Unstable"
+text = "The implosion deals more than twice the damage.\nThe orb's touch deals 30% less."
+scale = {"burst": 2.2, "damage": 0.7}
+
+[sub_resource type="Resource" id="m_black_seam"]
+script = ExtResource("ms")
+id = &"black_seam"
+tier = 3
+title = "Black Seam"
+text = "The orb leaves a black seam. After a second it closes like a zip and folds the enemies on both sides into one line."
+assign = {"seam": 0.3}
+
+[sub_resource type="Resource" id="m_black_moon"]
+script = ExtResource("ms")
+id = &"black_moon"
+tier = 4
+title = "Black Moon"
+text = "A second orb circles wide around you and swallows normal enemies. When it holds 20, it flies at the toughest enemy and implodes with all of them inside."
+assign = {"moons": 1.0}
+
+[sub_resource type="Resource" id="m_eclipse"]
+script = ExtResource("ms")
+id = &"eclipse"
+tier = 5
+title = "Eclipse"
+text = "Two moons circle on opposite sides. When both are full they meet above the thickest group, and for three seconds everything normal within 12 m is folded into the dark between them. Once every 30 s."
+assign = {"moons": 2.0}
+
+[sub_resource type="Resource" id="m_vein_runner"]
+script = ExtResource("ms")
+id = &"vein_runner"
+tier = 3
+fusion = &"open_vein"
+title = "Vein Runner"
+text = "The orb goes into a Bleeding enemy it touches and comes out of the furthest other one, up to four times. Then it implodes. It does not use the rule of Open Vein."
+assign = {"veins": 4.0}
+
+[sub_resource type="Resource" id="m_loose_tooth"]
+script = ExtResource("ms")
+id = &"loose_tooth"
+tier = 3
+fusion = &"devouring_abyss"
+title = "Loose Tooth"
+text = "A small hole stays open for four seconds where the orb implodes. Lead the big one across it and the two become one at full width. One small hole at a time."
+assign = {"tooth": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"void_orb"
+display_name = "Void Orb"
+school = 6
+kind = 0
+behaviour = ExtResource("2")
+status = 4
+summary = "Sends a slow orb through the thickest group. It drags enemies along, Corrupts them and implodes at the end."
+base_values = {"damage": 4.0, "cooldown": 3.2, "radius": 1.6, "distance": 11.0, "burst": 14.0, "pull": 5.0, "orbs": 1.0, "range": 14.0, "status_time": 4.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_burst"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_orbs"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_last_jump"), SubResource("m_event_horizon"), SubResource("m_unstable"), SubResource("m_black_seam"), SubResource("m_black_moon"), SubResource("m_eclipse"), SubResource("m_vein_runner"), SubResource("m_loose_tooth")])

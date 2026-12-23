@@ -11,8 +11,7 @@ extends Resource
 ## starts weak on purpose.
 ##
 ## `upgrades` lists the numbers its cards can raise. See AbilityUpgrade.
-## `milestones` lists the forms it can take at set levels. See
-## AbilityMilestone.
+## `milestones` lists what it gains at each tier. See AbilityMilestone.
 ## The script in `behaviour` reads the numbers by name.
 
 enum Kind {
@@ -30,6 +29,9 @@ enum Kind {
 @export var display_name: String = ""
 @export var school: Schools.School = Schools.School.BLADE
 @export var kind: Kind = Kind.AUTO
+## The Fusion that unlocks this card, for example &"sword_dominion".
+## Empty for an ordinary card. See Fusions.
+@export var fusion: StringName = &""
 ## The script that runs the ability. It extends Ability or ManualSkill.
 ## Leave empty for a passive that is only a trait.
 @export var behaviour: Script
@@ -37,6 +39,10 @@ enum Kind {
 ## as one that only gathers enemies. The core never offers those as the
 ## first ability of a run.
 @export var can_start_run: bool = true
+## The status every hit of this ability leaves on its target. How long
+## and how strong come from the numbers "status_time" and "status_power".
+## See Status.
+@export var status: Status.Kind = Status.Kind.NONE
 ## One line that says what the ability does when it is first picked.
 @export_multiline var summary: String = ""
 @export var base_values: Dictionary = {}
@@ -44,12 +50,12 @@ enum Kind {
 @export var milestones: Array[AbilityMilestone] = []
 
 
-## The ability's level with every upgrade step taken.
-func get_max_level() -> int:
-	var level: int = 1
+## The ability's rank with every upgrade step taken.
+func get_total_ranks() -> int:
+	var rank: int = 1
 	for upgrade in upgrades:
-		level += upgrade.max_steps
-	return level
+		rank += upgrade.max_steps
+	return rank
 
 
 func find_upgrade(stat: String) -> AbilityUpgrade:
@@ -59,37 +65,23 @@ func find_upgrade(stat: String) -> AbilityUpgrade:
 	return null
 
 
-## The forms offered at one milestone level.
-func get_milestone_options(level: int) -> Array[AbilityMilestone]:
+## What the ability can gain at `tier`. A Fusion transformation counts
+## only when its Fusion is in `fusions`.
+func get_options(tier: int, fusions: Array[StringName]) -> Array[AbilityMilestone]:
 	var options: Array[AbilityMilestone] = []
 	for milestone in milestones:
-		if milestone.level == level:
+		if milestone.tier == tier and (milestone.fusion == &"" or milestone.fusion in fusions):
 			options.append(milestone)
 	return options
 
 
-## The lowest milestone level the ability has reached without a form in
-## `chosen`. 0 when it owes no choice.
-func get_owed_milestone(level: int, chosen: Array[AbilityMilestone]) -> int:
-	var owed: int = 0
-	for milestone in milestones:
-		if milestone.level > level or (owed != 0 and milestone.level >= owed):
-			continue
-		var is_chosen: bool = false
-		for form in chosen:
-			if form.level == milestone.level:
-				is_chosen = true
-		if not is_chosen:
-			owed = milestone.level
-	return owed
-
-
-## True if going from `from_level` to `to_level` reaches a milestone.
-func crosses_milestone(from_level: int, to_level: int) -> bool:
-	for milestone in milestones:
-		if milestone.level > from_level and milestone.level <= to_level:
-			return true
-	return false
+## The next tier above `tier` that gives this ability anything. -1 when
+## there is none.
+func get_next_tier(tier: int, fusions: Array[StringName]) -> int:
+	for next in range(tier + 1, AbilityTier.COUNT):
+		if not get_options(next, fusions).is_empty():
+			return next
+	return -1
 
 
 ## Every number of the ability after the steps in `steps` (stat name to

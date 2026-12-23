@@ -172,3 +172,82 @@ Not built:
 - A second and third milestone per ability, and evolution of a maxed ability.
 - Different layouts or schedules for floors 2 and 3.
 - Floors 4 to 6. With three floors, a focused build maxes its main abilities during floor 3.
+
+## Schools pass (21 December 2026)
+
+The designer set the order of work: all the schools first, then classes and attributes, then balance. This pass is the first step.
+
+What changed (details in doc 03):
+- **Five new schools:** Fire, Frost, Lightning, Void and Soul, with three abilities each and two forms per ability. The game now has 24 abilities in eight schools.
+- **Six status effects:** Burning, Chilled, Frozen, Shocked, Corrupted and Marked, and one reaction between schools (Thermal Shock).
+- **Three schools a run.** The core's first offer is three random schools.
+- **Starter classes** for the five schools, with attribute points only.
+- **Souls** are shared by Necromancy and Soul.
+- **Shared scripts:** bolts, rings, ground zones and wells are each one script used by several abilities. Psychic Bolt and Gravity Well moved onto them unchanged.
+
+Bot results, one climb of all three floors per build, after a first tuning pass. Blade and Force, for comparison, deal about 450, 5,500 and 19,000 a second on the three floors.
+
+| Build | Level at the end of floor 1, 2, 3 | Damage a second on floor 1, 2, 3 | Downs on floor 1, 2, 3 |
+|---|---|---|---|
+| fire | 22, 34, 46 | 545, 6,600, 22,100 | 36, 46, 60 |
+| frost | 22, 32, 44 | 550, 5,000, 20,200 | 47, 42, 50 |
+| lightning | 23, 34, 46 | 590, 6,700, 21,200 | 21, 133, 75 |
+| void | 23, 34, 46 | 540, 6,400, 21,700 | 67, 63, 78 |
+| soul | 21, 33, 42 | 420, 5,700, 14,200 | 25, 36, 43 |
+| firefrost | 22, 33, 45 | 550, 5,300, 20,100 | 29, 13, 49 |
+| stormblade | 21, 32, 41 | 400, 4,900, 12,700 | 53, 75, 99 |
+| soulnecro | 21, 30, 41 | 400, 3,400, 13,600 | 36, 49, 71 |
+
+What the bot shows:
+- **Damage is level with Blade and Force** for Fire, Frost, Lightning and Void. Soul deals about three quarters as much and dies least: it heals.
+- **Lightning and Void die often on floors 2 and 3.** Neither pushes enemies away or slows them.
+- **Fire with Frost works as a pair.** Thermal Shock is half of that build's damage, and its total is level with a one-school build.
+- **Two-school builds without a reaction** (stormblade, soulnecro) deal about two thirds as much, like the older mixed builds.
+- The fire, void and paired rows are one run each, from before the last tuning of Frost, Lightning and Soul. One run varies a lot from the next.
+
+Not built in this pass:
+- Hand-fired skills, passives, rules for the starter classes and pairing classes for the five new schools.
+- Two more abilities per school (the vision pack lists five).
+- Status effects on summons, and enemies that use them.
+- New sounds: the new abilities reuse the bolt, blast and well sounds.
+
+## Ki pass (22 December 2026)
+
+Still the first step of the designer's order (schools, then classes and attributes, then balance). The designer asked for a ninth school, Ki, and for the gaps in the other schools to be filled.
+
+Two rulings from the designer in this pass:
+- **A run has one hand-fired skill.** A pairing class no longer adds a second on right mouse. The `skill_secondary` input is gone.
+- **Borrow attacks, not systems.** Skill roles, resource meters and gem systems from action RPGs do not fit a game where abilities fire by themselves. Ki has no meter.
+
+What changed (details in docs 01 and 03):
+- **Ki, the ninth school:** Flurry, Palm Strike and Spirit Fists, the Ruptured status, the Monk class and its skill Rising Dragon.
+- **Three abilities that fill a gap:** Electric Field (Lightning, near the player), Null Field (Void, near the player), Spirit Spiral (Soul, for a crowd).
+- **A class skill for every school:** Meteor, Absolute Zero, Thunder Spear, Black Hole, Reap, Rising Dragon. The starter classes now give them.
+- **Six status passives:** Wildfire, Shatter, Conductor, Unravel, Soul Feast, Pressure Points.
+- The game now has 30 automatic abilities, 10 passives, 9 class skills and 2 movement skills in nine schools.
+
+Bot results, one climb of all three floors per build unless noted. Fire and Force are unchanged schools, run in the same batch for comparison.
+
+| Build | Damage a second on floor 1, 2, 3 | Downs on floor 1, 2, 3 | Biggest damage source on floor 3 |
+|---|---|---|---|
+| ki (two runs) | 486, 5,000, 20,800 and 452, 5,900, 20,900 | 26, 63, 95 and 30, 75, 77 | Spirit Fists 65%, Rupture bursts 20%, Flurry 11% |
+| lightning | 511, 5,300, 20,100 | 44, 125, 161 | Lightning Bolt 57%, shock arcs 28%, Electric Field 1% |
+| void | 533, 6,500, 21,900 | 35, 59, 87 | Void Orb 56%, Null Field 8% |
+| soul | 484, 5,800, 19,500 | 17, 33, 45 | Spirit Spiral 42%, Soul Shards 39% |
+| kistorm | 460, 3,300, 7,400 | 25, 78, 111 | Spirit Fists 44% |
+| fire | 572, 6,100, 22,800 | 38, 77, 63 | Inferno 59% |
+| force | 568, 6,600, 19,300 | 16, 20, 23 | Psychic Bolt 43% |
+
+What the bot shows:
+- **Ki deals as much as the other schools.** Most of it comes from Spirit Fists and Rupture bursts. Flurry is a tenth of the damage, because the bot runs from crowds and Flurry needs to stand in one.
+- **Soul is now level with the others.** Spirit Spiral gave it the crowd damage it lacked (it dealt about three quarters as much before).
+- **Electric Field did not make Lightning safer.** Lightning still dies most on floors 2 and 3, and the field deals 1% to 4% of the damage. This is open for the balance step.
+- **Null Field shows no clear change for Void.** One run is within the spread of the earlier ones.
+- **Force and Soul are the safest.** Force pushes and Soul heals. Every other school dies two to five times as often on floors 2 and 3.
+- The void, soul, fire, force and kistorm rows are from before the last change to Flurry and Electric Field, which does not touch them, except that kistorm holds both.
+
+Not built in this pass:
+- Movement skills, pairing classes and class rules for the six newer schools. A passive for Necromancy.
+- New sounds. The new abilities and skills reuse the older ones.
+- Poison, shrines, relics and school-keyed secrets, which the designer raised and has not yet ruled on.
+- The on-screen benchmark was not rerun. The swarm's step in the bot runs is about 1.1 ms on floor 1, as before.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2"]
@@ -23,6 +23,20 @@
 [ext_resource type="Script" path="res://scripts/progression/level_up_flow.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/progression/souls.gd" id="23"]
 [ext_resource type="Script" path="res://scripts/combat/damage_log.gd" id="24"]
+[ext_resource type="Script" path="res://scripts/abilities/status_traits.gd" id="25"]
+[ext_resource type="Script" path="res://scripts/progression/fusions.gd" id="26"]
+[ext_resource type="Script" path="res://scripts/classes/blade/blade_rules.gd" id="blade_rules"]
+[ext_resource type="Script" path="res://scripts/abilities/force/force_traits.gd" id="27"]
+[ext_resource type="Script" path="res://scripts/classes/fire/fire_rules.gd" id="fire_rules"]
+[ext_resource type="Script" path="res://scripts/classes/frost/frost_rules.gd" id="frost_rules"]
+[ext_resource type="Script" path="res://scripts/classes/lightning/lightning_rules.gd" id="lightning_rules"]
+[ext_resource type="Script" path="res://scripts/classes/void/void_rules.gd" id="void_rules"]
+[ext_resource type="Script" path="res://scripts/classes/soul/soul_rules.gd" id="soul_rules"]
+[ext_resource type="Script" path="res://scripts/classes/ki/ki_rules.gd" id="ki_rules"]
+[ext_resource type="Script" path="res://scripts/blood/player_blood.gd" id="player_blood"]
+[ext_resource type="Script" path="res://scripts/classes/blood/blood_rules.gd" id="blood_rules"]
+[ext_resource type="Script" path="res://scripts/aegis/aegis_barrier.gd" id="aegis_barrier"]
+[ext_resource type="Script" path="res://scripts/classes/aegis/aegis_rules.gd" id="aegis_rules"]
 [ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="30"]
 [ext_resource type="Resource" path="res://resources/classes/class_catalog.tres" id="31"]
 
@@ -96,6 +110,44 @@ script = ExtResource("16")
 [node name="Effects" type="Node" parent="."]
 script = ExtResource("17")
 
+[node name="StatusTraits" type="Node" parent="."]
+script = ExtResource("25")
+
+[node name="BladeRules" type="Node" parent="."]
+script = ExtResource("blade_rules")
+[node name="ForceTraits" type="Node" parent="."]
+script = ExtResource("27")
+
+[node name="FireRules" type="Node" parent="."]
+script = ExtResource("fire_rules")
+
+[node name="FrostRules" type="Node" parent="."]
+script = ExtResource("frost_rules")
+
+[node name="LightningRules" type="Node" parent="."]
+script = ExtResource("lightning_rules")
+
+[node name="VoidRules" type="Node" parent="."]
+script = ExtResource("void_rules")
+
+[node name="SoulRules" type="Node" parent="."]
+script = ExtResource("soul_rules")
+
+[node name="KiRules" type="Node" parent="."]
+script = ExtResource("ki_rules")
+
+[node name="Blood" type="Node" parent="."]
+script = ExtResource("player_blood")
+
+[node name="BloodRules" type="Node" parent="."]
+script = ExtResource("blood_rules")
+
+[node name="Barrier" type="Node" parent="."]
+script = ExtResource("aegis_barrier")
+
+[node name="AegisRules" type="Node" parent="."]
+script = ExtResource("aegis_rules")
+
 [node name="Experience" type="Node" parent="."]
 script = ExtResource("18")
 
@@ -110,6 +162,9 @@ script = ExtResource("24")
 
 [node name="Souls" type="Node" parent="."]
 script = ExtResource("23")
+
+[node name="Fusions" type="Node" parent="."]
+script = ExtResource("26")
 
 [node name="Classes" type="Node" parent="."]
 script = ExtResource("21")

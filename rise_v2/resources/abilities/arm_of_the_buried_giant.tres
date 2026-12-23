@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/grave_tide/arm_of_the_buried_giant.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 14.0
+max_steps = 4
+weight = 1.5
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Enemies in the fist"
+amount = 2.0
+max_steps = 3
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.0
+max_steps = 2
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"arm_of_the_buried_giant"
+display_name = "Arm of the Buried Giant"
+school = 2
+kind = 0
+fusion = &"grave_tide"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 14 s a skeletal arm as tall as the room breaks through the floor beside the thickest group. It takes a fistful of light enemies and slams them down on the toughest enemy near."
+base_values = {"cooldown": 14.0, "damage": 48.0, "body": 0.12, "count": 9.0, "range": 15.0, "radius": 3.2, "force": 16.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_count"), SubResource("u_cooldown")])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/comet_step.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"comet_step"
+display_name = "Comet Step"
+school = 3
+kind = 3
+behaviour = ExtResource("2")
+status = 0
+summary = "A dash that cannot be hit. It burns everything it passes and leaves flames behind."
+base_values = {"cooldown": 5.0, "distance": 9.0, "time": 0.24, "damage": 18.0, "force": 9.0, "ground": 3.0, "ground_time": 3.0, "status_time": 3.0, "status_power": 4.0}

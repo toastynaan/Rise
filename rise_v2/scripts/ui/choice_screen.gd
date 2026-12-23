@@ -20,7 +20,9 @@ const GROUP: String = "choice_screen"
 ## Clicks are ignored for this long after opening, so a click meant for a
 ## skill does not pick a card by accident.
 const _INPUT_DELAY: float = 0.35
-const _CARD_SIZE: Vector2 = Vector2(340.0, 400.0)
+const _CARD_SIZE: Vector2 = Vector2(380.0, 440.0)
+## A card with more letters than this is written smaller.
+const _LONG_TEXT: int = 320
 const _BANISH_HINT: String = "Pick the card to banish. It will not be offered again this run.  [B] to cancel"
 
 var _is_open: bool = false
@@ -178,7 +180,10 @@ func _make_card(option: ChoiceOption, index: int) -> Button:
 	var title: Label = UiKit.label(option.title, 30)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title)
-	var body: Label = UiKit.label(option.body, 18, UiKit.TEXT)
+	var body_size: int = 18
+	if option.body.length() > _LONG_TEXT:
+		body_size = 14
+	var body: Label = UiKit.label(option.body, body_size, UiKit.TEXT)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(body)
@@ -186,14 +191,14 @@ func _make_card(option: ChoiceOption, index: int) -> Button:
 	return card
 
 
-## Rare cards get a thicker border in their rarity's colour.
+## Tier-ups, Fusions and classes get a thicker border.
 func _get_border(option: ChoiceOption) -> int:
-	if option.rarity == CardRarity.Tier.COMMON:
-		return 2
-	return 4
+	if option.is_special:
+		return 4
+	return 2
 
 
 func _get_tag_color(option: ChoiceOption) -> Color:
-	if option.rarity == CardRarity.Tier.COMMON:
-		return option.color
-	return CardRarity.COLORS[option.rarity]
+	if option.is_special:
+		return option.frame
+	return option.color

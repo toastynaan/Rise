@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"vanishing_blow"
+display_name = "Vanishing Blow"
+schools = Array[int]([6, 8])
+rule = "A heavy blow knocks normal enemies out of the world for two seconds, twelve at most. Their outlines stay. If somebody else stands in one when its owner snaps back, both die. Heavy enemies and bosses take the same blow again after two seconds, if they have not moved 2 m."

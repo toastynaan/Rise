@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/red_draw.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"red_draw"
+display_name = "Red Draw"
+school = 9
+kind = 2
+fusion = &"crimson_edge"
+behaviour = ExtResource("2")
+summary = "Hold back one great cut for two seconds. Needles made in that time gather on the blade. Then it sweeps the way you face: 6 m long with no needles, 20 m with all forty."
+base_values = {"cooldown": 12.0, "damage": 60.0, "hold": 2.0, "length": 6.0, "full_length": 20.0, "turn": 3.2}

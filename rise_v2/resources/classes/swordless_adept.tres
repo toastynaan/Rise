@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Master of the Empty Hand"
+title = "There and Back"
+text = "A cut of 10 m or more turns at its end and comes back along the same line."
+trait_name = &"there_and_back"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Hand That Cuts"
+title = "The Way You Came"
+text = "After a run of 16 m your next heavy blow also cuts along the path you ran, every corner of it."
+trait_name = &"the_way_you_came"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "No Hurry"
+text = "One Stroke recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"swordless_adept"
+display_name = "Swordless Adept"
+archetype = "Fusion"
+schools = Array[int]([8, 0])
+fusion = &"empty_sword"
+summary = "Run far, strike once, and the cut goes as far as you ran."
+fixed_attributes = Array[int]([0, 1])
+primary_skill = &"one_stroke"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

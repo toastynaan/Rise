@@ -14,12 +14,12 @@ extends RigidBody3D
 const _CHUNK_LAYER: int = 1 << 3
 const _WORLD_MASK: int = 1
 ## The most chunks alive at once. Extra chunks vanish straight away.
-const MAX_LIVE: int = 80
+const MAX_LIVE: int = 160
 const GROUP: String = "wall_chunks"
 
 static var live_count: int = 0
 
-@export var lifetime: float = 5.0
+@export var lifetime: float = 7.0
 @export var fade_time: float = 0.6
 ## A chunk slower than this is harmless.
 @export var harmful_speed: float = 5.0
@@ -33,7 +33,7 @@ var _horde: HordeSim
 
 
 ## Turns a wall's chunk mesh into a flying chunk, thrown away from `origin`.
-static func launch(mesh: MeshInstance3D, origin: Vector3, force: float) -> void:
+static func launch(mesh: MeshInstance3D, origin: Vector3, force: float, chunk_damage: float = 40.0) -> void:
 	var start: Transform3D = mesh.global_transform
 	var level: Node = Level.of(mesh)
 	mesh.get_parent().remove_child(mesh)
@@ -42,6 +42,7 @@ static func launch(mesh: MeshInstance3D, origin: Vector3, force: float) -> void:
 		return
 
 	var chunk: WallChunk = WallChunk.new()
+	chunk.damage = chunk_damage
 	chunk._adopt(mesh)
 	level.add_child(chunk)
 	chunk.global_transform = start

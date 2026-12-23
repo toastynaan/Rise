@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Bowl Over"
+text = "While your barrier is above half, running into a normal enemy knocks it aside, hurts it and Brands it. Each body costs 1% of the barrier."
+trait_name = &"bowl_over"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Fresh Guard"
+text = "When your barrier fills up, every ability of your other schools fires at once. At most every 8 seconds."
+trait_name = &"fresh_guard"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Headlong"
+text = "Landing on an enemy hurts it and bounces you up again. Each bounce hits a wider circle, up to five in a row."
+trait_name = &"headlong"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Siegebreaker"
+title = "No Way Around"
+text = "Bowl Over works whenever you have any barrier. Above half, it moves heavy enemies too."
+trait_name = &"no_way_around"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Shield-Bearers"
+text = "Two shield-bearers of light run beside Battering Ram. It is three shields wide and gathers up to 60 bodies."
+trait_name = &"shield_bearers"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Long Charge"
+title = "The Long Charge"
+text = "While you keep running, shields of light join the line beside you, one a second, up to nine. The line plows through normal enemies and costs no barrier."
+trait_name = &"the_long_charge"
+
+[resource]
+script = ExtResource("1")
+id = &"vanguard"
+display_name = "Vanguard"
+archetype = "Warrior"
+schools = Array[int]([10])
+fusion = &""
+summary = "Never stops moving, and goes through instead of around."
+fixed_attributes = Array[int]([5, 2])
+primary_skill = &"battering_ram"
+movement_skill = &"shield_surf"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

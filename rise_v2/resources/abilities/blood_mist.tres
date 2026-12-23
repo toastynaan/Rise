@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/blood_mist.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"blood_mist"
+display_name = "Blood Mist"
+school = 9
+kind = 3
+behaviour = ExtResource("2")
+summary = "You become a red mist for half a second. Nothing can hurt you, and you pass through enemies and wound them all."
+base_values = {"cooldown": 6.0, "speed": 17.0, "time": 0.5, "damage": 10.0, "wounds": 1.0}

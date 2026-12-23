@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/battering_ram.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"battering_ram"
+display_name = "Battering Ram"
+school = 10
+kind = 2
+behaviour = ExtResource("2")
+status = 8
+summary = "Charge for 2 seconds behind a shield as wide as a doorway. Gather up to 30 bodies and crush them against a wall, or throw them at the end."
+base_values = {"cooldown": 9.0, "time": 2.0, "speed": 13.0, "damage": 45.0, "force": 14.0, "catch": 30.0, "width": 2.4, "status_time": 6.0}

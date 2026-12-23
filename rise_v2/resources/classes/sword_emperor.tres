@@ -1,15 +1,40 @@
-[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Emperor of Blades"
+title = "Second Flock"
+text = "Ten Thousand Swords lasts two seconds longer, and its swords pin what they kill to the walls."
+trait_name = &"second_flock"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Sword Throne"
+title = "The Sword Throne"
+text = "When Ten Thousand Swords ends, the swords stay in the floor where they fell. Your next Blade ability calls them all back through the crowd."
+trait_name = &"sword_throne"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Ten Thousand Swords recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
 
 [resource]
 script = ExtResource("1")
 id = &"sword_emperor"
 display_name = "Sword Emperor"
-tier = 2
+archetype = "Fusion"
 schools = Array[int]([0, 1])
-cards_needed = 6
-level_needed = 16
-auto_points = PackedInt32Array(1, 0, 1, 1)
-traits = Array[StringName]([&"orbit_follows_well", &"thrown_slice"])
-summary = "Your orbiting blades fly to an open Gravity Well and shred what it holds, then return.\nEvery thrown or launched body slices what it lands on.\nGrants your second school's skill on the right mouse button."
+fusion = &"sword_dominion"
+summary = "Swords obey without a hand on them, and every thrown body is a blade."
+fixed_attributes = Array[int]([0, 2])
+primary_skill = &"ten_thousand_swords"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

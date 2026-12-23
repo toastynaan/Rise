@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/hurl_the_host.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hurl_the_host"
+display_name = "Hurl the Host"
+school = 2
+kind = 2
+fusion = &"grave_tide"
+behaviour = ExtResource("2")
+summary = "Every summon within 15 m rises above you as a wheel of bones. Then all of them land where you look, as one impact, and get up there. With no army, five of the dead are torn from the floor and thrown."
+base_values = {"cooldown": 15.0, "range": 22.0, "gather": 15.0, "damage": 40.0, "body": 0.1, "radius": 3.5, "force": 14.0, "giant": 45.0, "dead": 5.0, "life": 10.0}

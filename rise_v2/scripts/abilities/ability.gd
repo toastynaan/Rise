@@ -7,18 +7,26 @@ extends Node3D
 ## A new ability extends this script and overrides _activate().
 ##
 ## Numbers come from the ability's data file through value(), for example
-## value("damage"). Upgrade cards raise them. See AbilityDefinition.
+## value("damage"). Each upgrade card adds one rank and raises one number.
+##
+## The tier decides what the ability does and how many ranks it can hold.
+## What it gained at each tier is in get_milestones(). A script asks for a
+## switch with is_on("cuts_walls"). See AbilityTier and AbilityMilestone.
+
+## Seconds until an ability fires again when Blood Price repeats it.
+const _ECHO_DELAY: float = 0.25
 
 var definition: AbilityDefinition
 var player: PlayerController
 ## 1 when first picked, plus one for every upgrade step taken.
-var level: int = 1
+var rank: int = 1
+var tier: AbilityTier.Tier = AbilityTier.Tier.COMMON
 
 var _cooldown_left: float = 0.6
 ## Steps taken of each upgrade, by stat name.
 var _steps: Dictionary = {}
 var _values: Dictionary = {}
-## The forms picked at milestone levels, oldest first.
+## What the ability gained at each tier, oldest first.
 var _milestones: Array[AbilityMilestone] = []
 
 
@@ -35,6 +43,11 @@ func value(key: String, fallback: float = 0.0) -> float:
 	return _values.get(key, fallback)
 
 
+## True when a switch that a tier sets is on.
+func is_on(key: String) -> bool:
+	return value(key) >= 1.0
+
+
 func get_steps() -> Dictionary:
 	return _steps
 
@@ -43,23 +56,67 @@ func get_milestones() -> Array[AbilityMilestone]:
 	return _milestones
 
 
-## The names of the forms picked so far, for example "  ·  Crosscut".
-## Empty when there are none.
+## The names of what it gained by choice, for example "  ·  Crosscut".
 func get_form_text() -> String:
 	var text: String = ""
 	for form in _milestones:
-		text += "  ·  " + form.title
+		if form.tier == AbilityTier.Tier.RARE or form.fusion != &"":
+			text += "  ·  " + form.title
 	return text
 
 
+## The highest rank its tier allows.
+func get_max_rank() -> int:
+	return mini(AbilityTier.MAX_RANK[tier], definition.get_total_ranks())
+
+
+## True when it cannot gain a rank before its tier goes up.
+func is_capped() -> bool:
+	return rank >= get_max_rank()
+
+
+## The tier it would rise to next, or -1.
+func get_next_tier() -> int:
+	return definition.get_next_tier(tier, player.fusions.get_held())
+
+
+## True when no card can improve it any more.
 func is_maxed() -> bool:
-	return level >= definition.get_max_level()
+	return is_capped() and get_next_tier() == -1
 
 
-## The milestone level the ability has reached and not yet picked a form
-## for. 0 when it owes no choice.
-func get_owed_milestone() -> int:
-	return definition.get_owed_milestone(level, _milestones)
+## Raises the tier. Anything there is no choice about is gained at once.
+## The rest is owed: see get_owed_options().
+func set_tier(new_tier: int) -> void:
+	tier = maxi(tier, new_tier) as AbilityTier.Tier
+	for step in range(1, tier + 1):
+		var options: Array[AbilityMilestone] = definition.get_options(step, player.fusions.get_held())
+		if options.size() == 1 and not _has_gained(step):
+			_milestones.append(options[0])
+	refresh()
+
+
+## The choice the ability owes the player, lowest tier first. Empty when
+## it owes none.
+func get_owed_options() -> Array[AbilityMilestone]:
+	for step in range(1, tier + 1):
+		if not _has_gained(step):
+			var options: Array[AbilityMilestone] = definition.get_options(step, player.fusions.get_held())
+			if not options.is_empty():
+				return options
+	return []
+
+
+## A Fusion transformation the ability could take now, or null. Used for
+## an ability that was already Epic when its Fusion was unlocked.
+func get_open_transformation() -> AbilityMilestone:
+	for form in _milestones:
+		if form.fusion != &"":
+			return null
+	for form in definition.milestones:
+		if form.fusion in player.fusions.get_held() and form.fusion != &"" and form.tier <= tier:
+			return form
+	return null
 
 
 func choose_milestone(form: AbilityMilestone) -> void:
@@ -67,11 +124,19 @@ func choose_milestone(form: AbilityMilestone) -> void:
 	refresh()
 
 
-## Puts back upgrades and forms carried over from the floor below.
-func restore(steps: Dictionary, milestones: Array[AbilityMilestone]) -> void:
+## Puts back upgrades, tier and forms carried over from the floor below.
+func restore(steps: Dictionary, milestones: Array[AbilityMilestone], carried_tier: int = 0) -> void:
 	_steps = steps.duplicate()
 	_milestones = milestones.duplicate()
+	tier = carried_tier as AbilityTier.Tier
 	refresh()
+
+
+func _has_gained(step: int) -> bool:
+	for form in _milestones:
+		if form.tier == step:
+			return true
+	return false
 
 
 ## Adds upgrade steps. `rolls` maps a stat name to the steps to add.
@@ -87,12 +152,12 @@ func upgrade(rolls: Dictionary) -> void:
 ## tests, where the result should not depend on luck.
 func upgrade_evenly(count: int) -> void:
 	var left: int = count
-	while left > 0 and not is_maxed():
+	while left > 0 and rank < definition.get_total_ranks():
 		for entry in definition.upgrades:
-			if left > 0 and _steps.get(entry.stat, 0) < entry.max_steps:
+			if left > 0 and entry.has_room(_steps.get(entry.stat, 0), _count_rank()):
 				_steps[entry.stat] = _steps.get(entry.stat, 0) + 1
 				left -= 1
-		level = _count_level()
+		rank = _count_rank()
 	refresh()
 
 
@@ -100,8 +165,13 @@ func upgrade_evenly(count: int) -> void:
 ## AbilityLoadout when the ability has entered the scene.
 func refresh() -> void:
 	_values = definition.get_values(_steps, _milestones)
-	level = _count_level()
+	rank = _count_rank()
 	_on_upgraded()
+
+
+## Ends the cooldown at once.
+func make_ready() -> void:
+	_cooldown_left = 0.0
 
 
 ## 0 when the ability is about to fire, 1 just after it fired.
@@ -111,14 +181,31 @@ func get_cooldown_ratio() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	_cooldown_left -= delta * player.stats.get_cooldown_rate()
+	_cooldown_left -= delta * player.stats.get_school_rate(definition.school)
 	if _cooldown_left > 0.0:
 		return
 	if _activate():
+		_fire_from_second_place()
+		player.offense.report_fired(self)
 		_cooldown_left = value("cooldown", 1.0)
+		if player.blood.claim_echo(definition.school):
+			_cooldown_left = minf(_ECHO_DELAY, _cooldown_left)
 	else:
 		# Nothing to aim at. Look again shortly.
 		_cooldown_left = 0.15
+
+
+## Fires once more from the place the player has just left, if the Stormrunner's
+## Two Places at Once asks for it.
+func _fire_from_second_place() -> void:
+	var place: Vector3 = player.offense.claim_second_place(definition.school)
+	if not place.is_finite():
+		return
+	var here: Vector3 = player.global_position
+	player.global_position = place
+	_activate()
+	player.global_position = here
+	LightningFx.burst(self, place, 1.2)
 
 
 ## Override: do the ability's effect. Return false if there was no target.
@@ -132,19 +219,28 @@ func _on_upgraded() -> void:
 
 
 ## Shorthand for abilities: a finished hit with the player's bonuses,
-## marked as dealt by this ability.
+## marked as dealt by this ability and carrying the ability's status.
 func make_hit(kind: HitInfo.Kind, damage: float, force: float) -> HitInfo:
-	var hit: HitInfo = player.offense.make_hit(kind, damage, force)
+	var hit: HitInfo = player.offense.make_hit(kind, damage, force, definition.school)
 	hit.source = definition.id
+	player.offense.add_status(hit, definition.status, value("status_time", 3.0), value("status_power", 0.0))
 	return hit
 
 
-## A radius or size with the player's area bonus.
+## The colour of the ability's school, for its effects.
+func get_color() -> Color:
+	return Schools.color_of(definition.school)
+
+
+## A radius or size with the player's area bonus, and for a Blade ability the
+## bonus of a row of beheadings.
 func scaled_area(size: float) -> float:
+	if definition.school == Schools.School.BLADE:
+		size *= player.offense.cut_length
 	return size * player.stats.get_area_multiplier()
 
 
-func _count_level() -> int:
+func _count_rank() -> int:
 	var total: int = 1
 	for stat: String in _steps:
 		total += _steps[stat]

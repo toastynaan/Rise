@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/frozen_dimension/inverted_hall.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 7.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_icicles"]
+script = ExtResource("up")
+stat = "icicles"
+label = "Icicles"
+amount = 1.0
+max_steps = 5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_burst"]
+script = ExtResource("up")
+stat = "burst"
+label = "Reach of an icicle"
+amount = 0.15
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"inverted_hall"
+display_name = "The Inverted Hall"
+school = 4
+kind = 0
+fusion = &"frozen_dimension"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 2
+summary = "The air above the thickest group opens onto the same room, upside down and deep in winter. For four seconds, ten icicles as long as pillars drop out of it, one after another, at the toughest enemies below."
+base_values = {"cooldown": 14.0, "damage": 42.0, "range": 15.0, "radius": 6.0, "duration": 4.0, "icicles": 10.0, "burst": 1.6, "status_time": 1.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_icicles"), SubResource("u_cooldown"), SubResource("u_burst")])

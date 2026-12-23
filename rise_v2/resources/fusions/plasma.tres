@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"plasma"
+display_name = "Plasma"
+schools = Array[int]([3, 5])
+rule = "Enemies that are Burning and Shocked are joined by a beam. Anything that crosses a beam is cut by it."

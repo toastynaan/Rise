@@ -9,6 +9,9 @@ extends Node
 ## A skill that moves the player does it through adjust_velocity(), which
 ## PlayerController calls every tick.
 
+## A Legendary Fusion class recovers its skill this much sooner.
+const _HASTE_SCALE: float = 0.6
+
 var definition: AbilityDefinition
 var player: PlayerController
 
@@ -38,18 +41,27 @@ func get_cooldown_ratio() -> float:
 
 func start_cooldown() -> void:
 	_cooldown_left = value("cooldown", 1.0)
+	if definition.fusion != &"" and player.traits.has(&"fusion_skill_haste"):
+		_cooldown_left *= _HASTE_SCALE
 
 
-## A finished hit with the player's bonuses, marked as dealt by this skill.
+## Ends the cooldown at once.
+func make_ready() -> void:
+	_cooldown_left = 0.0
+
+
+## A finished hit with the player's bonuses, marked as dealt by this
+## skill and carrying the skill's status.
 func make_hit(kind: HitInfo.Kind, damage: float, force: float) -> HitInfo:
-	var hit: HitInfo = player.offense.make_hit(kind, damage, force)
+	var hit: HitInfo = player.offense.make_hit(kind, damage, force, definition.school)
 	hit.source = definition.id
+	player.offense.add_status(hit, definition.status, value("status_time", 3.0), value("status_power", 0.0))
 	return hit
 
 
-## The button went down.
+## The button went down. Nothing can be used while the world stands still.
 func press() -> void:
-	if is_ready():
+	if is_ready() and not WorldStop.is_on(self):
 		_on_pressed()
 
 
@@ -59,7 +71,7 @@ func release() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_cooldown_left = maxf(_cooldown_left - delta * player.stats.get_cooldown_rate(), 0.0)
+	_cooldown_left = maxf(_cooldown_left - delta * player.stats.get_skill_rate(), 0.0)
 
 
 ## Override: the button went down and the skill is off cooldown. Call

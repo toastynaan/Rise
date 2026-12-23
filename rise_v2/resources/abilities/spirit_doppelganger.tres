@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/spirit_doppelganger.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_doppelganger"
+display_name = "Spirit Doppelganger"
+school = 7
+kind = 2
+behaviour = ExtResource("2")
+status = 5
+summary = "Your echo stops where it is and becomes a spirit double for eight seconds. It fires every attack you fire, at 40% strength."
+base_values = {"cooldown": 14.0, "duration": 8.0, "damage": 30.0, "radius": 3.0, "status_time": 6.0, "status_power": 0.15}

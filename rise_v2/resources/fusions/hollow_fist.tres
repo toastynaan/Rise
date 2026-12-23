@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hollow_fist"
+display_name = "Hollow Fist"
+schools = Array[int]([8, 2])
+rule = "A normal enemy killed by a heavy blow is knocked out of its skeleton. The body flies off. The skeleton stays, turns round and fights for you for 6 seconds. Up to three for each blow and ten at once. A heavy enemy leaves a bigger one that holds three. Bosses leave none."

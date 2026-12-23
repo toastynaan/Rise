@@ -13,6 +13,8 @@ enum Kind {
 }
 
 var damage: float = 0.0
+## The school that dealt it. Decides which attribute it grew with.
+var school: int = Schools.School.BLADE
 var kind: Kind = Kind.BLUNT
 ## Speed, in m/s, given to a target that is knocked back or killed.
 var force: float = 0.0
@@ -20,11 +22,39 @@ var force: float = 0.0
 var lift: float = 0.4
 ## Where a cut lands on the body, from 0 (feet) to 1 (top of the head).
 var cut_height: float = 0.6
+## The way the blade was going, for a cut that pushes its targets another
+## way. Zero means the way it pushes. See TwoSides.
+var cut_way: Vector3 = Vector3.ZERO
 ## A diagonal cut also takes an arm off.
 var cut_diagonal: bool = false
 ## If above 0, a normal enemy left with this share of its health or less
 ## dies at once. 0.25 means a quarter. Bosses ignore it.
 var execute_below: float = 0.0
+## True if the hit also kills any crawling enemy it touches. See HordeBodies.
+var kills_felled: bool = false
+## A cut takes limbs by how much health is left. These two take them
+## whatever the health: an arm, or a leg.
+var takes_arm: bool = false
+var takes_leg: bool = false
+## Always lands on an open side of a heavy enemy or boss, and takes one
+## more piece of its armor whatever its health. See ArmorSides.
+var finds_gap: bool = false
+## Opens a heavy enemy's armor on the side it hits and the opposite one in
+## a single blow, at the usual health. See ArmorSides.
+var opens_both: bool = false
+## A normal enemy it kills comes apart at every joint.
+var shreds: bool = false
+## The cut lands a second time at once (Whetstone).
+var strikes_twice: bool = false
+## The cut lands again from the other side (Untouched). That last cut
+## counts as secondary.
+var strikes_back: bool = false
+## True if a light enemy that survives is thrown through the air, along
+## the hit's force and lift. It lands on its back.
+var throws: bool = false
+## Damage a thrown enemy takes when it lands, and deals to those it lands
+## on. It takes it again from every wall it is driven into.
+var impact_damage: float = 0.0
 ## True for damage caused by another hit's side effect, such as a body
 ## landing on enemies. Secondary hits never cause side effects themselves,
 ## which is what stops chain reactions from feeding themselves.
@@ -32,6 +62,33 @@ var is_secondary: bool = false
 ## True when the target is being hurled, not just hit. A thrown body always
 ## follows an exact arc, so its landing point is known.
 var thrown: bool = false
+## True if a body it kills near a wall is nailed to it. See WallPins.
+var pins: bool = false
+## True if a body it kills is gone at once, swallowed by the floor: no
+## blood, no ragdoll.
+var vanishes: bool = false
+## The status the hit leaves on its target. See Status.
+var status: Status.Kind = Status.Kind.NONE
+## Seconds the status lasts.
+var status_time: float = 0.0
+## What the status needs: burn damage per second, the share of speed a
+## chill takes, arc damage, and so on. See HordeStatus.apply().
+var status_power: float = 0.0
+## True for a freeze that ignores how many may be Frozen at once.
+var freezes_all: bool = false
+## How many wounds it opens on a target that survives. See Wounds.
+var wounds: int = 0
+## True if it bursts every wound on what it touches.
+var bursts_wounds: bool = false
+## True once this attack has gone through a wound. See OpenVeinRule.
+var passed_wound: bool = false
+## The share of full health the player gets for each swarm enemy it kills.
+## Blood Thralls set it. See BloodboundRule.
+var feeds: float = 0.0
+## True if a Twinsoul's echo or double dealt it. See SoulDoubles.
+var is_double: bool = false
+## True for a heavy blow of the Ki school. KiRules tells who listens.
+var is_heavy_blow: bool = false
 ## What dealt the hit, for the damage breakdown: an ability's id, or one
 ## of the names in DamageLog. Empty counts as "other".
 var source: StringName = &""

@@ -4,10 +4,17 @@ extends ManualSkill
 ## normal enemies, hurts bosses and cuts through breakable walls.
 ##
 ## Values read from the data file: cooldown, damage, radius, range, force.
+##
+## With the "verdict" trait it also cuts every Maimed enemy in view, inside
+## the zone or not.
 
 ## Seconds between releasing the button and the cuts landing.
 const _DELAY: float = 0.12
-const _FLASH_COUNT: int = 8
+const _FLASH_COUNT: int = 14
+## How many of its cuts hang in the air with Searing Edge.
+const _LINES_LEFT: int = 5
+const _VERDICT_RANGE: float = 40.0
+const _VERDICT_FLASHES: int = 30
 const _HIT_STOP: float = 0.08
 const _MARK_COLOR: Color = Color(0.75, 0.7, 1.0)
 
@@ -56,14 +63,50 @@ func _on_released() -> void:
 func _cut(center: Vector3) -> void:
 	var radius: float = _get_radius()
 	var hit: HitInfo = make_hit(HitInfo.Kind.CUT, value("damage"), 4.0)
+	if player.traits.has(&"verdict"):
+		_cut_maimed_in_view(center, radius, hit)
 	Hits.circle(self, center, radius, hit)
 	Destruction.blast(get_tree(), center, radius, value("force", 20.0))
 	for n in _FLASH_COUNT:
 		var spot: Vector2 = Vector2.from_angle(randf() * TAU) * randf() * radius * 0.7
-		SlashFlash.spawn(Level.of(self), center + Vector3(spot.x, 1.0, spot.y), radius * 1.3)
+		SlashFlash.spawn(Level.of(self), center + Vector3(spot.x, randf_range(0.5, 1.7), spot.y), radius * randf_range(1.2, 1.8))
+	for n in _LINES_LEFT:
+		var arm: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, PI * (n + randf() * 0.6) / _LINES_LEFT) * radius
+		SearingEdgeRule.leave(self, center - arm + Vector3.UP, center + arm + Vector3.UP, hit)
+	SteelSparks.glint(self, center + Vector3.UP * 1.6, 4.0, radius * 2.0)
 	GameEvents.camera_shake_requested.emit(0.6)
 	Sfx.play(&"judgement")
 	HitStop.stop(_HIT_STOP)
+
+
+## Cuts the Maimed enemies the camera sees that the zone does not reach.
+## For a boss, open armor counts as Maimed.
+func _cut_maimed_in_view(center: Vector3, radius: float, hit: HitInfo) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var horde: HordeSim = HordeSim.find(self)
+	if camera == null or horde == null:
+		return
+	var flashes: int = 0
+	var level: Node = Level.of(self)
+	for index in horde.query_circle(player.global_position, _VERDICT_RANGE):
+		var place: Vector3 = horde.get_agent_position(index)
+		var is_maimed: bool = horde.bodies.has(index, HordeBodies.Flag.MAIMED) or horde.agents.openings[index] != 0
+		if not is_maimed or not _is_seen(camera, horde, place, center, radius):
+			continue
+		if flashes < _VERDICT_FLASHES:
+			flashes += 1
+			SlashFlash.spawn(level, place + Vector3.UP * 0.9, 2.6)
+		horde.damage_agent(index, hit, (place - player.global_position).slide(Vector3.UP).normalized())
+	for boss in Hits.get_big_enemies(self):
+		if boss.openings != 0 and _is_seen(camera, horde, boss.global_position, center, radius + boss.radius):
+			SlashFlash.spawn(level, boss.global_position + Vector3.UP * 1.4, 4.0)
+			boss.take_hit(hit, (boss.global_position - player.global_position).slide(Vector3.UP).normalized())
+
+
+func _is_seen(camera: Camera3D, horde: HordeSim, place: Vector3, center: Vector3, radius: float) -> bool:
+	if Vector2(place.x - center.x, place.z - center.z).length() <= radius:
+		return false
+	return camera.is_position_in_frustum(place + Vector3.UP) and horde.nav.has_clear_line(player.global_position, place)
 
 
 func _get_radius() -> float:

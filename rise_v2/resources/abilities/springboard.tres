@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/recoil/springboard.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 11.0
+max_steps = 8
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 5
+unit = " s"
+weight = 1.3
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Duration"
+amount = 0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_discs"]
+script = ExtResource("up")
+stat = "discs"
+label = "Discs"
+amount = 1.0
+max_steps = 2
+weight = 0.7
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Slam radius"
+amount = 0.35
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"springboard"
+display_name = "Springboard"
+school = 1
+kind = 0
+fusion = &"recoil"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 8 seconds a disc of force opens above the thickest group for four seconds. Jump or fly into it and you are fired again, as far as last time, and the disc is slammed down on the group."
+base_values = {"cooldown": 8.0, "damage": 34.0, "time": 4.0, "discs": 1.0, "radius": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_time"), SubResource("u_discs"), SubResource("u_radius")])

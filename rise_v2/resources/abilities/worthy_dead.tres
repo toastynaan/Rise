@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"worthy_dead"
+display_name = "Worthy Dead"
+school = 2
+kind = 1
+summary = "A heavy enemy that dies leaves a great grave. The next warrior from it rises as an Undead Knight, which holds five enemies. At most three Knights."

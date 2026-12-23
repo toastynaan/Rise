@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/fire/inferno.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Fire size"
+amount = 0.3
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each tick"
+amount = 1.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Lasts"
+amount = 0.5
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.4
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_zones"]
+script = ExtResource("up")
+stat = "zones"
+label = "Fires"
+amount = 1.0
+max_steps = 2
+rank_gap = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="m_fed_by_the_dead"]
+script = ExtResource("ms")
+id = &"fed_by_the_dead"
+tier = 1
+title = "Fed by the Dead"
+text = "Every enemy that dies in the fire makes it last longer, up to six seconds more."
+assign = {"feeds": 1.0}
+
+[sub_resource type="Resource" id="m_firestorm"]
+script = ExtResource("ms")
+id = &"firestorm"
+tier = 2
+title = "Firestorm"
+text = "The fire covers more than twice as much ground.\nIt comes 15% slower."
+scale = {"radius": 1.5, "cooldown": 1.15}
+
+[sub_resource type="Resource" id="m_kiln"]
+script = ExtResource("ms")
+id = &"kiln"
+tier = 2
+title = "Kiln"
+text = "The fire deals 80% more damage and burns 80% harder.\nIt is 15% smaller."
+scale = {"damage": 1.8, "status_power": 1.8, "radius": 0.85}
+
+[sub_resource type="Resource" id="m_creeping_fire"]
+script = ExtResource("ms")
+id = &"creeping_fire"
+tier = 3
+title = "Creeping Fire"
+text = "The fire creeps toward the nearest crowd."
+assign = {"creeps": 1.0}
+
+[sub_resource type="Resource" id="m_fire_whirl"]
+script = ExtResource("ms")
+id = &"fire_whirl"
+tier = 4
+title = "Fire Whirl"
+text = "The fire becomes a tornado. It drags enemies in, spins the light ones up and flings them out."
+assign = {"whirl": 1.0}
+
+[sub_resource type="Resource" id="m_crimson_inferno"]
+script = ExtResource("ms")
+id = &"crimson_inferno"
+tier = 3
+fusion = &"hellfire"
+title = "Crimson Inferno"
+text = "The fire drinks. Each enemy that dies in it heals you."
+assign = {"drinks": 0.01}
+
+[sub_resource type="Resource" id="m_frostfire"]
+script = ExtResource("ms")
+id = &"frostfire"
+tier = 3
+fusion = &"thermal_shock"
+title = "Frostfire"
+text = "The field burns for a second, then freezes for a second, and so on. Each finds the victims of the other, so it makes steam by itself."
+assign = {"turns": 1.0}
+
+[sub_resource type="Resource" id="m_blue_hearth"]
+script = ExtResource("ms")
+id = &"blue_hearth"
+tier = 3
+fusion = &"soulflame"
+title = "Blue Hearth"
+text = "Wisps born in the fire wait there, up to 18. When you run through it, they all rise and hunt."
+assign = {"hearth": 18.0}
+
+[resource]
+script = ExtResource("1")
+id = &"inferno"
+display_name = "Inferno"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Sets a patch of ground on fire under the thickest group of enemies."
+base_values = {"damage": 3.0, "cooldown": 6.0, "radius": 2.6, "duration": 4.0, "range": 13.0, "zones": 1.0, "status_time": 2.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_duration"), SubResource("u_cooldown"), SubResource("u_zones")])
+milestones = Array[ExtResource("ms")]([SubResource("m_fed_by_the_dead"), SubResource("m_firestorm"), SubResource("m_kiln"), SubResource("m_creeping_fire"), SubResource("m_fire_whirl"), SubResource("m_crimson_inferno"), SubResource("m_frostfire"), SubResource("m_blue_hearth")])

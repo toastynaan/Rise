@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Crane Master"
+title = "Never Down"
+text = "Falling Crane does not end on the floor. If a Frozen enemy is there, the dive kicks off it and the chain runs on."
+trait_name = &"never_down"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The White Crane"
+title = "The Road Makes Itself"
+text = "Each kick freezes up to three enemies ahead of you, one behind the other the way you fly."
+trait_name = &"white_road"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Falling Crane recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"frostfist"
+display_name = "Frostfist"
+archetype = "Fusion"
+schools = Array[int]([8, 4])
+fusion = &"white_crane"
+summary = "Read the crowd for the next white body, and cross the room on them."
+fixed_attributes = Array[int]([0, 2])
+primary_skill = &"falling_crane"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

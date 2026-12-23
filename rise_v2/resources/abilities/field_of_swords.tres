@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/deathblade/field_of_swords.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 4
+weight = 1.5
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach of each sword"
+amount = 0.4
+max_steps = 2
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 3
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"field_of_swords"
+display_name = "Field of Swords"
+school = 0
+kind = 0
+fusion = &"deathblade"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Eight swords stab into the floor in a wide ring around the thickest group. When you cut, dead hands reach up and swing every sword inward. Each swings twice."
+base_values = {"cooldown": 12.0, "damage": 18.0, "swords": 8.0, "ring": 4.6, "reach": 3.6, "width": 1.0, "stand": 8.0, "swings": 2.0, "range": 14.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_reach"), SubResource("u_cooldown")])

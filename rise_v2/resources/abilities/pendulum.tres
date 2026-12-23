@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/cold_steel/pendulum.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 6.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.15
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_swings"]
+script = ExtResource("up")
+stat = "swings"
+label = "Swings"
+amount = 1.0
+max_steps = 2
+rank_gap = 4
+weight = 1.5
+
+[resource]
+script = ExtResource("1")
+id = &"pendulum"
+display_name = "Pendulum"
+school = 4
+kind = 0
+fusion = &"cold_steel"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "A blade of ice as long as the room is high swings through the enemies ahead of you, three times, always over the same 10 m. The first swing cuts and Chills. The next finds them white."
+base_values = {"cooldown": 12.0, "damage": 24.0, "swings": 3.0, "length": 10.0, "width": 0.9}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_swings")])

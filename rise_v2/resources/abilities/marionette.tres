@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/bloodgrip/marionette.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Reach of its blows"
+amount = 0.25
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"marionette"
+display_name = "Marionette"
+school = 1
+kind = 0
+fusion = &"bloodgrip"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Seizes the toughest heavy enemy near for five seconds and makes it fight for you. Its blows wound and throw. With nothing heavy near, it takes a normal one."
+base_values = {"cooldown": 12.0, "damage": 16.0, "duration": 5.0, "range": 13.0, "radius": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius")])

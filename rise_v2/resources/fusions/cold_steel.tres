@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cold_steel"
+display_name = "Cold Steel"
+schools = Array[int]([4, 0])
+rule = "A cut on a Chilled normal enemy lets the cold in. Two seconds later it is Frozen and white, and the next cut kills it at any health, up to eight a second. On a Brittle enemy, a cut on its open side counts twice in the ice."

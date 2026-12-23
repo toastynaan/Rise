@@ -8,9 +8,9 @@ extends Node3D
 ## many enemies die at the same moment, the oldest burst is cut short and
 ## reused.
 
-@export var emitter_count: int = 28
-@export var drops_per_burst: int = 26
-@export var blood_color: Color = Color(0.5, 0.02, 0.03)
+@export var emitter_count: int = 36
+@export var drops_per_burst: int = 38
+@export var blood_color: Color = Color(0.42, 0.01, 0.016)
 
 var _emitters: Array[GPUParticles3D] = []
 var _next: int = 0
@@ -38,8 +38,8 @@ func fire(position: Vector3, direction: Vector3, size: float) -> void:
 	var process: ParticleProcessMaterial = emitter.process_material as ParticleProcessMaterial
 	var aim: Vector3 = direction.normalized() + Vector3.UP * 0.6
 	process.direction = aim.normalized()
-	process.scale_min = 0.03 * size
-	process.scale_max = 0.09 * size
+	process.scale_min = 0.02 * size
+	process.scale_max = 0.065 * size
 	emitter.global_position = position
 	emitter.restart()
 	emitter.emitting = true

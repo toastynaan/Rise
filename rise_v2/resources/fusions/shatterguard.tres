@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shatterguard"
+display_name = "Shatterguard"
+schools = Array[int]([0, 10])
+rule = "When your barrier breaks, its pieces become swords: one for every ten points of its size, 4 to 16. They circle you and cut for as long as you are Broken. Then they fly together and become the barrier again. They block nothing."

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Breaker"
+text = "Running into a Frozen enemy strikes it, once for each freeze. A normal one below half health shatters and dies."
+trait_name = &"breaker"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Scattered"
+text = "An enemy broken this way throws the states of other schools it carried onto the three enemies nearest to it."
+trait_name = &"scattered"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Downhill"
+text = "Each body broken makes you run 4% faster for three seconds, up to 40%. At full speed, Breaker kills a normal enemy at any health."
+trait_name = &"downhill"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Glacial Vanguard"
+title = "Head-On"
+text = "Running into a Brittle enemy at full speed breaks its ice at once, for half again the stored damage. That spends the speed."
+trait_name = &"head_on"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Iceberg"
+text = "Ice Ram becomes an iceberg. You can steer it, and enemies it brushes past are Frozen."
+trait_name = &"iceberg"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Moving Glacier"
+title = "The Moving Glacier"
+text = "At full speed a wave of ice runs 4 m to each side of you. It freezes what it reaches, and Breaker strikes what was already Frozen."
+trait_name = &"moving_glacier"
+
+[resource]
+script = ExtResource("1")
+id = &"icebreaker"
+display_name = "Icebreaker"
+archetype = "Warrior"
+schools = Array[int]([4])
+fusion = &""
+summary = "Runs through the frozen and leaves splinters."
+fixed_attributes = Array[int]([1, 5])
+primary_skill = &"ice_ram"
+movement_skill = &"ice_slide"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

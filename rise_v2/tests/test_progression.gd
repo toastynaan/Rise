@@ -35,7 +35,7 @@ func _test_experience() -> void:
 	await frames(3)
 	check("filling the bar gives a level", experience.level == 2, "level %d" % experience.level)
 	check("each level costs more", experience.get_needed_xp() > needed, "%d then %d" % [needed, experience.get_needed_xp()])
-	check("an even level gives a free point", player.stats.free_points == 1)
+	check("before a class, an even level gives a free point", player.stats.free_points == 1)
 	experience.add(experience.get_needed_xp() - experience.current_xp)
 	await frames(3)
 	check("an odd level gives none", experience.level == 3 and player.stats.free_points == 1, "%d points" % player.stats.free_points)
@@ -49,12 +49,13 @@ func _test_attributes() -> void:
 	var speed: float = player.get_node("Walk").run_speed
 	stats.grant_free_points(3)
 	check("a free point can be spent", stats.spend_free_point(PlayerStats.Attribute.MIGHT))
-	check("Might raises damage", is_equal_approx(player.offense.make_hit(HitInfo.Kind.BLUNT, 100.0, 0.0).damage, 100.0 + 100.0 * stats.damage_per_might))
+	check("Might raises damage", is_equal_approx(player.offense.make_hit(HitInfo.Kind.BLUNT, 100.0, 0.0).damage, 102.0))
+	check("Might does not raise magic", is_equal_approx(player.offense.make_hit(HitInfo.Kind.BLUNT, 100.0, 0.0, Schools.School.FIRE).damage, 100.0))
 	stats.spend_free_point(PlayerStats.Attribute.AGILITY)
 	stats.spend_free_point(PlayerStats.Attribute.VITALITY)
 	check("Agility raises run speed", player.get_node("Walk").run_speed > speed)
 	check("Agility speeds up cooldowns", stats.get_cooldown_rate() > 1.0)
-	check("Vitality raises max health", is_equal_approx(health.max_health, 108.0), "%.0f" % health.max_health)
+	check("Vitality raises max health", is_equal_approx(health.max_health, 106.0), "%.0f" % health.max_health)
 	stats.free_points = 0
 	check("points cannot be spent without any", not stats.spend_free_point(PlayerStats.Attribute.MIGHT))
 
@@ -86,37 +87,29 @@ func _test_cards() -> void:
 	check("class skills never appear on cards", never_manual)
 
 	upgrade(&"severing_slash", 5)
-	var maxed: AbilityDefinition = player.ability_pool.find(&"severing_slash")
-	var offered_again: bool = false
-	for n in 30:
+	var definition: AbilityDefinition = player.ability_pool.find(&"severing_slash")
+	var slash: Ability = player.loadout.find(definition)
+	slash.upgrade_evenly(10 - slash.rank)
+	check("rank 10 is the end of Common", slash.rank == 10 and slash.is_capped(), "rank %d" % slash.rank)
+	var is_tier_up: bool = true
+	for n in 10:
+		var found: bool = false
 		for card in dealer.deal(3):
-			if card.payload == maxed:
-				offered_again = true
-	check("a card that raises an ability is offered", offered_again)
-	player.loadout.find(maxed).upgrade_evenly(100)
-	offered_again = false
-	for n in 30:
-		for card in dealer.deal(3):
-			if card.payload == maxed:
-				offered_again = true
-	check("a maxed ability is not offered", player.loadout.get_level(maxed) == maxed.get_max_level() and not offered_again,
-		"level %d of %d" % [player.loadout.get_level(maxed), maxed.get_max_level()])
+			found = found or (card.payload == definition and card.action == ChoiceOption.Action.TIER_UP)
+		is_tier_up = is_tier_up and found
+	check("then one card is always its tier-up", is_tier_up)
 
 
 func _test_forms() -> void:
-	section("Forms, reroll and banish")
+	section("Tiers, forms, reroll and banish")
 	var slash: Ability = player.loadout.find(player.ability_pool.find(&"severing_slash"))
-	slash.restore({}, [])
-	check("a fresh ability owes no form", slash.get_owed_milestone() == 0)
-	raise(&"severing_slash", "damage", 5)
-	check("level 6 owes a form", slash.level == 6 and slash.get_owed_milestone() == 6, "level %d owes %d" % [slash.level, slash.get_owed_milestone()])
-	var forms: Array[AbilityMilestone] = slash.definition.get_milestone_options(6)
-	check("a milestone offers two forms", forms.size() == 2, "%d forms" % forms.size())
-	slash.choose_milestone(forms[1])
-	check("Heavy Edge multiplies the damage", is_equal_approx(slash.value("damage"), 25.0 * 1.6), "%.1f" % slash.value("damage"))
-	raise(&"severing_slash", "damage", 1)
-	check("later upgrades are multiplied too", is_equal_approx(slash.value("damage"), 28.0 * 1.6), "%.1f" % slash.value("damage"))
-	check("a form is chosen once", slash.get_owed_milestone() == 0)
+	slash.set_tier(AbilityTier.Tier.RARE)
+	check("Rare owes a choice of two forms", slash.get_owed_options().size() == 2, "%d forms" % slash.get_owed_options().size())
+	var before: float = slash.value("damage")
+	slash.choose_milestone(slash.get_owed_options()[1])
+	check("Heavy Edge multiplies the damage", is_equal_approx(slash.value("damage"), before * 1.6), "%.1f" % slash.value("damage"))
+	check("a form is chosen once", slash.get_owed_options().is_empty())
+	check("a higher tier allows more ranks", slash.get_max_rank() == 20)
 
 	var dealer: CardDealer = level_up.dealer
 	var cleave: AbilityDefinition = player.ability_pool.find(&"cleave")
@@ -131,37 +124,32 @@ func _test_forms() -> void:
 
 
 func _test_classes() -> void:
-	section("Classes")
+	section("Classes and Fusions")
 	var classes: PlayerClasses = player.classes
 	var catalog: ClassCatalog = classes.catalog
 	check("a run starts with no class", classes.current == null and classes.get_display_name() == "Core-Touched")
-	# Six Blade cards were given above. The class comes with the next level.
-	check("six Blade cards make the Severer available", classes.get_available() == [catalog.find(&"severer")])
+	await _reach_level(9)
+	check("no class is offered before level 10", classes.current == null)
+	player.loadout.set_all_school_cards({Schools.School.BLADE: 5})
+	await _reach_level(10)
+	check("level 10 and five Blade cards make a Blade class", classes.starter == catalog.find(&"severer") and classes.tier == 0, classes.get_title())
+	check("the class brings its two skills",
+		player.skills.get_skill(SkillSlots.Slot.PRIMARY).definition.id == &"judgement_cut"
+		and player.skills.get_skill(SkillSlots.Slot.MOVEMENT).definition.id == &"flash_step")
+	check("the class brings its first passive", player.traits.has(&"clean_cut") and not player.traits.has(&"weak_seams"))
 	var might: int = player.stats.get_points(PlayerStats.Attribute.MIGHT)
-	_gain_level()
-	await frames(3)
-	check("the class is adopted on level-up", classes.current == catalog.find(&"severer"), classes.get_display_name())
-	check("the Severer gets Judgement Cut on the left button",
-		player.skills.get_skill(SkillSlots.Slot.PRIMARY).definition.id == &"judgement_cut")
-	check("the Severer gets its traits", player.traits.has(&"execute") and player.traits.has(&"wave_pierce"))
-	_gain_level()
-	await frames(3)
-	check("the class adds attribute points each level",
-		player.stats.get_points(PlayerStats.Attribute.MIGHT) == might + 1,
-		"Might %d -> %d" % [might, player.stats.get_points(PlayerStats.Attribute.MIGHT)])
+	await _reach_level(11)
+	check("the class adds attribute points each level", player.stats.get_points(PlayerStats.Attribute.MIGHT) == might + 1)
 
-	give(&"psychic_bolt")
-	upgrade(&"psychic_bolt", 5)
-	if player.experience.level < 16:
-		check("the second class waits for level 16", classes.get_available().is_empty(), "level %d" % player.experience.level)
-	while player.experience.level < 16:
-		_gain_level()
-		await frames(3)
-	check("Blade and Force make the Sword Emperor", classes.current == catalog.find(&"sword_emperor"), classes.get_display_name())
-	check("the Sword Emperor gets Kinetic Slam on the right button",
-		player.skills.get_skill(SkillSlots.Slot.SECONDARY).definition.id == &"kinetic_slam")
-	check("the Sword Emperor keeps the Severer's traits", player.traits.has(&"execute") and player.traits.has(&"thrown_slice"))
+	player.loadout.set_all_school_cards({Schools.School.BLADE: 8, Schools.School.FORCE: 8})
+	check("eight cards in two schools unlock their Fusion", player.fusions.has(&"sword_dominion") and player.traits.has(&"sword_dominion"))
+	level_up.picker = func(options: Array[ChoiceOption]) -> int: return options.size() - 1
+	await _reach_level(25)
+	check("level 25 offers the Fusion class", classes.current == catalog.find(&"sword_emperor") and classes.tier == 1, classes.get_title())
+	check("the starter's line goes on", player.traits.has(&"clean_cut") and player.traits.has(&"weak_seams"))
 
 
-func _gain_level() -> void:
-	player.experience.add(player.experience.get_needed_xp() - player.experience.current_xp)
+func _reach_level(level: int) -> void:
+	while player.experience.level < level:
+		player.experience.add(player.experience.get_needed_xp() - player.experience.current_xp)
+		await frames(2)

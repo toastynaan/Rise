@@ -1,37 +1,42 @@
-extends Ability
-## Psychic Bolt (Force). Fires bolts at the nearest enemy. Each one knocks
-## its target back into the enemies behind it.
+extends "res://scripts/abilities/common/shot_ability.gd"
+## Psychic Bolt (Force). The bolts of common/shot_ability.gd, which throw
+## what they hit. See ForceBolt and Bulldozer for what the higher tiers do.
 ##
-## Values read from the data file: damage, cooldown, bolts, burst, range,
-## force, pierce (with the Lance form: how many times one bolt bursts as
-## it flies on through the crowd).
+## Values read from the data file, besides those of ShotAbility: plow (how
+## many enemies the target mows down), bounces (off walls), bulldozer (1:
+## every fifth bolt carries its target into a wall), vise (1: it crushes its
+## target from both sides, with Terminal Velocity. See Vise), straight
+## (Straight Through, an Out of Body transformation: souls it knocks out
+## before it bursts).
 
-const _BOLT_HEIGHT: float = 1.1
-## How far apart extra bolts are, in radians.
-const _SPREAD: float = 0.16
+const _BULLDOZER_EVERY: int = 5
+const _IMPACT_SHARE: float = 0.6
+const _CRUSH_SCALE: float = 4.0
+const _LIFT: float = 0.45
 
-
-func _activate() -> bool:
-	var target: Vector3 = Targeting.nearest(self, global_position, value("range", 16.0))
-	if not Targeting.found(target):
-		return false
-	var direction: Vector3 = target - global_position
-	direction.y = 0.0
-	if direction.length_squared() < 0.0001:
-		return false
-	direction = direction.normalized()
-
-	var bolts: int = int(value("bolts", 1.0))
-	for n in bolts:
-		_launch(direction.rotated(Vector3.UP, (n - (bolts - 1) * 0.5) * _SPREAD))
-	Sfx.play(&"bolt", -5.0)
-	return true
+var _bolts_fired: int = 0
 
 
 func _launch(direction: Vector3) -> void:
-	var bolt: BoltShot = BoltShot.new()
+	_bolts_fired += 1
+	var bolt: ForceBolt = ForceBolt.new()
+	bolt.color = get_color()
+	bolt.speed = value("speed", bolt.speed)
+	bolt.max_distance = value("range", 14.0) + 4.0
 	bolt.burst_radius = scaled_area(value("burst", 0.9))
 	bolt.bursts = maxi(int(value("pierce", 1.0)), 1)
+	bolt.visual_radius = 0.2 + bolt.burst_radius * 0.1
+	bolt.plow_count = int(value("plow", 0.0))
+	bolt.bounces = int(value("bounces", 0.0))
+	bolt.souls_left = int(value("straight", 0.0))
+	bolt.bulldozes = is_on("bulldozer") and _bolts_fired % _BULLDOZER_EVERY == 0
+	bolt.is_vise = is_on("vise")
+	if bolt.bulldozes:
+		bolt.visual_radius *= 2.0
+		bolt.crush_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _CRUSH_SCALE, 6.0)
 	Level.of(self).add_child(bolt)
-	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force", 9.0))
+	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force", 10.0))
+	hit.throws = true
+	hit.lift = _LIFT
+	hit.impact_damage = hit.damage * _IMPACT_SHARE
 	bolt.launch(global_position + Vector3.UP * _BOLT_HEIGHT, direction, hit)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/dragon_rush.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"dragon_rush"
+display_name = "Dragon Rush"
+school = 3
+kind = 2
+fusion = &"dragon_fist"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Drive your fist into the first enemy ahead and carry it 12 m through the crowd, with fire roaring out of its back. You cannot be hurt on the way. A heavy enemy or boss stops you and takes the full blow."
+base_values = {"cooldown": 9.0, "damage": 60.0, "burn_damage": 26.0, "distance": 12.0, "speed": 24.0, "width": 1.7, "force": 20.0, "status_time": 4.0, "status_power": 6.0}

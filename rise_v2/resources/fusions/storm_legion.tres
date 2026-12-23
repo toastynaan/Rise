@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"storm_legion"
+display_name = "Storm Legion"
+schools = Array[int]([5, 2])
+rule = "Lightning that strikes beside an open grave wakes it. The summon climbs out at once, for free, and is Galvanized for five seconds: it leaps at its next enemy, moves twice as fast and leaves what it hits Shocked. At most one grave every half second."

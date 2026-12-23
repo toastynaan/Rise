@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/countercurrent/thunder_gate.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 6.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Duration"
+amount = 0.7
+max_steps = 3
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.4
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.6
+max_steps = 4
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"thunder_gate"
+display_name = "Thunder Gate"
+school = 5
+kind = 0
+fusion = &"countercurrent"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "Two tower shields slam down 8 m ahead of you and stand for 5 seconds. Run between them and the gate wakes. Each enemy that follows you through is struck and goes numb, up to 30."
+base_values = {"cooldown": 10.0, "damage": 18.0, "time": 5.0, "ahead": 8.0, "width": 4.0, "most": 30.0, "status_time": 3.0, "status_power": 1.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_time"), SubResource("u_width"), SubResource("u_cooldown")])

@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Slip"
+text = "An attack that misses you hits the nearest other enemy as hard as one of your punches, up to four a second."
+trait_name = &"slip"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Half a Beat Late"
+text = "Enemies that carry another school's state swing late. Running past is enough to make them miss."
+trait_name = &"half_a_beat_late"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Never Stand Still"
+text = "While you run, you jab every enemy you pass within 2 m, up to five a second. Standing still for a second ends it until you run again."
+trait_name = &"never_stand_still"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Phantom Fist"
+title = "Crossed Blows"
+text = "An attack turned aside by Slip also Ruptures the enemy it hits."
+trait_name = &"crossed_blows"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Eight Shadows"
+text = "Vanishing Fist leaves an afterimage beside the last eight enemies it struck. Each punches for 2 seconds."
+trait_name = &"eight_shadows"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Untouched"
+title = "The Space Between Blows"
+text = "When ten attacks in a row miss you, everything but you slows to a crawl for 1.5 seconds, at most once every 10 seconds."
+trait_name = &"space_between_blows"
+
+[resource]
+script = ExtResource("1")
+id = &"shadowboxer"
+display_name = "Shadowboxer"
+archetype = "Assassin"
+schools = Array[int]([8])
+fusion = &""
+summary = "Never stops moving, and lets the crowd hit itself."
+fixed_attributes = Array[int]([2, 4])
+primary_skill = &"vanishing_fist"
+movement_skill = &"cloud_walk"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heartbeat"
+display_name = "Heartbeat"
+schools = Array[int]([9, 8])
+rule = "Your heart beats aloud. Each beat wounds up to 15 enemies within 3 m. It beats every 1.5 seconds at full health, and every half second at 30% health or less."

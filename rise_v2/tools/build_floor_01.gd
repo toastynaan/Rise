@@ -34,6 +34,9 @@ const EDGE: float = -45.0
 ## A doorway or breakable section is this many cells wide (6 m).
 const GAP_CELLS: int = 4
 
+## About how far apart torches hang on a wall, in meters.
+const _TORCH_GAP: float = 15.0
+
 var _wall_count: int = 0
 var _breakable_count: int = 0
 
@@ -47,9 +50,7 @@ func _build() -> void:
 	await process_frame
 	_root = Node3D.new()
 	_root.name = "Floor01"
-	_floor_material = _make_material(Color(0.16, 0.17, 0.2))
-	_wall_material = _make_material(Color(0.27, 0.28, 0.35))
-	_block_material = _make_material(Color(0.33, 0.33, 0.4))
+	_make_materials(Color(0.29, 0.28, 0.32), Color(0.21, 0.20, 0.23), Color(0.34, 0.31, 0.31))
 
 	_add_lighting()
 	_add_box("Floor", Vector3(0.0, -0.5, 0.0), Vector3(96.0, 1.0, 96.0), _floor_material)
@@ -57,6 +58,7 @@ func _build() -> void:
 	_add_platforms()
 	_add_guardian_chamber()
 	_add_chest_alcoves()
+	_add_crates()
 
 	_add_scene("Horde", "res://scenes/horde/horde.tscn", Vector3.ZERO)
 	_add_scene("Gore", "res://scenes/gore/gore.tscn", Vector3.ZERO)
@@ -127,7 +129,7 @@ func _add_guardian_chamber() -> void:
 		index += 1
 		var pillar: Node3D = _add_scene("GuardianPillar%d" % index, "res://scenes/props/breakable_wall.tscn", Vector3(corner.x, 0.0, corner.y))
 		pillar.set("size", Vector3(3.0, WALL_HEIGHT, 3.0))
-		pillar.set("chunks", Vector3i(2, 4, 2))
+		pillar.set("chunks", Vector3i(3, 6, 3))
 		# Only the Warden's charge is strong enough.
 		pillar.set("break_force", 24.0)
 	_add_scene("SealWarden", "res://scenes/enemies/seal_warden.tscn", Vector3(0.0, 0.0, -30.0))
@@ -151,37 +153,16 @@ func _add_chest_alcoves() -> void:
 func _add_alcove_door(node_name: String, base: Vector3) -> void:
 	var door: Node3D = _add_scene(node_name, "res://scenes/props/breakable_wall.tscn", base)
 	door.set("size", Vector3(4.5, WALL_HEIGHT, CELL))
-	door.set("chunks", Vector3i(3, 4, 1))
+	door.set("chunks", Vector3i(5, 6, 1))
 
 
 func _add_chest(node_name: String, position: Vector3) -> void:
 	var chest: Node3D = _add_scripted(Node3D.new(), node_name, "res://scripts/run/chest.gd") as Node3D
 	chest.position = position
-	chest.set("min_rarity", CardRarity.Tier.EPIC)
 
 
 func _add_lighting() -> void:
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-58.0, 30.0, 0.0)
-	sun.light_color = Color(0.82, 0.85, 1.0)
-	sun.light_energy = 1.1
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 70.0
-	_own(sun)
-
-	var environment: Environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.02, 0.02, 0.04)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.42, 0.4, 0.55)
-	environment.ambient_light_energy = 0.7
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.5
-	var world: WorldEnvironment = WorldEnvironment.new()
-	world.environment = environment
-	_add_scripted(world, "WorldEnvironment", "res://scripts/run/breach_mood.gd")
+	_add_mood("res://scripts/run/breach_mood.gd")
 
 	# One coloured light per room, so the rooms can be told apart.
 	_add_room_light("LightGuardian", Vector3(0.0, 7.0, -28.5), Color(1.0, 0.55, 0.3))
@@ -195,7 +176,7 @@ func _add_room_light(node_name: String, position: Vector3, color: Color) -> void
 	light.name = node_name
 	light.position = position
 	light.light_color = color
-	light.light_energy = 3.0
+	light.light_energy = 1.6
 	light.omni_range = 26.0
 	_own(light)
 
@@ -232,6 +213,35 @@ func _add_wall_cells(line: int, from: int, to: int, is_row: bool) -> void:
 		_add_wall("Wall%02d" % _wall_count, Vector3(along, 0.0, across), Vector3(length, WALL_HEIGHT, CELL))
 	else:
 		_add_wall("Wall%02d" % _wall_count, Vector3(across, 0.0, along), Vector3(CELL, WALL_HEIGHT, length))
+	_add_wall_torches(across, EDGE + CELL * from, length, is_row)
+
+
+## Torches along both sides of a wall, on every side that faces a room.
+func _add_wall_torches(across: float, start: float, length: float, is_row: bool) -> void:
+	if length < 6.0:
+		return
+	var count: int = maxi(roundi(length / _TORCH_GAP), 1)
+	for n in count:
+		var along: float = start + length * (n + 0.5) / count
+		for side: float in [-1.0, 1.0]:
+			var face: float = across + side * CELL * 0.5
+			if absf(face) >= absf(EDGE) - 0.1:
+				continue
+			if is_row:
+				_add_torch(Vector3(along, 0.0, face), Vector3(0.0, 0.0, side))
+			else:
+				_add_torch(Vector3(face, 0.0, along), Vector3(side, 0.0, 0.0))
+
+
+## Stacks of crates along the walls of each room.
+func _add_crates() -> void:
+	for spot: Vector2 in [
+			Vector2(-41.25, -9.75), Vector2(-41.25, -8.25), Vector2(-39.75, -9.75), Vector2(41.25, -9.75), Vector2(41.25, -8.25),
+			Vector2(-14.25, 11.25), Vector2(-14.25, 12.75), Vector2(-12.75, 12.75), Vector2(14.25, -11.25), Vector2(12.75, -11.25),
+			Vector2(-41.25, 20.25), Vector2(-39.75, 20.25), Vector2(41.25, 20.25), Vector2(39.75, 20.25), Vector2(-14.25, 41.25),
+			Vector2(14.25, 24.75), Vector2(-20.25, -39.75), Vector2(-21.75, -39.75), Vector2(20.25, -39.75), Vector2(21.75, -39.75),
+			Vector2(-24.75, -15.75), Vector2(24.75, -15.75), Vector2(-24.75, 11.25), Vector2(24.75, 11.25)]:
+		_add_crate(Vector3(spot.x, 0.0, spot.y), _crate_count % 3 == 0)
 
 
 func _add_breakable_cells(line: int, from: int, is_row: bool) -> void:
@@ -243,7 +253,7 @@ func _add_breakable_cells(line: int, from: int, is_row: bool) -> void:
 		base = Vector3(along, 0.0, across)
 	var wall: Node3D = _add_scene("Breakable%d" % _breakable_count, "res://scenes/props/breakable_wall.tscn", base)
 	wall.set("size", Vector3(CELL * GAP_CELLS, WALL_HEIGHT, CELL))
-	wall.set("chunks", Vector3i(4, 4, 1))
+	wall.set("chunks", Vector3i(6, 6, 1))
 	if not is_row:
 		wall.rotation_degrees = Vector3(0.0, 90.0, 0.0)
 

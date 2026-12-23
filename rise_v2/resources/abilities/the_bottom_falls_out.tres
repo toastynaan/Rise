@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/the_bottom_falls_out.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_bottom_falls_out"
+display_name = "The Bottom Falls Out"
+school = 1
+kind = 2
+fusion = &"terminal_velocity"
+behaviour = ExtResource("2")
+summary = "The floor opens under the crowd you aim at. Up to 25 light enemies fall out of sight. A second later they shoot out of the air beside you, the way you look, at the speed they fell. If nobody falls, a slab of stone comes out instead. The hole counts as a portal."
+base_values = {"cooldown": 12.0, "range": 20.0, "radius": 3.6, "most": 25.0, "fall": 1.0, "damage": 20.0, "slab": 55.0, "hole": 45.0}

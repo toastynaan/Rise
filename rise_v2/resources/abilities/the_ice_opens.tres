@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/frozen_legion/the_ice_opens.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Soldiers"
+amount = 1.0
+max_steps = 3
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_seconds"]
+script = ExtResource("up")
+stat = "seconds"
+label = "Time they fight"
+amount = 1.0
+max_steps = 4
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"the_ice_opens"
+display_name = "The Ice Opens"
+school = 2
+kind = 0
+fusion = &"frozen_legion"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Up to eight Frozen enemies below half health split down the middle. Each dies, and a dead soldier in a plate of ice steps out and fights for eight seconds. With none to open, it freezes a few first."
+base_values = {"cooldown": 14.0, "damage": 22.0, "range": 13.0, "count": 8.0, "seconds": 8.0, "freeze": 2.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_cooldown"), SubResource("u_seconds")])

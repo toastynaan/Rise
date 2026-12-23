@@ -8,4 +8,4 @@ id = &"whetstone"
 display_name = "Whetstone"
 school = 0
 kind = 1
-summary = "Every fifth cut deals double damage."
+summary = "Every fifth cut from any Blade ability hits twice."

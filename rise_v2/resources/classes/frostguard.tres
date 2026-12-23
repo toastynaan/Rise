@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Knight of the Hollow Ice"
+title = "Flying Splinters"
+text = "Every shell that shatters throws eight long splinters outward. They go through everyone and leave them Chilled."
+trait_name = &"flying_splinters"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Empty King"
+title = "The Empty King"
+text = "A fifth shell stands in the middle, twice as tall and crowned. When it shatters, everyone within 8 m is hurt and Frozen."
+trait_name = &"the_empty_king"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Shell Game recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"frostguard"
+display_name = "Frostguard"
+archetype = "Fusion"
+schools = Array[int]([4, 10])
+fusion = &"hollow_ice"
+summary = "They are still hitting the place where you were."
+fixed_attributes = Array[int]([5, 1])
+primary_skill = &"shell_game"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

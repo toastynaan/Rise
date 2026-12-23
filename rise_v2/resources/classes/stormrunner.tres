@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Thunder at Your Heels"
+text = "For every 10 m you run, lightning strikes the closest enemy behind you."
+trait_name = &"thunder_at_your_heels"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Two Places at Once"
+text = "After Lightning Step or Ride the Lightning, your next ability of another school fires twice: where you were and where you are."
+trait_name = &"two_places_at_once"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Too Fast to Touch"
+text = "While you run, an enemy in your way goes numb just before you touch it. One every half second."
+trait_name = &"too_fast_to_touch"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Thunderstrider"
+title = "Ahead of the Thunder"
+text = "An enemy numbed that way is also struck, and its arc jumps to the next one in your path."
+trait_name = &"ahead_of_the_thunder"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "The Lit Path"
+text = "The way of Ride the Lightning stays lit. A second later thunder strikes along all of it, in order."
+trait_name = &"lit_path"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Living Bolt"
+title = "Become the Storm"
+text = "After two seconds of running without a stop you pass through normal enemies unharmed and strike each one. Stopping or being hit ends it."
+trait_name = &"become_the_storm"
+
+[resource]
+script = ExtResource("1")
+id = &"stormrunner"
+display_name = "Stormrunner"
+archetype = "Assassin"
+schools = Array[int]([5])
+fusion = &""
+summary = "Never stops, and the thunder follows."
+fixed_attributes = Array[int]([2, 1])
+primary_skill = &"ride_the_lightning"
+movement_skill = &"lightning_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

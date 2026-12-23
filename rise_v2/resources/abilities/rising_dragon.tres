@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/rising_dragon.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"rising_dragon"
+display_name = "Rising Dragon"
+school = 8
+kind = 2
+behaviour = ExtResource("2")
+summary = "Dash where you look, then an uppercut that launches everything within 4 m and breaks marked walls. You cannot be hurt on the way."
+base_values = {"cooldown": 7.0, "damage": 50.0, "radius": 4.0, "force": 18.0, "lift": 1.3, "speed": 30.0, "time": 0.2, "hop": 8.0, "dive_damage": 40.0, "dive_radius": 8.0}

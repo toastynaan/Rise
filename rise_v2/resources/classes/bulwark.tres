@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Count of Five"
+text = "Every fifth blow without a three-second pause is answered with a wave that hits everything within 5 m. A break starts the count again."
+trait_name = &"count_of_five"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Shared Verdict"
+text = "When an ability of another school hits a Branded enemy, that enemy is answered as if it had struck your barrier. At most five times a second."
+trait_name = &"shared_verdict"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Stand Fast"
+text = "While you stand still the crowd cannot push you, and each blow is answered against everyone touching you."
+trait_name = &"stand_fast"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Living Citadel"
+title = "Still Standing"
+text = "Count of Five survives a break, and blows are answered even while you are Broken."
+trait_name = &"still_standing"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Three Times Over"
+text = "Challenge's wave goes out three times, each one wider."
+trait_name = &"three_times_over"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Last Wall"
+title = "Human Shield"
+text = "While you are Broken, every second blow lands on the nearest Branded enemy and uses up its Brand. At most eight for each break."
+trait_name = &"human_shield"
+
+[resource]
+script = ExtResource("1")
+id = &"bulwark"
+display_name = "Bulwark"
+archetype = "Guardian"
+schools = Array[int]([10])
+fusion = &""
+summary = "Stands in the middle and dares them."
+fixed_attributes = Array[int]([5, 3])
+primary_skill = &"challenge"
+movement_skill = &"shield_surf"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

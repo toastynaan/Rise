@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/vigil.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"vigil"
+display_name = "Vigil"
+school = 3
+kind = 2
+fusion = &"soulflame"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Your wisps stand in a circle where you look, like candles, and the circle burns inward. Every enemy that dies inside leaves a wisp. More wisps make a wider circle. With none it lights three small candles."
+base_values = {"cooldown": 9.0, "damage": 26.0, "range": 14.0, "radius": 2.6, "per_wisp": 0.36, "time": 2.4, "status_time": 4.0, "status_power": 5.0}

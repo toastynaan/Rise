@@ -27,9 +27,7 @@ func _build() -> void:
 	await process_frame
 	_root = Node3D.new()
 	_root.name = "SpikeArena"
-	_floor_material = _make_material(Color(0.17, 0.18, 0.22))
-	_wall_material = _make_material(Color(0.27, 0.28, 0.35))
-	_block_material = _make_material(Color(0.33, 0.33, 0.4))
+	_make_materials(Color(0.27, 0.28, 0.33), Color(0.21, 0.21, 0.24), Color(0.33, 0.31, 0.32))
 
 	_add_lighting()
 	_add_box("Floor", Vector3(0.0, -0.5, 0.0), Vector3(96.0, 1.0, 96.0), _floor_material)
@@ -39,6 +37,7 @@ func _build() -> void:
 	_add_dividing_walls()
 	_add_vault()
 	_add_blocks()
+	_add_crates()
 
 	_add_scene("Horde", "res://scenes/horde/horde.tscn", Vector3.ZERO)
 	_add_scene("Gore", "res://scenes/gore/gore.tscn", Vector3.ZERO)
@@ -50,6 +49,7 @@ func _build() -> void:
 	debug.name = "DebugHud"
 	debug.set("start_visible", true)
 	_own(debug)
+	_add_scripted(CanvasLayer.new(), "TrainingMenu", "res://scripts/ui/training_menu.gd")
 	_add_scripted(Node.new(), "SandboxSetup", "res://scripts/world/sandbox_setup.gd")
 	_add_scripted(Node.new(), "RestartOnPlayerDeath", "res://scripts/world/restart_on_player_death.gd")
 
@@ -108,28 +108,21 @@ func _add_blocks() -> void:
 
 
 func _add_lighting() -> void:
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-52.0, 35.0, 0.0)
-	sun.light_color = Color(0.86, 0.88, 1.0)
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 70.0
-	_own(sun)
+	_add_mood()
+	for x: float in [-30.0, -10.0, 10.0, 30.0]:
+		_add_torch(Vector3(x, 0.0, -43.5), Vector3.BACK)
+		_add_torch(Vector3(x, 0.0, 43.5), Vector3.FORWARD)
+		_add_torch(Vector3(-43.5, 0.0, x), Vector3.RIGHT)
+		_add_torch(Vector3(43.5, 0.0, x), Vector3.LEFT)
+	for corner: Vector2 in [Vector2(12.0, 12.0), Vector2(-12.0, 12.0), Vector2(12.0, -12.0), Vector2(-12.0, -12.0)]:
+		var inward: float = -signf(corner.x)
+		_add_torch(Vector3(corner.x + inward * 1.5, 0.0, corner.y), Vector3(inward, 0.0, 0.0))
 
-	var environment: Environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.03, 0.03, 0.05)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.42, 0.4, 0.55)
-	environment.ambient_light_energy = 0.7
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.glow_enabled = true
-	environment.glow_intensity = 0.5
-	var world: WorldEnvironment = WorldEnvironment.new()
-	world.name = "WorldEnvironment"
-	world.environment = environment
-	_own(world)
+
+## Crates to smash, out of the way of the tests' open ground.
+func _add_crates() -> void:
+	for spot: Vector2 in [Vector2(-27.75, 3.75), Vector2(-29.25, 3.75), Vector2(-27.75, 5.25), Vector2(33.75, 9.75), Vector2(35.25, 9.75), Vector2(33.75, -30.75), Vector2(-35.25, 27.75), Vector2(-33.75, 27.75), Vector2(8.25, 32.25), Vector2(9.75, 32.25)]:
+		_add_crate(Vector3(spot.x, 0.0, spot.y), _crate_count % 3 == 0)
 
 
 func _add_breakable(node_name: String, base: Vector3, turn_degrees: float) -> void:

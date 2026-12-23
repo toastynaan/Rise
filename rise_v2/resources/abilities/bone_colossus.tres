@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/abilities/necromancy/raise_summons.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/necromancy/bone_colossus.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
@@ -9,8 +9,8 @@
 script = ExtResource("up")
 stat = "health"
 label = "Colossus health"
-amount = 0.3
-max_steps = 6
+amount = 0.25
+max_steps = 9
 as_percent = true
 
 [sub_resource type="Resource" id="u_damage"]
@@ -18,15 +18,15 @@ script = ExtResource("up")
 stat = "damage"
 label = "Slam damage"
 amount = 0.2
-max_steps = 6
+max_steps = 9
 as_percent = true
 
 [sub_resource type="Resource" id="u_area"]
 script = ExtResource("up")
 stat = "area"
 label = "Slam size"
-amount = 0.1
-max_steps = 4
+amount = 0.08
+max_steps = 5
 as_percent = true
 
 [sub_resource type="Resource" id="u_rate"]
@@ -34,33 +34,103 @@ script = ExtResource("up")
 stat = "rate"
 label = "Slam speed"
 amount = 0.1
-max_steps = 4
+max_steps = 6
 as_percent = true
 
-[sub_resource type="Resource" id="u_count"]
-script = ExtResource("up")
-stat = "count"
-label = "Colossi"
-amount = 1.0
-max_steps = 2
-weight = 0.4
+[sub_resource type="Resource" id="m_heavy_grip"]
+script = ExtResource("ms")
+id = &"heavy_grip"
+tier = 1
+title = "Iron Fist"
+text = "It can also hold one heavy enemy at a time."
+assign = {"heavy_grip": 1.0}
 
 [sub_resource type="Resource" id="m_twin_colossi"]
 script = ExtResource("ms")
 id = &"twin_colossi"
-level = 6
+tier = 2
 title = "Twin Colossi"
-text = "A second Colossus.\nEach has 20% less health."
+text = "A second Colossus. Each has 20% less health."
 add = {"count": 1.0}
 scale = {"health": 0.8}
 
 [sub_resource type="Resource" id="m_titan"]
 script = ExtResource("ms")
 id = &"titan"
-level = 6
+tier = 2
 title = "Titan"
 text = "The Colossus has twice the health, hits 50% harder and its slam is 30% wider."
 scale = {"health": 2.0, "damage": 1.5, "area": 1.3}
+
+[sub_resource type="Resource" id="m_grave_eater"]
+script = ExtResource("ms")
+id = &"grave_eater"
+tier = 3
+title = "Grave Eater"
+text = "Below half health it pulls open graves into its body. Each one heals it and makes its next slam wider, up to four graves."
+assign = {"grave_eater": 1.0}
+
+[sub_resource type="Resource" id="m_falling_tower"]
+script = ExtResource("ms")
+id = &"falling_tower"
+tier = 4
+title = "Falling Tower"
+text = "When it dies it topples toward the thickest group and crushes a strip 10 m long. Four passing dead climb out of the wreck."
+assign = {"falling_tower": 1.0}
+
+[sub_resource type="Resource" id="m_siege_giant"]
+script = ExtResource("ms")
+id = &"siege_giant"
+tier = 3
+fusion = &"grave_tide"
+title = "Siege Giant"
+text = "Every two seconds the Colossus picks up a light enemy or a warrior next to it and throws it at the toughest enemy near."
+assign = {"siege": 1.0}
+
+[sub_resource type="Resource" id="m_flesh_colossus"]
+script = ExtResource("ms")
+id = &"flesh_colossus"
+tier = 3
+fusion = &"bloodbound"
+title = "Flesh Colossus"
+text = "It drinks spilled blood to heal itself, and wades to the nearest blood when it is hurt."
+assign = {"flesh_colossus": 1.0}
+
+[sub_resource type="Resource" id="m_glacier_colossus"]
+script = ExtResource("ms")
+id = &"glacier_colossus"
+tier = 3
+fusion = &"frozen_legion"
+title = "Glacier Colossus"
+text = "Frozen enemies it touches stick to its body, up to eight. Each takes a blow for it, then falls off and dies."
+assign = {"glacier_colossus": 1.0}
+
+[sub_resource type="Resource" id="m_living_mast"]
+script = ExtResource("ms")
+id = &"living_mast"
+tier = 3
+fusion = &"storm_legion"
+title = "Living Mast"
+text = "Lightning Bolt strikes the Colossus while it holds somebody. It takes no harm, and the current runs down its arms into every enemy it holds."
+assign = {"living_mast": 1.0}
+
+[sub_resource type="Resource" id="m_buried_fist"]
+script = ExtResource("ms")
+id = &"buried_fist"
+tier = 3
+fusion = &"rift_legion"
+title = "Buried Fist"
+text = "The Colossus punches down into the floor. Its fist comes up through every open grave within 20 m as well, up to six. Each is a slam at half size."
+assign = {"buried_fist": 1.0}
+
+[sub_resource type="Resource" id="m_sparring_giant"]
+script = ExtResource("ms")
+id = &"sparring_giant"
+tier = 3
+fusion = &"hollow_fist"
+title = "Sparring Giant"
+text = "Enemies you knock into the Colossus are swatted back to your feet and lie there. Up to six at a time, once every 2 seconds."
+assign = {"sparring_giant": 1.0}
 
 [resource]
 script = ExtResource("1")
@@ -70,7 +140,7 @@ school = 2
 kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
-summary = "Raises one giant that slams the ground and throws enemies back. Raised again for 20 Souls."
+summary = "Raises one giant that slams the ground, throws enemies back and holds up to six. Raised again for 20 Souls."
 base_values = {"unit": 2.0, "count": 1.0, "cooldown": 3.0, "cost": 20.0, "health": 1.0, "damage": 1.0, "rate": 1.0, "area": 1.0}
-upgrades = Array[ExtResource("up")]([SubResource("u_health"), SubResource("u_damage"), SubResource("u_area"), SubResource("u_rate"), SubResource("u_count")])
-milestones = Array[ExtResource("ms")]([SubResource("m_twin_colossi"), SubResource("m_titan")])
+upgrades = Array[ExtResource("up")]([SubResource("u_health"), SubResource("u_damage"), SubResource("u_area"), SubResource("u_rate")])
+milestones = Array[ExtResource("ms")]([SubResource("m_heavy_grip"), SubResource("m_twin_colossi"), SubResource("m_titan"), SubResource("m_grave_eater"), SubResource("m_falling_tower"), SubResource("m_siege_giant"), SubResource("m_flesh_colossus"), SubResource("m_glacier_colossus"), SubResource("m_living_mast"), SubResource("m_buried_fist"), SubResource("m_sparring_giant")])

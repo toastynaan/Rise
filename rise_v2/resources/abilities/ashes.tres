@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ashes"
+display_name = "Ashes"
+school = 3
+kind = 1
+summary = "An enemy that dies Burning leaves ash. Walk through it to attack 30% faster for three seconds."

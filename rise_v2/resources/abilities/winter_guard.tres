@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/hollow_ice/winter_guard.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 8.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_suits"]
+script = ExtResource("up")
+stat = "suits"
+label = "Suits"
+amount = 1.0
+max_steps = 4
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Reach"
+amount = 0.2
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.6
+max_steps = 4
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"winter_guard"
+display_name = "Winter Guard"
+school = 4
+kind = 0
+fusion = &"hollow_ice"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 1
+summary = "Five empty suits of ice armor stand up in a row between you and the crowd. Each grabs the first enemy to reach it and freezes with it. Two seconds later the pair shatters. A heavy enemy turns Brittle and is not held."
+base_values = {"cooldown": 10.0, "damage": 26.0, "suits": 5.0, "radius": 1.7, "hold": 2.0, "status_time": 2.5, "status_power": 0.4}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_suits"), SubResource("u_radius"), SubResource("u_cooldown")])

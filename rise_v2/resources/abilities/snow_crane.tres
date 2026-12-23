@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/white_crane/snow_crane.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5
+max_steps = 5
+
+[sub_resource type="Resource" id="u_freeze"]
+script = ExtResource("up")
+stat = "freeze"
+label = "Freeze time"
+amount = 0.3
+max_steps = 5
+unit = " s"
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+weight = 1.5
+
+[sub_resource type="Resource" id="u_distance"]
+script = ExtResource("up")
+stat = "distance"
+label = "Distance"
+amount = 2
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"snow_crane"
+display_name = "Snow Crane"
+school = 4
+kind = 0
+fusion = &"white_crane"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "A crane of ice glides 16 m where you look. The tips of its wings freeze up to 14 enemies, by turns left and right, each within one kick of the next."
+base_values = {"damage": 10.0, "cooldown": 11.0, "distance": 16.0, "freezes": 14.0, "freeze": 3.5, "speed": 15.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_freeze"), SubResource("u_cooldown"), SubResource("u_distance")])

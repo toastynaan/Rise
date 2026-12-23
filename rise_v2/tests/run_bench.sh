@@ -10,6 +10,9 @@ GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 cd "$(dirname "$0")/.." || exit 1
 
 log_file="$(mktemp)"
+# New scripts are unknown to Godot until an import has seen them. Set
+# SKIP_IMPORT=1 when starting several at once, after one import.
+[ -n "$SKIP_IMPORT" ] || "$GODOT" --headless --import > /dev/null 2>&1
 "$GODOT" -s tests/run_test.gd -- bench "${1:-500}" "${2:-window}" "${3:-}" > "$log_file" 2>&1 &
 godot_pid=$!
 waited=0

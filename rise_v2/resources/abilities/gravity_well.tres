@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/force/gravity_well.gd" id="2"]
@@ -9,8 +9,8 @@
 script = ExtResource("up")
 stat = "radius"
 label = "Well size"
-amount = 0.6
-max_steps = 6
+amount = 0.5
+max_steps = 7
 unit = " m"
 
 [sub_resource type="Resource" id="u_crush"]
@@ -45,10 +45,18 @@ amount = 0.4
 max_steps = 4
 unit = " s"
 
+[sub_resource type="Resource" id="m_weightless"]
+script = ExtResource("ms")
+id = &"weightless"
+tier = 1
+title = "Weightless"
+text = "Light enemies inside float off the floor. When the well closes they drop and lie still. The more bodies it holds, the harder they land."
+assign = {"drop": 10.0}
+
 [sub_resource type="Resource" id="m_twin_wells"]
 script = ExtResource("ms")
 id = &"twin_wells"
-level = 6
+tier = 2
 title = "Twin Wells"
 text = "A second well opens at another group of enemies."
 assign = {"wells": 2.0}
@@ -56,12 +64,64 @@ assign = {"wells": 2.0}
 [sub_resource type="Resource" id="m_singularity"]
 script = ExtResource("ms")
 id = &"singularity"
-level = 6
+tier = 2
 title = "Singularity"
 text = "The well drags twice as hard, lasts 30% longer and crushes for 20 more damage."
 add = {"crush": 20.0}
 scale = {"duration": 1.3}
 assign = {"pull": 18.0}
+
+[sub_resource type="Resource" id="m_slingshot"]
+script = ExtResource("ms")
+id = &"slingshot"
+tier = 3
+title = "Slingshot"
+text = "When the well closes, everything light inside is flung at the toughest enemy nearby."
+assign = {"sling": 14.0, "drop": 20.0}
+
+[sub_resource type="Resource" id="m_falling_sky"]
+script = ExtResource("ms")
+id = &"falling_sky"
+tier = 4
+title = "Falling Sky"
+text = "Gravity turns over. Up to 40 light enemies fall upward, hang above the room, then come down together on the toughest enemy, or on the thickest group."
+assign = {"sky": 1.0, "sling": 24.0, "drop": 40.0}
+
+[sub_resource type="Resource" id="m_thresher"]
+script = ExtResource("ms")
+id = &"thresher"
+tier = 3
+fusion = &"sword_dominion"
+title = "Thresher"
+text = "The well turns. Everything light inside is swung around the middle, through the swords that wait there."
+assign = {"thresh": 7.0}
+
+[sub_resource type="Resource" id="m_beating_heart"]
+script = ExtResource("ms")
+id = &"beating_heart"
+tier = 3
+fusion = &"bloodgrip"
+title = "Beating Heart"
+text = "The well pulses like a heart. Each beat opens a wound in everything it holds."
+assign = {"beat": 5.0}
+
+[sub_resource type="Resource" id="m_furnace_heart"]
+script = ExtResource("ms")
+id = &"furnace_heart"
+tier = 3
+fusion = &"kinetic_inferno"
+title = "Furnace Heart"
+text = "The well swallows burning floor and fireballs. When it closes its heart explodes, harder for every flame inside."
+assign = {"furnace": 20.0}
+
+[sub_resource type="Resource" id="m_bent_space"]
+script = ExtResource("ms")
+id = &"bent_space"
+tier = 3
+fusion = &"terminal_velocity"
+title = "Bent Space"
+text = "The well shrinks to a black point that holds nobody. For six seconds your shots and thrown bodies that pass within 5 m swing around it and leave toward the toughest enemy, faster. Each is bent once."
+assign = {"bent": 6.0}
 
 [resource]
 script = ExtResource("1")
@@ -74,4 +134,4 @@ can_start_run = false
 summary = "Opens a small well in the thickest group of enemies and drags them together."
 base_values = {"cooldown": 9.0, "radius": 3.5, "duration": 2.5, "range": 16.0, "crush": 0.0, "release": 0.0, "release_force": 16.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_crush"), SubResource("u_release"), SubResource("u_cooldown"), SubResource("u_duration")])
-milestones = Array[ExtResource("ms")]([SubResource("m_twin_wells"), SubResource("m_singularity")])
+milestones = Array[ExtResource("ms")]([SubResource("m_weightless"), SubResource("m_twin_wells"), SubResource("m_singularity"), SubResource("m_slingshot"), SubResource("m_falling_sky"), SubResource("m_thresher"), SubResource("m_beating_heart"), SubResource("m_furnace_heart"), SubResource("m_bent_space")])

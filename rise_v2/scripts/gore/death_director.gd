@@ -18,11 +18,16 @@ extends Node3D
 ##   Minimal  only blood. Used when the cheap tier is full too.
 
 ## Deaths further from the camera than this never get a ragdoll.
-@export var full_range: float = 22.0
+@export var full_range: float = 26.0
 ## Most new ragdolls per second.
-@export var full_per_second: float = 12.0
+@export var full_per_second: float = 18.0
 ## Extra upward speed given to the top half of a cheaply cut body.
 @export var cut_pop_speed: float = 3.0
+## A body hit this far past zero, as a share of its full health, comes
+## apart at every joint.
+@export var burst_overkill: float = 2.5
+## A ragdoll closer than this to a blast is thrown by it, in meters.
+const _RAGDOLL_LIFT: float = 0.5
 
 ## Deaths per tier since the level loaded. Shown by the debug HUD.
 var full_deaths: int = 0
@@ -45,6 +50,7 @@ static func find(node: Node) -> DeathDirector:
 func _ready() -> void:
 	add_to_group("gore")
 	gibs.piece_landed.connect(_on_piece_landed)
+	gibs.piece_dripped.connect(drip)
 	# The horde may be later in the scene, so look for it once all is loaded.
 	_connect_to_horde.call_deferred()
 
@@ -61,19 +67,60 @@ func _connect_to_horde() -> void:
 		horde.agent_killed.connect(_on_agent_killed)
 
 
+## Shows a death that was held back, for example of a body that flew on.
+func show_death(death: DeathInfo) -> void:
+	_on_agent_killed(death)
+
+
 func _on_agent_killed(death: DeathInfo) -> void:
+	if death.vanishes:
+		return
+	if death.iced and IceShatter.show_death(self, death):
+		cheap_deaths += 1
+		return
 	var chest: Vector3 = death.position + Vector3.UP * 1.1 * death.body_scale
 	bursts.fire(chest, death.velocity, death.body_scale)
 	splats.add(death.position, randf_range(0.8, 1.4) * death.body_scale)
 	Sfx.play(&"kill", -8.0)
+	_spray_wall(chest, death.velocity, death.body_scale)
+	if death.overkill >= burst_overkill:
+		bursts.fire(chest, Vector3.UP * 2.0, death.body_scale * 1.6)
+		splats.add(death.position + _random_offset(0.7), randf_range(1.4, 2.2) * death.body_scale)
 
-	if _try_full(death):
+	if death.pins and WallPins.try_pin(self, ragdolls, death):
+		full_deaths += 1
+	elif _try_full(death):
 		full_deaths += 1
 	elif _try_cheap(death):
 		cheap_deaths += 1
 	else:
 		minimal_deaths += 1
 		splats.add(death.position + _random_offset(0.8), randf_range(0.6, 1.2) * death.body_scale)
+
+
+## Throws one limb off a body that is still alive.
+func show_lost_limb(limb: DeathInfo, part: int) -> void:
+	bursts.fire(limb.position + Vector3.UP * limb.body_scale, limb.velocity, limb.body_scale * 0.7)
+	if not gibs.has_room(1):
+		return
+	var piece: GibSim.Piece = GibSim.Piece.ARM
+	if part == MannequinSpec.Part.LEG_LEFT or part == MannequinSpec.Part.LEG_RIGHT:
+		piece = GibSim.Piece.LEG
+	elif part == MannequinSpec.Part.HEAD:
+		piece = GibSim.Piece.HEAD
+	gibs.add(piece, limb, limb.velocity)
+
+
+## A body was driven into the wall nearest to `position`.
+func show_wall_hit(position: Vector3, bounce: Vector3) -> void:
+	_spray_wall(position + Vector3.UP * randf_range(0.8, 1.6), -bounce.normalized() * 6.0, 1.3)
+	bursts.fire(position + Vector3.UP, bounce, 0.8)
+	Sfx.play(&"impact", -10.0)
+
+
+## Throws the ragdolls near a blast, so the dead fly as well as the living.
+func push_dead(center: Vector3, radius: float, force: float) -> void:
+	ragdolls.push(center, radius, force, _RAGDOLL_LIFT)
 
 
 ## Shows the death of a boss. It always gets a ragdoll if one can be spared.
@@ -106,6 +153,8 @@ func _try_full(death: DeathInfo) -> bool:
 	var seams: Array[int] = []
 	if death.kind == HitInfo.Kind.CUT:
 		seams = SliceRules.seams_for(death.cut_height, death.cut_diagonal)
+	if death.overkill >= burst_overkill:
+		seams.assign(range(MannequinSpec.SEAM_COUNT))
 	ragdoll.activate(death, seams)
 	return true
 
@@ -125,6 +174,18 @@ func _try_cheap(death: DeathInfo) -> bool:
 	return true
 
 
+## Puts blood on a wall within reach of the spray.
+func _spray_wall(from: Vector3, direction: Vector3, size: float) -> void:
+	var flat: Vector3 = Vector3(direction.x, 0.0, direction.z)
+	if flat.length_squared() < 0.01 or not _is_near_camera(from):
+		return
+	var reach: Vector3 = flat.normalized() * 2.8 + Vector3.UP * randf_range(-0.3, 0.7)
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + reach, 1)
+	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if not result.is_empty() and absf(result["normal"].y) < 0.3:
+		splats.add_on_wall(result["position"], result["normal"], randf_range(1.0, 2.0) * size)
+
+
 func _is_near_camera(position: Vector3) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
@@ -134,6 +195,20 @@ func _is_near_camera(position: Vector3) -> bool:
 
 func _on_piece_landed(position: Vector3, body_scale: float) -> void:
 	splats.add(position - Vector3.UP * 0.2 * body_scale, randf_range(0.4, 0.8) * body_scale)
+
+
+## Blood runs out of a body that has come to rest.
+func leave_pool(position: Vector3, body_scale: float) -> void:
+	var nav: NavGrid = HordeSim.find(self).nav
+	if nav.is_walkable_at(position):
+		splats.add_pool(Vector3(position.x, nav.height_at(position), position.z), randf_range(1.6, 2.6) * body_scale)
+
+
+## Lets a drop fall on the floor below `position`.
+func drip(position: Vector3, body_scale: float) -> void:
+	var nav: NavGrid = HordeSim.find(self).nav
+	if nav.is_walkable_at(position):
+		splats.add(Vector3(position.x, nav.height_at(position), position.z), randf_range(0.2, 0.45) * body_scale)
 
 
 func _random_offset(spread: float) -> Vector3:

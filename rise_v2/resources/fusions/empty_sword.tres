@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"empty_sword"
+display_name = "Empty Sword"
+schools = Array[int]([8, 0])
+rule = "Every heavy blow also sends a cut straight ahead. It is as long as the way you have run since the last one, from 3 m to 16 m. At most one a second. The cut is not a heavy blow itself."

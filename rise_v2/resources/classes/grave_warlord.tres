@@ -1,15 +1,40 @@
-[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Ossuary Lord"
+title = "Bone Rain"
+text = "Hurl the Host throws the bones from every open grave along with the army."
+trait_name = &"bone_rain"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Grave Tide"
+title = "The Grave Tide"
+text = "After Hurl the Host lands, the army rolls back to you as a wave of bodies and carries the crowd along."
+trait_name = &"the_grave_tide"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Hurl the Host recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
 
 [resource]
 script = ExtResource("1")
 id = &"grave_warlord"
 display_name = "Grave Warlord"
-tier = 2
+archetype = "Fusion"
 schools = Array[int]([2, 1])
-cards_needed = 6
-level_needed = 16
-auto_points = PackedInt32Array(1, 1, 0, 1)
-traits = Array[StringName]([&"army_seeks_well", &"hurl_skeletons"])
-summary = "Your army charges into any open Gravity Well.\nTelekinetic Grasp also hurls your own skeletons. They burst where they land and rise again for free.\nGrants your second school's skill on the right mouse button."
+fusion = &"grave_tide"
+summary = "You throw your own army over the crowd, and it stands up on the other side."
+fixed_attributes = Array[int]([4, 0])
+primary_skill = &"hurl_the_host"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/borrowed_strength/the_giant_within.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 7
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time standing"
+amount = 0.4
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size of the fist"
+amount = 0.15
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"the_giant_within"
+display_name = "The Giant Within"
+school = 8
+kind = 0
+fusion = &"borrowed_strength"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "A spirit three stories tall stands up around you for four seconds. Each time you punch, its fist comes down 6 m ahead of where you face, up to three times a second."
+base_values = {"damage": 24.0, "cooldown": 12.0, "time": 4.0, "radius": 2.2, "ahead": 6.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_time"), SubResource("u_radius")])

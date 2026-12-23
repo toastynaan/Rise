@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/misdirection/wrong_turn.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 7
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time before one enemy"
+amount = 0.4
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size of the blow"
+amount = 0.25
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"wrong_turn"
+display_name = "Wrong Turn"
+school = 6
+kind = 0
+fusion = &"misdirection"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "A rift hangs in front of the toughest enemy near for 4 seconds, or 2 before a boss. Its blows and shots go in and come out in the middle of the thickest group. They cannot hurt you."
+base_values = {"damage": 16.0, "cooldown": 12.0, "range": 14.0, "time": 4.0, "boss_time": 2.0, "radius": 2.4, "status_time": 4.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_time"), SubResource("u_radius")])

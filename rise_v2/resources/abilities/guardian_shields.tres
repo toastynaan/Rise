@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/aegis/guardian_shields.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_shields"]
+script = ExtResource("up")
+stat = "shields"
+label = "Shields"
+amount = 1.0
+max_steps = 4
+rank_gap = 2
+weight = 1.2
+
+[sub_resource type="Resource" id="u_spin"]
+script = ExtResource("up")
+stat = "spin"
+label = "Turning speed"
+amount = 0.35
+max_steps = 6
+
+[sub_resource type="Resource" id="u_size"]
+script = ExtResource("up")
+stat = "size"
+label = "Size"
+amount = 0.1
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="u_regrow"]
+script = ExtResource("up")
+stat = "regrow"
+label = "Time to grow back"
+amount = -0.3
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="m_shards_brand"]
+script = ExtResource("ms")
+id = &"shards_brand"
+tier = 1
+title = "Marked by Splinters"
+text = "Shards Brand what they hit."
+assign = {"shards_brand": 1.0}
+
+[sub_resource type="Resource" id="m_phalanx"]
+script = ExtResource("ms")
+id = &"phalanx"
+tier = 2
+title = "Phalanx"
+text = "While you run the shields lock together in front of you and plow the way open."
+assign = {"phalanx": 1.0}
+scale = {"damage": 1.3}
+
+[sub_resource type="Resource" id="m_satellites"]
+script = ExtResource("ms")
+id = &"satellites"
+tier = 2
+title = "Satellites"
+text = "Bigger shields that circle far out, at 5 m."
+assign = {"satellites": 5.0}
+scale = {"damage": 1.3}
+
+[sub_resource type="Resource" id="m_slams"]
+script = ExtResource("ms")
+id = &"slams"
+tier = 3
+title = "Groundbreaker"
+text = "Landing from a jump drives every shield into the ground and sends out a ring that throws light enemies."
+assign = {"slams": 1.0}
+scale = {"damage": 1.2}
+
+[sub_resource type="Resource" id="m_closes"]
+script = ExtResource("ms")
+id = &"closes"
+tier = 4
+title = "Closing Ring"
+text = "Every 8 seconds the shields fly out to 8 m, then rush back in and sweep the crowd to your feet."
+assign = {"closes": 1.0}
+
+[sub_resource type="Resource" id="m_punching_shields"]
+script = ExtResource("ms")
+id = &"punching_shields"
+tier = 3
+fusion = &"broken_guard"
+title = "Punching Shields"
+text = "A shield in the way of a heavy blow is punched out. It flies 12 m through the crowd and grows back in 4 seconds."
+assign = {"punched": 12.0}
+
+[sub_resource type="Resource" id="m_sword_and_shield"]
+script = ExtResource("ms")
+id = &"sword_and_shield"
+tier = 3
+fusion = &"shatterguard"
+title = "Sword and Shield"
+text = "When a shield shatters, the sword behind it flies at the attacker and takes the arm that struck. A tough enemy loses armor on that side."
+assign = {"swords": 1.0}
+
+[sub_resource type="Resource" id="m_wingspan"]
+script = ExtResource("ms")
+id = &"wingspan"
+tier = 3
+fusion = &"recoil"
+title = "Wingspan"
+text = "While you are fired, your shields lock into two wings, 3 m to each side, and mow down what they meet."
+assign = {"wings": 1.0}
+
+[sub_resource type="Resource" id="m_weeping_shields"]
+script = ExtResource("ms")
+id = &"weeping_shields"
+tier = 3
+fusion = &"martyr"
+title = "Weeping Shields"
+text = "A shield that catches a blow bleeds until it has grown back. You leave a trail of spilled blood behind you."
+assign = {"weeps": 1.0}
+
+[sub_resource type="Resource" id="m_lantern_shields"]
+script = ExtResource("ms")
+id = &"lantern_shields"
+tier = 3
+fusion = &"divine_flame"
+title = "Lantern Shields"
+text = "A shield no longer shatters. It stores the blows it catches. After three it flies at whoever struck it last and bursts. A new one takes longer to grow."
+assign = {"lantern": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"guardian_shields"
+display_name = "Guardian Shields"
+school = 10
+behaviour = ExtResource("2")
+status = 8
+can_start_run = true
+summary = "Two shields circle you and bash what they meet. One can catch a blow. It shatters, its shards fly at the enemies in front of it, and it grows back in 4 seconds."
+base_values = {"damage": 9.0, "shields": 2.0, "spin": 2.6, "size": 1.0, "regrow": 4.0, "radius": 1.9, "force": 6.0, "cooldown": 8.0, "status_time": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_shields"), SubResource("u_spin"), SubResource("u_size"), SubResource("u_regrow")])
+milestones = Array[ExtResource("ms")]([SubResource("m_shards_brand"), SubResource("m_phalanx"), SubResource("m_satellites"), SubResource("m_slams"), SubResource("m_closes"), SubResource("m_punching_shields"), SubResource("m_sword_and_shield"), SubResource("m_wingspan"), SubResource("m_weeping_shields"), SubResource("m_lantern_shields")])

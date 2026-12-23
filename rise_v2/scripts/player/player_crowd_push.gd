@@ -2,7 +2,8 @@ class_name PlayerCrowdPush
 extends Node
 ## Makes the swarm solid for the player.
 ##
-## Add as a child of Player, named "CrowdPush".
+## Add as a child of Player, named "CrowdPush". It expects a sibling named
+## "Stats": Fortitude makes the crowd push and slow the player less.
 ##
 ## Swarm enemies are not physics bodies, so the player would run straight
 ## through them. Each tick this node looks at the enemies touching the
@@ -11,6 +12,11 @@ extends Node
 ##
 ## Enemies well above or below the player are ignored, so jumping over a
 ## thin line of them works.
+##
+## With the "through_the_gap" trait (Bladedancer) only heavy enemies push
+## and slow a player who keeps running. With "breaker" (Icebreaker) a Frozen
+## enemy does neither. A numb enemy (see ShockRules) does neither, unless it
+## is heavy.
 
 ## Enemies closer than this count as touching, in meters.
 @export var reach: float = 0.95
@@ -24,8 +30,17 @@ extends Node
 ## Enemies further than this above or below the player are ignored.
 @export var height_reach: float = 1.2
 
+## True while nothing in the crowd can push or slow the player.
+var is_ignored: bool = false
+## The same, for rules that may overlap: each puts its own name in here.
+var ignored_by: Dictionary = {}
+
 var _push: Vector3 = Vector3.ZERO
 var _speed_factor: float = 1.0
+
+@onready var _stats: PlayerStats = $"../Stats"
+@onready var _traits: PlayerTraits = $"../Traits"
+@onready var _player: PlayerController = get_parent() as PlayerController
 
 
 ## Call once per physics tick with the player's position.
@@ -33,14 +48,20 @@ func update(position: Vector3) -> void:
 	_push = Vector3.ZERO
 	_speed_factor = 1.0
 	var horde: HordeSim = HordeSim.find(self)
-	if horde == null:
+	if horde == null or is_ignored or not ignored_by.is_empty():
 		return
 
 	var push: Vector3 = Vector3.ZERO
 	var touching: int = 0
+	var slips_through: bool = _traits.has(&"through_the_gap") and _player.get_move_direction().length() > 0.1
+	var breaks_ice: bool = _traits.has(&"breaker")
 	for index in horde.query_circle(position, reach):
+		if horde.status.shock.is_open(index):
+			continue
+		if breaks_ice and horde.status.ice.is_frozen(index):
+			continue
 		var away: Vector3 = position - horde.get_agent_position(index)
-		if absf(away.y) > height_reach:
+		if absf(away.y) > height_reach or (slips_through and not horde.is_agent_heavy(index)):
 			continue
 		away.y = 0.0
 		var distance: float = away.length()
@@ -49,8 +70,8 @@ func update(position: Vector3) -> void:
 		push += away / distance * (reach - distance) / reach
 		touching += 1
 
-	_push = (push * push_speed).limit_length(max_push)
-	_speed_factor = maxf(1.0 - slow_per_enemy * touching, min_speed_factor)
+	_push = (push * push_speed).limit_length(max_push) * _stats.get_crowd_share()
+	_speed_factor = maxf(1.0 - slow_per_enemy * touching * _stats.get_crowd_share(), min_speed_factor)
 
 
 ## Extra velocity from the crowd, in m/s.

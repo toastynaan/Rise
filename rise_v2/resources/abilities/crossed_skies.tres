@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/dimensional_storm/crossed_skies.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 7.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_pairs"]
+script = ExtResource("up")
+stat = "pairs"
+label = "Pairs"
+amount = 1.0
+max_steps = 3
+
+[sub_resource type="Resource" id="u_near"]
+script = ExtResource("up")
+stat = "near"
+label = "Reach around you"
+amount = 0.5
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"crossed_skies"
+display_name = "Crossed Skies"
+school = 5
+kind = 0
+fusion = &"dimensional_storm"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "Up to eight normal enemies close to you trade places with eight from the far side of the crowd. All are Shocked, and a bolt runs between each two that trade."
+base_values = {"cooldown": 10.0, "damage": 24.0, "pairs": 8.0, "near": 6.0, "far": 22.0, "status_time": 4.0, "status_power": 4.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pairs"), SubResource("u_near")])

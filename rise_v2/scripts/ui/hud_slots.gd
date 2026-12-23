@@ -1,6 +1,6 @@
 extends Control
-## The bottom of the HUD: the six automatic abilities with their levels and
-## cooldowns, and the three hand-fired skills with their buttons.
+## The bottom of the HUD: the six automatic abilities with their tier, rank and
+## cooldowns, and the two hand-fired skills with their buttons.
 ##
 ## Attach to a full-screen Control in the HUD, named "Slots". The chips are
 ## rebuilt whenever the player's abilities or skills change.
@@ -48,7 +48,7 @@ func _rebuild() -> void:
 	_sources.clear()
 
 	for ability in _player.loadout.get_abilities():
-		_add_chip(ability.definition.display_name, "Level %d" % ability.level, Schools.color_of(ability.definition.school), ability.get_cooldown_ratio)
+		_add_chip(ability.definition.display_name, "%s %d" % [AbilityTier.NAMES[ability.tier], ability.rank], _get_chip_color(ability), ability.get_cooldown_ratio)
 	for n in AbilityLoadout.MAX_SLOTS - _player.loadout.get_abilities().size():
 		_add_chip("", "", UiKit.MUTED, Callable())
 
@@ -61,6 +61,13 @@ func _rebuild() -> void:
 			_add_chip("—", SkillSlots.SLOT_LABELS[slot], UiKit.MUTED, Callable())
 		else:
 			_add_chip(skill.definition.display_name, SkillSlots.SLOT_LABELS[slot], Schools.color_of(skill.definition.school), skill.get_cooldown_ratio)
+
+
+## A Common ability shows its school's colour. A higher tier shows its own.
+func _get_chip_color(ability: Ability) -> Color:
+	if ability.tier == AbilityTier.Tier.COMMON:
+		return Schools.color_of(ability.definition.school)
+	return AbilityTier.COLORS[ability.tier]
 
 
 func _add_chip(title: String, footer: String, color: Color, cooldown_source: Callable) -> void:

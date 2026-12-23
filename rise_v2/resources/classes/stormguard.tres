@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Thunder Templar"
+title = "Struck in Passing"
+text = "When the two seconds are over, a bolt falls on every enemy you ran through."
+trait_name = &"struck_in_passing"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Shield of Storms"
+title = "The Shield of Storms"
+text = "The raised shield hangs above you for 6 seconds. Each blow you take and each numb enemy you run through calls one more bolt into it, which strikes and numbs everyone within 5 m. At most one every 0.8 seconds."
+trait_name = &"shield_of_storms"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Take the Bolt recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"stormguard"
+display_name = "Stormguard"
+archetype = "Fusion"
+schools = Array[int]([5, 10])
+fusion = &"countercurrent"
+summary = "The one who hit you is the way out."
+fixed_attributes = Array[int]([5, 2])
+primary_skill = &"take_the_bolt"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

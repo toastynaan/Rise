@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/ride_the_lightning.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ride_the_lightning"
+display_name = "Ride the Lightning"
+school = 5
+kind = 2
+behaviour = ExtResource("2")
+status = 3
+summary = "Leap from body to body through up to eight enemies ahead, Shocked ones first. Each is struck and discharged. Nothing can hurt you on the way."
+base_values = {"cooldown": 7.0, "damage": 45.0, "bodies": 8.0, "reach": 5.0, "first_reach": 9.0, "status_time": 4.0, "status_power": 10.0}

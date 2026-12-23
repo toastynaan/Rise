@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/exorcism.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"exorcism"
+display_name = "Exorcism"
+school = 7
+kind = 2
+fusion = &"out_of_body"
+behaviour = ExtResource("2")
+status = 5
+summary = "One great push, 12 m deep. It knocks the souls out of up to 40 enemies, Marked or not, and carries them twice as far. All of them come home at the same moment."
+base_values = {"cooldown": 13.0, "damage": 14.0, "range": 12.0, "width": 2.5, "spread": 0.3, "force": 12.0, "time": 2.4, "status_time": 6.0, "status_power": 0.15}

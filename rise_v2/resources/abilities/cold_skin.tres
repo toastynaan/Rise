@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cold_skin"
+display_name = "Cold Skin"
+school = 4
+kind = 1
+summary = "Once every 3 seconds, an enemy that touches you freezes instead of hitting. A heavy one turns Brittle, but its hit still lands."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"red_footprints"
+display_name = "Red Footprints"
+school = 9
+kind = 1
+summary = "Running through spilled blood heals you and uses it up."

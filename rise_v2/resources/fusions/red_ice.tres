@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"red_ice"
+display_name = "Red Ice"
+schools = Array[int]([9, 4])
+rule = "Blood dripped by a Chilled enemy freezes into spikes that wound whoever walks over them. They last six seconds and never hurt you."

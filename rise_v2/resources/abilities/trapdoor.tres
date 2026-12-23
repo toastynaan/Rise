@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/trapdoor.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"trapdoor"
+display_name = "Trapdoor"
+school = 3
+kind = 2
+fusion = &"riftfire"
+behaviour = ExtResource("2")
+status = 0
+summary = "The near rift drops flat onto the floor where you aim. Light enemies on it fall through and rain out of the far rift, on fire, onto the crowd there. At most 25 fall. Heavy enemies and bosses burn on its edge."
+base_values = {"cooldown": 14.0, "damage": 30.0, "range": 14.0, "width": 5.0, "duration": 2.5, "bodies": 25.0, "status_time": 4.0, "status_power": 6.0, "pillar": 60.0, "pillar_body": 0.08, "gate": 14.0}

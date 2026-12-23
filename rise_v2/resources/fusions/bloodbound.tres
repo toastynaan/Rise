@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bloodbound"
+display_name = "Bloodbound"
+schools = Array[int]([9, 2])
+rule = "Red threads tie you to the army. A third of the damage you take goes to your summons instead. When Souls run out, summons are raised with your health."

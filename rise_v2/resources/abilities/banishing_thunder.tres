@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/banishing_thunder.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"banishing_thunder"
+display_name = "Banishing Thunder"
+school = 5
+kind = 2
+fusion = &"dimensional_storm"
+behaviour = ExtResource("2")
+status = 3
+summary = "Up to 20 normal enemies in front of you are Shocked and vanish. A second later they stand in a wide ring around the point you aim at, and a bolt runs to each. With nobody in front, one bolt runs to the point."
+base_values = {"cooldown": 10.0, "damage": 40.0, "most": 20.0, "reach": 9.0, "range": 18.0, "ring": 6.0, "wait": 1.0, "status_time": 5.0, "status_power": 5.0}

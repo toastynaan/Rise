@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/bloodstream.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"bloodstream"
+display_name = "Bloodstream"
+school = 5
+kind = 2
+fusion = &"live_blood"
+behaviour = ExtResource("2")
+status = 3
+summary = "Turn to lightning and race along the spilled blood you aim down, up to 25 m, striking every enemy on the way. Nothing can hurt you. With no blood underfoot it is a 6 m leap."
+base_values = {"cooldown": 7.0, "damage": 34.0, "range": 25.0, "leap": 6.0, "status_time": 4.0, "status_power": 8.0}

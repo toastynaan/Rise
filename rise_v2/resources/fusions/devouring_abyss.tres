@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"devouring_abyss"
+display_name = "Devouring Abyss"
+schools = Array[int]([6, 7])
+rule = "A hole in the floor drifts after you, behind the way you run. Souls torn near it pass through it and widen it, up to 5 m. Unfed, it shrinks. Fading normal enemies that touch it fall in and are executed, ten a second at most. Healthy ones run across and are Marked, and tough ones are bitten."

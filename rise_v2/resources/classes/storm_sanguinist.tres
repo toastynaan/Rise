@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Crimson Tempest"
+title = "Live Wire"
+text = "The way you took with Bloodstream stays live for four seconds. Whoever stands in it is struck once a second."
+trait_name = &"live_wire"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Living Current"
+title = "The Living Current"
+text = "Where Bloodstream ends, lightning leaps out of all spilled blood within 12 m. It strikes up to thirty enemies standing in it and throws them into the air."
+trait_name = &"the_living_current"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Bloodstream recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"storm_sanguinist"
+display_name = "Storm Sanguinist"
+archetype = "Fusion"
+schools = Array[int]([9, 5])
+fusion = &"live_blood"
+summary = "Bleed them over one patch of floor. Then become the current in it."
+fixed_attributes = Array[int]([1, 3])
+primary_skill = &"bloodstream"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

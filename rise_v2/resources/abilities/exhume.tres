@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/exhume.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"exhume"
+display_name = "Exhume"
+school = 2
+kind = 2
+behaviour = ExtResource("2")
+summary = "Every open grave within 20 m bursts, throws light enemies up and gives out one of the dead for ten seconds. If fewer than three are open, new ones open in front of you."
+base_values = {"cooldown": 13.0, "range": 20.0, "damage": 20.0, "radius": 1.8, "lift": 1.6, "life": 10.0}

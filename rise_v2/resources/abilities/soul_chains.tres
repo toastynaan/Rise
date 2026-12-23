@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soul/soul_chains.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_targets"]
+script = ExtResource("up")
+stat = "targets"
+label = "Enemies shackled"
+amount = 1.0
+max_steps = 7
+weight = 2.0
+
+[sub_resource type="Resource" id="u_share"]
+script = ExtResource("up")
+stat = "share"
+label = "Damage shared"
+amount = 0.02
+max_steps = 8
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Time it lasts"
+amount = 0.4
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="m_open_shackle"]
+script = ExtResource("ms")
+id = &"open_shackle"
+tier = 1
+title = "Open Shackle"
+text = "When a shackled enemy dies, its shackle snaps shut on another one nearby, up to five times for each chain."
+assign = {"snaps": 5.0}
+
+[sub_resource type="Resource" id="m_long_chain"]
+script = ExtResource("ms")
+id = &"long_chain"
+tier = 2
+title = "Long Chain"
+text = "Shackles twice as many enemies.\nEach passes on 25% less."
+scale = {"targets": 2.0, "share": 0.75, "reach": 1.4}
+
+[sub_resource type="Resource" id="m_dead_weight_chain"]
+script = ExtResource("ms")
+id = &"dead_weight_chain"
+tier = 2
+title = "Dead Weight"
+text = "Shackled enemies cannot walk more than 3 m from the tough one."
+assign = {"leash": 3.0}
+
+[sub_resource type="Resource" id="m_next_in_line"]
+script = ExtResource("ms")
+id = &"next_in_line"
+tier = 3
+title = "Next in Line"
+text = "When the tough enemy dies, the chain drags its other prisoners to the next toughest within 12 m and shackles that one. Once for each chain."
+assign = {"moves": 1.0}
+
+[sub_resource type="Resource" id="m_one_fate"]
+script = ExtResource("ms")
+id = &"one_fate"
+tier = 4
+title = "One Fate"
+text = "When any enemy on the chain is executed, every other normal enemy on it dies too. A tough one is bitten. Once for each chain."
+assign = {"fate": 1.0}
+
+[sub_resource type="Resource" id="m_frozen_shackles"]
+script = ExtResource("ms")
+id = &"frozen_shackles"
+tier = 3
+fusion = &"spirit_of_winter"
+title = "Frozen Shackles"
+text = "A shackled enemy that is Frozen is an anchor. Each one slows the tough enemy on the chain by 10%, up to 50%, or 30% for a boss."
+assign = {"ice": 1.0}
+
+[sub_resource type="Resource" id="m_anchor_chain"]
+script = ExtResource("ms")
+id = &"anchor_chain"
+tier = 3
+fusion = &"devouring_abyss"
+title = "Anchor Chain"
+text = "The chain is bolted to the hole, which drags the shackled along the floor behind it. A heavy enemy or a boss is the anchor instead and holds the hole under its own feet."
+assign = {"bolted": 1.0}
+
+[sub_resource type="Resource" id="m_loose_anchor"]
+script = ExtResource("ms")
+id = &"loose_anchor"
+tier = 3
+fusion = &"out_of_body"
+title = "Loose Anchor"
+text = "When the soul of the tough enemy is knocked out, the shackles hold on to the soul. It drags every shackled light enemy over the floor behind it, there and back."
+assign = {"loose": 1.0}
+
+[sub_resource type="Resource" id="m_chain_gang"]
+script = ExtResource("ms")
+id = &"chain_gang"
+tier = 3
+fusion = &"death_dominion"
+title = "Chain Gang"
+text = "A shackled enemy that dies gets up again, still shackled, and turns on the tough enemy it is chained to. Up to five for each chain, until the chain ends."
+assign = {"gang": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"soul_chains"
+display_name = "Soul Chains"
+school = 7
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Shackles the toughest enemy nearby to five around it for five seconds and Marks them. A third of the damage dealt to one also reaches the others."
+base_values = {"damage": 9.0, "cooldown": 6.0, "targets": 5.0, "share": 0.333, "duration": 5.0, "range": 12.0, "reach": 5.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_targets"), SubResource("u_share"), SubResource("u_duration"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_open_shackle"), SubResource("m_long_chain"), SubResource("m_dead_weight_chain"), SubResource("m_next_in_line"), SubResource("m_one_fate"), SubResource("m_frozen_shackles"), SubResource("m_anchor_chain"), SubResource("m_loose_anchor"), SubResource("m_chain_gang")])

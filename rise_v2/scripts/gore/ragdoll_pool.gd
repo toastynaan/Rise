@@ -8,7 +8,7 @@ extends Node3D
 ## acquire() takes over the oldest one, as long as it has been on screen
 ## long enough to have been seen.
 
-@export var pool_size: int = 25
+@export var pool_size: int = 45
 ## A busy ragdoll younger than this is never taken over.
 @export var min_age_to_recycle: float = 1.5
 
@@ -42,3 +42,10 @@ func get_active_count() -> int:
 		if ragdoll.is_active():
 			active += 1
 	return active
+
+
+## Throws every ragdoll within `radius` of `center` away from it.
+func push(center: Vector3, radius: float, force: float, lift: float) -> void:
+	for ragdoll in _ragdolls:
+		if ragdoll.is_active():
+			ragdoll.push(center, radius, force, lift)

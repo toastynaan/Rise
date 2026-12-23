@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/skyhold/anvil_cloud.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.6
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_bodies"]
+script = ExtResource("up")
+stat = "bodies"
+label = "Bodies"
+amount = 2.0
+max_steps = 3
+
+[resource]
+script = ExtResource("1")
+id = &"anvil_cloud"
+display_name = "Anvil Cloud"
+school = 5
+kind = 0
+fusion = &"skyhold"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "Lifts the ten light enemies nearest you and packs them into a dark cloud high over the floor. For five seconds it drifts a few steps behind you and strikes whatever chases. Then it falls."
+base_values = {"cooldown": 14.0, "damage": 12.0, "bodies": 10.0, "duration": 5.0, "range": 9.0, "burst": 3.0, "status_time": 4.0, "status_power": 2.8}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_bodies")])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/impalers_row.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"impalers_row"
+display_name = "Impaler's Row"
+school = 9
+kind = 2
+fusion = &"red_ice"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "A 10 m row of long stakes leans out in front of you, and enemies do not steer around it. The first twenty to run onto it hang there. It breaks when it is full or after five seconds. Heavy enemies break through and take three wounds."
+base_values = {"cooldown": 14.0, "damage": 28.0, "force": 9.0, "length": 10.0, "bodies": 20.0, "time": 5.0}

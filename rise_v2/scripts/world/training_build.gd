@@ -1,0 +1,71 @@
+class_name TrainingBuild
+extends RefCounted
+## Gives the player any part of a build at once, at any tier. The training
+## menu, the sandbox arena and the tests use it. A real run never does.
+
+
+## Gives an ability at `tier`. `form` (0 or 1) answers every choice it owes.
+## `rank` below 1 means the highest rank of that tier. An ability the
+## player already has is replaced. With `take_fusion` a Fusion
+## transformation is preferred over the school's own Epic.
+static func set_ability(player: PlayerController, id: StringName, tier: int = 0, form: int = 0, rank: int = 0, take_fusion: bool = false) -> Ability:
+	var definition: AbilityDefinition = player.ability_pool.find(id)
+	if definition == null:
+		return null
+	remove_ability(player, id)
+	if not player.loadout.has_free_slot():
+		return null
+	var ability: Ability = player.loadout.add(definition)
+	ability.set_tier(tier)
+	while not ability.get_owed_options().is_empty():
+		var options: Array[AbilityMilestone] = ability.get_owed_options()
+		var pick: AbilityMilestone = options[mini(form, options.size() - 1)]
+		if options[0].tier == AbilityTier.Tier.EPIC:
+			pick = options[0]
+			for option in options:
+				if (option.fusion != &"") == take_fusion:
+					pick = option
+		ability.choose_milestone(pick)
+	if rank < 1:
+		rank = ability.get_max_rank()
+	ability.upgrade_evenly(rank - 1)
+	player.loadout.changed.emit()
+	return ability
+
+
+static func remove_ability(player: PlayerController, id: StringName) -> void:
+	var owned: Ability = player.loadout.find(player.ability_pool.find(id))
+	if owned != null:
+		player.loadout.remove(owned)
+
+
+## Makes the player this class at `tier`, in place of the one they had. A
+## Fusion class needs a starter class of one of its schools underneath.
+static func set_class(player: PlayerController, id: StringName, tier: int, starter_id: StringName = &"") -> void:
+	clear_class(player)
+	var definition: ClassDefinition = player.classes.catalog.find(id)
+	if definition.is_fusion_class():
+		unlock_fusion(player, definition.fusion)
+		var starter: ClassDefinition = player.classes.catalog.find(starter_id)
+		if starter == null:
+			starter = _find_starter(player, definition.schools[0])
+		player.classes.adopt(starter, tier)
+	player.classes.adopt(definition, tier)
+
+
+static func clear_class(player: PlayerController) -> void:
+	for definition in player.classes.catalog.classes:
+		for step in definition.steps:
+			player.traits.remove(step.trait_name)
+	player.classes.clear()
+
+
+static func unlock_fusion(player: PlayerController, id: StringName) -> void:
+	player.fusions.unlock(Fusions.find_definition(id))
+
+
+static func _find_starter(player: PlayerController, school: int) -> ClassDefinition:
+	for definition in player.classes.catalog.classes:
+		if not definition.is_fusion_class() and definition.schools[0] == school:
+			return definition
+	return null

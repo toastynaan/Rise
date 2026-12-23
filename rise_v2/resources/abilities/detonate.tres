@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/detonate.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"detonate"
+display_name = "Detonate"
+school = 3
+kind = 2
+behaviour = ExtResource("2")
+status = 0
+summary = "Every Burning enemy within 12 m explodes, the nearest first. The harder it burns, the harder it explodes."
+base_values = {"cooldown": 9.0, "damage": 45.0, "splash": 20.0, "range": 12.0, "radius": 1.9, "ground": 4.0, "ground_time": 4.0, "status_time": 3.0, "status_power": 5.0}

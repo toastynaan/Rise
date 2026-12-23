@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/blade/cleave.gd" id="2"]
@@ -9,23 +9,23 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 10.0
-max_steps = 10
+amount = 8.0
+max_steps = 14
 
 [sub_resource type="Resource" id="u_cooldown"]
 script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
-amount = -0.2
-max_steps = 6
+amount = -0.18
+max_steps = 7
 unit = " s"
 
 [sub_resource type="Resource" id="u_splash"]
 script = ExtResource("up")
 stat = "splash"
 label = "Cut width"
-amount = 0.5
-max_steps = 4
+amount = 0.35
+max_steps = 6
 unit = " m"
 
 [sub_resource type="Resource" id="u_repeats"]
@@ -36,22 +36,92 @@ amount = 1.0
 max_steps = 2
 weight = 0.6
 
+[sub_resource type="Resource" id="m_through_and_through"]
+script = ExtResource("ms")
+id = &"through_and_through"
+tier = 1
+title = "Through and Through"
+text = "The cut passes through its target and lands on whoever stands behind it."
+assign = {"follow": 3.5}
+
 [sub_resource type="Resource" id="m_headsman"]
 script = ExtResource("ms")
 id = &"headsman"
-level = 6
+tier = 2
 title = "Headsman"
-text = "Cleave hits 50% harder, and kills any normal enemy it leaves under 40% health."
+text = "Cleave hits 50% harder, and beheads any normal enemy it leaves under 40% health or crawling."
 scale = {"damage": 1.5}
-assign = {"execute": 0.4}
+assign = {"headsman": 1.0}
 
 [sub_resource type="Resource" id="m_reaping_arc"]
 script = ExtResource("ms")
 id = &"reaping_arc"
-level = 6
+tier = 2
 title = "Reaping Arc"
-text = "The cut is three times as wide.\nIt hits 20% softer."
+text = "The cut is three times as wide.
+It hits 20% softer."
 scale = {"splash": 3.0, "damage": 0.8}
+
+[sub_resource type="Resource" id="m_find_the_gap"]
+script = ExtResource("ms")
+id = &"find_the_gap"
+tier = 3
+title = "Find the Gap"
+text = "Cleave takes a piece of armor from a heavy enemy or boss, whatever its health. It always lands on an open side."
+assign = {"finds_gap": 1.0}
+
+[sub_resource type="Resource" id="m_next_in_line"]
+script = ExtResource("ms")
+id = &"next_in_line"
+tier = 4
+title = "Next in Line"
+text = "When Cleave kills, it strikes the next toughest enemy at once. At most five strikes in a row."
+assign = {"chain": 5.0}
+
+[sub_resource type="Resource" id="m_two_executioners"]
+script = ExtResource("ms")
+id = &"two_executioners"
+tier = 3
+fusion = &"deathblade"
+title = "Two Executioners"
+text = "The summon opposite you steps up and strikes the same target with you. A heavy enemy or boss loses the armor on both sides in one blow."
+assign = {"partner": 1.0}
+
+[sub_resource type="Resource" id="m_frozen_axe"]
+script = ExtResource("ms")
+id = &"frozen_axe"
+tier = 3
+fusion = &"cold_steel"
+title = "Frozen Axe"
+text = "An axe of ice that Chills and strikes Brittle and Frozen enemies first. It stays stuck in the floor for three seconds and cuts whoever touches it."
+assign = {"axe": 3.0}
+
+[sub_resource type="Resource" id="m_thunder_verdict"]
+script = ExtResource("ms")
+id = &"thunder_verdict"
+tier = 3
+fusion = &"storm_edge"
+title = "Thunder Verdict"
+text = "The blade stays in its target for two seconds. Each time lightning strikes that enemy, the blade is driven in again, up to four times."
+assign = {"verdict": 2.0}
+
+[sub_resource type="Resource" id="m_next_of_kin"]
+script = ExtResource("ms")
+id = &"next_of_kin"
+tier = 3
+fusion = &"death_warrant"
+title = "Next of Kin"
+text = "Right after a beheading Cleave strikes the enemy that is Condemned next, if you are within 6 m of it. Not twice in a row."
+assign = {"kin": 1.0}
+
+[sub_resource type="Resource" id="m_riposte"]
+script = ExtResource("ms")
+id = &"riposte"
+tier = 3
+fusion = &"shatterguard"
+title = "Riposte"
+text = "Cleave waits up to three seconds for a blow, then lands on whoever struck. Against a tough enemy it always finds an open side."
+assign = {"riposte": 1.0}
 
 [resource]
 script = ExtResource("1")
@@ -62,6 +132,6 @@ kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
 summary = "One heavy cut at the toughest enemy nearby. Made for Brutes and bosses."
-base_values = {"damage": 30.0, "cooldown": 3.0, "range": 6.0, "splash": 1.1, "repeats": 0.0}
+base_values = {"damage": 30.0, "cooldown": 3.0, "range": 6.0, "splash": 1.1, "repeats": 0.0, "follow": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_splash"), SubResource("u_repeats")])
-milestones = Array[ExtResource("ms")]([SubResource("m_headsman"), SubResource("m_reaping_arc")])
+milestones = Array[ExtResource("ms")]([SubResource("m_through_and_through"), SubResource("m_headsman"), SubResource("m_reaping_arc"), SubResource("m_find_the_gap"), SubResource("m_next_in_line"), SubResource("m_two_executioners"), SubResource("m_frozen_axe"), SubResource("m_thunder_verdict"), SubResource("m_next_of_kin"), SubResource("m_riposte")])

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Solar Paladin"
+title = "Walking Sun"
+text = "The pillar does not go out. For 2.5 seconds it walks through the crowd toward the thickest group."
+trait_name = &"walking_sun"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Saint of the White Flame"
+title = "Every Brand Burns"
+text = "A smaller pillar also comes down on each Branded enemy within 20 m, up to twelve."
+trait_name = &"every_brand_burns"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "White Heat recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"flame_templar"
+display_name = "Flame Templar"
+archetype = "Fusion"
+schools = Array[int]([3, 10])
+fusion = &"divine_flame"
+summary = "Every blow is kindling."
+fixed_attributes = Array[int]([5, 1])
+primary_skill = &"white_heat"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"absolute_storm"
+display_name = "Absolute Storm"
+schools = Array[int]([4, 5])
+rule = "When a Frozen enemy is discharged, its arc freezes the enemy it reaches. Each hit moves the ice one body further. Heavy enemies and bosses turn Brittle. At most five a second."

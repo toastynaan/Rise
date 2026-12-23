@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"out_through_the_gap"
+display_name = "Through the Gap"
+school = 10
+kind = 1
+summary = "For 2 seconds after your barrier breaks you run straight through enemies and Brand everything you pass. You can still be hurt."

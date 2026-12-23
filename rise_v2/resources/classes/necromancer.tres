@@ -1,15 +1,65 @@
-[gd_resource type="Resource" script_class="ClassDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Master of the Dead"
+text = "Raising the fallen costs half the Souls. Three more warriors join, one each at levels 10, 15 and 20."
+trait_name = &"master_of_the_dead"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Stolen Curses"
+text = "A summon that strikes an enemy with a status passes it to the next enemy it strikes, at half strength."
+trait_name = &"stolen_curses"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "Encircle"
+text = "Every 15 seconds, if ten warriors stand, they run around the thickest group and close in. Normal enemies inside cannot leave for four seconds."
+trait_name = &"encircle"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Lich Commander"
+title = "No Rest"
+text = "A summon that falls while Encircle holds gets up again at once, for free. Once each."
+trait_name = &"no_rest"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "From Below"
+text = "Command no longer makes the army run. It sinks into the floor and bursts out at the chosen point."
+trait_name = &"from_below"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Shadow Sovereign"
+title = "Arise"
+text = "The strongest heavy enemy, elite or adventurer you have killed on this floor stands up and serves until it falls."
+trait_name = &"arise"
 
 [resource]
 script = ExtResource("1")
 id = &"necromancer"
 display_name = "Necromancer"
-tier = 1
+archetype = "Summoner"
 schools = Array[int]([2])
-cards_needed = 6
-level_needed = 1
-auto_points = PackedInt32Array(0, 1, 0, 1)
-traits = Array[StringName]([&"army_cap_bonus", &"cheap_reraise"])
-summary = "Your army holds 3 more skeleton warriors.\nRaising a fallen summon costs half the Souls.\nGrants Command on the left mouse button."
+fusion = &""
+summary = "Commands the largest army from behind its lines."
+fixed_attributes = Array[int]([4, 3])
+primary_skill = &"command"
+movement_skill = &"grave_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/aegis/shield_throw.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.4
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.08
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_bounces"]
+script = ExtResource("up")
+stat = "bounces"
+label = "Bounces"
+amount = 1.0
+max_steps = 5
+
+[sub_resource type="Resource" id="u_shields"]
+script = ExtResource("up")
+stat = "shields"
+label = "Shields"
+amount = 1.0
+max_steps = 2
+rank_gap = 6
+weight = 0.6
+
+[sub_resource type="Resource" id="u_size"]
+script = ExtResource("up")
+stat = "size"
+label = "Size"
+amount = 0.1
+max_steps = 6
+as_percent = true
+
+[sub_resource type="Resource" id="m_sweeps"]
+script = ExtResource("ms")
+id = &"sweeps"
+tier = 1
+title = "Coming Home"
+text = "On its way back the shield strikes everything between it and you."
+assign = {"sweeps": 1.0}
+
+[sub_resource type="Resource" id="m_ricochet"]
+script = ExtResource("ms")
+id = &"ricochet"
+tier = 2
+title = "Ricochet"
+text = "It bounces twice as often, and off walls too."
+assign = {"ricochet": 2.0}
+
+[sub_resource type="Resource" id="m_great"]
+script = ExtResource("ms")
+id = &"great"
+tier = 2
+title = "Great Shield"
+text = "One wide shield flies straight and carries a row of bodies ahead of it."
+assign = {"great": 1.0}
+scale = {"damage": 1.4}
+
+[sub_resource type="Resource" id="m_remembers"]
+script = ExtResource("ms")
+id = &"remembers"
+tier = 3
+title = "The Shield Remembers"
+text = "Each blow you take between two throws makes the next shield bigger, up to three times the size."
+assign = {"remembers": 1.0}
+scale = {"damage": 1.2}
+
+[sub_resource type="Resource" id="m_skyfall"]
+script = ExtResource("ms")
+id = &"skyfall"
+tier = 4
+title = "Skyfall"
+text = "Every fifth shield goes up. It lands as a tower-sized shield on the toughest enemy, Brands everything within 5 m and breaks marked walls."
+assign = {"skyfall": 5.0}
+
+[sub_resource type="Resource" id="m_sunwheel"]
+script = ExtResource("ms")
+id = &"sunwheel"
+tier = 3
+fusion = &"divine_flame"
+title = "Sunwheel"
+text = "The shield flies as a burning wheel and takes your barrier's heat along. It spills some at every enemy it strikes, and brings the rest home."
+assign = {"sunwheel": 0.12}
+
+[resource]
+script = ExtResource("1")
+id = &"shield_throw"
+display_name = "Shield Throw"
+school = 10
+behaviour = ExtResource("2")
+status = 8
+can_start_run = true
+summary = "A shield flies at the nearest enemy, bounces to two more and returns to you. It Brands what it hits."
+base_values = {"damage": 10.0, "cooldown": 1.4, "bounces": 2.0, "shields": 1.0, "size": 1.0, "range": 15.0, "force": 5.0, "status_time": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_bounces"), SubResource("u_shields"), SubResource("u_size")])
+milestones = Array[ExtResource("ms")]([SubResource("m_sweeps"), SubResource("m_ricochet"), SubResource("m_great"), SubResource("m_remembers"), SubResource("m_skyfall"), SubResource("m_sunwheel")])

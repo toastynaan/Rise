@@ -5,7 +5,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 
-uniform vec3 blood_color : source_color = vec3(0.33, 0.012, 0.02);
+uniform vec3 blood_color : source_color = vec3(0.38, 0.008, 0.014);
 
 varying float seed;
 

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/rebound/backboard.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Landing damage"
+amount = 5.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "It stands"
+amount = 0.7
+max_steps = 3
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 1.0
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"backboard"
+display_name = "Backboard"
+school = 8
+kind = 0
+fusion = &"rebound"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every eight seconds a pane of force stands behind the thickest group for four seconds. Balls and thrown bodies bounce off it toward you. Enemies walk through it."
+base_values = {"cooldown": 8.0, "damage": 16.0, "time": 4.0, "width": 7.0, "range": 12.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_time"), SubResource("u_width")])

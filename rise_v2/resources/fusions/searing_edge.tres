@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"searing_edge"
+display_name = "Searing Edge"
+schools = Array[int]([3, 0])
+rule = "Every cut leaves a glowing line in the air. A second and a half after the first, all of them ignite together. One flash hurts an enemy through three lines at most."

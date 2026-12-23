@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/wrong_target.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"wrong_target"
+display_name = "Wrong Target"
+school = 6
+kind = 2
+fusion = &"misdirection"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 4
+summary = "Vanish and step out behind the enemy you aim at, up to 25 m away. Everyone within 4 m of where you stood finishes the swing, up to 20 of them, and every blow lands on that enemy. A boss loses at most 5% of its health this way."
+base_values = {"cooldown": 12.0, "damage": 14.0, "range": 25.0, "radius": 4.0, "most": 20.0, "boss_share": 0.05, "status_time": 4.0, "status_power": 0.15}

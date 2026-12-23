@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/absolute_storm/frozen_sky.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 7.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 1.0
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"frozen_sky"
+display_name = "Frozen Sky"
+school = 4
+kind = 0
+fusion = &"absolute_storm"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Pillars of ice lift up to ten Frozen enemies into the air. Lightning passes along them, then the pillars crack and they fall on the crowd. With nobody Frozen near, it freezes three first."
+base_values = {"cooldown": 12.0, "damage": 26.0, "range": 14.0, "bodies": 10.0, "height": 3.0, "fall": 1.5, "charge": 8.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])

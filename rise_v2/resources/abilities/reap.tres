@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/reap.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"reap"
+display_name = "Reap"
+school = 7
+kind = 2
+behaviour = ExtResource("2")
+status = 5
+summary = "A scythe sweeps round you. It hurts and Marks everything within 6.5 m and executes the Fading."
+base_values = {"cooldown": 9.0, "damage": 45.0, "radius": 6.5, "force": 6.0, "harvest": 10.0, "harvest_cooldown": 2.0, "reaper_reach": 14.0, "status_time": 8.0, "status_power": 0.3}

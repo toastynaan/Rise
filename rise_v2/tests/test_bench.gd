@@ -16,8 +16,9 @@ const SLAM_EVERY_SECONDS: float = 5.5
 const TURN_SPEED: float = 0.45
 ## A frame longer than this is reported as a hitch.
 const HITCH_SECONDS: float = 0.03
-## The army is kept at this size: warriors, archers, colossi.
-const ARMY: Array[int] = [37, 10, 3]
+## The army is kept at this size: warriors, archers, colossi. The passing
+## dead fill it up to the most the army can hold.
+const ARMY: Array[int] = [25, 8, 3]
 
 var _measuring: bool = false
 var _frame_times: PackedFloat32Array = PackedFloat32Array()
@@ -91,6 +92,8 @@ func _keep_army_full() -> void:
 		for unit in ARMY.size():
 			for n in ARMY[unit] - army.count_of(unit):
 				army.raise(unit, player.global_position + Vector3(randf_range(-4.0, 4.0), 0.0, randf_range(-4.0, 4.0)))
+		for n in ArmySim.MAX_BODIES - army.get_count():
+			army.raise_passing(player.global_position + Vector3(randf_range(-6.0, 6.0), 0.0, randf_range(-6.0, 6.0)), 6.0, &"raise_dead")
 		await get_tree().create_timer(1.0).timeout
 
 

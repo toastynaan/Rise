@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soul/soul_shards.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Shards"
+amount = 1.0
+max_steps = 6
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 14
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.09
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_soul_bonus"]
+script = ExtResource("up")
+stat = "soul_bonus"
+label = "Damage for each Soul"
+amount = 0.004
+max_steps = 8
+
+[sub_resource type="Resource" id="m_easy_prey"]
+script = ExtResource("ms")
+id = &"easy_prey"
+tier = 1
+title = "Easy Prey"
+text = "Shards choose Fading enemies first. A shard that kills flies on to one more."
+assign = {"seeks": 1.0}
+
+[sub_resource type="Resource" id="m_hungry_shards"]
+script = ExtResource("ms")
+id = &"hungry_shards"
+tier = 2
+title = "Hungry Shards"
+text = "Shards fly on through three more enemies."
+add = {"pierce": 3.0}
+
+[sub_resource type="Resource" id="m_soul_lance"]
+script = ExtResource("ms")
+id = &"soul_lance"
+tier = 2
+title = "Soul Lance"
+text = "Shards hit 40% harder over a wider area.\nThey come 20% slower."
+scale = {"damage": 1.4, "burst": 1.5, "cooldown": 1.2}
+
+[sub_resource type="Resource" id="m_splinters"]
+script = ExtResource("ms")
+id = &"splinters"
+tier = 3
+title = "Splinters"
+text = "A shard sticks in a heavy enemy or boss. When five are in it, they tear out together."
+assign = {"sticks": 5.0, "tear": 0.8}
+
+[sub_resource type="Resource" id="m_requiem"]
+script = ExtResource("ms")
+id = &"requiem"
+tier = 4
+title = "Requiem"
+text = "Every fifth volley has one extra shard for every five Souls you hold."
+assign = {"requiem": 5.0}
+
+[sub_resource type="Resource" id="m_fifty_graves"]
+script = ExtResource("ms")
+id = &"fifty_graves"
+tier = 5
+title = "Fifty Graves"
+text = "Up to 50 shards hang around you. Each waits for an enemy within 15 m to start Fading, then flies out and executes it. Five grow back each second."
+assign = {"graves": 50.0}
+
+[sub_resource type="Resource" id="m_torchbearers"]
+script = ExtResource("ms")
+id = &"torchbearers"
+tier = 3
+fusion = &"soulflame"
+title = "Torchbearers"
+text = "A shard that passes through a Burning enemy catches its fire and carries it to one that does not burn. It can do so three times."
+assign = {"torches": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"soul_shards"
+display_name = "Soul Shards"
+school = 7
+kind = 0
+behaviour = ExtResource("2")
+status = 5
+summary = "Two shards fly at random enemies and Mark them. Each hits harder for every Soul you hold."
+base_values = {"damage": 11.0, "cooldown": 1.4, "bolts": 2.0, "burst": 0.9, "pierce": 1.0, "range": 13.0, "force": 3.0, "speed": 22.0, "soul_bonus": 0.02, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_soul_bonus")])
+milestones = Array[ExtResource("ms")]([SubResource("m_easy_prey"), SubResource("m_hungry_shards"), SubResource("m_soul_lance"), SubResource("m_splinters"), SubResource("m_requiem"), SubResource("m_fifty_graves"), SubResource("m_torchbearers")])

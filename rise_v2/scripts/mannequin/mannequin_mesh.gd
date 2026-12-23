@@ -10,11 +10,22 @@ extends RefCounted
 ## Used by HordeRenderer (whole body), GibSim (whole body and halves) and
 ## MannequinDisplay (the player's placeholder body).
 
+## Meshes built so far. Building one takes about 11 ms, too long in a fight.
+static var _built: Dictionary = {}
+
 
 ## Merges the given parts (MannequinSpec.Part values) into one mesh.
 ## `origin` is subtracted from every vertex. Pass the middle of the piece
 ## to get a mesh that tumbles around its own centre.
+## The same mesh is handed out again, so do not change it.
 static func build(parts: Array[int], origin: Vector3 = Vector3.ZERO) -> ArrayMesh:
+	var key: Array = [parts.duplicate(), origin]
+	if not _built.has(key):
+		_built[key] = _merge(parts, origin)
+	return _built[key]
+
+
+static func _merge(parts: Array[int], origin: Vector3) -> ArrayMesh:
 	var vertices: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var part_ids: PackedVector2Array = PackedVector2Array()

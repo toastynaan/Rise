@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/grounding_rod.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"grounding_rod"
+display_name = "Grounding Rod"
+school = 3
+kind = 2
+fusion = &"plasma"
+behaviour = ExtResource("2")
+status = 0
+summary = "Plant a rod where you aim for six seconds. Every beam lets go of one end and joins the rod, and the web becomes a wheel. Circle it, and the enemies that follow you drag the spokes through the rest. With no beams, the rod lights and shocks the four nearest enemies."
+base_values = {"cooldown": 14.0, "damage": 40.0, "range": 16.0, "duration": 6.0, "status_time": 4.0, "status_power": 6.0}

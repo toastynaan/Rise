@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/pocket_dimension.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pocket_dimension"
+display_name = "Pocket Dimension"
+school = 6
+kind = 2
+behaviour = ExtResource("2")
+status = 4
+summary = "Swallows every normal enemy within 6 m, up to 40. Three seconds later they fall out in one heap where you look. Tough enemies stay and are Corrupted."
+base_values = {"cooldown": 12.0, "radius": 6.0, "most": 40.0, "wait": 3.0, "range": 14.0, "damage": 45.0, "star_damage": 60.0, "star_body": 9.0, "status_time": 5.0, "status_power": 0.25}

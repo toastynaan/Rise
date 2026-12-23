@@ -12,12 +12,16 @@ extends Node3D
 ##
 ## Swarm enemies are rows in HordeAgents, not nodes. The work of a tick is
 ## split across helper scripts in this folder: HordeGrid, FlowField,
-## HordeSeparation, HordeSteering and HordeDamage.
+## HordeSeparation, HordeSteering, HordeDamage, HordeStatus and
+## HordeBodies.
 ##
 ## Find the horde from any node with HordeSim.find(self). Attacks normally
 ## go through Hits, which also reaches bosses.
 
 signal agent_killed(death: DeathInfo)
+
+## How close to a decoy the player is still hurt by blows aimed at it.
+const _DECOY_REACH: float = 1.0
 
 ## The enemy types this swarm can hold. See EnemyRoster.
 @export var roster: EnemyRoster
@@ -41,6 +45,20 @@ var _flow: FlowField
 var _separation: HordeSeparation
 var _steering: HordeSteering
 var _damage: HordeDamage
+## Status effects on the swarm: burning, frozen and the rest.
+var status: HordeStatus
+## What happens to living bodies: limbs lost, thrown, held, on the floor.
+var bodies: HordeBodies
+## The wounds of the Blood school, on the swarm and on bosses.
+var wounds: Wounds
+## Enemies that cannot find the player for a moment.
+var lost: LostEnemies
+## Blows with a wind-up, whose turn it is to strike, and blows that miss.
+var strikes: HordeStrikes
+## How fast time passes for the swarm. 1 is normal.
+var tempo: float = 1.0
+## Solid bodies the swarm walks around: the player's summons.
+var blockers: HordeBlockers = HordeBlockers.new()
 var _player: Node3D
 var _spawner: HordeSpawner
 var _player_health: HealthComponent
@@ -61,6 +79,11 @@ func _ready() -> void:
 	_spawner = $Spawner
 	agents = HordeAgents.new(max_agents)
 	_damage = HordeDamage.new(self)
+	status = HordeStatus.new(self)
+	wounds = Wounds.new(self)
+	bodies = HordeBodies.new(self)
+	lost = LostEnemies.new(self)
+	strikes = HordeStrikes.new(self)
 	nav.changed.connect(_on_nav_changed)
 
 
@@ -75,11 +98,21 @@ func _physics_process(delta: float) -> void:
 	var player_position: Vector3 = _get_player_position()
 	_flow.request(nav.cell_at(player_position))
 	_flow.advance(flow_cells_per_tick)
+	status.step(delta)
+	wounds.step()
+	lost.step(delta)
+	bodies.step(delta * tempo)
+	strikes.hold()
 	_separation.step(agents, _grid)
+	blockers.step(agents, _grid, nav, _separation, player_position)
 	_steering.speed_scale = speed_scale
-	_steering.step(agents, _flow, _separation, player_position, delta)
-	if _player_health != null and _steering.player_damage > 0.0:
+	_steering.step(agents, _flow, _separation, player_position, delta * tempo)
+	bodies.settle(_steering)
+	status.rift.settle(delta)
+	if _player_health != null and _steering.player_damage > 0.0 and _is_decoy_near(player_position):
+		strikes.last_striker = null
 		_player_health.take_damage(_steering.player_damage * damage_scale)
+	strikes.step(_steering, player_position, delta * tempo)
 	var elapsed: float = float(Time.get_ticks_usec() - started) / 1000.0
 	step_msec = lerpf(step_msec, elapsed, 0.1)
 
@@ -150,6 +183,16 @@ func damage_agent(index: int, hit: HitInfo, direction: Vector3) -> void:
 	_damage.hit(index, hit, direction)
 
 
+## Takes an enemy out of the swarm without killing it. Only for RiftStore.
+func take_out(index: int) -> void:
+	_damage.take_out(index)
+
+
+## Lets an enemy that is already dead fall. Only for HordeBodies.
+func finish_agent(index: int, hit: HitInfo, direction: Vector3) -> void:
+	_damage.finish(index, hit, direction)
+
+
 ## Hits every enemy in a circle, pushing each one away from the centre.
 ## Returns how many were hit.
 func damage_circle(center: Vector3, radius: float, hit: HitInfo) -> int:
@@ -160,6 +203,18 @@ func damage_circle(center: Vector3, radius: float, hit: HitInfo) -> int:
 ## Call every tick for as long as the pull should last.
 func pull_circle(center: Vector3, radius: float, speed: float) -> void:
 	_damage.pull(query_circle(center, radius), center, speed)
+
+
+## Makes the swarm hunt a place instead of the player. Null ends it.
+func set_decoy(place: Variant) -> void:
+	if _steering != null:
+		_steering.decoy = place
+
+
+## Makes enemies that carry a state hurt the player less. 1 is normal.
+func set_state_damage_scale(scale_factor: float) -> void:
+	if _steering != null:
+		_steering.state_damage_scale = scale_factor
 
 
 ## True when swarm enemies standing at `position` have a path to the player.
@@ -189,6 +244,22 @@ func _start() -> void:
 	_player = get_tree().get_first_node_in_group("player") as Node3D
 	if _player != null:
 		_player_health = _player.get_node_or_null("Health") as HealthComponent
+
+
+## An enemy that strikes at a decoy only hurts a player who stands there.
+func _is_decoy_near(player_position: Vector3) -> bool:
+	if _steering.decoy == null:
+		return true
+	var decoy: Vector3 = _steering.decoy
+	return decoy.distance_to(player_position) < _DECOY_REACH
+
+
+## One swarm enemy strikes the player. Returns false if the blow missed. Only
+## for HordeStrikes.
+func hurt_player(harm: float) -> bool:
+	if _player_health == null or not _is_decoy_near(_get_player_position()):
+		return true
+	return _player_health.take_damage(harm * damage_scale)
 
 
 func _get_player_position() -> Vector3:

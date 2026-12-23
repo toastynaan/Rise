@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"open_wounds"
+display_name = "Open Wounds"
+school = 9
+kind = 1
+summary = "Enemies with five wounds or more walk 25% slower and drip twice as much blood."

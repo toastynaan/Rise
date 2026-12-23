@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"galvanic_fist"
+display_name = "Galvanic Fist"
+schools = Array[int]([8, 5])
+rule = "When you land a heavy blow, up to twelve Shocked enemies within 10 m throw the same punch the same way and hit whoever stands in front of them, for half the damage. It uses up their charge without an arc and leaves them numb. At most twice a second."

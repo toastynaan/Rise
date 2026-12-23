@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Step In"
+text = "After a heavy blow, move forward into the gap to land one free heavy blow, at most once a second."
+trait_name = &"step_in"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Through the Body"
+text = "A heavy blow on an enemy that carries another school's state passes the state to two enemies behind it, at 60% strength."
+trait_name = &"through_the_body"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "One at a Time"
+text = "Only four normal enemies can strike you at once. The rest press in and wait their turn."
+trait_name = &"one_at_a_time"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Grandmaster"
+title = "Broken Rhythm"
+text = "The four whose turn it is light up. A heavy blow that catches one before it strikes cancels its attack and Ruptures it."
+trait_name = &"broken_rhythm"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "The Dragon Returns"
+text = "Rising Dragon carries you up with it. Then you dive, and the landing knocks down everything within 8 m."
+trait_name = &"dragon_returns"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Heavenbreaker"
+title = "Every Breath a Blow"
+text = "Every direct hit from a Ki ability is a heavy blow."
+trait_name = &"every_breath_a_blow"
+
+[resource]
+script = ExtResource("1")
+id = &"monk"
+display_name = "Monk"
+archetype = "Warrior"
+schools = Array[int]([8])
+fusion = &""
+summary = "Walks into the middle and makes the crowd wait its turn."
+fixed_attributes = Array[int]([0, 2])
+primary_skill = &"rising_dragon"
+movement_skill = &"cloud_walk"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

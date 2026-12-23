@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/crown_of_thorns.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"crown_of_thorns"
+display_name = "Crown of Thorns"
+school = 9
+kind = 2
+fusion = &"martyr"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Pays a quarter of your health. For 5 seconds thorns of blood grow from your barrier. Light enemies that touch them stick, up to twelve, and each takes one blow for you. At the end they fall and their wounds burst."
+base_values = {"cooldown": 16.0, "damage": 26.0, "time": 5.0, "bodies": 12.0, "wounds": 2.0, "reach": 1.7}

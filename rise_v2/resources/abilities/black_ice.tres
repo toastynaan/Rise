@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"black_ice"
+display_name = "Black Ice"
+school = 4
+kind = 1
+summary = "When you cut to the side, Chilled enemies close behind you slip, fall and trip the next ones. Heavy enemies only stumble."

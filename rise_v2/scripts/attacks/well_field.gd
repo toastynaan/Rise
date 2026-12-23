@@ -3,7 +3,7 @@ extends Node3D
 ## One open gravity well. It drags swarm enemies to its middle until its
 ## time runs out, then closes.
 ##
-## Made in code by the Gravity Well ability: create it, set the values
+## Made in code by the well abilities (common/well_ability.gd): create it, set the values
 ## below, add it to the level at the well's position.
 ##
 ## While open it is in the group "gravity_wells". Other abilities look for
@@ -13,10 +13,8 @@ extends Node3D
 ## Every open well is in this group.
 const GROUP: String = "gravity_wells"
 
-
-const _COLOR: Color = Color(0.85, 0.7, 0.4)
-
 var radius: float = 5.0
+var color: Color = Color(0.85, 0.7, 0.4)
 var duration: float = 3.0
 ## How fast enemies are dragged inward, in m/s.
 var pull_speed: float = 9.0
@@ -72,7 +70,7 @@ func _add_visual() -> void:
 	torus.ring_segments = 5
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = _COLOR
+	material.albedo_color = color
 	torus.material = material
 	_ring = MeshInstance3D.new()
 	_ring.mesh = torus
@@ -86,7 +84,7 @@ func _add_visual() -> void:
 	var core_material: StandardMaterial3D = StandardMaterial3D.new()
 	core_material.albedo_color = Color(0.05, 0.04, 0.08)
 	core_material.emission_enabled = true
-	core_material.emission = _COLOR
+	core_material.emission = color
 	core_material.emission_energy_multiplier = 0.5
 	core.material = core_material
 	var core_visual: MeshInstance3D = MeshInstance3D.new()

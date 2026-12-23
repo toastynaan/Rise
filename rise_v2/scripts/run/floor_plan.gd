@@ -56,11 +56,8 @@ extends Resource
 @export var boss_damage: float = 1.0
 
 @export_group("Cards")
-## The chance of Common, Rare, Epic and Legendary on a level-up card.
-@export var rarity_chances: PackedFloat32Array = PackedFloat32Array([0.86, 0.12, 0.02, 0.0])
-## The lowest rarity of the cards the core offers on arrival. Floor 1
-## offers a first ability and ignores this.
-@export var core_gift: CardRarity.Tier = CardRarity.Tier.RARE
+## The tier a new ability is offered at on this floor.
+@export var new_ability_tier: AbilityTier.Tier = AbilityTier.Tier.COMMON
 ## Rerolls handed out on arrival.
 @export var rerolls_gained: int = 1
 

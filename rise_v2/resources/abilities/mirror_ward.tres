@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/aegis/mirror_ward.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_charges"]
+script = ExtResource("up")
+stat = "charges"
+label = "Blows caught"
+amount = 1.0
+max_steps = 3
+rank_gap = 3
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 1.0
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time it lasts"
+amount = 0.3
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="m_as_itself"]
+script = ExtResource("ms")
+id = &"as_itself"
+tier = 1
+title = "In Kind"
+text = "Shots, cleaves and slams are reflected as themselves."
+assign = {"as_itself": 1.0}
+
+[sub_resource type="Resource" id="m_twins"]
+script = ExtResource("ms")
+id = &"twins"
+tier = 2
+title = "Twin Mirrors"
+text = "A second mirror stands behind you."
+assign = {"twins": 1.0}
+
+[sub_resource type="Resource" id="m_dark"]
+script = ExtResource("ms")
+id = &"dark"
+tier = 2
+title = "Dark Glass"
+text = "One mirror. Its reflections are twice the size and throw light enemies aside."
+assign = {"dark": 2.0}
+
+[sub_resource type="Resource" id="m_stays"]
+script = ExtResource("ms")
+id = &"stays"
+tier = 3
+title = "The Other Side"
+text = "A mirror that is not used up stays standing for 4 seconds. Run through it to send your own reflection charging ahead."
+assign = {"stays": 4.0}
+scale = {"damage": 1.2}
+
+[sub_resource type="Resource" id="m_hall"]
+script = ExtResource("ms")
+id = &"hall"
+tier = 4
+title = "Hall of Mirrors"
+text = "Four mirrors open around the thickest group. A reflection that reaches one comes out of another, up to three times."
+assign = {"hall": 4.0}
+
+[sub_resource type="Resource" id="m_dead_reflection"]
+script = ExtResource("ms")
+id = &"dead_reflection"
+tier = 3
+fusion = &"afterlife"
+title = "Dead Reflection"
+text = "The reflection is the attacker's own soul. It charges away and does not come back. A normal attacker is left Fading. A heavy one or a boss is only Marked."
+assign = {"dead": 1.0}
+
+[sub_resource type="Resource" id="m_polished_steel"]
+script = ExtResource("ms")
+id = &"polished_steel"
+tier = 3
+fusion = &"shatterguard"
+title = "Polished Steel"
+text = "The mirror is the flat of a huge sword. Reflections step out armed, and a normal enemy that survives their charge loses an arm."
+assign = {"steel": 1.0}
+
+[sub_resource type="Resource" id="m_frozen_likeness"]
+script = ExtResource("ms")
+id = &"frozen_likeness"
+tier = 3
+fusion = &"hollow_ice"
+title = "Frozen Likeness"
+text = "Reflections are made of ice and stay standing where their charge ends, up to eight. The next blow the mirror catches sends them all charging again, once."
+assign = {"likeness": 8.0}
+
+[resource]
+script = ExtResource("1")
+id = &"mirror_ward"
+display_name = "Mirror Ward"
+school = 10
+behaviour = ExtResource("2")
+status = 8
+summary = "A tall mirror stands on your side nearest the crowd for 3 seconds and catches up to three blows. Each time the attacker's reflection charges back through the crowd."
+base_values = {"damage": 14.0, "cooldown": 5.0, "time": 3.0, "charges": 3.0, "reach": 8.0, "status_time": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_charges"), SubResource("u_reach"), SubResource("u_time")])
+milestones = Array[ExtResource("ms")]([SubResource("m_as_itself"), SubResource("m_twins"), SubResource("m_dark"), SubResource("m_stays"), SubResource("m_hall"), SubResource("m_dead_reflection"), SubResource("m_polished_steel"), SubResource("m_frozen_likeness")])

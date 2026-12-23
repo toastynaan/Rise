@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stumbling_block"
+display_name = "Stumbling Block"
+school = 0
+kind = 1
+summary = "Normal enemies that walk over a crawling one trip and stop for half a second."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/thunder_spear.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunder_spear"
+display_name = "Thunder Spear"
+school = 5
+kind = 2
+behaviour = ExtResource("2")
+status = 3
+summary = "Throws a spear of lightning the way you face. It goes through every enemy in a long line and leaves them Shocked."
+base_values = {"cooldown": 7.0, "damage": 95.0, "length": 22.0, "width": 1.3, "force": 12.0, "status_time": 4.0, "status_power": 5.5}

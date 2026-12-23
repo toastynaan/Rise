@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/blade/phantom_blades.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.5
+max_steps = 14
+
+[sub_resource type="Resource" id="u_swords"]
+script = ExtResource("up")
+stat = "swords"
+label = "Swords at once"
+amount = 1.0
+max_steps = 6
+weight = 2.0
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Passing distance"
+amount = 0.2
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_size"]
+script = ExtResource("up")
+stat = "size"
+label = "Cut width"
+amount = 0.1
+max_steps = 7
+as_percent = true
+
+[sub_resource type="Resource" id="m_from_above"]
+script = ExtResource("ms")
+id = &"from_above"
+tier = 1
+title = "From Above"
+text = "Jumping over an enemy counts. That sword drops from above and pins a normal enemy to the floor for a second."
+assign = {"from_above": 1.0}
+
+[sub_resource type="Resource" id="m_twin_phantoms"]
+script = ExtResource("ms")
+id = &"twin_phantoms"
+tier = 2
+title = "Twin Phantoms"
+text = "Two swords cross through each enemy from opposite sides."
+assign = {"twin": 1.0}
+
+[sub_resource type="Resource" id="m_hanging_swords"]
+script = ExtResource("ms")
+id = &"hanging_swords"
+tier = 2
+title = "Hanging Swords"
+text = "Each sword waits in the air for two more seconds and falls on the next enemy beneath it."
+assign = {"hangs": 1.0}
+
+[sub_resource type="Resource" id="m_vanguard"]
+script = ExtResource("ms")
+id = &"vanguard"
+tier = 3
+title = "Vanguard"
+text = "After its stab, the sword flies ahead of you and cuts the first enemy in your way."
+assign = {"flies_ahead": 1.0}
+
+[sub_resource type="Resource" id="m_untouchable_dance"]
+script = ExtResource("ms")
+id = &"untouchable_dance"
+tier = 4
+title = "Untouchable Dance"
+text = "Run past ten enemies without being hit, and ten swords ring you and fly outward."
+assign = {"dance": 1.0}
+
+[sub_resource type="Resource" id="m_procession"]
+script = ExtResource("ms")
+id = &"procession"
+tier = 5
+title = "Procession"
+text = "Each enemy you pass leaves a sword trailing behind you, up to twenty. They cut whatever chases you.
+A hit scatters them in every direction."
+assign = {"procession": 1.0}
+
+[sub_resource type="Resource" id="m_icicle_swords"]
+script = ExtResource("ms")
+id = &"icicle_swords"
+tier = 3
+fusion = &"cold_steel"
+title = "Icicle Swords"
+text = "The sword stays in its enemy for three seconds and keeps it Chilled. Run past it again to pull the sword out, which is another cut. Up to twelve swords."
+assign = {"icicle": 1.0}
+
+[sub_resource type="Resource" id="m_patient_swords"]
+script = ExtResource("ms")
+id = &"patient_swords"
+tier = 3
+fusion = &"death_warrant"
+title = "Patient Swords"
+text = "The sword does not stab the enemy you pass. It Marks it and hangs over its neck for six seconds. When that enemy starts Fading it drops and takes the head. Up to 15 hang at once."
+assign = {"patient": 1.0}
+
+[sub_resource type="Resource" id="m_turned_wrist"]
+script = ExtResource("ms")
+id = &"turned_wrist"
+tier = 3
+fusion = &"empty_sword"
+title = "Turned Wrist"
+text = "As you pass, a phantom hand catches the enemy by the arm and turns its next strike onto its neighbor. With no neighbor near, a normal enemy loses the arm. Bosses are stabbed as before."
+assign = {"wrist": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"phantom_blades"
+display_name = "Phantom Blades"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+summary = "Run past an enemy and a phantom sword appears behind it and stabs it. Each enemy at most once every three seconds."
+base_values = {"damage": 12.0, "swords": 1.0, "reach": 2.5, "size": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_swords"), SubResource("u_reach"), SubResource("u_size")])
+milestones = Array[ExtResource("ms")]([SubResource("m_from_above"), SubResource("m_twin_phantoms"), SubResource("m_hanging_swords"), SubResource("m_vanguard"), SubResource("m_untouchable_dance"), SubResource("m_procession"), SubResource("m_icicle_swords"), SubResource("m_patient_swords"), SubResource("m_turned_wrist")])

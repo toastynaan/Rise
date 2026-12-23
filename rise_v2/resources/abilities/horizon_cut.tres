@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/searing_edge/horizon_cut.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.7
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_length"]
+script = ExtResource("up")
+stat = "length"
+label = "Length of the sweep"
+amount = 2.0
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"horizon_cut"
+display_name = "Horizon Cut"
+school = 0
+kind = 0
+fusion = &"searing_edge"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "One burning cut as wide as the whole view sweeps 20 m forward. Walls stop it. Its line then hangs across the room and ignites with the others."
+base_values = {"cooldown": 10.0, "damage": 22.0, "length": 20.0, "width": 24.0, "status_time": 3.0, "status_power": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_length")])

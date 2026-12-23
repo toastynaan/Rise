@@ -8,4 +8,4 @@ id = &"aftershock"
 display_name = "Aftershock"
 school = 1
 kind = 1
-summary = "Bodies launched by your blunt kills hurt the enemies they land on. Stronger for a Kineticist."
+summary = "Every enemy that Force launches, dead or alive, hurts all it lands on and knocks them down."

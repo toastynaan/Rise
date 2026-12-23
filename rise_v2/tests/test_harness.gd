@@ -18,8 +18,10 @@ extends Node
 
 const ARENA_SCENE: String = "res://scenes/arenas/spike_arena.tscn"
 ## Arena nodes that would interfere with tests. They are removed on load.
-const NODES_TO_REMOVE: Array[String] = ["RestartOnPlayerDeath", "SandboxSetup"]
+const NODES_TO_REMOVE: Array[String] = ["RestartOnPlayerDeath", "SandboxSetup", "TrainingMenu"]
 const PLAYER_ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right", "jump"]
+## The health of an enemy made by spawn_tough().
+const TOUGH: float = 100000.0
 
 var arena: Node3D
 var player: PlayerController
@@ -121,9 +123,14 @@ func release_all() -> void:
 
 
 ## Gives the player an ability, passive or movement skill by id, as if
-## they had picked its card.
-func give(id: StringName) -> void:
-	level_up.dealer.grant(player.ability_pool.find(id))
+## they had picked its card. With a tier it comes at that tier, with one of
+## its two forms, and at `rank` (0 for the highest).
+func give(id: StringName, tier: int = 0, form: int = 0, rank: int = 1) -> void:
+	var wanted: AbilityDefinition = player.ability_pool.find(id)
+	if tier > 0 or rank > 1:
+		TrainingBuild.set_ability(player, id, tier, form, rank)
+		return
+	level_up.dealer.grant(wanted)
 
 
 ## Picks an owned ability's upgrade card `times` times. Each card adds one
@@ -157,6 +164,36 @@ func clear_horde() -> void:
 	hit.damage = 100000.0
 	horde.damage_circle(Vector3.ZERO, 500.0, hit)
 	await frames(3)
+
+
+## Stops every automatic ability from firing.
+func silence_abilities() -> void:
+	for ability in player.loadout.get_abilities():
+		ability.set_physics_process(false)
+
+
+## Takes every ability away, and the school cards with them.
+func remove_abilities() -> void:
+	for ability in player.loadout.get_abilities().duplicate():
+		player.loadout.remove(ability)
+	player.loadout.set_all_school_cards({})
+
+
+## Adds a Crawler with so much health (TOUGH) that nothing in a test
+## kills it. Returns its number in the swarm.
+func spawn_tough(position: Vector3) -> int:
+	horde.spawn(0, position)
+	var index: int = horde.get_count() - 1
+	horde.agents.healths[index] = TOUGH
+	horde.agents.max_healths[index] = TOUGH
+	return index
+
+
+## Adds `count` Crawlers evenly around `center`.
+func spawn_ring(count: int, center: Vector3, radius: float) -> void:
+	for n in count:
+		var angle: float = TAU * n / count
+		horde.spawn(0, center + Vector3(cos(angle), 0.0, sin(angle)) * radius)
 
 
 ## The average flat distance from the swarm to the player.

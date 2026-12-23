@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ki/spirit_fists.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Fists"
+amount = 1.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 13
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.09
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies punched through"
+amount = 1.0
+max_steps = 5
+
+[sub_resource type="Resource" id="m_archers_first"]
+script = ExtResource("ms")
+id = &"archers_first"
+tier = 1
+title = "Archers First"
+text = "Fists go for archers and mages first, and stop the attack they are preparing."
+assign = {"hunts_shooters": 1.0}
+
+[sub_resource type="Resource" id="m_barrage"]
+script = ExtResource("ms")
+id = &"barrage"
+tier = 2
+title = "Barrage"
+text = "Twice as many fists.\nEach deals 40% less."
+scale = {"bolts": 2.0, "damage": 0.6}
+
+[sub_resource type="Resource" id="m_comet_fist"]
+script = ExtResource("ms")
+id = &"comet_fist"
+tier = 2
+title = "Comet Fist"
+text = "Fists are twice as wide and hit 120% harder, as heavy blows.\nThey fly and come slower."
+scale = {"damage": 2.2, "size": 2.0, "cooldown": 1.4, "speed": 0.7}
+assign = {"is_heavy": 1.0}
+
+[sub_resource type="Resource" id="m_same_line"]
+script = ExtResource("ms")
+id = &"same_line"
+tier = 3
+title = "Same Line"
+text = "Every heavy blow you land sends one more fist down the same line, at most one a second."
+assign = {"follows_heavy": 1.0}
+
+[sub_resource type="Resource" id="m_heavens_palm"]
+script = ExtResource("ms")
+id = &"heavens_palm"
+tier = 4
+title = "Heaven's Palm"
+text = "Every fifth volley becomes one huge open hand. It drops on the thickest group, flattens it and leaves its print in the floor."
+assign = {"heavens_palm": 5.0}
+
+[sub_resource type="Resource" id="m_drumroll"]
+script = ExtResource("ms")
+id = &"drumroll"
+tier = 3
+fusion = &"heartbeat"
+title = "Drumroll"
+text = "The fists wait in a circle around you, up to eight. Each beat of your heart sends one out, twice as strong."
+assign = {"drumroll": 8.0}
+
+[sub_resource type="Resource" id="m_collar_hands"]
+script = ExtResource("ms")
+id = &"collar_hands"
+tier = 3
+fusion = &"broken_guard"
+title = "Collar Hands"
+text = "The fists open. Up to three in each volley grab a Branded enemy at range and drag it within reach of your punches. Archers first. Heavy enemies and bosses are only hit."
+assign = {"collar": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"spirit_fists"
+display_name = "Spirit Fists"
+school = 8
+kind = 0
+behaviour = ExtResource("2")
+summary = "Two ghost fists fly at enemies further away. Each punches through two enemies and knocks them back."
+base_values = {"damage": 9.0, "cooldown": 1.5, "bolts": 2.0, "pierce": 2.0, "range": 12.0, "force": 11.0, "speed": 17.0, "size": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce")])
+milestones = Array[ExtResource("ms")]([SubResource("m_archers_first"), SubResource("m_barrage"), SubResource("m_comet_fist"), SubResource("m_same_line"), SubResource("m_heavens_palm"), SubResource("m_drumroll"), SubResource("m_collar_hands")])

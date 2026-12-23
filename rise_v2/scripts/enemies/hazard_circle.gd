@@ -13,6 +13,8 @@ const _HEIGHT_REACH: float = 2.5
 var radius: float = 3.0
 var damage: float = 20.0
 var enemy_damage: float = 0.0
+## The boss who cast it, if any.
+var striker: BigEnemy
 
 var _time_left: float = 1.0
 
@@ -29,7 +31,7 @@ static func spawn(level: Node, center: Vector3, blast_radius: float, delay: floa
 
 
 func _physics_process(delta: float) -> void:
-	_time_left -= delta
+	_time_left -= delta * EnemyAttacks.tempo
 	if _time_left > 0.0:
 		return
 	_explode()

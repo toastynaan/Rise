@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"infernal_legion"
+display_name = "Infernal Legion"
+schools = Array[int]([3, 2])
+rule = "An enemy that dies Burning gets up as a burning skeleton. It runs at the nearest crowd for up to six seconds, then explodes. At most 20 at once. Enemies killed by that explosion do not rise."

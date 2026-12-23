@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Marionette Master"
+title = "Encore"
+text = "A second after Curtain Call, those who are still alive are lifted and clapped together again."
+trait_name = &"encore"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Tyrant of Flesh"
+title = "Tyrant of Flesh"
+text = "Curtain Call also puts strings on the three toughest heavy enemies in view. They fight for you for five seconds."
+trait_name = &"tyrant_of_flesh"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Curtain Call recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"blood_puppeteer"
+display_name = "Blood Puppeteer"
+archetype = "Fusion"
+schools = Array[int]([9, 1])
+fusion = &"bloodgrip"
+summary = "Their blood obeys you, and their bodies with it."
+fixed_attributes = Array[int]([1, 0])
+primary_skill = &"curtain_call"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

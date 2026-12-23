@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Plasma Overlord"
+title = "Plasma Overlord"
+text = "When the rod goes out it reels its spokes in. The light enemies on them are hauled through the other beams to the rod."
+trait_name = &"plasma_overlord"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Captive Star"
+title = "The Captive Star"
+text = "A star grows on the rod with every enemy a spoke cuts. At the end it bursts, up to 8 m wide, and leaves everyone Burning and Shocked."
+trait_name = &"the_captive_star"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Quick Ground"
+text = "Grounding Rod recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"plasma_mage"
+display_name = "Plasma Mage"
+archetype = "Fusion"
+schools = Array[int]([3, 5])
+fusion = &"plasma"
+summary = "Weave the web, plant the rod and run round it."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"grounding_rod"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

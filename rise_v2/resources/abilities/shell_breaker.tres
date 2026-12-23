@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/shell_breaker.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"shell_breaker"
+display_name = "Shell Breaker"
+school = 10
+kind = 2
+fusion = &"broken_guard"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 8
+summary = "Punch your own barrier from the inside. What is left of it flies 14 m as one wall of light, up to 8 m wide. You are Broken then, with eight plates on your fists. If you are Broken already, throw every plate you have left at once in a fan, or one new plate if there is none."
+base_values = {"cooldown": 10.0, "damage": 45.0, "widest": 8.0, "narrowest": 2.5, "reach": 14.0, "fan": 0.2, "status_time": 6.0}

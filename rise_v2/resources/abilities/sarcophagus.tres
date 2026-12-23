@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/deathwatch/sarcophagus.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage inside"
+amount = 9.0
+max_steps = 8
+
+[sub_resource type="Resource" id="u_lid"]
+script = ExtResource("up")
+stat = "lid"
+label = "Lid damage"
+amount = 13.0
+max_steps = 8
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 5
+unit = " s"
+weight = 1.3
+
+[sub_resource type="Resource" id="u_most"]
+script = ExtResource("up")
+stat = "most"
+label = "Bodies inside"
+amount = 1.0
+max_steps = 3
+weight = 0.8
+
+[resource]
+script = ExtResource("1")
+id = &"sarcophagus"
+display_name = "Sarcophagus"
+school = 2
+kind = 0
+fusion = &"deathwatch"
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Every 12 seconds a stone coffin slams shut around the toughest enemy within 10 m, or five normal ones, for three seconds. Each blow you take is dealt inside it as well. Then the lid flies off into the crowd. Heavy enemies break out sooner, and a boss is struck by the lid instead."
+base_values = {"cooldown": 12.0, "damage": 24.0, "lid": 38.0, "time": 3.0, "heavy_time": 1.5, "reach": 10.0, "most": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_lid"), SubResource("u_cooldown"), SubResource("u_most")])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/tower_of_the_damned.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"tower_of_the_damned"
+display_name = "Tower of the Damned"
+school = 3
+kind = 2
+fusion = &"infernal_legion"
+behaviour = ExtResource("2")
+status = 0
+summary = "Every burning skeleton runs to you and climbs onto the others. The tower topples where you aim and explodes along its whole length. Each skeleton makes it longer, up to 20. With none alive, three climb out of the floor first."
+base_values = {"cooldown": 14.0, "damage": 48.0, "force": 14.0, "body": 0.08, "least": 3.0, "status_time": 4.0, "status_power": 4.0}

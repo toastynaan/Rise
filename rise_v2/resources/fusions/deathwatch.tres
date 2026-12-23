@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deathwatch"
+display_name = "Deathwatch"
+schools = Array[int]([2, 10])
+rule = "When your barrier breaks, each piece flies to a summon, up to eight, who plants itself as a shield-bearer. While you are Broken and within 2 m of one, it takes the blow for you. Each catches two blows, then falls and leaves a grave. With no army, three dead rise to carry them."

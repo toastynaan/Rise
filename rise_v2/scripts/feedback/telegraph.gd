@@ -1,56 +1,58 @@
 class_name Telegraph
 extends Node3D
-## A red shape on the ground that warns where a boss attack will land.
+## A shape on the ground that warns where an attack will land: red for a
+## boss's attack, another colour for one of the player's own.
 ##
 ## Made in code with Telegraph.circle() or Telegraph.line(). A darker
 ## inner shape grows to fill the outline. When it is full the attack
 ## lands, and the telegraph frees itself.
 ##
-## Visual only. The boss's own script deals the damage.
+## Visual only. The attacker's own script deals the damage.
 
 const _COLOR: Color = Color(1.0, 0.16, 0.1)
 const _HEIGHT: float = 0.08
 
 
 ## Warns of a round attack.
-static func circle(level: Node, center: Vector3, radius: float, seconds: float) -> void:
+static func circle(level: Node, center: Vector3, radius: float, seconds: float, color: Color = _COLOR) -> void:
 	var disc: CylinderMesh = CylinderMesh.new()
 	disc.top_radius = radius
 	disc.bottom_radius = radius
 	disc.height = 0.02
 	disc.radial_segments = 40
-	_spawn(level, center, disc, 0.0, seconds, Vector3(0.05, 1.0, 0.05))
+	_spawn(level, center, disc, 0.0, seconds, Vector3(0.05, 1.0, 0.05), color)
 
 
 ## Warns of an attack along a strip, starting at `from`.
-static func line(level: Node, from: Vector3, direction: Vector3, length: float, width: float, seconds: float) -> void:
+static func line(level: Node, from: Vector3, direction: Vector3, length: float, width: float, seconds: float) -> Telegraph:
 	var strip: BoxMesh = BoxMesh.new()
 	strip.size = Vector3(width, 0.02, length)
 	var yaw: float = atan2(-direction.x, -direction.z)
-	_spawn(level, from + direction * length * 0.5, strip, yaw, seconds, Vector3(0.05, 1.0, 1.0))
+	return _spawn(level, from + direction * length * 0.5, strip, yaw, seconds, Vector3(0.05, 1.0, 1.0), _COLOR)
 
 
-static func _spawn(level: Node, center: Vector3, shape: Mesh, yaw: float, seconds: float, fill_start: Vector3) -> void:
+static func _spawn(level: Node, center: Vector3, shape: Mesh, yaw: float, seconds: float, fill_start: Vector3, color: Color) -> Telegraph:
 	var telegraph: Telegraph = Telegraph.new()
 	level.add_child(telegraph)
 	telegraph.global_position = center + Vector3.UP * _HEIGHT
 	telegraph.rotation.y = yaw
 	telegraph.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	telegraph._add_layer(shape, 0.16)
-	var fill: MeshInstance3D = telegraph._add_layer(shape, 0.34)
+	telegraph._add_layer(shape, Color(color, 0.16))
+	var fill: MeshInstance3D = telegraph._add_layer(shape, Color(color, 0.34))
 	fill.position.y = 0.02
 	fill.scale = fill_start
 
 	var tween: Tween = telegraph.create_tween()
 	tween.tween_property(fill, "scale", Vector3.ONE, seconds)
 	tween.tween_callback(telegraph.queue_free)
+	return telegraph
 
 
-func _add_layer(shape: Mesh, alpha: float) -> MeshInstance3D:
+func _add_layer(shape: Mesh, color: Color) -> MeshInstance3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(_COLOR, alpha)
+	material.albedo_color = color
 	var layer: MeshInstance3D = MeshInstance3D.new()
 	layer.mesh = shape
 	layer.material_override = material

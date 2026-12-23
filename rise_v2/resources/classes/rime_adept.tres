@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Glacial Overlord"
+title = "Cold Collision"
+text = "Whoever a body from Sheer Ice strikes is Frozen by the blow, and slides on with it."
+trait_name = &"cold_collision"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Great Avalanche"
+title = "The Great Avalanche"
+text = "The lane is three times as wide and takes up to 60 enemies. An avalanche follows them down it and buries everyone left standing."
+trait_name = &"great_avalanche"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Sheer Ice recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"rime_adept"
+display_name = "Rime Adept"
+archetype = "Fusion"
+schools = Array[int]([1, 4])
+fusion = &"glacial_cataclysm"
+summary = "You break the crowd like the opening shot in pool, with frozen bodies for balls."
+fixed_attributes = Array[int]([0, 4])
+primary_skill = &"sheer_ice"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

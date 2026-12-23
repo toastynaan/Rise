@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/cloud_walk.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"cloud_walk"
+display_name = "Cloud Walk"
+school = 8
+kind = 3
+behaviour = ExtResource("2")
+summary = "Run across the heads of the crowd for 1.5 seconds. Ground attacks miss, each enemy you step on is knocked down, and the landing is a heavy blow."
+base_values = {"cooldown": 6.0, "time": 1.5, "speed": 9.5, "damage": 6.0, "land_damage": 24.0, "land_radius": 3.0, "force": 13.0}

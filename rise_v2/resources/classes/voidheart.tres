@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+display_name = ""
+title = "Borrowed Ground"
+text = "Every four seconds, eight normal enemies from the thickest group are folded to a spot before you. They arrive Corrupted and cannot attack for a second."
+trait_name = &"borrowed_ground"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 1
+display_name = ""
+title = "Overlap"
+text = "When another school hits an enemy that Void has just moved, the hit also strikes up to three enemies touching it at half strength."
+trait_name = &"overlap"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 2
+display_name = ""
+title = "No Room"
+text = "If the last armful is still standing when the next one lands, the two are pressed into the same space and crushed."
+trait_name = &"no_room"
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+tier = 3
+display_name = "Abyssal Warden"
+title = "Short Distance"
+text = "Every four seconds, for two seconds, what you strike close by also lands on one tough enemy up to 12 m away."
+trait_name = &"short_distance"
+
+[sub_resource type="Resource" id="s4"]
+script = ExtResource("2")
+tier = 4
+display_name = ""
+title = "Dead Star"
+text = "Pocket Dimension crushes what it swallows into a star. It flies where you look and collapses, harder for each body inside."
+trait_name = &"dead_star"
+
+[sub_resource type="Resource" id="s5"]
+script = ExtResource("2")
+tier = 5
+display_name = "Center of All Things"
+title = "The Long Yard"
+text = "The last 4 m around you are three times as long for enemies to cross. Bosses cross them at two thirds speed."
+trait_name = &"the_long_yard"
+
+[resource]
+script = ExtResource("1")
+id = &"voidheart"
+display_name = "Voidheart"
+archetype = "Battlemage"
+schools = Array[int]([6])
+fusion = &""
+summary = "Stands still and brings the crowd to them, one armful at a time."
+fixed_attributes = Array[int]([1, 5])
+primary_skill = &"pocket_dimension"
+movement_skill = &"rift_step"
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

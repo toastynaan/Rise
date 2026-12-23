@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pressure_points"
+display_name = "Pressure Points"
+school = 8
+kind = 1
+summary = "The burst of a Ruptured body Ruptures two enemies, not one."

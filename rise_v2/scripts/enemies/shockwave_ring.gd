@@ -14,6 +14,9 @@ const _BAND: float = 0.9
 ## Feet higher than this above the ring are clear of it.
 const _CLEAR_HEIGHT: float = 0.7
 
+## The boss whose slam it is.
+var striker: BigEnemy
+
 var _speed: float = 13.0
 var _max_radius: float = 26.0
 var _damage: float = 20.0
@@ -23,11 +26,15 @@ var _player: PlayerController
 var _mesh: MeshInstance3D
 
 
-static func spawn(level: Node, origin: Vector3, max_radius: float, speed: float, damage: float) -> void:
+static func spawn(level: Node, origin: Vector3, max_radius: float, speed: float, damage: float, boss: BigEnemy = null) -> void:
 	var ring: ShockwaveRing = ShockwaveRing.new()
 	ring._max_radius = max_radius
+	var cell: RiftCell = RiftCell.find_around(level, origin)
+	if cell != null:
+		ring._max_radius = minf(max_radius, cell.radius)
 	ring._speed = speed
 	ring._damage = damage
+	ring.striker = boss
 	level.add_child(ring)
 	ring.global_position = origin
 
@@ -38,6 +45,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	delta *= EnemyAttacks.tempo
 	var radius_before: float = _radius
 	_radius += _speed * delta
 	_mesh.scale = Vector3(_radius, 1.0, _radius)
@@ -46,14 +54,14 @@ func _physics_process(delta: float) -> void:
 		return
 	# Summons cannot jump. Each one is hit as the ring crosses it.
 	EnemyAttacks.hurt_army_ring(self, global_position, radius_before, _radius, _damage)
-	if _has_hit or _player == null:
+	if _has_hit or _player == null or EnemyAttacks.passes_under:
 		return
 	var offset: Vector3 = _player.global_position - global_position
 	var height: float = offset.y
 	offset.y = 0.0
 	if absf(offset.length() - _radius) <= _BAND and height < _CLEAR_HEIGHT and height > -1.0:
 		_has_hit = true
-		_player.health.take_damage(_damage * EnemyAttacks.damage_scale)
+		EnemyAttacks.strike_player(self, _player, _damage * EnemyAttacks.damage_scale, EnemyAttacks.Style.SLAM)
 
 
 ## The ring is drawn as a low wall of light: an open tube 1 m across that

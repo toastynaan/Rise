@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"divine_flame"
+display_name = "Divine Flame"
+schools = Array[int]([3, 10])
+rule = "Your barrier heats up with the damage it takes, up to twice its own size. When it breaks, that heat erupts as holy fire."

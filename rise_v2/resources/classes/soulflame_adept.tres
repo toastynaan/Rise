@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Keeper of the Blue Flame"
+title = "Kept Flame"
+text = "When the circle has closed, its candles do not go out. They rise and hunt."
+trait_name = &"kept_flame"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "Lord of the Last Light"
+title = "Last Light"
+text = "When the circle has closed, a blue flame stands up out of every Burning enemy within 18 m, forty at most. It hurts everyone beside them and takes the Fading."
+trait_name = &"last_light"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Vigil recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"soulflame_adept"
+display_name = "Soulflame Adept"
+archetype = "Fusion"
+schools = Array[int]([3, 7])
+fusion = &"soulflame"
+summary = "Gather the lights of the dying. Then set them around the living."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"vigil"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

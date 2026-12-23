@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/take_the_bolt.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"take_the_bolt"
+display_name = "Take the Bolt"
+school = 5
+kind = 2
+fusion = &"countercurrent"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 3
+summary = "You raise a shield and the sky strikes it. That costs a fifth of your full barrier. Up to 60 enemies within 12 m go numb for 2 seconds, and running through them is answered every time, up to 30 answers. While Broken it reaches half as far."
+base_values = {"cooldown": 14.0, "reach": 12.0, "bodies": 60.0, "time": 2.0, "cost": 0.2, "answers": 30.0, "damage": 22.0, "status_time": 3.0, "status_power": 1.5}

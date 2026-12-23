@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/firelift.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"firelift"
+display_name = "Firelift"
+school = 3
+kind = 2
+fusion = &"kinetic_inferno"
+behaviour = ExtResource("2")
+status = 0
+summary = "Rips the burning floor within 8 m up like a carpet, with up to 25 light enemies on it, and flings it where you aim. It lands still burning. With no fire near, it lights one patch and tears that up."
+base_values = {"cooldown": 12.0, "damage": 40.0, "force": 13.0, "reach": 8.0, "range": 22.0, "bodies": 25.0, "patch": 1.9, "status_time": 4.0, "status_power": 4.0}

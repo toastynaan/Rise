@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/force/kinetic_explosion.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Blast size"
+amount = 0.25
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_force"]
+script = ExtResource("up")
+stat = "force"
+label = "Throw speed"
+amount = 0.8
+max_steps = 6
+
+[sub_resource type="Resource" id="m_packed"]
+script = ExtResource("ms")
+id = &"packed"
+tier = 1
+title = "Pressure"
+text = "The tighter they are packed, the further they fly."
+assign = {"packed": 0.05}
+
+[sub_resource type="Resource" id="m_double_blast"]
+script = ExtResource("ms")
+id = &"double_blast"
+tier = 2
+title = "Double Blast"
+text = "A second, wider shockwave catches them in the air and throws them again."
+assign = {"double": 1.0}
+
+[sub_resource type="Resource" id="m_directed_blast"]
+script = ExtResource("ms")
+id = &"directed_blast"
+tier = 2
+title = "Directed Blast"
+text = "The whole blast goes one way, at the thickest group, and throws twice as far."
+assign = {"directed": 1.0}
+
+[sub_resource type="Resource" id="m_hard_landing"]
+script = ExtResource("ms")
+id = &"hard_landing"
+tier = 3
+title = "Hard Landing"
+text = "Landing from a jump sets it off too, at most every three seconds. A higher fall makes it wider."
+assign = {"on_landing": 1.0}
+
+[sub_resource type="Resource" id="m_cradle"]
+script = ExtResource("ms")
+id = &"cradle"
+tier = 4
+title = "Cradle"
+text = "The blow passes from body to body through a packed crowd. The front rank drops, and the back rank is thrown across the room."
+assign = {"cradle": 1.0}
+
+[sub_resource type="Resource" id="m_break_ranks"]
+script = ExtResource("ms")
+id = &"break_ranks"
+tier = 3
+fusion = &"grave_tide"
+title = "Break Ranks"
+text = "The blast throws your nearest warriors out with the crowd. They land on their feet in a ring and hold the enemies that come down beside them."
+assign = {"ranks": 1.0}
+
+[sub_resource type="Resource" id="m_updraft"]
+script = ExtResource("ms")
+id = &"updraft"
+tier = 3
+fusion = &"skyhold"
+title = "Updraft"
+text = "The blast throws the crowd straight up. Up to fifteen light enemies hang above you for a second and a half, Shocked, and strike whoever runs into the gap."
+assign = {"updraft": 1.5}
+
+[sub_resource type="Resource" id="m_smash"]
+script = ExtResource("ms")
+id = &"smash"
+tier = 3
+fusion = &"rebound"
+title = "Smash"
+text = "When it is ready it waits up to 3 seconds for a ball to come back, then drives it through the whole crowd in a straight line. That ends the rally."
+assign = {"smash": 3.0}
+
+[sub_resource type="Resource" id="m_back_blast"]
+script = ExtResource("ms")
+id = &"back_blast"
+tier = 3
+fusion = &"recoil"
+title = "Back Blast"
+text = "A launch throws everything behind you the other way, as hard as you were thrown forward."
+assign = {"back_blast": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"kinetic_explosion"
+display_name = "Kinetic Explosion"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+summary = "When four enemies press in on you, a shockwave throws them straight outward."
+base_values = {"damage": 10.0, "cooldown": 3.4, "radius": 2.8, "force": 11.0, "crowd": 4.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_force")])
+milestones = Array[ExtResource("ms")]([SubResource("m_packed"), SubResource("m_double_blast"), SubResource("m_directed_blast"), SubResource("m_hard_landing"), SubResource("m_cradle"), SubResource("m_break_ranks"), SubResource("m_updraft"), SubResource("m_smash"), SubResource("m_back_blast")])

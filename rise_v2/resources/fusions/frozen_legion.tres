@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"frozen_legion"
+display_name = "Frozen Legion"
+schools = Array[int]([4, 2])
+rule = "When a Frozen enemy dies near a summon, its ice becomes a plate on that summon. The next hit breaks the plate, does no damage, and freezes whoever struck."

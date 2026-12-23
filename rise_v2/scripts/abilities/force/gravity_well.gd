@@ -1,59 +1,62 @@
-extends Ability
-## Gravity Well (Force). Opens a well at the thickest group of enemies and
-## drags them together.
+extends "res://scripts/abilities/common/well_ability.gd"
+## Gravity Well (Force). The wells of common/well_ability.gd, which float
+## what they hold and throw it when they close. See ForceWell.
 ##
-## Values read from the data file: cooldown, radius, duration, range,
-## crush (damage when it closes), release (damage of the outward blast
-## when it closes), release_force, pull (how fast enemies are dragged in),
-## wells (2 with the Twin Wells form: a second well opens at another
-## group).
+## Values read from the data file, besides those of WellAbility: drop
+## (damage of the fall, for wells that float), sling (damage of each body
+## flung at the toughest enemy), sky (1: Falling Sky), thresh (damage of the swords of
+## a well that turns, see Thresher), beat (damage of one beat of a well with
+## a heart, see BeatingHeart), furnace (damage of a heart that swallows fire,
+## see FurnaceHeart), bent (seconds of a black point that holds nobody and
+## bends what flies past, see BentSpace).
 
-const _GROUP_RADIUS: float = 4.0
-## How many enemies are tried as the middle of a second well.
-const _SECOND_SAMPLES: int = 8
+
+## The swords of a Thresher grow with the well's crush damage.
+const _CRUSH_SHARE: float = 0.08
+const _FURNACE_BURN_TIME: float = 4.0
+const _FURNACE_BURN: float = 4.0
+## How far from the player the point of Bent Space hangs at most.
+const _POINT_AHEAD: float = 5.0
 
 
 func _activate() -> bool:
-	var target: Vector3 = Targeting.densest(self, global_position, value("range", 16.0), _GROUP_RADIUS)
-	if not Targeting.found(target):
-		return false
+	return _open_point() if value("bent") > 0.0 else super()
 
-	var radius: float = scaled_area(value("radius", 5.0))
-	_open(target, radius)
-	if value("wells", 1.0) >= 2.0:
-		var second: Vector3 = _find_second(target, radius)
-		if Targeting.found(second):
-			_open(second, radius)
+
+## Bent Space: between the player and the thickest group, where shots pass.
+func _open_point() -> bool:
+	var group: Vector3 = Targeting.densest(self, global_position, value("range", 16.0), _GROUP_RADIUS)
+	if not Targeting.found(group):
+		return false
+	var horde: HordeSim = HordeSim.find(self)
+	var way: Vector3 = RiftSpots.flat(group - global_position).limit_length(_POINT_AHEAD)
+	var spot: Vector3 = RiftSpots.find_open(horde, global_position + way, 3.0)
+	if not spot.is_finite():
+		return false
+	var point: BentSpace = BentSpace.new()
+	point.seconds = value("bent") * player.stats.get_duration_multiplier() + value("duration", 2.5) - definition.base_values["duration"]
+	if value("crush") > 0.0:
+		point.crush_hit = make_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
+	Level.of(self).add_child(point)
+	point.global_position = spot
 	return true
 
 
-func _open(target: Vector3, radius: float) -> void:
-	var well: WellField = WellField.new()
-	well.radius = radius
-	well.pull_speed = value("pull", well.pull_speed)
-	well.duration = value("duration", 3.0) * player.stats.get_duration_multiplier()
-	if value("crush", 0.0) > 0.0:
-		well.crush_hit = make_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
-	if value("release", 0.0) > 0.0:
-		well.release_hit = make_hit(HitInfo.Kind.BLUNT, value("release"), value("release_force", 14.0))
-	Level.of(self).add_child(well)
-	well.global_position = target
-
-
-## The thickest group of enemies that the first well does not reach.
-func _find_second(first: Vector3, radius: float) -> Vector3:
-	var horde: HordeSim = HordeSim.find(self)
-	if horde == null:
-		return Targeting.NONE
-	var in_range: PackedInt32Array = horde.query_circle(global_position, value("range", 16.0))
-	var best: Vector3 = Targeting.NONE
-	var best_count: int = 0
-	for sample in mini(_SECOND_SAMPLES, in_range.size()):
-		var position: Vector3 = horde.get_agent_position(in_range[randi() % in_range.size()])
-		if position.distance_to(first) < radius * 2.0:
-			continue
-		var count: int = horde.query_circle(position, _GROUP_RADIUS).size()
-		if count > best_count:
-			best_count = count
-			best = position
-	return best
+func _make_well() -> WellField:
+	var well: ForceWell = ForceWell.new()
+	well.source = definition.id
+	if value("drop", 0.0) > 0.0:
+		well.drop_damage = make_hit(HitInfo.Kind.BLUNT, value("drop"), 0.0).damage
+	if value("sling", 0.0) > 0.0:
+		well.landing_hit = make_hit(HitInfo.Kind.BLUNT, value("sling"), 10.0)
+	if value("thresh", 0.0) > 0.0:
+		well.thresh_hit = make_hit(HitInfo.Kind.CUT, value("thresh") + value("crush", 0.0) * _CRUSH_SHARE, 0.0)
+		well.thresh_hit.school = Schools.School.BLADE
+	if value("beat", 0.0) > 0.0:
+		well.beat_hit = make_hit(HitInfo.Kind.BLUNT, value("beat"), 0.0)
+	if value("furnace", 0.0) > 0.0:
+		well.furnace_hit = player.offense.make_hit(HitInfo.Kind.BLUNT, value("furnace") + value("crush", 0.0) * _CRUSH_SHARE * 2.0, 0.0, Schools.School.FIRE)
+		player.offense.add_status(well.furnace_hit, Status.Kind.BURNING, _FURNACE_BURN_TIME, _FURNACE_BURN)
+		well.furnace_hit.source = definition.id
+	well.falls_up = is_on("sky")
+	return well

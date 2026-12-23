@@ -1,29 +1,38 @@
 class_name ClassDefinition
 extends Resource
-## The data for one class, for example Severer.
+## The data for one class line, for example the one that starts as Severer.
 ##
 ## Make one .tres file per class in resources/classes/ and add it to
 ## resources/classes/class_catalog.tres.
 ##
-## How a class is earned:
-##   Tier 1  Spend `cards_needed` cards on the class's one school.
-##   Tier 2  Hold a Tier 1 class of one of the two schools, spend
-##           `cards_needed` cards on the other, and reach `level_needed`.
+## There are two kinds:
+##   A starter class has one school. It is taken at level 10 and its line
+##   runs through all six tiers, one ClassStep each.
+##   A Fusion class has two schools and a `fusion`. It is taken from level
+##   25 by a player whose starter class is of one of them. The player keeps
+##   every step of their starter line, and goes on earning them. The
+##   Fusion class brings its name, its hand-fired skill and its own steps.
+##
+## What each tier asks for is in PlayerClasses.
 
 @export var id: StringName = &""
 @export var display_name: String = ""
-@export_range(1, 2) var tier: int = 1
-## One school for Tier 1, two for Tier 2.
+## A label and nothing more: Warrior, Mage, Summoner and so on.
+@export var archetype: String = ""
 @export var schools: Array[Schools.School] = []
-@export var cards_needed: int = 4
-@export var level_needed: int = 1
-## Attribute points added on every level-up, in the order Might, Vitality,
-## Agility, Spirit.
-@export var auto_points: PackedInt32Array = PackedInt32Array([0, 0, 0, 0])
-## Rule changes the class gives. See PlayerTraits for the list.
-@export var traits: Array[StringName] = []
-## What the rule changes do, in plain words. Shown to the player.
+@export var fusion: StringName = &""
 @export_multiline var summary: String = ""
+## The two attributes the class raises by itself on every level. The first
+## one gets the odd point.
+@export var fixed_attributes: Array[PlayerStats.Attribute] = [PlayerStats.Attribute.MIGHT, PlayerStats.Attribute.VITALITY]
+## The ids of its skills in the ability pool. An empty one changes nothing.
+@export var primary_skill: StringName = &""
+@export var movement_skill: StringName = &""
+@export var steps: Array[ClassStep] = []
+
+
+func is_fusion_class() -> bool:
+	return fusion != &""
 
 
 func get_color() -> Color:
@@ -32,12 +41,22 @@ func get_color() -> Color:
 	return Schools.color_of(schools[0])
 
 
-## For example "+1 Might, +1 Agility per level".
+func get_step(tier: int) -> ClassStep:
+	for step in steps:
+		if step.tier == tier:
+			return step
+	return null
+
+
+## The class's name at `tier`.
+func get_name_at(tier: int) -> String:
+	var found: String = display_name
+	for step in steps:
+		if step.tier <= tier and not step.display_name.is_empty():
+			found = step.display_name
+	return found
+
+
+## For example "Might and Agility rise each level".
 func get_points_text() -> String:
-	var parts: PackedStringArray = PackedStringArray()
-	for attribute in PlayerStats.ATTRIBUTE_COUNT:
-		if auto_points[attribute] > 0:
-			parts.append("+%d %s" % [auto_points[attribute], PlayerStats.NAMES[attribute]])
-	if parts.is_empty():
-		return "No automatic points"
-	return ", ".join(parts) + " per level"
+	return "%s and %s rise with each level" % [PlayerStats.NAMES[fixed_attributes[0]], PlayerStats.NAMES[fixed_attributes[1]]]

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Stormglass Magus"
+title = "Back Down the Line"
+text = "When White Thread ends, lightning runs back along it to your hand and sets off everyone it entered."
+trait_name = &"back_down_the_line"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Absolute Storm"
+title = "The Absolute Storm"
+text = "For eight seconds after you cast White Thread, every Frozen enemy is Shocked as well, and the ice can move to fifteen enemies a second."
+trait_name = &"the_absolute_storm"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "White Thread recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"rimestorm_mage"
+display_name = "Rimestorm Mage"
+archetype = "Fusion"
+schools = Array[int]([4, 5])
+fusion = &"absolute_storm"
+summary = "One statue is enough. Every hit moves the ice one body further."
+fixed_attributes = Array[int]([1, 4])
+primary_skill = &"white_thread"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

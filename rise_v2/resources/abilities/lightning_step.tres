@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/lightning_step.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"lightning_step"
+display_name = "Lightning Step"
+school = 5
+kind = 3
+behaviour = ExtResource("2")
+status = 3
+summary = "Become a bolt and stand 9 m further on. You shock the enemies you pass and discharge the Shocked. Thunder strikes where you left."
+base_values = {"cooldown": 5.0, "distance": 9.0, "time": 0.1, "damage": 30.0, "radius": 2.0, "status_time": 4.0, "status_power": 6.0}

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/death_dominion/long_shadow.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.1
+max_steps = 5
+unit = " s"
+weight = 1.5
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.8
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_length"]
+script = ExtResource("up")
+stat = "length"
+label = "Length"
+amount = 1.2
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.6
+max_steps = 4
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"long_shadow"
+display_name = "Long Shadow"
+school = 7
+kind = 0
+fusion = &"death_dominion"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "Every 14 seconds your shadow stretches 12 m over the floor toward the thickest group, for five seconds. It turns as you run. Enemies in it are Marked, and every third soul taken there makes a wraith."
+base_values = {"cooldown": 14.0, "length": 12.0, "width": 3.6, "duration": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_length"), SubResource("u_width")])

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/soulflame/will_o_wisp.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_size"]
+script = ExtResource("up")
+stat = "size"
+label = "Size"
+amount = 0.12
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="u_spin"]
+script = ExtResource("up")
+stat = "spin"
+label = "Speed"
+amount = 0.2
+max_steps = 4
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage"
+amount = 1.5
+max_steps = 5
+
+[resource]
+script = ExtResource("1")
+id = &"will_o_wisp"
+display_name = "Will-o'-Wisp"
+school = 3
+kind = 0
+fusion = &"soulflame"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "A great blue wisp circles 6 m from you and burns what it touches. It eats every small wisp it crosses and grows. After twelve it breaks into twelve that hunt. Turn sharply to swing your wisps into it."
+base_values = {"cooldown": 0.8, "damage": 13.0, "orbit": 6.0, "spin": 1.7, "size": 1.0, "full": 12.0, "grow": 0.07, "status_time": 3.0, "status_power": 4.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_size"), SubResource("u_spin"), SubResource("u_status_power")])

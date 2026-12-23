@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/storm_legion/wild_hunt.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 7.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.1
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_charge"]
+script = ExtResource("up")
+stat = "charge"
+label = "Arc damage"
+amount = 2.0
+max_steps = 3
+
+[resource]
+script = ExtResource("1")
+id = &"wild_hunt"
+display_name = "Wild Hunt"
+school = 2
+kind = 0
+fusion = &"storm_legion"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Four riders of bone and lightning gallop to every open grave in turn, up to five, and back to you. They trample and Shock all in their way and wake the graves. With no graves they ride through the thickest group."
+base_values = {"cooldown": 14.0, "damage": 24.0, "range": 20.0, "graves": 5.0, "riders": 4.0, "charge": 7.0, "force": 9.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_charge")])

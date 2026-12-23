@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/vanishing_fist.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"vanishing_fist"
+display_name = "Vanishing Fist"
+school = 8
+kind = 2
+behaviour = ExtResource("2")
+status = 6
+summary = "Vanish for a second. Fists strike up to 20 enemies within 8 m and Rupture the five toughest. You step out where you look, up to 8 m away."
+base_values = {"cooldown": 10.0, "damage": 18.0, "strikes": 20.0, "radius": 8.0, "range": 8.0, "time": 1.0, "status_time": 5.0, "status_power": 20.0}

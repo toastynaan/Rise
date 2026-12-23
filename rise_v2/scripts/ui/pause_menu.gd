@@ -1,5 +1,6 @@
 extends CanvasLayer
-## The pause menu: resume, restart the run, or quit.
+## The pause menu: resume, restart the run, go to the training arena,
+## or quit.
 ##
 ## Attach to a CanvasLayer in the HUD, named "PauseMenu". Opened and
 ## closed with the "pause" action (Esc). It does not open while another
@@ -43,6 +44,7 @@ func _build() -> void:
 	column.add_child(title)
 	_add_button(column, "Resume", _close)
 	_add_button(column, "Restart run", GamePause.restart_level)
+	_add_button(column, "Training arena", Ascent.open_training)
 	_add_button(column, "Quit", get_tree().quit)
 
 

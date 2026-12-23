@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"afterlife"
+display_name = "Afterlife"
+schools = Array[int]([7, 10])
+rule = "While you are Broken you are a ghost. You run through enemies, Mark all you touch and execute the Fading, up to 40 each time. Blows still hurt you. When your barrier returns you are solid again."

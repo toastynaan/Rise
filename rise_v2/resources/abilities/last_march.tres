@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/last_march.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"last_march"
+display_name = "Last March"
+school = 5
+kind = 2
+fusion = &"spirit_storm"
+behaviour = ExtResource("2")
+status = 3
+summary = "Every standing soul turns and walks 12 m where you aim. Each strikes everyone it walks through, and stands for three more seconds where it stops. With none standing, three rise beside you."
+base_values = {"cooldown": 9.0, "damage": 26.0, "distance": 12.0, "few": 3.0, "status_time": 5.0, "status_power": 5.0}

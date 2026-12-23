@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"death_warrant"
+display_name = "Death Warrant"
+schools = Array[int]([7, 0])
+rule = "One Marked enemy at a time is Condemned: a ghostly blade hangs over its neck. The first cut that lands on it takes its head, whatever its health, and the blade passes to another Marked enemy a few steps away. Each beheading in a row makes every cut 5% longer, up to half again as long. Five seconds without one end the row."

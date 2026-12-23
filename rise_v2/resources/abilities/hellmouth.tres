@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/hellmouth.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"hellmouth"
+display_name = "Hellmouth"
+school = 3
+kind = 2
+fusion = &"hellfire"
+behaviour = ExtResource("2")
+status = 0
+summary = "The floor splits open where you aim. The spilled blood within 10 m pours in and carries the light enemies standing in it. After a second it all erupts in a column of burning blood. More blood makes a taller column, up to three times the size."
+base_values = {"cooldown": 12.0, "damage": 45.0, "range": 20.0, "reach": 10.0, "radius": 2.0, "height": 4.5, "full_blood": 110.0, "full_size": 3.0, "full_damage": 2.5, "bodies": 30.0, "status_time": 4.0, "status_power": 6.0}

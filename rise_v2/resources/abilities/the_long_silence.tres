@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/the_long_silence.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_long_silence"
+display_name = "The Long Silence"
+school = 4
+kind = 2
+fusion = &"cold_steel"
+behaviour = ExtResource("2")
+status = -1
+summary = "One flat cut crosses a half circle 14 m deep in front of you. For a second nothing happens. Then every normal enemy it touched below 60% health falls in two and the rest are Frozen. A tough enemy takes one heavy cut and turns Brittle."
+base_values = {"cooldown": 14.0, "damage": 26.0, "radius": 14.0, "below": 0.6, "tough": 3.0, "freeze_time": 3.0}

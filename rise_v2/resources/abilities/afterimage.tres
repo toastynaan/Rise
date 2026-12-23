@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/ki/afterimage.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.5
+max_steps = 14
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time standing"
+amount = 0.15
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_rate"]
+script = ExtResource("up")
+stat = "rate"
+label = "Time between its punches"
+amount = -0.03
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 0.2
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between images"
+amount = -0.12
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="m_turn_away"]
+script = ExtResource("ms")
+id = &"turn_away"
+tier = 1
+title = "Turn Away"
+text = "You cannot be hurt for 0.2 seconds as you turn."
+assign = {"guard": 0.2}
+
+[sub_resource type="Resource" id="m_crowd_of_one"]
+script = ExtResource("ms")
+id = &"crowd_of_one"
+tier = 2
+title = "Crowd of One"
+text = "Up to six images, left three times as often.\nEach stands 25% shorter."
+scale = {"cooldown": 0.28, "time": 0.75}
+assign = {"most": 6.0}
+
+[sub_resource type="Resource" id="m_perfect_copy"]
+script = ExtResource("ms")
+id = &"perfect_copy"
+tier = 2
+title = "Perfect Copy"
+text = "One image only. It stands twice as long and ends with a heavy blow."
+scale = {"time": 2.0}
+assign = {"most": 1.0, "is_perfect": 1.0}
+
+[sub_resource type="Resource" id="m_drawn_line"]
+script = ExtResource("ms")
+id = &"drawn_line"
+tier = 3
+title = "Drawn Line"
+text = "When a new image appears, the last one dashes to it and strikes everything in between."
+assign = {"dashes": 1.0}
+
+[sub_resource type="Resource" id="m_many_bodies"]
+script = ExtResource("ms")
+id = &"many_bodies"
+tier = 4
+title = "Many Bodies"
+text = "Each image also repeats the next automatic ability you fire, from any school, once, at 40% strength."
+assign = {"many_bodies": 0.4}
+
+[sub_resource type="Resource" id="m_never_there"]
+script = ExtResource("ms")
+id = &"never_there"
+tier = 5
+title = "Never There"
+text = "Every 8 seconds the next blow that would hurt you hits an image instead. You slip 3 m the way you are running and land a heavy blow on the attacker."
+assign = {"never_there": 8.0}
+
+[sub_resource type="Resource" id="m_second_teacher"]
+script = ExtResource("ms")
+id = &"second_teacher"
+tier = 3
+fusion = &"galvanic_fist"
+title = "Second Teacher"
+text = "Once a second, up to six Shocked enemies within 5 m of an image copy the image's punch and not yours."
+assign = {"teaches": 6.0}
+
+[sub_resource type="Resource" id="m_open_corner"]
+script = ExtResource("ms")
+id = &"open_corner"
+tier = 3
+fusion = &"vanishing_blow"
+title = "Open Corner"
+text = "Each image is a hole in your shape. The first five normal enemies to run into it come out of the image before it, in front of its fists. With no image before it they come out in front of you."
+assign = {"corner": 5.0}
+
+[sub_resource type="Resource" id="m_ancestors"]
+script = ExtResource("ms")
+id = &"ancestors"
+tier = 3
+fusion = &"borrowed_strength"
+title = "Ancestors"
+text = "Each image takes the shape of the last enemy whose strength you borrowed, and strikes once with that strength before it fades."
+assign = {"ancestors": 1.0}
+
+[sub_resource type="Resource" id="m_waiting_swordsman"]
+script = ExtResource("ms")
+id = &"waiting_swordsman"
+tier = 3
+fusion = &"empty_sword"
+title = "Waiting Swordsman"
+text = "The image does not punch. It waits with a hand at its hip until four enemies have come within 3 m, cuts them all down in one stroke and is gone."
+assign = {"swordsman": 1.0}
+
+[sub_resource type="Resource" id="m_doubles_partner"]
+script = ExtResource("ms")
+id = &"doubles_partner"
+tier = 3
+fusion = &"rebound"
+title = "Doubles Partner"
+text = "An image strikes any ball that passes it and sends it on to you. That uses up one return."
+assign = {"partner": 1.0}
+
+[sub_resource type="Resource" id="m_bones_at_the_corner"]
+script = ExtResource("ms")
+id = &"bones_at_the_corner"
+tier = 3
+fusion = &"hollow_fist"
+title = "Bones at the Corner"
+text = "You leave a skeleton at the corner in place of an image. It takes hold of the first two enemies that chase you round it."
+assign = {"bones": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"afterimage"
+display_name = "Afterimage"
+school = 8
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "A sharp turn while running leaves an afterimage at the corner. It punches whatever comes near for 2 seconds."
+base_values = {"damage": 8.0, "cooldown": 1.5, "time": 2.0, "rate": 0.45, "reach": 2.4, "most": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_time"), SubResource("u_rate"), SubResource("u_reach"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_turn_away"), SubResource("m_crowd_of_one"), SubResource("m_perfect_copy"), SubResource("m_drawn_line"), SubResource("m_many_bodies"), SubResource("m_never_there"), SubResource("m_second_teacher"), SubResource("m_open_corner"), SubResource("m_ancestors"), SubResource("m_waiting_swordsman"), SubResource("m_doubles_partner"), SubResource("m_bones_at_the_corner")])

@@ -9,17 +9,27 @@ extends Node3D
 ## A cut death passes the seams to open. Those joints are left unconnected,
 ## so the body falls apart there.
 ##
-## Ragdoll parts are on the "ragdoll" physics layer and only collide with
-## the world. They do not hit each other, the player or the swarm.
+## Ragdoll parts are on the "ragdoll" physics layer. They collide with the
+## world and with wall chunks, and the player kicks them aside. They do not
+## hit each other or the swarm. A blast throws them again: see push().
+##
+## Limbs the enemy had already lost are left out. A red stump shows at
+## every open joint, and a body that has been cut leaves a trail of blood.
 
 const _RAGDOLL_LAYER: int = 1 << 2
-const _WORLD_MASK: int = 1
+const _WORLD_MASK: int = 1 | 1 << 1 | 1 << 3
+const _BLOOD: Color = Color(0.4, 0.008, 0.016)
+## Seconds between two drops of a cut body's trail, and how long it bleeds.
+const _TRAIL_GAP: float = 0.09
+const _TRAIL_TIME: float = 1.6
+## A cut body starts a pool of blood at this age, in seconds.
+const _POOL_AGE: float = 1.3
 const _PART_MASS: float = 4.0
 ## Joints twist around their own X axis. This turns that axis to point up.
 const _TWIST_UP: Basis = Basis(Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0))
 
 ## Seconds from activation until the ragdoll is parked again.
-@export var lifetime: float = 4.0
+@export var lifetime: float = 9.0
 ## The parts shrink away over this many seconds at the end.
 @export var fade_time: float = 0.5
 
@@ -32,6 +42,11 @@ var _bodies: Array[RigidBody3D] = []
 var _colliders: Array[CollisionShape3D] = []
 var _meshes: Array[MeshInstance3D] = []
 var _joints: Array[ConeTwistJoint3D] = []
+## Two stumps per seam: one on each side of it.
+var _stumps: Array[MeshInstance3D] = []
+var _is_cut: bool = false
+var _trail_wait: float = 0.0
+var _gore: DeathDirector
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 
@@ -41,6 +56,8 @@ func _ready() -> void:
 		_add_part(part)
 	for seam in MannequinSpec.SEAM_COUNT:
 		_add_joint()
+		_add_stump(MannequinSpec.SEAM_PARENTS[seam], seam)
+		_add_stump(MannequinSpec.SEAM_CHILDREN[seam], seam)
 	_park()
 
 
@@ -50,6 +67,10 @@ func _physics_process(delta: float) -> void:
 	if time_left <= 0.0:
 		_park()
 		return
+	if _is_cut and age - delta < _POOL_AGE and age >= _POOL_AGE and _gore != null:
+		_gore.leave_pool(_bodies[MannequinSpec.Part.PELVIS].global_position, _body_scale)
+	if _is_cut and age < _TRAIL_TIME:
+		_leave_trail(delta)
 	if time_left < fade_time:
 		var size: Vector3 = Vector3.ONE * _body_scale * (time_left / fade_time)
 		for mesh in _meshes:
@@ -67,7 +88,8 @@ func activate(death: DeathInfo, cut_seams: Array[int]) -> void:
 	age = 0.0
 	visible = true
 	set_physics_process(true)
-	_material.albedo_color = death.tint
+	_material.albedo_color = death.tint.lerp(_BLOOD, 0.1)
+	_is_cut = not cut_seams.is_empty() or death.missing != 0
 	_resize(death.body_scale)
 	var facing: Basis = Basis(Vector3.UP, death.yaw)
 	var is_cut: bool = not cut_seams.is_empty()
@@ -83,18 +105,76 @@ func activate(death: DeathInfo, cut_seams: Array[int]) -> void:
 		body.linear_velocity = _get_part_velocity(part, death, is_cut)
 		body.angular_velocity = Vector3(randf_range(-6.0, 6.0), randf_range(-3.0, 3.0), randf_range(-6.0, 6.0))
 		_meshes[part].scale = Vector3.ONE * death.body_scale
+		var is_missing: bool = death.missing & (1 << part) != 0
+		body.visible = not is_missing
+		if is_missing:
+			body.freeze = true
+			body.collision_layer = 0
+			body.collision_mask = 0
 
 	for seam in MannequinSpec.SEAM_COUNT:
 		var joint: ConeTwistJoint3D = _joints[seam]
 		var anchor: Vector3 = MannequinSpec.SEAM_ANCHORS[seam] * death.body_scale
 		joint.global_transform = Transform3D(facing * _TWIST_UP, death.position + facing * anchor)
-		if seam in cut_seams:
+		var is_open: bool = seam in cut_seams or death.missing & (1 << MannequinSpec.SEAM_CHILDREN[seam]) != 0
+		for side in 2:
+			_stumps[seam * 2 + side].visible = is_open
+			_stumps[seam * 2 + side].scale = Vector3.ONE * death.body_scale
+			_stumps[seam * 2 + side].position = (MannequinSpec.SEAM_ANCHORS[seam] - MannequinSpec.PART_CENTERS[_get_seam_part(seam, side)]) * death.body_scale
+		if is_open:
 			# A reused ragdoll may still be joined here from its last death.
 			joint.node_a = NodePath()
 			joint.node_b = NodePath()
 			continue
 		joint.node_a = joint.get_path_to(_bodies[MannequinSpec.SEAM_PARENTS[seam]])
 		joint.node_b = joint.get_path_to(_bodies[MannequinSpec.SEAM_CHILDREN[seam]])
+
+
+## Moves the whole body along without letting it turn. Call every tick.
+func carry(velocity: Vector3) -> void:
+	for body in _bodies:
+		if not body.freeze:
+			body.linear_velocity = velocity
+			body.angular_velocity = Vector3.ZERO
+
+
+## Holds the chest at `place` while the rest hangs from it. Call every tick.
+func hold_chest(place: Vector3) -> void:
+	var chest: RigidBody3D = _bodies[MannequinSpec.Part.CHEST]
+	chest.freeze = true
+	chest.collision_layer = 0
+	chest.collision_mask = 0
+	chest.global_position = place
+
+
+## Throws the body away from a blast.
+func push(center: Vector3, radius: float, force: float, lift: float) -> void:
+	for body in _bodies:
+		var away: Vector3 = body.global_position - center
+		if body.freeze or away.length() > radius:
+			continue
+		away.y = 0.0
+		body.linear_velocity += (away.normalized() + Vector3.UP * lift) * force * randf_range(0.6, 1.0)
+	# Stay a while longer: someone has just looked at it.
+	age = minf(age, lifetime * 0.5)
+
+
+func _get_seam_part(seam: int, side: int) -> int:
+	if side == 0:
+		return MannequinSpec.SEAM_PARENTS[seam]
+	return MannequinSpec.SEAM_CHILDREN[seam]
+
+
+func _leave_trail(delta: float) -> void:
+	_trail_wait -= delta
+	if _trail_wait > 0.0:
+		return
+	_trail_wait = _TRAIL_GAP
+	if _gore == null:
+		_gore = DeathDirector.find(self)
+	var part: RigidBody3D = _bodies[randi() % _bodies.size()]
+	if _gore != null and not part.freeze and part.linear_velocity.length() > 1.0:
+		_gore.drip(part.global_position, _body_scale)
 
 
 ## Parts above a cut fly off. Parts below it mostly drop.
@@ -147,6 +227,26 @@ func _add_part(part: int) -> void:
 	_bodies.append(body)
 	_colliders.append(collider)
 	_meshes.append(mesh)
+
+
+func _add_stump(part: int, seam: int) -> void:
+	var ball: SphereMesh = SphereMesh.new()
+	ball.radius = 0.068
+	ball.height = 0.136
+	ball.radial_segments = 8
+	ball.rings = 4
+	if seam == MannequinSpec.Seam.WAIST:
+		ball.radius = 0.13
+		ball.height = 0.14
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.albedo_color = _BLOOD
+	material.roughness = 0.2
+	ball.material = material
+	var stump: MeshInstance3D = MeshInstance3D.new()
+	stump.mesh = ball
+	stump.visible = false
+	_bodies[part].add_child(stump)
+	_stumps.append(stump)
 
 
 func _add_joint() -> void:

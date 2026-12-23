@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/afterlife/locked_tomb.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage of an echo"
+amount = 2.0
+max_steps = 7
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.0
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_time"]
+script = ExtResource("up")
+stat = "time"
+label = "Time"
+amount = 0.4
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_most"]
+script = ExtResource("up")
+stat = "most"
+label = "Light enemies inside"
+amount = 1.0
+max_steps = 5
+
+[resource]
+script = ExtResource("1")
+id = &"locked_tomb"
+display_name = "Locked Tomb"
+school = 7
+kind = 0
+fusion = &"afterlife"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 5
+summary = "A tomb of pale light closes around the toughest enemy near and up to ten light ones beside it for 4 seconds. Each blow you take echoes inside and hurts them all. If your barrier breaks the doors burst open and the Fading inside are executed."
+base_values = {"damage": 9.0, "cooldown": 14.0, "range": 13.0, "time": 4.0, "most": 10.0, "status_time": 6.0, "status_power": 0.15}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_time"), SubResource("u_most")])

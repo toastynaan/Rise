@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"soulflame"
+display_name = "Soulflame"
+schools = Array[int]([3, 7])
+rule = "Enemies that die Burning leave a blue wisp that follows you, up to 12. When a Soul ability fires, they all fly out and hunt, at most once every six seconds."

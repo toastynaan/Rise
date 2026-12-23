@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Thunder Marshal"
+title = "Passed Along"
+text = "A charge that ends in one summon jumps to the nearest one without a charge, up to three times. It strikes every enemy in between."
+trait_name = &"passed_along"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Storm That Wakes the Dead"
+title = "The Storm That Wakes the Dead"
+text = "For eight seconds after Breath of Life a storm goes with you. Every half second a bolt strikes, and normal enemies it kills sit up and fight for you."
+trait_name = &"the_storm_that_wakes"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Breath of Life recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"galvanist"
+display_name = "Galvanist"
+archetype = "Fusion"
+schools = Array[int]([5, 2])
+fusion = &"storm_legion"
+summary = "Lead them back over the place where your army fell. Then let the sky wake it."
+fixed_attributes = Array[int]([4, 1])
+primary_skill = &"breath_of_life"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

@@ -36,7 +36,7 @@ func _physics_process(delta: float) -> void:
 	if not _sim.is_running():
 		return
 	_allowance = minf(_allowance + spawn_rate * delta, maxf(spawn_rate, 1.0))
-	while _allowance >= 1.0 and _sim.get_count() < target_count:
+	while _allowance >= 1.0 and _sim.get_count() + _sim.status.rift.held_count < target_count:
 		_allowance -= 1.0
 		_spawn_one()
 

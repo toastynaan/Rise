@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/one_inch_punch.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"one_inch_punch"
+display_name = "One-Inch Punch"
+school = 8
+kind = 2
+fusion = &"galvanic_fist"
+behaviour = ExtResource("2")
+can_start_run = false
+status = -1
+summary = "Touch the nearest enemy. A moment later the force runs from body to body where you aim, up to 20 m. The last one takes the blow, harder for each body before it, and twice as much for each Shocked one."
+base_values = {"cooldown": 7.0, "damage": 45.0, "range": 20.0, "reach": 3.5, "gain": 0.35, "most": 10.0, "wait": 0.28, "force": 26.0}

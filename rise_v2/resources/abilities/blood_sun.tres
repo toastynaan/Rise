@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/hellfire/blood_sun.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 5.0
+max_steps = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.9
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Width of the rain"
+amount = 0.7
+max_steps = 3
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"blood_sun"
+display_name = "Blood Sun"
+school = 3
+kind = 0
+fusion = &"hellfire"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "A sphere hangs over the thickest group and draws its blood upward. Once it is full it falls as burning rain. The more it drank, the more falls."
+base_values = {"cooldown": 12.0, "damage": 16.0, "range": 15.0, "radius": 5.5, "fill": 4.5, "full_blood": 70.0, "drops": 14.0, "full_drops": 44.0, "status_time": 3.0, "status_power": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius")])

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ClassDefinition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 3
+display_name = "Master of the Empty Palm"
+title = "Left Standing"
+text = "Each outline punches the first enemy that comes near it, once."
+trait_name = &"left_standing"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 5
+display_name = "The Blow from Nowhere"
+title = "The Blow from Nowhere"
+text = "When those struck by Shattered Air come back, the same punch comes again out of the far end, toward you."
+trait_name = &"blow_from_nowhere"
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+tier = 4
+title = "Without Rest"
+text = "Shattered Air recovers 40% sooner."
+trait_name = &"fusion_skill_haste"
+
+[resource]
+script = ExtResource("1")
+id = &"voidfist"
+display_name = "Voidfist"
+archetype = "Fusion"
+schools = Array[int]([6, 8])
+fusion = &"vanishing_blow"
+summary = "Punch the front rank out of the world, step back, and let the second rank walk into the gaps."
+fixed_attributes = Array[int]([0, 2])
+primary_skill = &"shattered_air"
+movement_skill = &""
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/infernal_legion/funeral_pyre.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.5
+max_steps = 5
+weight = 1.0
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -1.0
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Burns for"
+amount = 1.5
+max_steps = 3
+unit = " s"
+
+[sub_resource type="Resource" id="u_returns"]
+script = ExtResource("up")
+stat = "returns"
+label = "Summons given back"
+amount = 2.0
+max_steps = 3
+
+[resource]
+script = ExtResource("1")
+id = &"funeral_pyre"
+display_name = "Funeral Pyre"
+school = 3
+kind = 0
+fusion = &"infernal_legion"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "Lights a bonfire among the enemies, and two burning skeletons step out of it. Summons that die near it walk back out of the flames for free."
+base_values = {"cooldown": 14.0, "damage": 8.0, "duration": 8.0, "range": 9.0, "radius": 1.9, "reach": 8.0, "returns": 6.0, "first": 2.0, "status_time": 4.0, "status_power": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_returns")])

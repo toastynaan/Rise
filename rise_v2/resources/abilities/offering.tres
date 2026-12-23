@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/offering.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"offering"
+display_name = "Offering"
+school = 9
+kind = 2
+behaviour = ExtResource("2")
+summary = "Gives up a third of your health. Everything within 7 m is thrown back, wounded, and hurt by several times that amount."
+base_values = {"cooldown": 9.0, "share": 0.3333, "damage": 3.0, "force": 15.0, "radius": 7.0, "wounds": 3.0}

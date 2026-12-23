@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"crimson_edge"
+display_name = "Crimson Edge"
+schools = Array[int]([9, 0])
+rule = "When a cut kills, the blood it throws hangs in the air for a moment. Then it flies as needles at the nearest enemies and wounds them. At most 40 needles fly at once, and the enemies they kill throw none."

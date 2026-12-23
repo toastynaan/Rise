@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FusionDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/fusion_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"recoil"
+display_name = "Recoil"
+schools = Array[int]([1, 10])
+rule = "Each blow on your barrier leaves a dent, up to five. With two or more, your next jump fires you the way you run, 3 m for each dent, through the crowd and into a crater. Jump while standing and you go straight up and come down harder. One launch every three seconds."

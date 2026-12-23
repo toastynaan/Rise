@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/spirit_of_winter/howl.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 10.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.8
+max_steps = 5
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"howl"
+display_name = "Howl"
+school = 4
+kind = 0
+fusion = &"spirit_of_winter"
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+summary = "The Spirit stops and howls toward you, 14 m through the crowd between you. Fading normal enemies die. The rest are Chilled and Marked. With no Spirit, a pale one comes for the howl."
+base_values = {"cooldown": 10.0, "damage": 30.0, "range": 13.0, "force": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown")])

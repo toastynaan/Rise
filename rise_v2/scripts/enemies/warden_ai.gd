@@ -63,6 +63,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _player == null or not _enemy.is_alive():
 		return
+	delta *= EnemyAttacks.tempo
 	_timer -= delta
 	match _state:
 		State.ASLEEP:
@@ -113,8 +114,8 @@ func _start_next_attack() -> void:
 	_state = attack
 	match attack:
 		State.SLAM:
-			_timer = slam_windup
-			Telegraph.circle(Level.of(self), _enemy.global_position, slam_radius, slam_windup)
+			_timer = slam_windup + _enemy.claim_delay()
+			Telegraph.circle(Level.of(self), _enemy.global_position, slam_radius, _timer)
 		State.CHARGE:
 			_charges_left = 1
 			if _is_enraged():
@@ -130,9 +131,9 @@ func _land_slam() -> void:
 	var level: Node = Level.of(self)
 	# A jump clears the slam, so its reach upward is short.
 	EnemyAttacks.hit_circle(self, origin, slam_radius, slam_damage, _SLAM_HEIGHT_REACH)
-	ShockwaveRing.spawn(level, origin, ring_reach, ring_speed, ring_damage)
+	ShockwaveRing.spawn(level, origin, ring_reach, ring_speed, ring_damage, _enemy)
 	if _is_enraged():
-		ShockwaveRing.spawn(level, origin, ring_reach, ring_speed * 0.6, ring_damage)
+		ShockwaveRing.spawn(level, origin, ring_reach, ring_speed * 0.6, ring_damage, _enemy)
 	GameEvents.camera_shake_requested.emit(0.8)
 	Sfx.play(&"blast")
 	_chase()
