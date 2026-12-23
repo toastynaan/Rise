@@ -6,8 +6,11 @@ extends RefCounted
 ## counted by how much the ability wants that number (the upgrade's
 ## weight). A new ability is worth most while the build has few.
 ##
-## Free points go to Might and Vitality in turn, or to Wisdom and
-## Vitality when the build uses Necromancy, or to Fortitude for Aegis.
+## Free points go to Vitality and one other attribute in turn: Might for
+## Blade, Force and Ki, Wisdom for Necromancy, Fortitude for Aegis and
+## Intelligence for every other school.
+##
+## The "careless" build is a bad start: any card, and the weakest class.
 
 ## The schools each build wants cards from.
 const BUILDS: Dictionary = {
@@ -84,6 +87,7 @@ const BUILDS: Dictionary = {
 	"misdirection": [Schools.School.AEGIS, Schools.School.VOID],
 	"afterlife": [Schools.School.SOUL, Schools.School.AEGIS],
 	"brokenguard": [Schools.School.KI, Schools.School.AEGIS],
+	"careless": [Schools.School.FIRE, Schools.School.BLOOD, Schools.School.FROST],
 }
 
 ## The class a build asks for, where its school has two.
@@ -91,18 +95,21 @@ const CLASSES: Dictionary = {"void": &"riftwalker", "voidheart": &"voidheart", "
 
 ## How many abilities of one school the bot takes while the other has none.
 const _MOST_BEFORE_SECOND: int = 3
+const _MIGHT_SCHOOLS: Array = [Schools.School.BLADE, Schools.School.FORCE, Schools.School.KI]
 
 var _player: PlayerController
 var _class: StringName = &""
 ## The schools the build wants cards from.
 var _schools: Array = []
 var _points_spent: int = 0
+var _is_careless: bool = false
 
 
 func _init(player: PlayerController, build: String) -> void:
 	_player = player
 	_schools = BUILDS.get(build, BUILDS["mixed"])
 	_class = CLASSES.get(build, &"")
+	_is_careless = build == "careless"
 
 
 ## The ability the bot starts with: a random one of its first school
@@ -118,7 +125,9 @@ func pick_first_ability() -> AbilityDefinition:
 
 ## Spends every free point. Connect to LevelUpFlow.level_finished.
 func spend_points(_level: int) -> void:
-	var first: PlayerStats.Attribute = PlayerStats.Attribute.MIGHT
+	var first: PlayerStats.Attribute = PlayerStats.Attribute.INTELLIGENCE
+	if _schools.any(func(school: int) -> bool: return school in _MIGHT_SCHOOLS):
+		first = PlayerStats.Attribute.MIGHT
 	if Schools.School.NECROMANCY in _schools:
 		first = PlayerStats.Attribute.WISDOM
 	elif Schools.School.AEGIS in _schools:
@@ -137,10 +146,16 @@ func pick(options: Array[ChoiceOption]) -> int:
 	# A choice of forms. The bot has no opinion, so every form gets played.
 	if options[0].payload is AbilityMilestone:
 		return randi() % options.size()
-	for index in options.size():
-		var offered: ClassOffer = options[index].payload as ClassOffer
-		if offered != null and offered.definition.id == _class:
-			return index
+	if options[0].payload is ClassOffer:
+		return _pick_class(options)
+	# A passive, an upgrade or the basic to give up: every one gets played.
+	if options[0].payload is Passive or options[0].payload is PassiveUpgrade or options[0].payload is Ability:
+		return randi() % options.size()
+	# The first of the two merge cards makes them one.
+	if options[0].tag.begins_with("MERGE"):
+		return 0
+	if _is_careless:
+		return randi() % options.size()
 	var wanted: int = _schools[0]
 	for school: int in _schools:
 		if _player.loadout.get_school_cards(school) < _player.loadout.get_school_cards(wanted):
@@ -149,6 +164,26 @@ func pick(options: Array[ChoiceOption]) -> int:
 	var best_score: float = -INF
 	for index in options.size():
 		var score: float = _score(options[index], wanted)
+		if score > best_score:
+			best_score = score
+			best = index
+	return best
+
+
+## The build's own class if it is offered, or else one that fits all its
+## schools, or else the rarest.
+func _pick_class(options: Array[ChoiceOption]) -> int:
+	var best: int = 0
+	var best_score: float = -INF
+	for index in options.size():
+		var offer: ClassOffer = options[index].payload
+		var score: float = offer.tier + randf() * 0.5
+		if _is_careless:
+			score = -score
+		elif offer.definition.id == _class:
+			score += 20.0
+		if not _is_careless and offer.definition.schools.size() == _schools.size() and _schools.all(func(school: int) -> bool: return school in offer.definition.schools):
+			score += 10.0
 		if score > best_score:
 			best_score = score
 			best = index

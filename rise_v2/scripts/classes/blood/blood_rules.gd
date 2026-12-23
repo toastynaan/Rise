@@ -35,6 +35,11 @@ const BLOOD_RULES: Dictionary = {
 	&"martyr": preload("res://scripts/abilities/martyr/martyr_rule.gd"),
 }
 const _OPEN_PACE: float = 0.75
+const _BETTER_OPEN_PACE: float = 0.55
+const _THIN_WOUNDS: int = 2
+const _BETTER_THIN_WOUNDS: int = 3
+const _RIPE_WOUNDS: int = 1
+const _BETTER_RIPE_WOUNDS: int = 3
 
 
 func _get_rules() -> Dictionary:
@@ -53,5 +58,7 @@ func _pass_on() -> void:
 		return
 	var rules: WoundRules = horde.wounds.rules
 	rules.thins_blood = _traits.has(&"thin_blood")
+	rules.thin_wounds = int(PlayerPassives.UPGRADES.grade(_traits, &"thin_blood", _THIN_WOUNDS, _BETTER_THIN_WOUNDS))
 	rules.is_ripe = _traits.has(&"ripe")
-	rules.open_pace = _OPEN_PACE if _traits.has(&"open_wounds") else 1.0
+	rules.ripe_wounds = int(PlayerPassives.UPGRADES.grade(_traits, &"ripe", _RIPE_WOUNDS, _BETTER_RIPE_WOUNDS))
+	rules.open_pace = PlayerPassives.UPGRADES.grade(_traits, &"open_wounds", _OPEN_PACE, _BETTER_OPEN_PACE) if _traits.has(&"open_wounds") else 1.0

@@ -60,5 +60,6 @@ damage_growth = 1.045
 speed_growth = 1.012
 boss_health = 30.0
 boss_damage = 2.2
+xp_scale = 0.35
 new_ability_tier = 2
 rerolls_gained = 1

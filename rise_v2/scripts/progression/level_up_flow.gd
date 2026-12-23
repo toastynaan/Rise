@@ -4,10 +4,13 @@ extends Node
 ##
 ##   1. The class's attribute points. With no class yet, one free point on
 ##      every `levels_per_free_point`th level.
-##   2. If a class or a class tier can be taken: the Class Evolution screen.
+##   2. At an evolution level: the new class. See EvolutionFlow.
 ##   3. Three cards. The player picks one, rerolls all three, or banishes
-##      one for the rest of the run.
-##   4. If the card raised an ability to a tier with a choice: that choice.
+##      one for the rest of the run. After `card_every_level_until` only
+##      every second level has cards. The others give attribute points and
+##      do not stop the game.
+##   4. If an ability has reached a tier with a choice: that choice. At most
+##      one a level.
 ##
 ## A chest asks one more question: three treasure cards, which raise an
 ## ability's tier early. Chests
@@ -34,10 +37,13 @@ const _EMPTY_CHEST_POINTS: int = 3
 @export var start_banishes: int = 1
 ## How many schools one run can draw cards from. See CardDealer.
 @export var max_schools: int = 3
-## The schools this build of the game deals. Blade, Force, Necromancy,
-## Blood, Fire, Frost, Lightning, Void and Soul are built in full. The others still wait for their full
-## version. Empty this list to deal every school.
-@export var open_schools: Array[int] = [Schools.School.BLADE, Schools.School.FORCE, Schools.School.NECROMANCY, Schools.School.BLOOD, Schools.School.FIRE, Schools.School.FROST, Schools.School.LIGHTNING, Schools.School.VOID, Schools.School.SOUL, Schools.School.KI, Schools.School.AEGIS]
+## The last level with cards on every level.
+@export var card_every_level_until: int = 100
+## Extra free points on a level without cards, or with none left to deal.
+@export var quiet_level_points: int = 2
+## The schools a run deals. Only these follow the class ladder so far. The
+## others can be played in the training arena. Empty deals every school.
+@export var open_schools: Array[int] = [Schools.School.FIRE, Schools.School.BLOOD, Schools.School.FROST]
 
 ## Optional. A function that takes the options and returns the index to
 ## pick, used by tests and the balance bot instead of the screen.
@@ -53,6 +59,7 @@ var _pending: int = 0
 ## Chests waiting to be opened.
 var _chests: int = 0
 var _is_busy: bool = false
+var _evolution: EvolutionFlow
 
 @onready var _player: PlayerController = get_parent() as PlayerController
 @onready var _experience: Experience = $"../Experience"
@@ -64,6 +71,7 @@ func _ready() -> void:
 	dealer = CardDealer.new(_player.ability_pool, _player)
 	dealer.max_schools = max_schools
 	dealer.open_schools = open_schools
+	_evolution = EvolutionFlow.new(_player, _ask)
 	rerolls = start_rerolls
 	banishes = start_banishes
 	_experience.leveled_up.connect(_on_leveled_up)
@@ -124,16 +132,17 @@ func _run_one_level() -> void:
 	_classes.grant_level_points()
 	Sfx.play(&"level_up")
 
-	var offers: Array[ClassOffer] = _classes.get_offers()
-	if not offers.is_empty():
-		var class_options: Array[ChoiceOption] = []
-		for offer in offers:
-			class_options.append(ChoiceOption.for_class(offer))
-		var chosen: int = await _ask("CLASS EVOLUTION", "Your powers have taken a shape.", class_options)
-		_classes.take(class_options[chosen].payload as ClassOffer)
+	await _evolution.run()
 
-	await _offer_cards("LEVEL %d" % _experience.level, "Choose one.", false)
-	level_finished.emit(_experience.level)
+	# Several levels can arrive at once. This is the one being worked on.
+	var level: int = _experience.level - _pending
+	if not _has_cards(level) or not await _offer_cards("LEVEL %d" % level, "Choose one.", false):
+		_stats.grant_free_points(quiet_level_points)
+	level_finished.emit(level)
+
+
+func _has_cards(level: int) -> bool:
+	return level <= card_every_level_until or level % 2 == 0
 
 
 ## Deals three cards until the player takes one. A reroll deals again. A
@@ -155,23 +164,31 @@ func _offer_cards(title: String, subtitle: String, is_treasure: bool) -> bool:
 				dealer.banish(cards[answer.index].payload as AbilityDefinition)
 			_:
 				dealer.apply(cards[answer.index])
-				await _offer_forms(cards[answer.index].payload as AbilityDefinition)
+				ClassPowers.lift(_player)
+				await _offer_form(cards[answer.index].payload as AbilityDefinition)
 				return true
 	return false
 
 
-## Asks about every choice the ability's tier has left open.
-func _offer_forms(definition: AbilityDefinition) -> void:
-	var ability: Ability = _player.loadout.find(definition)
-	while ability != null and not ability.get_owed_options().is_empty():
-		var forms: Array[AbilityMilestone] = ability.get_owed_options()
-		var options: Array[ChoiceOption] = []
-		for form in forms:
-			options.append(ChoiceOption.for_milestone(definition, form))
-		var title: String = "%s  ·  %s" % [definition.display_name.to_upper(), AbilityTier.NAMES[forms[0].tier].to_upper()]
-		var chosen: int = await _ask(title, "It takes a new form. Choose one. You keep it for the run.", options)
-		ability.choose_milestone(forms[chosen])
-		Sfx.play(&"level_up")
+## Asks about one choice that an ability's tier has left open: one of the
+## ability just picked, or else of any other. A class can lift several
+## abilities at once, and one question a level is enough.
+func _offer_form(picked: AbilityDefinition) -> void:
+	var waiting: Array[Ability] = _player.loadout.get_abilities().filter(func(owned: Ability) -> bool: return not owned.get_owed_options().is_empty())
+	if waiting.is_empty():
+		return
+	var ability: Ability = waiting[0]
+	if _player.loadout.find(picked) in waiting:
+		ability = _player.loadout.find(picked)
+	var definition: AbilityDefinition = ability.definition
+	var forms: Array[AbilityMilestone] = ability.get_owed_options()
+	var options: Array[ChoiceOption] = []
+	for form in forms:
+		options.append(ChoiceOption.for_milestone(definition, form))
+	var title: String = "%s  ·  %s" % [ability.get_display_name().to_upper(), AbilityTier.NAMES[forms[0].tier].to_upper()]
+	var chosen: int = await _ask(title, "It takes a new form. Choose one. You keep it for the run.", options)
+	ability.choose_milestone(forms[chosen])
+	Sfx.play(&"level_up")
 
 
 ## A question with one answer: the index of the option picked.

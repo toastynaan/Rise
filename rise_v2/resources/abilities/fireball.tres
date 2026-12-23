@@ -18,7 +18,7 @@ weight = 2.0
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 3.0
+amount = 2.1
 max_steps = 12
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -106,7 +106,7 @@ script = ExtResource("ms")
 id = &"hellfire_fireball"
 tier = 3
 fusion = &"hellfire"
-title = "Hellfire Fireball"
+title = "Hellfire"
 text = "The burst splashes six lines of blood outward, like the spokes of a wheel, ready to be lit. They wound the enemies they splash."
 assign = {"spokes": 6.0}
 
@@ -146,6 +146,6 @@ kind = 0
 behaviour = ExtResource("2")
 status = 0
 summary = "Throws one fireball at the thickest group of enemies. It bursts and sets them burning."
-base_values = {"damage": 11.0, "cooldown": 1.6, "bolts": 1.0, "burst": 1.4, "range": 14.0, "force": 7.0, "speed": 20.0, "aim": 1.0, "size": 0.34, "status_time": 3.0, "status_power": 2.0}
+base_values = {"damage": 7.7, "cooldown": 1.6, "bolts": 1.0, "burst": 1.4, "range": 14.0, "force": 7.0, "speed": 20.0, "aim": 1.0, "size": 0.34, "status_time": 3.0, "status_power": 2.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_status_power")])
 milestones = Array[ExtResource("ms")]([SubResource("m_ember_shower"), SubResource("m_cluster_bomb"), SubResource("m_scorch"), SubResource("m_burning_ground"), SubResource("m_little_sun"), SubResource("m_solar_event"), SubResource("m_orbiting_suns"), SubResource("m_hellfire_fireball"), SubResource("m_split_sun"), SubResource("m_tethered_sun"), SubResource("m_round_trip")])

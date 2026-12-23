@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/merged/crimson_eclipse.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage of the ring"
+amount = 5.0
+max_steps = 16
+weight = 1.5
+
+[sub_resource type="Resource" id="u_per_wound"]
+script = ExtResource("up")
+stat = "per_wound"
+label = "Damage for each wound"
+amount = 1.6
+max_steps = 16
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.3
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Ring size"
+amount = 0.3
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_wounds"]
+script = ExtResource("up")
+stat = "wounds"
+label = "Wounds opened"
+amount = 1.0
+max_steps = 3
+weight = 1.5
+
+[resource]
+script = ExtResource("1")
+id = &"crimson_eclipse"
+display_name = "Crimson Eclipse"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+is_merged = true
+summary = "A red moon rises and a wide ring of blood wounds everyone. A moment later every wound inside it bursts at once. It spends 4 health."
+base_values = {"damage": 24.0, "per_wound": 7.0, "cooldown": 5.5, "radius": 6.5, "wounds": 4.0, "cost": 4.0, "kill_heal": 0.2, "blood_moon": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_per_wound"), SubResource("u_cooldown"), SubResource("u_radius"), SubResource("u_wounds")])

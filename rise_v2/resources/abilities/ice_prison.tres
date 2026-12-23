@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 8.0
+amount = 10.0
 max_steps = 10
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -114,7 +114,8 @@ kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
 status = 2
+is_big_move = true
 summary = "Bars of ice close around the toughest enemy nearby. A heavy enemy is held and Brittle. A boss is slowed and Brittle."
-base_values = {"damage": 14.0, "cooldown": 7.0, "range": 13.0, "reach": 1.5, "hold": 3.0, "store": 0.3, "cells": 1.0, "status_time": 2.5}
+base_values = {"damage": 20.0, "cooldown": 5.0, "range": 13.0, "reach": 1.5, "hold": 3.0, "store": 0.3, "cells": 1.0, "status_time": 2.5}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_hold"), SubResource("u_reach")])
 milestones = Array[ExtResource("ms")]([SubResource("m_breaking_bars"), SubResource("m_ice_tomb"), SubResource("m_cell_block"), SubResource("m_icicles"), SubResource("m_glass_coffin"), SubResource("m_oubliette"), SubResource("m_the_perch"), SubResource("m_shared_sentence")])

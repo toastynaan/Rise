@@ -49,6 +49,9 @@ var steel: ColdSteelRule
 # Set by FrostRules.
 ## Preserved: other states do not run out in the ice.
 var preserves: bool = false
+## Preserved, upgraded: a freeze on an enemy with another school's state
+## lasts this many times as long.
+var kept_freeze: float = 1.0
 ## One Block: the share of a hit that others in the block feel. 0 is off.
 var block_share: float = 0.0
 ## One Block also takes in Brittle enemies.
@@ -123,8 +126,17 @@ func freeze(index: int, seconds: float, ignores_limit: bool = false) -> bool:
 		chill(index, seconds, REFUSED_CHILL)
 		return false
 	_frozen_count += 1
+	if kept_freeze > 1.0 and _has_other_state(index):
+		seconds *= kept_freeze
 	_status.put(index, Status.Kind.FROZEN, minf(seconds, MAX_FREEZE), 0.0)
 	return true
+
+
+func _has_other_state(index: int) -> bool:
+	for kind in Status.COUNT:
+		if not Status.is_frost(kind) and _status.has(index, kind):
+			return true
+	return false
 
 
 ## False while an enemy has thawed too recently.

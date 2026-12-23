@@ -8,6 +8,7 @@ const _RANGE: float = 7.0
 ## This many burning enemies in range are full Heat.
 const _FULL: float = 16.0
 const _MAX_HASTE: float = 0.6
+const _BETTER_MAX_HASTE: float = 1.0
 const _BEAT: float = 0.2
 const _BOSS_WEIGHT: float = 6.0
 
@@ -48,7 +49,7 @@ func _step(delta: float) -> void:
 	if _wait <= 0.0:
 		_wait = _BEAT
 		_goal = _measure()
-		player.stats.set_haste(&"heat", heat * _MAX_HASTE)
+		player.stats.set_haste(&"heat", heat * grade(_MAX_HASTE, _BETTER_MAX_HASTE))
 	# It rises fast and cools slowly.
 	heat = move_toward(heat, _goal, delta * (1.6 if _goal > heat else 0.35))
 

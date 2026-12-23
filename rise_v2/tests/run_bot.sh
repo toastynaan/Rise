@@ -12,6 +12,8 @@
 #   tests/run_bot.sh cataclysm    Force and Frost
 #   tests/run_bot.sh frozenlegion Necromancy and Frost
 #   tests/run_bot.sh redice       Blood and Frost
+#   tests/run_bot.sh hellfire     Fire and Blood
+#   tests/run_bot.sh firefrost    Fire and Frost
 #   tests/run_bot.sh stormedge    Lightning and Blade
 #   tests/run_bot.sh skyhold      Lightning and Force
 #   tests/run_bot.sh plasma       Fire and Lightning

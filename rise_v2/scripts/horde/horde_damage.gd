@@ -78,6 +78,7 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 	var type: EnemyType = _sim.enemy_types[agents.type_ids[index]]
 	_sim.status.rift.hit_way = direction
 	var damage: float = hit_info.damage * _sim.status.react(index, hit_info)
+	damage *= _sim.hit_bonus.get_scale(agents.positions[index], health / agents.max_healths[index])
 	if hit_info.kind == HitInfo.Kind.CUT and _is_staggered(agents, index):
 		damage *= _STAGGER_CUT_BONUS
 	if hit_info.kind == HitInfo.Kind.CUT and type.is_heavy:

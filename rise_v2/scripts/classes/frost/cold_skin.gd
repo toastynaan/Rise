@@ -5,6 +5,7 @@ extends TraitRule
 ## FrostRules.
 
 const _WAIT: float = 3.0
+const _BETTER_WAIT: float = 1.5
 const _REACH: float = 1.3
 const _HEIGHT: float = 1.6
 const _FREEZE_TIME: float = 2.0
@@ -32,7 +33,7 @@ func _step(delta: float) -> void:
 	_flakes.global_position = player.global_position + Vector3.UP
 	_flakes.emitting = _wait <= 0.0
 	if _wait <= 0.0 and _freeze_one():
-		_wait = _WAIT
+		_wait = grade(_WAIT, _BETTER_WAIT)
 		Sfx.play(&"impact", -8.0)
 
 

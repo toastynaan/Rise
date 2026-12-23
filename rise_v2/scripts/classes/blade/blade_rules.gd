@@ -48,6 +48,7 @@ func _refresh() -> void:
 			var rule: TraitRule = (rules[trait_name] as GDScript).new() as TraitRule
 			rule.name = String(trait_name).to_pascal_case()
 			rule.player = get_parent() as PlayerController
+			rule.upgrade = PlayerPassives.UPGRADES.get_trait(trait_name)
 			_running[trait_name] = rule
 			add_child(rule)
 		elif is_running and not _traits.has(trait_name):

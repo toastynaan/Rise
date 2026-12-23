@@ -1,39 +1,38 @@
 class_name PlayerClasses
 extends Node
-## The player's class: which one they hold, at which tier, what they can
-## evolve into and what holding it gives.
+## The player's class: which one they hold, at which tier, and what they
+## can become next.
 ##
 ## Add as a child of Player, named "Classes". It expects siblings named
 ## "Abilities", "Stats", "Traits", "Skills", "Fusions" and "Experience".
 ##
-## A new run starts with no class, shown as "Core-Touched". LevelUpFlow
-## asks get_offers() on every level and calls take() with the choice.
+## A new run starts with no class, shown as "Core-Touched". At each level in
+## EvolutionRules.LEVELS there is always an evolution. The player's cards
+## decide how rare the offers are, never whether there are any. An earlier
+## class never limits a later one.
 ##
-## Tiers are earned one at a time, by level and by mastery (cards spent in
-## the class's schools). Nothing is rolled. A missed tier is offered again
-## on the next level-up after it is earned.
-##
-## `starter` is the first class. Its steps keep coming for the whole run.
-## `current` is the same class, or the Fusion class the player took.
+## This script makes the offers and holds the class. EvolutionFlow asks the
+## player, ClassPowers changes abilities, and PlayerPassives holds passives.
 
 signal changed
 
 const NO_CLASS_NAME: String = "Core-Touched"
-const LEVELS: Array[int] = [10, 25, 50, 75, 100, 125]
-## Mastery a class of one school needs for each tier.
-const MASTERY: Array[int] = [5, 14, 30, 50, 70, 90]
-## A first class is offered at Uncommon to a player with this much mastery
-## of its school. Its first two steps then arrive together.
-const _EARLY_MASTERY: int = 8
 ## Attribute points per level, by class tier.
 const FIXED_POINTS: Array[int] = [2, 2, 2, 3, 3, 4]
-const FREE_POINTS: Array[int] = [0, 1, 2, 2, 3, 3]
+const FREE_POINTS: Array[int] = [1, 1, 2, 2, 3, 3]
+## Points the first class puts in each of its two attributes at once.
+const FIRST_POINTS: int = 5
+## Cards needed in each school of a class of three.
+const TRIPLE_CARDS: int = 30
 
 @export var catalog: ClassCatalog
 
 var current: ClassDefinition
+## The last class of a single school the player held.
 var starter: ClassDefinition
-var tier: int = 0
+var tier: int = EvolutionRules.NO_CLASS
+## How many evolutions the player has taken.
+var evolutions: int = 0
 
 @onready var _player: PlayerController = get_parent() as PlayerController
 @onready var _loadout: AbilityLoadout = $"../Abilities"
@@ -50,57 +49,53 @@ func get_display_name() -> String:
 	return current.get_name_at(tier)
 
 
-## The class's name with its tier, for example "Severer  ·  Rare".
+## The class's name with its tier, for example "Pyromancer  ·  Uncommon".
 func get_title() -> String:
 	if current == null:
 		return NO_CLASS_NAME
 	return "%s  ·  %s" % [get_display_name(), AbilityTier.NAMES[tier]]
 
 
-## What the player could become right now. Empty most of the time.
+## What the player could become right now. Empty between evolutions.
 func get_offers() -> Array[ClassOffer]:
 	var offers: Array[ClassOffer] = []
-	if current == null:
-		if _experience.level < LEVELS[0]:
-			return offers
-		for definition in catalog.classes:
-			if definition.is_fusion_class():
-				continue
-			var mastery: int = _loadout.get_school_cards(definition.schools[0])
-			if mastery >= _EARLY_MASTERY:
-				offers.append(_make_offer(definition, AbilityTier.Tier.UNCOMMON))
-			elif mastery >= MASTERY[0]:
-				offers.append(_make_offer(definition, AbilityTier.Tier.COMMON))
+	if not EvolutionRules.is_due(_experience.level, evolutions):
 		return offers
-
-	var next: int = tier + 1
-	if next < AbilityTier.COUNT and _experience.level >= LEVELS[next] and _get_mastery(current) >= MASTERY[next]:
-		offers.append(_make_offer(current, next))
-	if not current.is_fusion_class() and _experience.level >= LEVELS[1]:
-		for definition in catalog.classes:
-			if definition.is_fusion_class() and _fusions.has(definition.fusion) and starter.schools[0] in definition.schools:
-				var fusion_tier: int = maxi(tier, AbilityTier.Tier.UNCOMMON)
-				if not offers.is_empty():
-					fusion_tier = next
-				offers.append(_make_offer(definition, fusion_tier))
+	var cards: Dictionary = _loadout.get_all_school_cards()
+	var schools: Array = []
+	if current != null:
+		schools = current.schools
+	var is_strong: bool = EvolutionRules.is_strong(evolutions, cards, schools)
+	var next: int = EvolutionRules.get_next_tier(evolutions, tier, is_strong)
+	for definition in catalog.classes:
+		if evolutions == 0 and definition.get_lowest_tier() == AbilityTier.Tier.COMMON:
+			offers.append(_make_offer(definition, AbilityTier.Tier.COMMON))
+		elif _can_become(definition, next, cards):
+			offers.append(_make_offer(definition, next))
 	return offers
 
 
+## Takes an offer: one evolution is spent.
 func take(offer: ClassOffer) -> void:
+	if evolutions == 0:
+		for attribute in offer.definition.fixed_attributes:
+			_stats.add_points(attribute, FIRST_POINTS)
+	evolutions += 1
 	adopt(offer.definition, offer.tier)
 
 
-## Makes the player a `definition` of `new_tier`, with every step up to it.
+## Makes the player a `definition` of `new_tier`.
 func adopt(definition: ClassDefinition, new_tier: int = 0) -> void:
-	if not definition.is_fusion_class():
+	if definition.schools.size() == 1:
 		starter = definition
 	var is_new: bool = current != definition
 	current = definition
 	tier = maxi(tier, new_tier)
-	for line in _get_lines():
-		for step in line.steps:
-			if step.tier <= tier and step.trait_name != &"":
-				_traits.add(step.trait_name)
+	for fusion in definition.get_fusions():
+		_fusions.unlock(Fusions.find_definition(fusion))
+	for step in definition.steps:
+		if step.tier <= tier and comes_by_itself(step):
+			_traits.add(step.trait_name)
 	if is_new:
 		_equip(SkillSlots.Slot.PRIMARY, definition.primary_skill)
 		_equip(SkillSlots.Slot.MOVEMENT, definition.movement_skill)
@@ -110,10 +105,11 @@ func adopt(definition: ClassDefinition, new_tier: int = 0) -> void:
 
 ## Puts back a class carried over from the floor below. Its traits and
 ## skills are carried separately. See PlayerSnapshot.
-func restore(definition: ClassDefinition, first: ClassDefinition, carried_tier: int) -> void:
+func restore(definition: ClassDefinition, first: ClassDefinition, carried_tier: int, taken: int) -> void:
 	current = definition
 	starter = first
 	tier = carried_tier
+	evolutions = taken
 	changed.emit()
 
 
@@ -121,7 +117,8 @@ func restore(definition: ClassDefinition, first: ClassDefinition, carried_tier: 
 func clear() -> void:
 	current = null
 	starter = null
-	tier = 0
+	tier = EvolutionRules.NO_CLASS
+	evolutions = 0
 	changed.emit()
 
 
@@ -136,50 +133,42 @@ func grant_level_points() -> void:
 	_stats.grant_free_points(FREE_POINTS[tier])
 
 
-## The steps the player has, lowest tier first, for the status window.
+## What the class gives by itself, lowest tier first. Its passives are in
+## PlayerPassives.
 func get_steps() -> Array[ClassStep]:
 	var result: Array[ClassStep] = []
+	if current == null:
+		return result
 	for wanted in tier + 1:
-		for line in _get_lines():
-			var step: ClassStep = line.get_step(wanted)
-			if step != null:
-				result.append(step)
+		var step: ClassStep = current.get_step(wanted)
+		if step != null and comes_by_itself(step):
+			result.append(step)
 	return result
 
 
-## The class lines the player draws steps from.
-func _get_lines() -> Array[ClassDefinition]:
-	var lines: Array[ClassDefinition] = []
-	if starter != null:
-		lines.append(starter)
-	if current != null and current != starter:
-		lines.append(current)
-	return lines
+## Steps up to Rare are passives to pick from, and some Epic ones are the
+## upgrade of a passive. All others come with the tier.
+static func comes_by_itself(step: ClassStep) -> bool:
+	return step.tier > AbilityTier.Tier.RARE and not PlayerPassives.UPGRADES.has_trait(step.trait_name)
 
 
-func _get_mastery(definition: ClassDefinition) -> int:
-	var total: int = 0
+## True when `definition` exists at `next` and the player's cards fit it.
+func _can_become(definition: ClassDefinition, next: int, cards: Dictionary) -> bool:
+	if definition.schools.is_empty() or definition.get_lowest_tier() > next:
+		return false
+	var needed: int = 1
+	if evolutions == 0:
+		needed = EvolutionRules.FIRST_CARDS
+	elif definition.schools.size() > 2:
+		needed = TRIPLE_CARDS
 	for school in definition.schools:
-		total += _loadout.get_school_cards(school)
-	return total
+		if cards.get(school, 0) < needed:
+			return false
+	return true
 
 
-## Writes down what the player would gain that they do not have yet.
 func _make_offer(definition: ClassDefinition, new_tier: int) -> ClassOffer:
-	var parts: PackedStringArray = PackedStringArray()
-	if definition != current:
-		parts.append(definition.summary)
-		var skill: AbilityDefinition = _player.ability_pool.find(definition.primary_skill)
-		if skill != null:
-			parts.append("LEFT MOUSE  %s: %s" % [skill.display_name, skill.summary])
-	var lines: Array[ClassDefinition] = [definition]
-	if starter != null and starter != definition:
-		lines.append(starter)
-	for line in lines:
-		for step in line.steps:
-			if step.tier <= new_tier and not _traits.has(step.trait_name):
-				parts.append("%s: %s" % [step.title, step.text])
-	return ClassOffer.make(definition, new_tier, "\n\n".join(parts))
+	return ClassOffer.make(definition, new_tier, ClassOfferText.write(_player, definition, new_tier))
 
 
 func _equip(slot: SkillSlots.Slot, id: StringName) -> void:

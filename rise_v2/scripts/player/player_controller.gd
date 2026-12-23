@@ -38,6 +38,7 @@ extends CharacterBody3D
 ##   ├── Souls (Node)           <- souls.gd, the Necromancy resource
 ##   ├── Fusions (Node)         <- fusions.gd, what two schools make together
 ##   ├── Classes (Node)         <- player_classes.gd, the current class
+##   ├── Passives (Node)        <- player_passives.gd, picked from classes
 ##   └── LevelUp (Node)         <- level_up_flow.gd, what a new level gives
 ##
 ## The Player root never rotates. Only VisualRoot turns, so collision stays
@@ -63,6 +64,7 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var skills: SkillSlots = $Skills
 @onready var fusions: Fusions = $Fusions
 @onready var classes: PlayerClasses = $Classes
+@onready var passives: PlayerPassives = $Passives
 @onready var souls: Souls = $Souls
 @onready var blood: PlayerBlood = $Blood
 @onready var barrier: AegisBarrier = $Barrier

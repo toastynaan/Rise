@@ -45,6 +45,15 @@ var second_place_until: int = 0
 var after_fire: Array[Callable] = []
 var double_share: float = 0.0
 
+## What every hit's damage is multiplied by. Set by Bloodied.
+var damage_scale: float = 1.0
+## What the time of every state is multiplied by. Set by Lingering.
+var state_time_scale: float = 1.0
+## Every how many abilities one goes off twice. 0 for never. Set by Double
+## Cast.
+var double_cast_every: int = 0
+
+var _cast_count: int = 0
 var _cut_count: int = 0
 var _cut_signal_wait: float = 0.0
 var _run_time: float = 0.0
@@ -67,7 +76,7 @@ func _physics_process(delta: float) -> void:
 func make_hit(kind: HitInfo.Kind, damage: float, force: float, school: int = Schools.School.BLADE) -> HitInfo:
 	var hit: HitInfo = HitInfo.new()
 	hit.kind = kind
-	hit.damage = damage * _stats.get_damage_multiplier(school)
+	hit.damage = damage * _stats.get_damage_multiplier(school) * damage_scale
 	hit.school = school
 	if school == Schools.School.BLOOD:
 		hit.wounds = 1
@@ -89,7 +98,7 @@ func add_status(hit: HitInfo, kind: Status.Kind, time: float, power: float) -> v
 	if kind == Status.Kind.NONE:
 		return
 	hit.status = kind
-	hit.status_time = time * _stats.get_duration_multiplier()
+	hit.status_time = time * _stats.get_duration_multiplier() * state_time_scale
 	hit.status_power = power
 	if Status.scales_with_damage(kind):
 		hit.status_power *= _stats.get_damage_multiplier(hit.school)
@@ -121,6 +130,14 @@ func get_momentum_bonus() -> float:
 	if not _traits.has(&"momentum"):
 		return 0.0
 	return minf(_run_time * _MOMENTUM_PER_SECOND, _MOMENTUM_CAP)
+
+
+## Ability asks this when it has fired. True if it should fire again at once.
+func claim_double_cast() -> bool:
+	if double_cast_every <= 0:
+		return false
+	_cast_count += 1
+	return _cast_count % double_cast_every == 0
 
 
 ## Ability calls this when it has fired.

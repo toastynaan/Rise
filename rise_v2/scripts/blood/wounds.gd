@@ -82,7 +82,7 @@ func open(index: int, amount: int, damage: float = 0.0) -> void:
 	if amount <= 0 or agents.healths[index] <= 0.0:
 		return
 	if rules.thins_blood and agents.status_flags[index] & ~_FLAG != 0:
-		amount *= 2
+		amount *= rules.thin_wounds
 	var before: int = agents.wounds[index]
 	var after: int = mini(before + amount, rules.limit)
 	agents.wounds[index] = after
@@ -137,7 +137,7 @@ func open_boss(enemy: BigEnemy, amount: int, damage: float = 0.0) -> void:
 		return
 	var status: BossStatus = enemy.status
 	if rules.thins_blood and status.has_any():
-		amount *= 2
+		amount *= rules.thin_wounds
 	var after: int = mini(status.wounds + amount, rules.boss_limit)
 	status.wound_power += _get_power(damage) * (after - status.wounds)
 	status.wounds = after
@@ -222,7 +222,7 @@ func _burst_full_ones() -> void:
 		var is_heavy: bool = _sim.is_agent_heavy(index)
 		burst(index)
 		if rules.is_ripe and not is_heavy:
-			open_around(place, _RIPE_REACH, _RIPE_TARGETS, 1, damage)
+			open_around(place, _RIPE_REACH, _RIPE_TARGETS, rules.ripe_wounds, damage)
 
 
 func _drip() -> void:

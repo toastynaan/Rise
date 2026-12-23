@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/blood/blood_lance.gd" id="2"]
@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 2.0
+amount = 3.0
 max_steps = 14
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -121,6 +121,15 @@ title = "Copper Lance"
 text = "The lance leaves a line of blood and stands for four seconds where it stops. Lightning you fire within 8 m strikes it first and runs down the line."
 assign = {"stands": 4.0, "leaves_blood": 1.0}
 
+[sub_resource type="Resource" id="m_hell_lance"]
+script = ExtResource("ms")
+id = &"hell_lance"
+tier = 3
+fusion = &"hellfire"
+title = "Hell Lance"
+text = "The lance burns and opens two wounds. An enemy that burns and bleeds is Cursed: the fire drains its life into you."
+assign = {"hell": 1.0, "leaves_blood": 1.0}
+
 [resource]
 script = ExtResource("1")
 id = &"blood_lance"
@@ -129,6 +138,6 @@ school = 9
 kind = 0
 behaviour = ExtResource("2")
 summary = "A lance of blood at the nearest enemy. It passes through three and opens a wound in each. Ten wounds burst."
-base_values = {"damage": 10.0, "cooldown": 1.4, "pierce": 3.0, "lances": 1.0, "size": 1.0, "range": 15.0, "heal": 0.3}
+base_values = {"damage": 18.0, "cooldown": 1.4, "pierce": 3.0, "lances": 1.0, "size": 1.0, "range": 15.0, "heal": 0.3}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce"), SubResource("u_lances"), SubResource("u_size")])
-milestones = Array[ExtResource("ms")]([SubResource("m_red_line"), SubResource("m_impale"), SubResource("m_split_lance"), SubResource("m_blood_calls"), SubResource("m_crimson_spear"), SubResource("m_heartseeker"), SubResource("m_thousand_needles"), SubResource("m_red_icicle"), SubResource("m_copper_lance")])
+milestones = Array[ExtResource("ms")]([SubResource("m_red_line"), SubResource("m_impale"), SubResource("m_split_lance"), SubResource("m_blood_calls"), SubResource("m_crimson_spear"), SubResource("m_heartseeker"), SubResource("m_thousand_needles"), SubResource("m_red_icicle"), SubResource("m_copper_lance"), SubResource("m_hell_lance")])

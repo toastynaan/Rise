@@ -4,10 +4,12 @@ extends TraitRule
 ## FrostRules.
 
 const _REACH: float = 6.0
+const _BETTER_REACH: float = 9.0
 const _TRIP_REACH: float = 1.1
 const _MAX_DOWN: int = 15
 const _AGAIN_AFTER: float = 4.0
 const _DOWN_TIME: float = 1.4
+const _BETTER_DOWN_TIME: float = 2.6
 const _STUMBLE_TIME: float = 0.4
 const _SLIDE_SPEED: float = 5.0
 ## A turn this sharp within _MEMORY seconds counts, as a cosine.
@@ -45,7 +47,7 @@ func _slip(old_way: Vector3, new_way: Vector3) -> void:
 	var agents: HordeAgents = horde.agents
 	var ice: IceRules = horde.status.ice
 	var room: int = _MAX_DOWN - _count_down()
-	for index in ice.find_chilled_near(player.global_position, _REACH):
+	for index in ice.find_chilled_near(player.global_position, grade(_REACH, _BETTER_REACH)):
 		if room <= 0:
 			return
 		var offset: Vector3 = agents.positions[index] - player.global_position
@@ -67,7 +69,7 @@ func _fell(index: int, way: Vector3) -> bool:
 		if horde.bodies.hold(index, _STUMBLE_TIME):
 			_slipped[serial] = Engine.get_physics_frames()
 		return false
-	if not horde.bodies.put_down(index, _DOWN_TIME):
+	if not horde.bodies.put_down(index, grade(_DOWN_TIME, _BETTER_DOWN_TIME)):
 		return false
 	_slipped[serial] = Engine.get_physics_frames()
 	agents.knock_x[index] += way.x * _SLIDE_SPEED

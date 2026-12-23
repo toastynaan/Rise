@@ -4,6 +4,7 @@ extends TraitRule
 
 ## Attack speed with no health left, as a share on top.
 const _MOST: float = 0.7
+const _BETTER_MOST: float = 1.1
 const _WISPS: int = 26
 
 var _haze: GPUParticles3D
@@ -22,7 +23,7 @@ func _exit_tree() -> void:
 
 func _step(_delta: float) -> void:
 	var missing: float = 1.0 - player.health.get_ratio()
-	player.stats.set_haste(&"red_haze", _MOST * missing)
+	player.stats.set_haste(&"red_haze", grade(_MOST, _BETTER_MOST) * missing)
 	_haze.emitting = missing > 0.1
 	_haze.amount_ratio = clampf(missing, 0.05, 1.0)
 

@@ -12,6 +12,8 @@ extends RefCounted
 
 ## A blunt area hit at least this hard also throws the ragdolls it reaches.
 const _DEAD_FORCE: float = 8.0
+## An arc reaches everyone this close, also behind.
+const _ARC_CORE: float = 1.0
 
 
 ## Hits everything within `radius` of `center`. Swarm enemies are pushed
@@ -37,6 +39,25 @@ static func circle(source: Node, center: Vector3, radius: float, hit: HitInfo) -
 		var gore: DeathDirector = DeathDirector.find(source)
 		if gore != null:
 			gore.push_dead(center, radius, hit.force * 0.6)
+	return count
+
+
+## Hits everything within `radius` of `center` that lies within `half_angle`
+## radians of `way`, pushing it outward. Returns how many enemies were hit.
+static func arc(source: Node, center: Vector3, way: Vector3, radius: float, half_angle: float, hit: HitInfo) -> int:
+	var count: int = 0
+	var horde: HordeSim = HordeSim.find(source)
+	if horde != null:
+		for index in horde.query_circle(center, radius):
+			var offset: Vector3 = (horde.get_agent_position(index) - center).slide(Vector3.UP)
+			if offset.length() < _ARC_CORE or offset.angle_to(way) <= half_angle:
+				horde.damage_agent(index, hit, offset.normalized())
+				count += 1
+	for enemy in get_big_enemies(source):
+		var gap: Vector3 = (enemy.global_position - center).slide(Vector3.UP)
+		if gap.length() <= radius + enemy.radius and gap.angle_to(way) <= half_angle:
+			enemy.take_hit(hit, gap.normalized())
+			count += 1
 	return count
 
 

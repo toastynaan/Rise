@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 3.5
+amount = 5.95
 max_steps = 14
 
 [sub_resource type="Resource" id="u_radius"]
@@ -117,7 +117,8 @@ school = 9
 kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
+is_big_move = true
 summary = "With enemies close, spends 4 health and releases a ring that wounds everything near. It never takes you below 30% health. Then it is half as strong."
-base_values = {"damage": 14.0, "cooldown": 3.6, "radius": 3.0, "wounds": 1.0, "cost": 4.0, "kill_heal": 0.0}
+base_values = {"damage": 23.8, "cooldown": 3.6, "radius": 3.0, "wounds": 1.0, "cost": 4.0, "kill_heal": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_wounds"), SubResource("u_cost")])
 milestones = Array[ExtResource("ms")]([SubResource("m_returned_in_kind"), SubResource("m_deep_cut"), SubResource("m_shared_pain"), SubResource("m_desperate_rite"), SubResource("m_blood_moon"), SubResource("m_red_communion"), SubResource("m_double_beat"), SubResource("m_penitent_rite")])

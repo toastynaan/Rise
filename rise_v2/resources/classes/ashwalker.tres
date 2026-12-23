@@ -63,3 +63,5 @@ fixed_attributes = Array[int]([1, 3])
 primary_skill = &"detonate"
 movement_skill = &"comet_step"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+big_move = &"cinder_trail"
+merged_ability = &"conflagration"

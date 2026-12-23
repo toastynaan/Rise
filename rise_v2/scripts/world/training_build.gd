@@ -50,13 +50,25 @@ static func set_class(player: PlayerController, id: StringName, tier: int, start
 		if starter == null:
 			starter = _find_starter(player, definition.schools[0])
 		player.classes.adopt(starter, tier)
+		_add_steps(player, starter, tier)
 	player.classes.adopt(definition, tier)
+	_add_steps(player, definition, tier)
+	# No evolution may take the class away again.
+	player.classes.evolutions = EvolutionRules.LEVELS.size()
+
+
+## Every passive and step of a class at once. A run lets the player pick.
+static func _add_steps(player: PlayerController, definition: ClassDefinition, tier: int) -> void:
+	for step in definition.steps:
+		if step.tier <= tier and step.trait_name != &"":
+			player.traits.add(step.trait_name)
 
 
 static func clear_class(player: PlayerController) -> void:
 	for definition in player.classes.catalog.classes:
 		for step in definition.steps:
 			player.traits.remove(step.trait_name)
+	player.passives.clear()
 	player.classes.clear()
 
 
@@ -66,6 +78,6 @@ static func unlock_fusion(player: PlayerController, id: StringName) -> void:
 
 static func _find_starter(player: PlayerController, school: int) -> ClassDefinition:
 	for definition in player.classes.catalog.classes:
-		if not definition.is_fusion_class() and definition.schools[0] == school:
+		if not definition.is_fusion_class() and definition.schools.size() == 1 and definition.schools[0] == school:
 			return definition
 	return null

@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage for each wound"
-amount = 2.2
+amount = 3.96
 max_steps = 14
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -93,7 +93,8 @@ school = 9
 kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
-summary = "Bursts every wound on the most wounded tough enemy near. If nothing is Bleeding, it opens three wounds instead."
-base_values = {"damage": 10.0, "cooldown": 4.5, "range": 10.0, "spray": 0.0, "targets": 1.0, "keep": 0.0}
+is_big_move = true
+summary = "Bursts every wound on the two most wounded enemies near, and sprays wounds on four around each. If nothing is Bleeding, it opens three wounds instead."
+base_values = {"damage": 18.0, "cooldown": 3.4, "range": 10.0, "spray": 4.0, "targets": 2.0, "keep": 0.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range"), SubResource("u_spray")])
 milestones = Array[ExtResource("ms")]([SubResource("m_spray"), SubResource("m_arterial"), SubResource("m_mass_hemorrhage"), SubResource("m_slow_death"), SubResource("m_bursting_heart"), SubResource("m_implode")])

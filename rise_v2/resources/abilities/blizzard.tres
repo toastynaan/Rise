@@ -129,6 +129,7 @@ kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
 status = 1
+is_big_move = true
 summary = "A storm of ice and snow follows 7 m behind you, as if on a long rope. It hurts enemies under it and slows them."
 base_values = {"damage": 4.0, "cooldown": 12.0, "radius": 3.5, "duration": 6.0, "rope": 7.0, "range": 16.0, "status_time": 1.2, "status_power": 0.35}
 upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_duration"), SubResource("u_cooldown"), SubResource("u_status_power")])

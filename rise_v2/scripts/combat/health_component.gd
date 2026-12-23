@@ -40,6 +40,8 @@ var turn_aside: Callable
 ## what is left for health. Used by AegisBarrier.
 var guard: Callable
 
+## More numbers that damage taken is multiplied by. See set_harm_scale().
+var _harm_scales: Dictionary = {}
 var _current_health: float = 0.0
 var _is_dead: bool = false
 ## Damage is ignored until this physics tick. Counting ticks, not clock
@@ -92,6 +94,15 @@ func spend(amount: float) -> void:
 	health_changed.emit(_current_health, max_health)
 
 
+## Multiplies damage taken for as long as it is set. 0.5 halves it, 1 ends
+## it. `source` is any name of its own.
+func set_harm_scale(source: StringName, scale: float) -> void:
+	if is_equal_approx(scale, 1.0):
+		_harm_scales.erase(source)
+	else:
+		_harm_scales[source] = scale
+
+
 ## Ignores damage for a short time, for example during a dodge.
 func block_damage_for(seconds: float) -> void:
 	_start_grace(seconds)
@@ -131,6 +142,8 @@ func take_damage(amount: float) -> bool:
 		return false
 
 	amount *= damage_scale
+	for scale: float in _harm_scales.values():
+		amount *= scale
 	if guard.is_valid():
 		amount = guard.call(amount)
 		if amount <= 0.0:

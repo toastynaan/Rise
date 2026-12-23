@@ -39,6 +39,12 @@ enum Kind {
 ## as one that only gathers enemies. The core never offers those as the
 ## first ability of a run.
 @export var can_start_run: bool = true
+## True for a school's big moves. They are not dealt early: a class turns a
+## basic ability into one. See ClassDefinition.big_move and CardDealer.
+@export var is_big_move: bool = false
+## True for an ability made by merging two at Epic. It is never dealt, and
+## it holds more ranks.
+@export var is_merged: bool = false
 ## The status every hit of this ability leaves on its target. How long
 ## and how strong come from the numbers "status_time" and "status_power".
 ## See Status.
@@ -62,6 +68,13 @@ func find_upgrade(stat: String) -> AbilityUpgrade:
 	for upgrade in upgrades:
 		if upgrade.stat == stat:
 			return upgrade
+	return null
+
+
+func find_milestone(milestone_id: StringName) -> AbilityMilestone:
+	for milestone in milestones:
+		if milestone.id == milestone_id:
+			return milestone
 	return null
 
 

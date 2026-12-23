@@ -66,7 +66,7 @@ func _test_cards() -> void:
 	var all_distinct: bool = true
 	var always_owned_school: bool = true
 	var never_manual: bool = true
-	give(&"severing_slash")
+	give(&"fireball")
 	for n in 40:
 		var cards: Array[ChoiceOption] = dealer.deal(3)
 		var seen: Array = []
@@ -86,11 +86,11 @@ func _test_cards() -> void:
 	check("one card is always from a school in use", always_owned_school)
 	check("class skills never appear on cards", never_manual)
 
-	upgrade(&"severing_slash", 5)
-	var definition: AbilityDefinition = player.ability_pool.find(&"severing_slash")
-	var slash: Ability = player.loadout.find(definition)
-	slash.upgrade_evenly(10 - slash.rank)
-	check("rank 10 is the end of Common", slash.rank == 10 and slash.is_capped(), "rank %d" % slash.rank)
+	upgrade(&"fireball", 5)
+	var definition: AbilityDefinition = player.ability_pool.find(&"fireball")
+	var bolt: Ability = player.loadout.find(definition)
+	bolt.upgrade_evenly(10 - bolt.rank)
+	check("rank 10 is the end of Common", bolt.rank == 10 and bolt.is_capped(), "rank %d" % bolt.rank)
 	var is_tier_up: bool = true
 	for n in 10:
 		var found: bool = false
@@ -102,6 +102,8 @@ func _test_cards() -> void:
 
 func _test_forms() -> void:
 	section("Tiers, forms, reroll and banish")
+	remove_abilities()
+	give(&"severing_slash")
 	var slash: Ability = player.loadout.find(player.ability_pool.find(&"severing_slash"))
 	slash.set_tier(AbilityTier.Tier.RARE)
 	check("Rare owes a choice of two forms", slash.get_owed_options().size() == 2, "%d forms" % slash.get_owed_options().size())
@@ -124,29 +126,73 @@ func _test_forms() -> void:
 
 
 func _test_classes() -> void:
-	section("Classes and Fusions")
+	section("The class ladder")
 	var classes: PlayerClasses = player.classes
 	var catalog: ClassCatalog = classes.catalog
 	check("a run starts with no class", classes.current == null and classes.get_display_name() == "Core-Touched")
+	level_up.picker = func(_options: Array[ChoiceOption]) -> int: return 0
 	await _reach_level(9)
 	check("no class is offered before level 10", classes.current == null)
-	player.loadout.set_all_school_cards({Schools.School.BLADE: 5})
-	await _reach_level(10)
-	check("level 10 and five Blade cards make a Blade class", classes.starter == catalog.find(&"severer") and classes.tier == 0, classes.get_title())
-	check("the class brings its two skills",
-		player.skills.get_skill(SkillSlots.Slot.PRIMARY).definition.id == &"judgement_cut"
-		and player.skills.get_skill(SkillSlots.Slot.MOVEMENT).definition.id == &"flash_step")
-	check("the class brings its first passive", player.traits.has(&"clean_cut") and not player.traits.has(&"weak_seams"))
-	var might: int = player.stats.get_points(PlayerStats.Attribute.MIGHT)
-	await _reach_level(11)
-	check("the class adds attribute points each level", player.stats.get_points(PlayerStats.Attribute.MIGHT) == might + 1)
 
-	player.loadout.set_all_school_cards({Schools.School.BLADE: 8, Schools.School.FORCE: 8})
-	check("eight cards in two schools unlock their Fusion", player.fusions.has(&"sword_dominion") and player.traits.has(&"sword_dominion"))
-	level_up.picker = func(options: Array[ChoiceOption]) -> int: return options.size() - 1
-	await _reach_level(25)
-	check("level 25 offers the Fusion class", classes.current == catalog.find(&"sword_emperor") and classes.tier == 1, classes.get_title())
-	check("the starter's line goes on", player.traits.has(&"clean_cut") and player.traits.has(&"weak_seams"))
+	remove_abilities()
+	for id: StringName in [&"fireball", &"flame_nova", &"blood_lance", &"leech_swarm", &"ice_shards"]:
+		give(id)
+	player.experience.level = 10
+	check("a mixed build is still offered six Common classes", classes.get_offers().size() == 6, "%d offers" % classes.get_offers().size())
+	player.loadout.set_all_school_cards({Schools.School.FIRE: 6, Schools.School.BLOOD: 3, Schools.School.FROST: 1})
+	var offers: Array[ClassOffer] = classes.get_offers()
+	check("six Fire cards add both Fire classes", offers.size() == 8 and _find(offers, &"pyromancer") != null and _find(offers, &"ashwalker") != null, "%d offers" % offers.size())
+
+	var intelligence: int = player.stats.get_points(PlayerStats.Attribute.INTELLIGENCE)
+	level_up.picker = _pick_class.bind(&"pyromancer")
+	await level_up._run_one_level()
+	check("Pyromancer is Uncommon", classes.current == catalog.find(&"pyromancer") and classes.tier == 1, classes.get_title())
+	check("it gives points at once", player.stats.get_points(PlayerStats.Attribute.INTELLIGENCE) >= intelligence + 5)
+	check("it turns a basic into Inferno", player.loadout.find(player.ability_pool.find(&"inferno")) != null)
+	check("it gives two passives", player.passives.get_held().size() == 2, "%d" % player.passives.get_held().size())
+
+	player.loadout.set_all_school_cards({Schools.School.FIRE: 11, Schools.School.BLOOD: 9, Schools.School.FROST: 3})
+	player.experience.level = 25
+	level_up.picker = _pick_class.bind(&"steamcaller")
+	await level_up._run_one_level()
+	check("level 25 offers Rare classes of two schools", classes.current == catalog.find(&"steamcaller") and classes.tier == 2, classes.get_title())
+	check("the class brings its Fusion", player.fusions.has(&"thermal_shock") and player.traits.has(&"thermal_shock"))
+	var nova: Ability = player.loadout.find(player.ability_pool.find(&"flame_nova"))
+	var row: Ability = player.loadout.find(player.ability_pool.find(&"glacier_breaker"))
+	check("it remakes an ability of each school", nova != null and nova.new_name == "Whiteout" and row != null and row.new_name == "Boiling Fissure")
+	check("its own abilities rise to its tier", nova.tier == 2 and row.tier == 2)
+	check("Rare holds three passives", player.passives.get_held().size() == 3)
+
+	var slots: int = player.loadout.get_abilities().size()
+	player.experience.level = 50
+	await level_up._run_one_level()
+	var merged: Ability = player.loadout.find(player.ability_pool.find(&"geyser"))
+	check("at Epic its two abilities can merge", merged != null and merged.tier == 3 and player.loadout.merge_count == 1)
+	check("what was merged away is not dealt again", not level_up.dealer._can_offer(player.ability_pool.find(&"flame_nova")))
+	var before: Array = player.loadout.get_abilities().map(func(ability: Ability) -> StringName: return ability.definition.id)
+	ClassPowers.remake(player)
+	var after: Array = player.loadout.get_abilities().map(func(ability: Ability) -> StringName: return ability.definition.id)
+	check("a later evolution leaves the other abilities alone", before == after)
+	check("a merge frees a slot, which a card may fill", player.loadout.get_abilities().size() <= slots)
+
+	var saved: Dictionary = PlayerSnapshot.save(player)
+	check("the climb carries passives, merges and Fusions", saved["passives"].size() == 3 and saved["merges"] == 1 and saved["evolutions"] == 3 and &"thermal_shock" in saved["fusions"])
+
+
+func _find(offers: Array[ClassOffer], id: StringName) -> ClassOffer:
+	for offer in offers:
+		if offer.definition.id == id:
+			return offer
+	return null
+
+
+## Takes the class called `wanted` when it is offered, or else the first option.
+func _pick_class(options: Array[ChoiceOption], wanted: StringName) -> int:
+	for index in options.size():
+		var offer: ClassOffer = options[index].payload as ClassOffer
+		if offer != null and offer.definition.id == wanted:
+			return index
+	return 0
 
 
 func _reach_level(level: int) -> void:

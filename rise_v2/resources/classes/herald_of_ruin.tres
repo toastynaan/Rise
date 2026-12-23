@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 5
+title = "Ruin"
+text = "An enemy that dies Burning, Bleeding and Chilled all at once goes off, and throws all three onto everyone near."
+trait_name = &"ruin"
+
+[resource]
+script = ExtResource("1")
+id = &"herald_of_ruin"
+display_name = "Herald of Ruin"
+archetype = "Fire + Blood + Frost"
+schools = Array[int]([3, 9, 4])
+summary = "Fire, Blood and Frost at once. You hold all three Fusions: blood burns like a fuse, fire and frost blast into steam, and wounds freeze into spikes. You keep your hand-fired skill."
+fixed_attributes = Array[int]([1, 3])
+steps = Array[ExtResource("2")]([SubResource("s0")])
+more_fusions = Array[StringName]([&"hellfire", &"thermal_shock", &"red_ice"])

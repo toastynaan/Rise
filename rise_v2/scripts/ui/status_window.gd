@@ -95,7 +95,7 @@ func _describe_build() -> String:
 	lines.append("")
 	lines.append("ABILITIES")
 	for ability in _player.loadout.get_abilities():
-		lines.append("  %s   %s, rank %d%s" % [ability.definition.display_name, AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text()])
+		lines.append("  %s   %s, rank %d%s" % [ability.get_display_name(), AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text()])
 	if not _player.fusions.get_held().is_empty():
 		lines.append("")
 		lines.append("FUSIONS")
@@ -104,17 +104,23 @@ func _describe_build() -> String:
 			lines.append("  %s: %s" % [fusion.display_name, fusion.rule])
 	lines.append("")
 	lines.append("PASSIVES")
-	for definition in _player.ability_pool.abilities:
-		if definition.kind == AbilityDefinition.Kind.PASSIVE and _player.traits.has(definition.id):
-			lines.append("  %s: %s" % [definition.display_name, definition.summary])
+	for passive in _player.passives.get_held():
+		lines.append("  %s: %s" % [passive.title, passive.text])
+		if _player.passives.is_upgraded(passive.id):
+			var upgrade: PassiveUpgrade = PlayerPassives.UPGRADES.find(passive.id)
+			lines.append("      %s: %s" % [upgrade.title, upgrade.text])
 	lines.append("")
-	lines.append("CLASSES FOUND")
-	for definition in classes.catalog.classes:
-		if Codex.is_discovered(definition.id):
-			lines.append("  " + definition.display_name)
-		else:
-			lines.append("  ???")
+	lines.append(_get_found_text(classes.catalog))
 	return "\n".join(lines)
+
+
+## The classes the player has ever held, for example "CLASSES FOUND  2 of 84".
+func _get_found_text(catalog: ClassCatalog) -> String:
+	var found: PackedStringArray = PackedStringArray()
+	for definition in catalog.classes:
+		if Codex.is_discovered(definition.id):
+			found.append(definition.display_name)
+	return "CLASSES FOUND  %d of %d\n  %s" % [found.size(), catalog.classes.size(), ", ".join(found)]
 
 
 func _connect() -> void:

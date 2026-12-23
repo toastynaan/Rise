@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/merged/conflagration.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each tick"
+amount = 1.4
+max_steps = 16
+weight = 1.5
+
+[sub_resource type="Resource" id="u_blast"]
+script = ExtResource("up")
+stat = "blast"
+label = "Damage when it opens"
+amount = 9.0
+max_steps = 8
+
+[sub_resource type="Resource" id="u_trail"]
+script = ExtResource("up")
+stat = "trail"
+label = "Damage of the road"
+amount = 1.2
+max_steps = 8
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.4
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Lasts"
+amount = 0.4
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.2
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_zones"]
+script = ExtResource("up")
+stat = "zones"
+label = "Whirls"
+amount = 1.0
+max_steps = 2
+weight = 1.5
+
+[resource]
+script = ExtResource("1")
+id = &"conflagration"
+display_name = "Conflagration"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+is_merged = true
+summary = "Whirls of fire tear up the thickest group and wander on through the crowd. They grow with everyone who dies in them. Running leaves a broad road of flames."
+base_values = {"damage": 9.0, "blast": 40.0, "cooldown": 7.0, "radius": 3.0, "duration": 5.0, "range": 15.0, "zones": 2.0, "feeds": 1.0, "creeps": 1.0, "whirl": 1.0, "trail": 7.0, "trail_width": 1.0, "trail_time": 3.0, "status_time": 3.0, "status_power": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_blast"), SubResource("u_trail"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_radius"), SubResource("u_zones")])

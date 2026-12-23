@@ -5,6 +5,8 @@ extends TraitRule
 
 const HASTE: float = 0.3
 const HASTE_TIME: float = 3.0
+const _BETTER_HASTE: float = 0.5
+const _BETTER_HASTE_TIME: float = 5.0
 const _MAX_HEAPS: int = 40
 const _HEAP_TIME: float = 12.0
 const _REACH: float = 1.5
@@ -56,11 +58,11 @@ func _step(delta: float) -> void:
 		if place.distance_to(feet) <= _REACH:
 			DustClouds.puff(self, place + Vector3.UP * 0.3, 0.7, Color(0.36, 0.34, 0.33))
 			_heaps.remove_at(n)
-			_haste_left = HASTE_TIME
+			_haste_left = grade(HASTE_TIME, _BETTER_HASTE_TIME)
 		elif _heaps[n][1] <= 0.0:
 			_heaps.remove_at(n)
 	_haste_left = maxf(_haste_left - delta, 0.0)
-	player.stats.set_haste(&"ashes", HASTE if _haste_left > 0.0 else 0.0)
+	player.stats.set_haste(&"ashes", grade(HASTE, _BETTER_HASTE) if _haste_left > 0.0 else 0.0)
 	_embers.global_position = feet + Vector3.UP * 0.5
 	_embers.emitting = _haste_left > 0.0
 	_show_heaps()

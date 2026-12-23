@@ -79,6 +79,7 @@ func _strike(hit: HitInfo, direction: Vector3) -> void:
 	if not is_alive():
 		return
 	var damage: float = hit.damage * status.get_damage_scale()
+	damage *= HordeSim.find(self).hit_bonus.get_scale(global_position - direction * radius, health.get_ratio())
 	var is_cut: bool = hit.kind == HitInfo.Kind.CUT
 	if is_cut and (hit.finds_gap or ArmorSides.is_open(openings, direction, _body.rotation.y)):
 		damage *= ArmorSides.OPEN_DAMAGE

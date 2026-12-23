@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 7.0
+amount = 3.15
 max_steps = 14
 
 [sub_resource type="Resource" id="u_length"]
@@ -101,6 +101,7 @@ fusion = &"thermal_shock"
 title = "Boiling Fissure"
 text = "The spikes stay standing for four seconds. When fire or a Burning enemy touches them, they shatter into scalding jets, one after the other along the row."
 assign = {"boils": 1.0, "stand": 4.0}
+scale = {"damage": 1.9}
 
 [sub_resource type="Resource" id="m_row_of_swords"]
 script = ExtResource("ms")
@@ -129,6 +130,6 @@ kind = 0
 behaviour = ExtResource("2")
 status = 2
 summary = "A row of ice spikes bursts out of the ground toward the thickest group. It throws what it kills and freezes the rest."
-base_values = {"damage": 16.0, "cooldown": 4.0, "length": 8.0, "width": 1.2, "force": 9.0, "range": 12.0, "lines": 1.0, "status_time": 2.0}
+base_values = {"damage": 7.2, "cooldown": 4.0, "length": 8.0, "width": 1.2, "force": 9.0, "range": 12.0, "lines": 1.0, "status_time": 2.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_length"), SubResource("u_width"), SubResource("u_cooldown"), SubResource("u_lines")])
 milestones = Array[ExtResource("ms")]([SubResource("m_standing_ice"), SubResource("m_fissure"), SubResource("m_avalanche"), SubResource("m_fork"), SubResource("m_glacier"), SubResource("m_ice_age"), SubResource("m_boiling_fissure"), SubResource("m_row_of_swords"), SubResource("m_storm_fence")])

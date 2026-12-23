@@ -3,6 +3,9 @@ extends TraitRule
 ## seconds, if the player kills something in the five seconds after paying.
 
 const _TIME: float = 5.0
+## The share of the price that comes back.
+const _SHARE: float = 1.0
+const _BETTER_SHARE: float = 1.5
 
 ## Paid, and waiting for a kill.
 var _owed: float = 0.0
@@ -39,7 +42,7 @@ func _on_paid(amount: float) -> void:
 func _on_killed(_death: DeathInfo) -> void:
 	if _owed <= 0.0:
 		return
-	_returning += _owed
+	_returning += _owed * grade(_SHARE, _BETTER_SHARE)
 	_rate = _returning / _TIME
 	_owed = 0.0
 	BloodFx.draw_in(self, _death.position + Vector3.UP, player, 0.2)

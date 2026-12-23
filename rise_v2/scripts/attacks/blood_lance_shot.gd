@@ -39,6 +39,8 @@ var max_distance: float = 16.0
 var leaves_blood: bool = false
 ## Its line of blood freezes into spikes at once. See RedSpikes.
 var leaves_spikes: bool = false
+## Hell Lance: it is on fire. For the look only, `hit` does the burning.
+var is_burning: bool = false
 var returns: bool = false
 ## Seconds it hunts once it has flown its way. 0 for not at all.
 var hunt_time: float = 0.0
@@ -91,6 +93,8 @@ func pass_portal(place: Vector3, direction: Vector3, more_range: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	if is_burning:
+		FireLights.offer(self, global_position, 2.0)
 	match _state:
 		State.FLYING:
 			_fly(delta)
@@ -211,6 +215,8 @@ func _move(to: Vector3) -> void:
 		to.y = lerpf(to.y, _horde.nav.height_at(to) + _HEIGHT, 0.2)
 	look_at_from_position(to, to + _direction)
 	_last_spill += _direction.length() * _SPEED * get_physics_process_delta_time()
+	if is_burning and _last_spill >= _SPILL_STEP:
+		FireFx.embers(self, to)
 	if leaves_blood and _last_spill >= _SPILL_STEP:
 		_last_spill = 0.0
 		SpilledBlood.of(self).spill(to, 0.0)

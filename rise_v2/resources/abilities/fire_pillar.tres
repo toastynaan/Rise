@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 8.0
+amount = 4.8
 max_steps = 10
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -103,6 +103,6 @@ behaviour = ExtResource("2")
 can_start_run = false
 status = 0
 summary = "A pillar of fire erupts under the toughest enemy nearby and throws light ones into the air."
-base_values = {"damage": 38.0, "cooldown": 4.0, "range": 14.0, "width": 1.2, "pillars": 1.0, "status_time": 4.0, "status_power": 5.0}
+base_values = {"damage": 19.5, "cooldown": 4.0, "range": 14.0, "width": 1.2, "pillars": 1.0, "status_time": 4.0, "status_power": 5.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_pillars")])
 milestones = Array[ExtResource("ms")]([SubResource("m_molten_crack"), SubResource("m_twin_pillars"), SubResource("m_volcano"), SubResource("m_melted_armor"), SubResource("m_fault_line"), SubResource("m_open_grave")])

@@ -15,8 +15,11 @@ const DAMAGE: float = 22.0
 const _REACH: float = 1.25
 const _RUN_SPEED: float = 2.5
 const _KILL_BELOW: float = 0.5
+const _BETTER_DAMAGE: float = 44.0
+const _BETTER_KILL_BELOW: float = 0.75
 const _FORCE: float = 9.0
 const _THROWN_TO: int = 3
+const _BETTER_THROWN_TO: int = 6
 const _THROW_REACH: float = 7.0
 const _MAX_STRIKES_PER_TICK: int = 14
 
@@ -57,13 +60,13 @@ func strike_near(place: Vector3, reach: float, spared: Dictionary = {}) -> void:
 func _strike(index: int) -> void:
 	var agents: HordeAgents = horde.agents
 	var place: Vector3 = agents.positions[index]
-	var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, DAMAGE, _FORCE, Schools.School.FROST)
+	var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, grade(DAMAGE, _BETTER_DAMAGE), _FORCE, Schools.School.FROST)
 	hit.source = &"breaker"
 	var way: Vector3 = place - player.global_position
 	way.y = 0.0
 	way = (way.normalized() + player.velocity.normalized()).normalized()
 	var states: Array[Array] = _read_states(index)
-	hit.execute_below = 1.0 if is_at_full_speed or agents.healths[index] < agents.max_healths[index] * _KILL_BELOW else 0.0
+	hit.execute_below = 1.0 if is_at_full_speed or agents.healths[index] < agents.max_healths[index] * grade(_KILL_BELOW, _BETTER_KILL_BELOW) else 0.0
 	horde.damage_agent(index, hit, way)
 	FrostFx.chips(self, place + Vector3.UP)
 	if agents.healths[index] > 0.0:
@@ -97,7 +100,7 @@ func _scatter(place: Vector3, broken: int, states: Array[Array]) -> void:
 			near.append(index)
 	near.sort_custom(func(a: int, b: int) -> bool:
 		return positions[a].distance_squared_to(place) < positions[b].distance_squared_to(place))
-	for index in near.slice(0, _THROWN_TO):
+	for index in near.slice(0, int(PlayerPassives.UPGRADES.grade(player.traits, &"scattered", _THROWN_TO, _BETTER_THROWN_TO))):
 		var serial: int = horde.agents.serials[index]
 		for state in states:
 			var kind: int = state[0]

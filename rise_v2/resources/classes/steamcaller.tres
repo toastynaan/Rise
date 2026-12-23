@@ -38,3 +38,5 @@ fixed_attributes = Array[int]([1, 4])
 primary_skill = &"pressure_jet"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
+replaces = {&"flame_nova": &"whiteout", &"glacier_breaker": &"boiling_fissure"}
+merged_ability = &"geyser"

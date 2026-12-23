@@ -4,6 +4,7 @@ extends TraitRule
 
 const _REACH: float = 0.8
 const _HEAL_SHARE: float = 0.004
+const _BETTER_HEAL_SHARE: float = 0.008
 
 
 func _step(_delta: float) -> void:
@@ -13,6 +14,6 @@ func _step(_delta: float) -> void:
 	var cells: int = SpilledBlood.of(self).drink(place, _REACH)
 	if cells == 0:
 		return
-	player.blood.heal_share(_HEAL_SHARE * cells)
+	player.blood.heal_share(grade(_HEAL_SHARE, _BETTER_HEAL_SHARE) * cells)
 	BloodFx.draw_in(self, place + Vector3.UP * 0.1, player, 0.13)
 	BloodFx.ring(self, place, 0.7)

@@ -35,6 +35,9 @@ const FROST_RULES: Dictionary = {
 
 ## The share of a hit that the rest of its block feels.
 @export var block_share: float = 0.34
+## How much longer an enemy with another school's state stays Frozen, once
+## Preserved is upgraded.
+@export var better_kept_freeze: float = 1.5
 
 
 func _get_rules() -> Dictionary:
@@ -48,3 +51,4 @@ func _physics_process(_delta: float) -> void:
 	ice.block_share = block_share if _traits.has(&"one_block") else 0.0
 	ice.block_takes_brittle = _traits.has(&"archon_of_ice")
 	ice.preserves = _traits.has(&"preserved")
+	ice.kept_freeze = PlayerPassives.UPGRADES.grade(_traits, &"preserved", 1.0, better_kept_freeze)

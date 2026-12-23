@@ -21,6 +21,11 @@ var player: PlayerController
 ## 1 when first picked, plus one for every upgrade step taken.
 var rank: int = 1
 var tier: AbilityTier.Tier = AbilityTier.Tier.COMMON
+## How many of its tiers were bought with cards. See lift_tier().
+var bought_tiers: int = 0
+## Its name after a class has remade it, for example "Hellfire". Empty for
+## an ability with its own name.
+var new_name: String = ""
 
 var _cooldown_left: float = 0.6
 ## Steps taken of each upgrade, by stat name.
@@ -60,14 +65,25 @@ func get_milestones() -> Array[AbilityMilestone]:
 func get_form_text() -> String:
 	var text: String = ""
 	for form in _milestones:
-		if form.tier == AbilityTier.Tier.RARE or form.fusion != &"":
+		var is_shown: bool = form.tier == AbilityTier.Tier.RARE or form.fusion != &""
+		if is_shown and form.title != get_display_name():
 			text += "  ·  " + form.title
 	return text
 
 
+## Its name for the screens.
+func get_display_name() -> String:
+	if new_name.is_empty():
+		return definition.display_name
+	return new_name
+
+
 ## The highest rank its tier allows.
 func get_max_rank() -> int:
-	return mini(AbilityTier.MAX_RANK[tier], definition.get_total_ranks())
+	var limits: Array[int] = AbilityTier.MAX_RANK
+	if definition.is_merged:
+		limits = AbilityTier.MERGED_MAX_RANK
+	return mini(limits[tier], definition.get_total_ranks())
 
 
 ## True when it cannot gain a rank before its tier goes up.
@@ -75,9 +91,12 @@ func is_capped() -> bool:
 	return rank >= get_max_rank()
 
 
-## The tier it would rise to next, or -1.
+## The tier a card would raise it to next, or -1.
 func get_next_tier() -> int:
-	return definition.get_next_tier(tier, player.fusions.get_held())
+	var next: int = definition.get_next_tier(tier, player.fusions.get_held())
+	if next > AbilityTier.HIGHEST_BY_CARD:
+		return -1
+	return next
 
 
 ## True when no card can improve it any more.
@@ -94,6 +113,17 @@ func set_tier(new_tier: int) -> void:
 		if options.size() == 1 and not _has_gained(step):
 			_milestones.append(options[0])
 	refresh()
+
+
+## Raises the tier for free, because of the player's class. Tiers the
+## player had bought with cards come back as ranks.
+func lift_tier(new_tier: int) -> void:
+	if new_tier <= tier:
+		return
+	set_tier(new_tier)
+	var refund: int = bought_tiers
+	bought_tiers = 0
+	upgrade_evenly(refund)
 
 
 ## The choice the ability owes the player, lowest tier first. Empty when
@@ -188,7 +218,7 @@ func _physics_process(delta: float) -> void:
 		_fire_from_second_place()
 		player.offense.report_fired(self)
 		_cooldown_left = value("cooldown", 1.0)
-		if player.blood.claim_echo(definition.school):
+		if player.blood.claim_echo(definition.school) or player.offense.claim_double_cast():
 			_cooldown_left = minf(_ECHO_DELAY, _cooldown_left)
 	else:
 		# Nothing to aim at. Look again shortly.

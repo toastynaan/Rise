@@ -101,11 +101,9 @@ func _get_abilities() -> Array[AbilityDefinition]:
 	return result
 
 
-## Every school that is open. An empty list of open schools means all.
+## Every school, also those a run does not deal yet.
 func _get_schools() -> Array:
-	if _player.level_up.open_schools.is_empty():
-		return range(Schools.NAMES.size())
-	return _player.level_up.open_schools
+	return range(Schools.NAMES.size())
 
 
 func _show_school(school: int) -> void:
@@ -195,7 +193,7 @@ func _fill_extras() -> void:
 		tiers.add_child(_button(AbilityTier.NAMES[tier], _set_class_tier.bind(tier), 90.0))
 	var classes: HFlowContainer = _flow()
 	for definition in _player.classes.catalog.classes:
-		if _school in definition.schools and definition.schools.all(func(id: int) -> bool: return id in _get_schools()):
+		if (definition.schools.is_empty() or _school in definition.schools) and definition.schools.all(func(id: int) -> bool: return id in _get_schools()):
 			classes.add_child(_button(definition.display_name, _set_class.bind(definition), 130.0))
 
 	_heading("FUSIONS")

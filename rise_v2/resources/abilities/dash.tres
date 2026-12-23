@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/common/dash.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"dash"
+display_name = "Dash"
+school = 0
+kind = 3
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "A short burst of speed through the crowd that cannot be hit."
+base_values = {"cooldown": 4.5, "speed": 30.0, "time": 0.16}

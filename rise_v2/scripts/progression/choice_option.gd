@@ -60,6 +60,7 @@ static func for_new(definition: AbilityDefinition, new_tier: int = AbilityTier.T
 ## A card that adds one rank to an owned ability.
 static func for_rank(owned: Ability) -> ChoiceOption:
 	var option: ChoiceOption = _make(owned.definition)
+	option.title = owned.get_display_name()
 	option.action = Action.RANK
 	option.rolls = UpgradeRoll.roll(owned.definition, owned.get_steps())
 	option.tag = "RANK %d · %s" % [owned.rank + 1, Schools.name_of(owned.definition.school)]
@@ -71,6 +72,7 @@ static func for_rank(owned: Ability) -> ChoiceOption:
 static func for_tier_up(owned: Ability) -> ChoiceOption:
 	var option: ChoiceOption = _make(owned.definition)
 	var next: int = owned.get_next_tier()
+	option.title = owned.get_display_name()
 	option.action = Action.TIER_UP
 	option.tier = next
 	option.tag = "TIER UP · " + AbilityTier.NAMES[next].to_upper()
@@ -116,9 +118,58 @@ static func for_class(offer: ClassOffer) -> ChoiceOption:
 	option.payload = offer
 	option.title = definition.get_name_at(offer.tier)
 	option.color = definition.get_color()
-	option.tag = "%s · %s" % [AbilityTier.NAMES[offer.tier].to_upper(), definition.archetype]
-	option.body = offer.text + "\n\n" + definition.get_points_text()
+	option.tag = "%s · %s" % [AbilityTier.NAMES[offer.tier].to_upper(), definition.get_school_text()]
+	option.body = offer.text
 	option._mark_tier(offer.tier)
+	return option
+
+
+## A card for a passive of the player's class.
+static func for_passive(passive: Passive) -> ChoiceOption:
+	var option: ChoiceOption = ChoiceOption.new()
+	option.payload = passive
+	option.title = passive.title
+	option.body = passive.text
+	option.tag = "PASSIVE"
+	option.color = passive.color
+	option.frame = passive.color.darkened(0.35)
+	return option
+
+
+static func for_passive_upgrade(upgrade: PassiveUpgrade) -> ChoiceOption:
+	var option: ChoiceOption = ChoiceOption.new()
+	option.payload = upgrade
+	option.title = upgrade.title
+	option.body = upgrade.text
+	option.tag = "UPGRADE"
+	option._mark_tier(AbilityTier.Tier.EPIC)
+	return option
+
+
+## A card for the basic ability that turns into `big_move`.
+static func for_big_move(basic: Ability, big_move: AbilityDefinition) -> ChoiceOption:
+	var option: ChoiceOption = _make(big_move)
+	option.payload = basic
+	option.title = basic.get_display_name()
+	option.tag = "RANK %d · becomes %s" % [basic.rank, big_move.display_name]
+	option.body = "You give this up:\n" + basic.definition.summary
+	option.is_special = true
+	return option
+
+
+static func for_merge(parts: Array[Ability], merged: AbilityDefinition) -> ChoiceOption:
+	var option: ChoiceOption = _make(merged)
+	option.tag = "MERGE · %s + %s" % [parts[0].get_display_name(), parts[1].get_display_name()]
+	option.body = merged.summary + "\n\nIt has the ranks of both. One ability slot is free again, for any school."
+	option._mark_tier(AbilityTier.Tier.EPIC)
+	return option
+
+
+static func for_keeping(parts: Array[Ability]) -> ChoiceOption:
+	var option: ChoiceOption = _make(parts[0].definition)
+	option.title = "Keep both"
+	option.tag = "%s · %s" % [parts[0].get_display_name(), parts[1].get_display_name()]
+	option.body = "Two abilities, two slots. Both have risen with your class."
 	return option
 
 

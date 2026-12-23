@@ -8,8 +8,8 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 6.0
-max_steps = 5
+amount = 12.6
+max_steps = 26
 weight = 1.5
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -17,7 +17,7 @@ script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
 amount = -0.8
-max_steps = 4
+max_steps = 8
 unit = " s"
 
 [sub_resource type="Resource" id="u_range"]
@@ -25,8 +25,15 @@ script = ExtResource("up")
 stat = "range"
 label = "Range"
 amount = 1.0
-max_steps = 3
+max_steps = 5
 unit = " m"
+
+[sub_resource type="Resource" id="u_cells"]
+script = ExtResource("up")
+stat = "cells"
+label = "Blood that erupts"
+amount = 4.0
+max_steps = 10
 
 [resource]
 script = ExtResource("1")
@@ -38,6 +45,7 @@ fusion = &"red_ice"
 behaviour = ExtResource("2")
 can_start_run = false
 status = -1
+is_merged = true
 summary = "All spilled blood nearby erupts as red ice. It throws light enemies up, and they come down on the spikes. With no blood near, it draws some from the closest crowd first."
-base_values = {"damage": 26.0, "cooldown": 11.0, "range": 11.0, "force": 8.5, "cells": 45.0}
-upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])
+base_values = {"damage": 54.6, "cooldown": 11.0, "range": 11.0, "force": 8.5, "cells": 45.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range"), SubResource("u_cells")])

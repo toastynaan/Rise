@@ -93,6 +93,7 @@ fusion = &"thermal_shock"
 title = "Whiteout"
 text = "The ring turns every Chilled or Frozen enemy it crosses into steam. A normal one left below 35% health boils away."
 assign = {"whiteout": 1.0}
+scale = {"damage": 1.8}
 
 [sub_resource type="Resource" id="m_coiled_dragon"]
 script = ExtResource("ms")

@@ -2,6 +2,8 @@
 
 **Version:** 1.0 · **Date:** 22 December 2026 · **Status:** design agreed in outline, nothing here is built yet
 
+**Changed on 23 December 2026:** `09_CLASS_LADDER.md` replaces the rules here for class tiers, passives, Fusion unlocks and pacing.
+
 This document defines how schools, abilities, classes, attributes, Fusions and items work together. Where it disagrees with docs 00 to 05, this one wins. Those docs still describe what the build does today.
 
 All numbers are starting values. Tune them by play.

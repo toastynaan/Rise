@@ -15,6 +15,12 @@ signal mastery_changed
 
 const MAX_SLOTS: int = 6
 
+## How many times the player has merged two abilities. Each merge opens the
+## build to one more school. See CardDealer.
+var merge_count: int = 0
+## The ids of the abilities that went into a merged one.
+var merged_away: Array[StringName] = []
+
 var _abilities: Array[Ability] = []
 var _school_cards: Dictionary = {}
 
@@ -80,8 +86,45 @@ func raise_tier(definition: AbilityDefinition, tier: int) -> void:
 	if ability == null:
 		return
 	ability.set_tier(tier)
+	ability.bought_tiers += 1
 	count_card(definition.school)
 	changed.emit()
+
+
+## Turns an owned ability into another one. It stays in its slot and keeps
+## its tier and its number of ranks. No card is counted.
+func swap(old: Ability, definition: AbilityDefinition) -> Ability:
+	var fresh: Ability = (definition.behaviour as GDScript).new() as Ability
+	fresh.setup(definition, _player)
+	add_child(fresh)
+	fresh.set_tier(old.tier)
+	fresh.bought_tiers = old.bought_tiers
+	fresh.upgrade_evenly(old.rank - 1)
+	_abilities[_abilities.find(old)] = fresh
+	old.queue_free()
+	changed.emit()
+	return fresh
+
+
+## Makes one ability out of two. It takes the first one's slot, and the
+## second one's slot is free again. It starts with the ranks of both.
+func merge(first: Ability, second: Ability, definition: AbilityDefinition) -> Ability:
+	var ranks: int = first.rank + second.rank
+	var highest: int = maxi(first.tier, second.tier)
+	var merged: Ability = swap(first, definition)
+	merged.set_tier(highest)
+	merged.upgrade_evenly(mini(ranks, merged.get_max_rank()) - merged.rank)
+	remove(second)
+	merge_count += 1
+	merged_away.append_array([first.definition.id, second.definition.id])
+	return merged
+
+
+## The owned abilities of a school, highest rank first.
+func get_school_abilities(school: int) -> Array[Ability]:
+	var result: Array[Ability] = _abilities.filter(func(ability: Ability) -> bool: return ability.definition.school == school)
+	result.sort_custom(func(a: Ability, b: Ability) -> bool: return a.rank > b.rank)
+	return result
 
 
 ## Records one card spent on a school. Passives and movement skills call

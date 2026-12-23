@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://scripts/abilities/ability_loadout.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/skills/skill_slots.gd" id="20"]
 [ext_resource type="Script" path="res://scripts/progression/player_classes.gd" id="21"]
+[ext_resource type="Script" path="res://scripts/progression/player_passives.gd" id="passives"]
+[ext_resource type="Script" path="res://scripts/classes/common/common_rules.gd" id="common_rules"]
 [ext_resource type="Script" path="res://scripts/progression/level_up_flow.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/progression/souls.gd" id="23"]
 [ext_resource type="Script" path="res://scripts/combat/damage_log.gd" id="24"]
@@ -139,6 +141,9 @@ script = ExtResource("ki_rules")
 [node name="Blood" type="Node" parent="."]
 script = ExtResource("player_blood")
 
+[node name="CommonRules" type="Node" parent="."]
+script = ExtResource("common_rules")
+
 [node name="BloodRules" type="Node" parent="."]
 script = ExtResource("blood_rules")
 
@@ -169,6 +174,9 @@ script = ExtResource("26")
 [node name="Classes" type="Node" parent="."]
 script = ExtResource("21")
 catalog = ExtResource("31")
+
+[node name="Passives" type="Node" parent="."]
+script = ExtResource("passives")
 
 [node name="LevelUp" type="Node" parent="."]
 script = ExtResource("22")

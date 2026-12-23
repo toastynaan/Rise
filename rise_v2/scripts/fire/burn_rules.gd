@@ -51,6 +51,7 @@ var flash_after: float = 0.0
 var flash_damage: float = 0.0
 var combustion_damage: float = 0.0
 var quickens: bool = false
+var quick_speed: float = 2.0
 var is_undying: bool = false
 ## Above 0 for a moment when every fire flares up. For the look only.
 var flare: float = 0.0
@@ -134,7 +135,7 @@ func get_damage_scale(index: int) -> float:
 
 ## How many times as fast an enemy with these states burns.
 func get_burn_speed(flags: int) -> float:
-	return 2.0 if quickens and flags & ~_BURNING != 0 else 1.0
+	return quick_speed if quickens and flags & ~_BURNING != 0 else 1.0
 
 
 ## Books a burst of flame at `place`. Bursts close together count as one.

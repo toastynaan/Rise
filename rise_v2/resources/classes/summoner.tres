@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+title = "Grave Call"
+text = "Every 40 kills a skeleton rises and fights for 15 seconds."
+trait_name = &"grave_call"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 0
+title = "Pack Leader"
+text = "One skeleton warrior always follows you."
+trait_name = &"pack_leader"
+
+[resource]
+script = ExtResource("1")
+id = &"summoner"
+display_name = "Summoner"
+archetype = "Any school"
+schools = Array[int]([])
+summary = "Never fights alone."
+fixed_attributes = Array[int]([4, 3])
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
+primary_skill = &"call_the_fallen"
+movement_skill = &"dash"

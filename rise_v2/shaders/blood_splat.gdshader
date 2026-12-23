@@ -39,7 +39,8 @@ void fragment() {
 	float drops = smoothstep(0.78, 0.86, noise(p * 6.0 + seed)) * smoothstep(1.0, 0.8, radius);
 	float alpha = max(blob, drops);
 	ALBEDO = blood_color * (0.75 + 0.25 * noise(p * 3.0 + seed));
-	ROUGHNESS = 0.22;
-	SPECULAR = 0.6;
+	// Wet, but not a mirror: any smoother and the moon turns it pure white.
+	ROUGHNESS = 0.42;
+	SPECULAR = 0.12;
 	ALPHA = alpha * 0.93;
 }

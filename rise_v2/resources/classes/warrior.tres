@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ClassDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/class_step.gd" id="2"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+tier = 0
+title = "Front Line"
+text = "Enemies within 4 m of you take 20% more damage."
+trait_name = &"front_line"
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+tier = 0
+title = "Second Wind"
+text = "Kill 25 enemies within ten seconds to heal 6% of your health, at most every ten seconds."
+trait_name = &"second_wind"
+
+[resource]
+script = ExtResource("1")
+id = &"warrior"
+display_name = "Warrior"
+archetype = "Any school"
+schools = Array[int]([])
+summary = "Holds the front and hits what is close."
+fixed_attributes = Array[int]([0, 3])
+steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
+primary_skill = &"great_cleave"
+movement_skill = &"dash"

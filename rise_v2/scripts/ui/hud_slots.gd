@@ -48,7 +48,7 @@ func _rebuild() -> void:
 	_sources.clear()
 
 	for ability in _player.loadout.get_abilities():
-		_add_chip(ability.definition.display_name, "%s %d" % [AbilityTier.NAMES[ability.tier], ability.rank], _get_chip_color(ability), ability.get_cooldown_ratio)
+		_add_chip(ability.get_display_name(), "%s %d" % [AbilityTier.NAMES[ability.tier], ability.rank], _get_chip_color(ability), ability.get_cooldown_ratio)
 	for n in AbilityLoadout.MAX_SLOTS - _player.loadout.get_abilities().size():
 		_add_chip("", "", UiKit.MUTED, Callable())
 

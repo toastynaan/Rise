@@ -9,6 +9,12 @@ extends Node
 ## rule, for example `traits.has(&"bleeding_edge")`.
 ##
 ## Trait names in use:
+##   front_line, second_wind, double_cast, lingering, Common classes. See
+##   first_cut, light_feet, brace, hold_ground,       CommonRules
+##   rage, bloodied, grave_call, pack_leader
+##   ruin                                             Herald of Ruin. CommonRules
+##   the trait_names in passive_upgrades.tres         the better version of a
+##                                                    passive. See TraitRule.grade
 ##   bleeding_edge, aftershock, momentum, whetstone,  passives
 ##   stumbling_block
 ##   wildfire, shatter, conductor, unravel,           passives that change

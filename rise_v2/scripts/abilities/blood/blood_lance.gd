@@ -7,6 +7,7 @@ extends Ability
 ## needles (Thousand Needles, with Crimson Edge: how many each lance bursts
 ## into where it ends).
 ## stands (Copper Lance, with Live Blood: seconds it stands where it stops).
+## hell (Hell Lance, with Hellfire: it burns and wounds twice. See HellCurse).
 ## Switches: leaves_spikes (Red Icicle, with Red Ice), leaves_blood, impales, returns, crimson_spear, heartseeker.
 
 const _HEIGHT: float = 1.1
@@ -17,8 +18,17 @@ const _SPEAR_SCALE: float = 1.9
 const _HUNT_TIME: float = 5.0
 const _MOST_HUNTERS: int = 3
 const _IMPALE_RANGE: float = 13.0
+const _HELL_BURN_TIME: float = 5.0
+const _HELL_BURN_POWER: float = 4.0
 
 var _thrown: int = 0
+var _curse: HellCurse = HellCurse.new()
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if is_on("hell"):
+		_curse.step(player, delta)
 
 
 func _activate() -> bool:
@@ -53,6 +63,10 @@ func _throw(direction: Vector3, prey: Prey) -> void:
 	var lance: BloodLanceShot = BloodLanceShot.new()
 	lance.player = player
 	lance.hit = make_hit(HitInfo.Kind.BLUNT, value("damage"), 4.0)
+	if is_on("hell"):
+		lance.hit.wounds = 2
+		lance.is_burning = true
+		player.offense.add_status(lance.hit, Status.Kind.BURNING, _HELL_BURN_TIME, _HELL_BURN_POWER)
 	lance.half_width = scaled_area(_BASE_WIDTH * value("size", 1.0))
 	lance.pierce = int(value("pierce", 3.0))
 	lance.max_distance = value("range", 15.0) + 2.0

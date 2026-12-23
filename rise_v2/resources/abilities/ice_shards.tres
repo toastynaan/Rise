@@ -17,7 +17,7 @@ weight = 2.0
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 3.5
+amount = 4.2
 max_steps = 10
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -129,6 +129,6 @@ kind = 0
 behaviour = ExtResource("2")
 status = 1
 summary = "Fires two shards at the nearest enemy. They pass through one enemy, and those they hit walk slower."
-base_values = {"damage": 8.0, "cooldown": 1.1, "bolts": 2.0, "spread": 0.22, "pierce": 1.0, "range": 13.0, "force": 2.0, "speed": 26.0, "size": 1.0, "status_time": 2.5, "status_power": 0.35}
+base_values = {"damage": 9.6, "cooldown": 1.1, "bolts": 2.0, "spread": 0.22, "pierce": 1.0, "range": 13.0, "force": 2.0, "speed": 26.0, "size": 1.0, "status_time": 2.5, "status_power": 0.35}
 upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce"), SubResource("u_status_power")])
 milestones = Array[ExtResource("ms")]([SubResource("m_splinters"), SubResource("m_hail"), SubResource("m_glacial_lance"), SubResource("m_ice_garden"), SubResource("m_chandelier"), SubResource("m_break_shot"), SubResource("m_fetch"), SubResource("m_white_feathers"), SubResource("m_icicle_fringe")])

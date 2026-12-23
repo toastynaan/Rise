@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/merged/white_grave.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage of the storm"
+amount = 1.8
+max_steps = 16
+weight = 1.5
+
+[sub_resource type="Resource" id="u_tomb_damage"]
+script = ExtResource("up")
+stat = "tomb_damage"
+label = "Damage of the tombs"
+amount = 6.0
+max_steps = 14
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.25
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between tombs"
+amount = -0.35
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_store"]
+script = ExtResource("up")
+stat = "store"
+label = "Damage a tomb stores"
+amount = 0.08
+max_steps = 3
+as_percent = true
+
+[sub_resource type="Resource" id="u_tombs"]
+script = ExtResource("up")
+stat = "tombs"
+label = "Tombs"
+amount = 1.0
+max_steps = 2
+weight = 1.5
+
+[resource]
+script = ExtResource("1")
+id = &"white_grave"
+display_name = "White Grave"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 1
+is_merged = true
+summary = "A storm that never ends follows you and freezes who stays in it. Every few seconds it buries the three toughest enemies in tombs of ice, which strike everyone near when they break."
+base_values = {"damage": 8.0, "cooldown": 6.0, "radius": 5.0, "duration": 6.0, "rope": 5.0, "range": 16.0, "status_time": 1.4, "status_power": 0.45, "endless": 1.0, "freeze": 1.4, "blocks": 2.0, "tombs": 3.0, "tomb_damage": 30.0, "hold": 3.0, "reach": 2.0, "store": 0.6}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_tomb_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_store"), SubResource("u_tombs")])

@@ -44,6 +44,13 @@ const _RULES: Dictionary = {
 @export var combustion_damage: float = 6.5
 ## What the damage of an enemy with a state is multiplied by.
 @export var smother_scale: float = 0.8
+@export var open_flame_speed: float = 2.0
+
+@export_group("Upgraded")
+@export var better_flashpoint_seconds: float = 2.0
+@export var better_combustion_damage: float = 13.0
+@export var better_smother_scale: float = 0.65
+@export var better_open_flame_speed: float = 3.0
 
 var _running: Dictionary = {}
 var _was_undying: bool = false
@@ -91,12 +98,13 @@ func _apply() -> void:
 	_is_passed_on = true
 	var strength: float = _stats.get_damage_multiplier(Schools.School.FIRE)
 	var burn: BurnRules = horde.status.burn
-	burn.flash_after = flashpoint_seconds if _traits.has(&"flashpoint") else 0.0
+	burn.flash_after = PlayerPassives.UPGRADES.grade(_traits, &"flashpoint", flashpoint_seconds, better_flashpoint_seconds) if _traits.has(&"flashpoint") else 0.0
 	burn.flash_damage = flashpoint_damage * strength
-	burn.combustion_damage = combustion_damage * strength if _traits.has(&"combustion") else 0.0
+	burn.combustion_damage = PlayerPassives.UPGRADES.grade(_traits, &"combustion", combustion_damage, better_combustion_damage) * strength if _traits.has(&"combustion") else 0.0
 	burn.quickens = _traits.has(&"open_flame")
+	burn.quick_speed = PlayerPassives.UPGRADES.grade(_traits, &"open_flame", open_flame_speed, better_open_flame_speed)
 	burn.is_undying = _traits.has(&"undying_flame")
-	var softness: float = smother_scale if _traits.has(&"smother") else 1.0
+	var softness: float = PlayerPassives.UPGRADES.grade(_traits, &"smother", smother_scale, better_smother_scale) if _traits.has(&"smother") else 1.0
 	horde.set_state_damage_scale(softness)
 	EnemyAttacks.state_damage_scale = softness
 
@@ -108,6 +116,7 @@ func _set_rule(trait_name: StringName, is_wanted: bool) -> void:
 		var rule: TraitRule = (_RULES[trait_name] as GDScript).new() as TraitRule
 		rule.name = String(trait_name).to_pascal_case()
 		rule.player = get_parent() as PlayerController
+		rule.upgrade = PlayerPassives.UPGRADES.get_trait(trait_name)
 		add_child(rule)
 		_running[trait_name] = rule
 	else:

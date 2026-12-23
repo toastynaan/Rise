@@ -56,6 +56,9 @@ extends Resource
 @export var boss_damage: float = 1.0
 
 @export_group("Cards")
+## Multiplies the experience every enemy gives. Deeper floors have
+## tougher enemies that are worth far more, so they need less than 1.
+@export var xp_scale: float = 1.0
 ## The tier a new ability is offered at on this floor.
 @export var new_ability_tier: AbilityTier.Tier = AbilityTier.Tier.COMMON
 ## Rerolls handed out on arrival.

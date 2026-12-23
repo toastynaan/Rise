@@ -1,7 +1,8 @@
 class_name ChoiceScreen
 extends CanvasLayer
-## Shows a row of cards and waits for the player to pick one. Used for the
-## first ability, level-up cards, ability forms and class evolution.
+## Shows cards and waits for the player to pick one. Used for the first
+## ability, level-up cards, ability forms and class evolution. More than four
+## cards make two rows of smaller ones.
 ##
 ## Attach to a CanvasLayer in the HUD, named "ChoiceScreen". The controls
 ## are built in code. The game is paused while it is open.
@@ -21,6 +22,8 @@ const GROUP: String = "choice_screen"
 ## skill does not pick a card by accident.
 const _INPUT_DELAY: float = 0.35
 const _CARD_SIZE: Vector2 = Vector2(380.0, 440.0)
+const _SMALL_CARD_SIZE: Vector2 = Vector2(340.0, 404.0)
+const _MOST_IN_A_ROW: int = 4
 ## A card with more letters than this is written smaller.
 const _LONG_TEXT: int = 320
 const _BANISH_HINT: String = "Pick the card to banish. It will not be offered again this run.  [B] to cancel"
@@ -34,7 +37,7 @@ var _banishes: int = 0
 var _subtitle_text: String = ""
 var _title: Label
 var _subtitle: Label
-var _cards: HBoxContainer
+var _cards: GridContainer
 var _reroll_button: Button
 var _banish_button: Button
 
@@ -58,6 +61,9 @@ func ask(title: String, subtitle: String, options: Array[ChoiceOption], rerolls:
 	_is_banishing = false
 	for child in _cards.get_children():
 		child.queue_free()
+	_cards.columns = maxi(options.size(), 1)
+	if options.size() > _MOST_IN_A_ROW:
+		_cards.columns = ceili(options.size() * 0.5)
 	for index in options.size():
 		_cards.add_child(_make_card(options[index], index))
 	_refresh_extras()
@@ -142,9 +148,10 @@ func _build() -> void:
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_subtitle)
 
-	_cards = HBoxContainer.new()
-	_cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	_cards.add_theme_constant_override("separation", 26)
+	_cards = GridContainer.new()
+	_cards.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_cards.add_theme_constant_override("h_separation", 22)
+	_cards.add_theme_constant_override("v_separation", 18)
 	column.add_child(_cards)
 
 	var extras: HBoxContainer = HBoxContainer.new()
@@ -165,6 +172,8 @@ func _build() -> void:
 func _make_card(option: ChoiceOption, index: int) -> Button:
 	var card: Button = Button.new()
 	card.custom_minimum_size = _CARD_SIZE
+	if _option_count > _MOST_IN_A_ROW:
+		card.custom_minimum_size = _SMALL_CARD_SIZE
 	card.add_theme_stylebox_override("normal", UiKit.box(UiKit.PANEL, option.frame, _get_border(option)))
 	card.add_theme_stylebox_override("hover", UiKit.box(Color(0.12, 0.12, 0.17, 0.96), option.frame.lightened(0.3), _get_border(option) + 1))
 	card.add_theme_stylebox_override("pressed", UiKit.box(Color(0.16, 0.16, 0.22, 0.96), option.frame.lightened(0.3), _get_border(option) + 1))
@@ -176,18 +185,26 @@ func _make_card(option: ChoiceOption, index: int) -> Button:
 	column.add_theme_constant_override("separation", 12)
 	card.add_child(column)
 
-	column.add_child(UiKit.label(option.tag, 15, _get_tag_color(option)))
+	var is_small: bool = _option_count > _MOST_IN_A_ROW
+	var tag: String = option.tag
+	if is_small:
+		tag = "[%d]   %s" % [index + 1, option.tag]
+	column.add_child(UiKit.label(tag, 15, _get_tag_color(option)))
 	var title: Label = UiKit.label(option.title, 30)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(title)
 	var body_size: int = 18
-	if option.body.length() > _LONG_TEXT:
+	if option.body.length() > _LONG_TEXT or is_small:
 		body_size = 14
 	var body: Label = UiKit.label(option.body, body_size, UiKit.TEXT)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# Text that is too long is cut off. It never leaves the card.
+	body.clip_text = true
+	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	column.add_child(body)
-	column.add_child(UiKit.label("[%d]" % (index + 1), 16, UiKit.MUTED))
+	if not is_small:
+		column.add_child(UiKit.label("[%d]" % (index + 1), 16, UiKit.MUTED))
 	return card
 
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/common/great_cleave.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"great_cleave"
+display_name = "Great Cleave"
+school = 0
+kind = 2
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "One wide cut through everything in front of you."
+base_values = {"cooldown": 5.0, "damage": 34.0, "reach": 5.0, "force": 9.0}

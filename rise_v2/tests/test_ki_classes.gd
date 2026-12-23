@@ -88,7 +88,13 @@ func _test_earned() -> void:
 	await _start(&"", 0)
 	give(&"flurry")
 	upgrade(&"flurry", 5)
-	while player.experience.level < PlayerClasses.LEVELS[0]:
+	level_up.picker = func(options: Array[ChoiceOption]) -> int:
+		for index in options.size():
+			var offer: ClassOffer = options[index].payload as ClassOffer
+			if offer != null and offer.definition.schools.size() == 1:
+				return index
+		return 0
+	while player.experience.level < EvolutionRules.LEVELS[0]:
 		player.loadout.set_all_school_cards({Schools.School.KI: 6})
 		player.experience.add(player.experience.get_needed_xp() - player.experience.current_xp)
 		await frames(3)

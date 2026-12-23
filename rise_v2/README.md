@@ -2,7 +2,7 @@
 
 Godot 4.8 project. The build authority is `../Rise_Prototype_Spec/`. The long-term vision is `../Rise_Design_Document/`.
 
-Current state: **school waves.** The game is being rebuilt to `06_CORE_SYSTEM.md` one school at a time. `08_BUILD_WAVES.md` in the spec lists which schools are finished and what was simplified. Finished: Blade, Force, Necromancy, Blood, Fire, Frost, Lightning, Void, Soul, Ki and Aegis, with all fifty-five of their Fusions (`resources/fusions/`). Only finished schools appear on cards (`open_schools` on `Player/LevelUp`). A run climbs three floors; the design calls for five.
+Current state: **the class ladder.** `09_CLASS_LADDER.md` in the spec says how classes, passives and abilities work. Fire, Blood and Frost follow it, and only these three appear in a run (`open_schools` on `Player/LevelUp`). Blade, Force, Necromancy, Lightning, Void, Soul, Ki and Aegis are built too, with all fifty-five Fusions (`resources/fusions/`), but not converted yet. Play them in the training arena. `08_BUILD_WAVES.md` lists what was simplified in each school. A run climbs three floors; the design calls for five.
 
 Bodies are placeholder mannequins built from boxes and capsules. Stone, blood, fog and ability effects are made in code (`shaders/`, particles, simple shapes). Every sound is synthesized by `tools/make_sounds.py`.
 
@@ -20,10 +20,16 @@ A run climbs three floors. They share one graybox layout for now.
 
 1. You start in the core room. Walk up to the glowing core and pick one of three abilities, each from a different school chosen at random. That starts the clock. A run draws on three schools at most: once you hold cards from three, the others stop appearing. The core only offers abilities that can carry the first minute alone (`can_start_run` in the ability's data file).
 2. The floor opens with about ten enemies, and the first levels are cheap, so a new build has time to grow. After 90 seconds a banner says the dungeon stirs: from then on every enemy gains health and damage by the minute. The crowd thickens the whole time, and tougher types join. Kills drop experience orbs. Walk over them. An orb left lying for five seconds drifts to you slowly, so kills made at range still pay.
-3. Each level gives a choice of three cards. A card for an ability you own raises its rank by one and says which number grows. At its tier's highest rank (10, 15, 20, 25, 30, 35) an ability is offered a tier-up card, from Common to Mythic. A tier changes what the ability does. Spend attribute points with Tab.
+3. Each level gives a choice of three cards. A card for an ability you own raises its rank by one and says which number grows. At its tier's highest rank (10, 15, 20, 25, 30, 35) an ability is offered a tier-up card, from Common to Mythic. Cards alone reach Legendary. A tier changes what the ability does. After level 100 only every second level has cards. The others give attribute points and do not stop the game. Spend attribute points with Tab.
 4. On the card screen, R deals three new cards (a reroll) and B then a card removes that card from the run (a banish). You start with two rerolls and one banish.
 5. At Rare an ability takes a form: you pick one of two, and keep it. Severing Slash becomes Crosscut (waves also go out behind you) or Heavy Edge (bigger, harder, slower).
-6. Mastery is the number of cards you hold in a school. Level 10 with 5 mastery earns a starter class (two per school). Its skill goes on the left mouse button, the one hand-fired skill of the run. Classes rise a tier at levels 25, 50, 75, 100 and 125 if mastery is high enough (`player_classes.gd`). Eight mastery in two finished schools unlocks their Fusion: a rule, a new ability and transformed versions of abilities you own. From level 25 a Fusion class can replace the starter class.
+6. At level 10 you always get a class. The six Common ones (Warrior, Mage, Rogue, Guardian, Berserker, Summoner) are always offered. Six cards in one school add that school's two Uncommon classes. A class brings a hand-fired skill for the left mouse button, a movement skill, attribute points and passives.
+   - **Evolutions** come at levels 25, 50, 100 and 150. Each moves the class up one rarity, and a strong build moves it up two. The rarity has a ceiling at each level: Uncommon, Rare, Epic, Legendary, Mythic. You can change to any class of that rarity from schools you hold.
+   - **One school (Uncommon):** one of your basic abilities turns into the school's big move, such as Blizzard. At Rare a second one does.
+   - **Two schools (Rare):** the class brings the Fusion of its schools and remakes one ability of each. Hellfire Mage turns Fireball into Hellfire and Blood Lance into Hell Lance.
+   - **Merging (Epic and up):** the class's two abilities can become a single, much stronger one. That frees a slot for any school, even a fourth.
+   - **Three schools (Mythic):** Herald of Ruin, for Fire, Blood and Frost with 30 cards each.
+   - **Passives** come only from classes: one at Common, two at Uncommon, three from Rare on. Epic, Legendary and Mythic each upgrade one. You choose every time, and you keep them when the class changes.
 7. Fast packs arrive from behind from 7:00. Exploding elites arrive from 5:00. They explode a second after they die.
 8. Adventurers arrive at 7:00 (a Knight), 4:30 (an Archer and a Mage) and 2:00 (all three). Killing a whole group leaves a chest.
 9. Two more chests are sealed in the north-west and south-east corners of the floor, behind breakable wall. A chest offers three cards of a higher rarity.
@@ -39,11 +45,11 @@ A run climbs three floors. They share one graybox layout for now.
 | W / A / S / D | `move_forward`, `move_left`, `move_back`, `move_right` | Move, relative to the camera |
 | Mouse | (mouse motion, no action) | Look |
 | Space | `jump` | Jump. Also how to clear the Warden's shockwave ring. |
-| Left mouse | `skill_primary` | Your class's skill, the one hand-fired skill of a run. Blade: Judgement Cut (hold to aim, release to cut). Force: Kinetic Slam. Necromancy: Command (the army charges where you look). Fire: Meteor. Frost: Absolute Zero or Ice Ram. Lightning: Thunder Spear or Ride the Lightning. Void: Black Hole. Soul: Reap or Spirit Doppelganger. Ki: Rising Dragon or Vanishing Fist. Aegis: Challenge or Battering Ram. |
+| Left mouse | `skill_primary` | Your class's skill, the one hand-fired skill of a run. Common classes: Great Cleave, Arcane Burst, Fan of Knives, Shield Slam, Whirlwind or Call the Fallen. Blade: Judgement Cut (hold to aim, release to cut). Force: Kinetic Slam. Necromancy: Command (the army charges where you look). Fire: Meteor. Frost: Absolute Zero or Ice Ram. Lightning: Thunder Spear or Ride the Lightning. Void: Black Hole. Soul: Reap or Spirit Doppelganger. Ki: Rising Dragon or Vanishing Fist. Aegis: Challenge or Battering Ram. |
 | Shift | `movement_skill` | Your movement skill, such as Flash Step, Kinetic Leap, Cloud Walk or Shield Surf |
 | Tab | `status_window` | Status window: spend attribute points, read the build. Tab or Escape closes it. Keys 1 to 4 spend a point. |
 | Escape | `pause` | Pause menu |
-| 1 / 2 / 3 | (keys, no action) | Pick a card on a choice screen |
+| 1 to 9 | (keys, no action) | Pick a card on a choice screen |
 | R / B | (keys, no action) | On a card screen: reroll the three cards, or banish one (B, then pick it) |
 | F3 | `debug_overlay` | Frame rate and counts |
 | G | `debug_god_mode` | The player cannot be hurt |
@@ -61,7 +67,15 @@ A run climbs three floors. They share one graybox layout for now.
 - Several abilities share one script in `scripts/abilities/common/` and differ only in their data: `shot_ability.gd` (Soul Shards, Fireball and others), `nova_ability.gd` (Flame Nova, Frost Nova), `well_ability.gd` (Gravity Well). Try a new ability as data on one of these before writing a script.
 - An ability's effects take the colour of its school (`get_color()`).
 - A rule change (a passive or a class perk) is a name in `PlayerTraits`. The script that owns the rule asks `traits.has(&"name")`. The list is in `player_traits.gd`.
-- A class is a data file in `resources/classes/`: its schools, its automatic attribute points and its traits.
+- A class is a data file in `resources/classes/`. The number of schools in it decides its lowest rarity: none is Common, one Uncommon, two Rare, three Mythic. Steps up to Rare are the passives it offers. Later steps come with the tier. `big_move`, `replaces` and `merged_ability` name the abilities it changes.
+- The class ladder is split into small scripts in `scripts/progression/`:
+  - `EvolutionRules`: levels, ceilings, how many passives, and what counts as a strong build. **Tune the ladder here.**
+  - `PlayerClasses`: the offers, and the class the player holds.
+  - `EvolutionFlow`: what an evolution asks the player, in order.
+  - `ClassPowers`: lifting tiers, big moves, remade abilities and merges.
+  - `PassivePool` and `PlayerPassives`: which passives a class offers, and which the player holds.
+- Every passive has an upgrade in `resources/classes/passive_upgrades.tres`. A passive's script reads its number with `grade(base, better)`.
+- A merged ability (`scripts/abilities/merged/`) extends the script of one of its two parts and adds the other. It has upgrades for 50 ranks.
 - Every hit carries a `source`, the id of the ability that made it. `DamageLog` (on the Player) adds up the damage each source dealt. The end screen and the balance bot print it. Use it to see which abilities are weak or too strong.
 
 ### Status effects and the newer schools
@@ -690,7 +704,7 @@ A swarm enemy is not a node. It is a row of numbers in `HordeAgents`. One loop m
 | `scripts/lightning/` | What all of Lightning shares: who is Shocked and numb, the arcs, the attacks, and the look |
 | `scripts/ki/` | What all of Ki shares: Ruptured bodies, heavy blows, knocking down, afterimages, the attacks and the look. Its class steps are in `scripts/classes/ki/`, with `ki_rules.gd`. |
 | `scripts/aegis/` | What all of Aegis shares: the barrier, blows and breaks, the Brand, hammers, reflections, mirrors, the Bastion's ring, and the look. Its passives and class steps are in `scripts/classes/aegis/`, with `aegis_rules.gd`. |
-| `scripts/skills/` | Hand-fired skills: the two slots (class skill and movement skill), the base script, camera aiming, the nine class skills and the two movement skills |
+| `scripts/skills/` | Hand-fired skills: the two slots (class skill and movement skill), the base script, camera aiming, the class skills and the movement skills. `common/` holds those of the Common classes |
 | `scripts/attacks/` | Things abilities launch: the cutting wave, the kinetic blast, bolts, the gravity well, ground zones, the void orb, ice spikes, spiralling spirits, beams |
 | `scripts/progression/` | Experience, orbs, attributes, traits, Souls, cards, upgrade rolls and rarity, level-up flow, classes |
 | `scripts/run/` | One floor's run: phases and clock, pacing, adventurer waves, pack spawns, chests, core, exit. Also what differs between floors (`floor_plan.gd`, `spawn_share.gd`) and what is carried between them (`player_snapshot.gd`). |
@@ -784,6 +798,8 @@ Player (CharacterBody3D)            player/player_controller.gd. In group "playe
 ├── DamageLog (Node)                combat/damage_log.gd. Damage dealt, by ability.
 ├── Souls (Node)                    progression/souls.gd. The resource of Necromancy and Soul.
 ├── Classes (Node)                  progression/player_classes.gd
+├── Passives (Node)                 progression/player_passives.gd
+├── CommonRules (Node)              classes/common/common_rules.gd
 └── LevelUp (Node)                  progression/level_up_flow.gd
 
 Knight, Archer, Mage, SealWarden (CharacterBody3D)  enemies/big_enemy.gd. In group "big_enemies". Layer "big_enemy".
@@ -835,6 +851,8 @@ The swarm reads the level through the nav grid, not through physics.
 | Class perks and automatic points | `resources/classes/*.tres` |
 | What an attribute point is worth | exports on `Player/Stats` |
 | How fast levels come | exports on `Player/Experience` |
+| How much experience a floor's enemies give | `xp_scale` in the floor's file |
+| How often cards come after level 100, points on the levels between | exports on `Player/LevelUp` |
 | Orb pickup radius, and how soon and how fast orbs drift to the player | exports on `XpOrbs` |
 | Which abilities the core may offer first | `can_start_run` in `resources/abilities/*.tres` |
 | Enemy count and spawn speed on a floor | `resources/floors/floor_N.tres` |
@@ -852,12 +870,11 @@ The swarm reads the level through the nav grid, not through physics.
 | Summon health, damage and attack speed | `resources/summons/*.tres` |
 | Soul income and cap | exports on `Player/Souls` |
 | Highest rank of each tier | `MAX_RANK` in `ability_tier.gd` |
-| Level and mastery needed for each class tier | `LEVELS` and `MASTERY` in `player_classes.gd` |
-| Mastery needed for a Fusion | `mastery_needed` on `Player/Fusions` |
+| Evolution levels, rarity ceilings, strong builds, passives per rarity | `evolution_rules.gd` |
 | Boss attacks | exports on each boss's `AI` node |
 | Enemy types | `resources/enemies/*.tres`. The roster's order is in `enemy_roster.gd`. |
 
-`tests/run_bot.sh` plays a whole raid headless in about three minutes, or all three floors with one build in about five. It prints the level, kills, crowding and damage taken for each minute, then each ability's upgrades and its share of the damage. Use it after changing pacing or ability numbers. One run varies a lot from the next, so compare builds on several runs each.
+`tests/run_bot.sh` plays a whole raid headless in about three minutes, or all three floors with one build in about seven. A floor should end near level 45, 95 and 145. It prints the level, kills, crowding and damage taken for each minute, then each ability's upgrades and its share of the damage. Use it after changing pacing or ability numbers. One run varies a lot from the next, so compare builds on several runs each.
 
 ## Tests
 
@@ -866,19 +883,8 @@ tests/run_all.sh              # every test file
 tests/run_all.sh horde        # only the areas you changed
 tests/run_bench.sh            # benchmark: 500 enemies in a window, about 25 seconds
 tests/run_bench.sh 500 fullscreen
-tests/run_bot.sh              # balance bot: mixed build. Also: blade, force, necro, fire, frost, lightning, void, soul, twinsoul, ki, aegis, vanguard, blood,
-                              # warlord, deathblade, bloodbound, crimson, bloodgrip, inferno, legion, firefrost, stormblade, voidforce, soulnecro
-tests/run_bot.sh              # balance bot: mixed build. Also: blade, force, necro, fire, frost, lightning, void, soul, twinsoul, ki, blood,
-                              # warlord, deathblade, bloodbound, crimson, bloodgrip, inferno, legion, firefrost, stormblade, voidforce, soulnecro, galvanicfist
-tests/run_bot.sh              # balance bot: mixed build. Also: blade, force, necro, fire, frost, lightning, void, soul, ki, blood,
-                              # warlord, deathblade, bloodbound, crimson, bloodgrip, inferno, legion, firefrost, stormblade, voidforce, soulnecro, galvanicfist, riftfire, frozendimension
-                              # warlord, deathblade, bloodbound, crimson, bloodgrip, inferno, legion, firefrost, stormblade, voidforce, soulnecro, galvanicfist,
-                              # spiritstorm, abyss, vanishingblow, borrowedstrength
-                              # warlord, deathblade, bloodbound, crimson, bloodgrip, inferno, legion, firefrost, stormblade, voidforce, soulnecro, kistorm, riftfire, frozendimension
-                              # warlord, deathblade, bloodbound, crimson, bloodgrip, inferno, legion, firefrost, stormblade, voidforce, soulnecro, kistorm,
-                              # spiritstorm, abyss, emptysword, rebound, hollowfist
-                              # spiritstorm, abyss, heartbeat, dragonfist, whitecrane
-                              # spiritstorm, abyss, vanishingblow, borrowedstrength, misdirection, afterlife, brokenguard
+tests/run_bot.sh hellfire     # balance bot, with a build. The builds are listed in tests/bot_picks.gd
+tests/run_bot.sh careless     # a bad start: random cards, and the weakest class offered
 tests/run_bot.sh blade 3 cleave   # stop after 3 minutes, and start with Cleave
 tests/run_bot.sh blade 10 "" lap  # a bot that never dodges (the default runs from crowds)
 tests/run_bot.sh blade 10 "" kite 3   # climb all three floors with one build
@@ -947,7 +953,8 @@ tests/run_bot.sh blade 10 "" kite 3   # climb all three floors with one build
 | `test_dragon_fist.gd` | Cones by how long the fire burned, bosses, Bellows, Sleeping Sun, Coiled Dragon, Dragon's Breath, Dragon Rush and what stops it, and the Fist of the Sun line |
 | `test_white_crane.gd` | Kicks on the swarm and a boss, six in a row and the rest, Frozen Road, White Feathers, The Perch, Snow Crane, Falling Crane and the Frostfist line |
 | `test_ki.gd` | The Ruptured status, Flurry's heavy blow, the six class skills of the newer schools, the six status passives, the Monk |
-| `test_progression.gd` | Experience orbs, levels, attributes, card dealing, upgrades and maxed abilities, forms, banishing, the Blade and Force classes, and that a pairing class keeps the one hand-fired skill |
+| `test_progression.gd` | Experience orbs, levels, attributes, card dealing, upgrades and maxed abilities, forms, banishing, and one whole class ladder up to a merge |
+| `test_class_ladder.gd` | The Common passives and skills, passive upgrades, Hell Lance, the merged abilities and Herald of Ruin |
 | `test_spirit_storm.gd` | Standing souls and their limits, chains and arcs over them, the three transformations, Banshee, Last March and its class steps |
 | `test_devouring_abyss.gd` | How the hole follows, eats and shrinks, who falls in, the three transformations, The Thing Below, By the Fingertips and its class steps |
 | `test_soul.gd` | Marked, Fading, executions, bites, the Soul count, every Soul ability at every tier and form, the passives, skills and class steps, and doubles of every school's abilities |

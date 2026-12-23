@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skills/common/call_the_fallen.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"call_the_fallen"
+display_name = "Call the Fallen"
+school = 2
+kind = 2
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "Four skeletons climb up where you look and fight for twelve seconds."
+base_values = {"cooldown": 11.0, "count": 4.0, "life": 12.0, "range": 12.0, "damage": 16.0, "radius": 1.6}

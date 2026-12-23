@@ -421,3 +421,21 @@ passives, movement skill and both classes are written, and its own tests passed.
 Then come Nature's 11 Fusions, then Earth with 12.
 
 Open question for the designer: should the Soul limit rise with each floor (50, 100, 150)?
+
+## Class ladder, first pass: 23 December 2026
+`09_CLASS_LADDER.md` replaces the school waves for now. Fire, Blood and Frost follow it. The
+other eight schools are untouched and stay in the training arena until they are converted.
+Simplified or decided while building:
+- **Merged abilities** extend the script of one of their two parts and add the other. They
+  have ranks and a tier, but no forms to choose from yet.
+- **Geyser** used to need steam from other abilities. Merging removes those, so it now makes
+  its own.
+- **Herald of Ruin** keeps the hand-fired skill the player already has. It has one rule of
+  its own, Ruin, and no merge of its own.
+- **Common classes** use effects that other schools already had. No new models.
+- **Bases retuned:** Fireball, Fire Pillar and Glacier Breaker deal less. Blood Lance, Frost
+  Nova, Ice Shards and the big moves Hemorrhage, Ice Prison, Cinder Trail and Blood Rite deal
+  more.
+- **To judge in play:** whether some rarities should hold more than three passives. The counts
+  are two lists in `evolution_rules.gd`.
+Still to come: save slots, the Fire-only start, school quests, Ascended, floors 4 and 5.

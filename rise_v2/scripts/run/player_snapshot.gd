@@ -21,6 +21,8 @@ static func save(player: PlayerController) -> Dictionary:
 			"steps": ability.get_steps().duplicate(),
 			"milestones": ability.get_milestones().duplicate(),
 			"tier": ability.tier,
+			"bought_tiers": ability.bought_tiers,
+			"new_name": ability.new_name,
 		})
 	var skills: Array[AbilityDefinition] = []
 	for slot in SkillSlots.SLOT_COUNT:
@@ -41,6 +43,12 @@ static func save(player: PlayerController) -> Dictionary:
 		"class": player.classes.current,
 		"starter_class": player.classes.starter,
 		"class_tier": player.classes.tier,
+		"evolutions": player.classes.evolutions,
+		"fusions": player.fusions.get_held().duplicate(),
+		"passives": player.passives.get_held().duplicate(),
+		"passive_upgrades": player.passives.get_upgraded().duplicate(),
+		"merges": player.loadout.merge_count,
+		"merged_away": player.loadout.merged_away.duplicate(),
 		"souls": player.souls.current,
 		"damage": player.damage_log.get_totals(),
 		"rerolls": player.level_up.rerolls,
@@ -52,21 +60,25 @@ static func save(player: PlayerController) -> Dictionary:
 static func restore(player: PlayerController, data: Dictionary) -> void:
 	for trait_name: StringName in data["traits"]:
 		player.traits.add(trait_name)
-	# The school cards come first: they unlock the Fusions that the
-	# abilities' transformations belong to.
-	player.loadout.set_all_school_cards(data["school_cards"])
+	# The Fusions come first: the abilities' transformations need them.
+	player.fusions.restore(data["fusions"])
+	player.loadout.merge_count = data["merges"]
+	player.loadout.merged_away = data["merged_away"]
 	for entry: Dictionary in data["abilities"]:
 		var ability: Ability = player.loadout.add(entry["definition"])
 		var milestones: Array[AbilityMilestone] = []
 		milestones.assign(entry["milestones"])
 		ability.restore(entry["steps"], milestones, entry["tier"])
+		ability.bought_tiers = entry["bought_tiers"]
+		ability.new_name = entry["new_name"]
 	# Adding the abilities counted a card each. The real counts go on top.
 	player.loadout.set_all_school_cards(data["school_cards"])
 	var skills: Array = data["skills"]
 	for slot in skills.size():
 		if skills[slot] != null:
 			player.skills.equip(slot, skills[slot])
-	player.classes.restore(data["class"], data["starter_class"], data["class_tier"])
+	player.classes.restore(data["class"], data["starter_class"], data["class_tier"], data["evolutions"])
+	player.passives.restore(data["passives"], data["passive_upgrades"])
 	player.stats.restore(data["points"], data["free_points"])
 	player.experience.restore(data["level"], data["xp"])
 	player.souls.add(data["souls"])

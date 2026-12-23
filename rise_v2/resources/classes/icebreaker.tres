@@ -63,3 +63,5 @@ fixed_attributes = Array[int]([1, 5])
 primary_skill = &"ice_ram"
 movement_skill = &"ice_slide"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+big_move = &"ice_prison"
+merged_ability = &"white_grave"

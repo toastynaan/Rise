@@ -12,8 +12,11 @@ var boss_limit: int = 20
 var weight: int = 1
 ## Thin Blood: an enemy with another school's state takes two wounds for one.
 var thins_blood: bool = false
+var thin_wounds: int = 2
 ## Ripe: a normal enemy that is full of wounds dies, and wounds others.
 var is_ripe: bool = false
+## How many wounds it opens on each of them.
+var ripe_wounds: int = 1
 ## Open Wounds: what an enemy with `open_from` wounds walks at. It then
 ## also drips twice as much.
 var open_pace: float = 1.0

@@ -3,8 +3,13 @@ extends RefCounted
 ## Decides which cards a level-up offers.
 ##
 ## A card is one of: a new automatic ability, one more rank for an owned
-## ability, a tier-up, a Fusion transformation, or a passive. There are no
-## plain stat cards. Hand-fired and movement skills come from classes.
+## ability, a tier-up, or a Fusion transformation. There are no plain stat
+## cards. Passives, hand-fired and movement skills come from classes.
+##
+## Only a school's basic abilities are dealt at first. Its big moves join
+## them at `_BIG_MOVE_LEVEL`, once the player has `_BIG_MOVE_CARDS` cards in
+## the school. Merged abilities are never dealt, and neither are the two that
+## went into one.
 ##
 ## An ability at its tier's highest rank is offered a tier-up, and one card
 ## of the three is always a tier-up while any ability waits for one.
@@ -17,13 +22,15 @@ extends RefCounted
 ## On deeper floors a new ability is offered at a higher tier
 ## (FloorPlan.new_ability_tier), so a late pick is still worth taking.
 ##
-## A run uses at most `max_schools` schools. Once the player holds cards
+## A run uses at most `max_schools` schools, and one more for each merge. Once the player holds cards
 ## from that many, cards from every other school stop appearing.
 ##
 ## A banished card is never dealt again in this run.
 
 const _OWNED_WEIGHT: float = 3.0
 const _FUSION_CLASS_WEIGHT: float = 2.0
+const _BIG_MOVE_LEVEL: int = 25
+const _BIG_MOVE_CARDS: int = 8
 
 ## How many schools one run can draw from. Set by LevelUpFlow.
 var max_schools: int = 3
@@ -88,7 +95,7 @@ func deal_treasure(count: int) -> Array[ChoiceOption]:
 func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 	var by_school: Dictionary = {}
 	for definition in _pool.abilities:
-		if definition.kind != AbilityDefinition.Kind.AUTO or not definition.can_start_run or definition.fusion != &"":
+		if definition.kind != AbilityDefinition.Kind.AUTO or not definition.can_start_run or definition.is_big_move or definition.fusion != &"":
 			continue
 		if not _is_open(definition.school):
 			continue
@@ -185,21 +192,28 @@ func _get_candidates() -> Array[AbilityDefinition]:
 func _can_offer(definition: AbilityDefinition) -> bool:
 	if definition.id in _banished:
 		return false
-	if definition.fusion != &"" and not _player.fusions.has(definition.fusion):
+	if definition.id in _player.loadout.merged_away:
+		return false
+	if definition.is_merged or (definition.fusion != &"" and not _player.fusions.has(definition.fusion)):
 		return false
 	if not _is_open(definition.school):
 		return false
-	if not _is_owned_school(definition) and _count_schools() >= max_schools:
+	if not _is_owned_school(definition) and _count_schools() >= max_schools + _player.loadout.merge_count:
 		return false
 	match definition.kind:
 		AbilityDefinition.Kind.AUTO:
 			var owned: Ability = _player.loadout.find(definition)
 			if owned == null:
-				return _player.loadout.has_free_slot()
+				return _player.loadout.has_free_slot() and _is_open_yet(definition)
 			return not owned.is_maxed() or owned.get_open_transformation() != null
-		AbilityDefinition.Kind.PASSIVE:
-			return not _player.traits.has(definition.id)
 	return false
+
+
+## False for a big move that is still too early to deal.
+func _is_open_yet(definition: AbilityDefinition) -> bool:
+	if not definition.is_big_move:
+		return true
+	return _player.experience.level >= _BIG_MOVE_LEVEL and _player.loadout.get_school_cards(definition.school) >= _BIG_MOVE_CARDS
 
 
 func _is_open(school: int) -> bool:

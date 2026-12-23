@@ -59,6 +59,8 @@ var strikes: HordeStrikes
 var tempo: float = 1.0
 ## Solid bodies the swarm walks around: the player's summons.
 var blockers: HordeBlockers = HordeBlockers.new()
+## Extra damage by where an enemy stands and how hurt it is.
+var hit_bonus: HitBonus = HitBonus.new()
 var _player: Node3D
 var _spawner: HordeSpawner
 var _player_health: HealthComponent

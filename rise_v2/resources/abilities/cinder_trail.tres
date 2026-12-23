@@ -9,7 +9,7 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage each tick"
-amount = 0.8
+amount = 1.44
 max_steps = 12
 
 [sub_resource type="Resource" id="u_duration"]
@@ -118,7 +118,8 @@ kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
 status = 0
+is_big_move = true
 summary = "Running leaves flames behind you for two seconds."
-base_values = {"damage": 3.5, "duration": 2.0, "width": 0.75, "flare": 0.8, "status_time": 2.5, "status_power": 2.0}
+base_values = {"damage": 6.3, "duration": 2.0, "width": 0.75, "flare": 0.8, "status_time": 2.5, "status_power": 2.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_duration"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_flare")])
 milestones = Array[ExtResource("ms")]([SubResource("m_flare_up"), SubResource("m_long_road"), SubResource("m_broad_burn"), SubResource("m_walking_torches"), SubResource("m_ring_of_fire"), SubResource("m_walking_cataclysm"), SubResource("m_live_rail"), SubResource("m_distant_footsteps")])

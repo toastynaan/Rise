@@ -1,10 +1,10 @@
 class_name Fusions
 extends Node
-## The Fusions the player has unlocked. Two schools make a Fusion once the
-## player has `mastery_needed` cards in both.
+## The Fusions the player has. A class of two schools brings the Fusion of
+## those schools. See PlayerClasses.
 ##
-## Add as a child of Player, named "Fusions". It expects siblings named
-## "Abilities" and "Traits".
+## Add as a child of Player, named "Fusions". It expects a sibling named
+## "Traits".
 ##
 ## A Fusion gives three things:
 ##   its rule       a trait with the Fusion's id. The scripts that carry
@@ -76,16 +76,9 @@ const ALL: Array[FusionDefinition] = [
 	preload("res://resources/fusions/countercurrent.tres"),
 ]
 
-@export var mastery_needed: int = 8
-
 var _held: Array[StringName] = []
 
-@onready var _loadout: AbilityLoadout = $"../Abilities"
 @onready var _traits: PlayerTraits = $"../Traits"
-
-
-func _ready() -> void:
-	_loadout.mastery_changed.connect(_check)
 
 
 func get_held() -> Array[StringName]:
@@ -106,14 +99,14 @@ func unlock(fusion: FusionDefinition) -> void:
 	Sfx.play(&"level_up")
 
 
+## Puts back Fusions carried over from the floor below, without a banner.
+## Their traits are carried separately. See PlayerSnapshot.
+func restore(held: Array[StringName]) -> void:
+	_held = held.duplicate()
+
+
 static func find_definition(id: StringName) -> FusionDefinition:
 	for fusion in ALL:
 		if fusion.id == id:
 			return fusion
 	return null
-
-
-func _check() -> void:
-	for fusion in ALL:
-		if _loadout.get_school_cards(fusion.schools[0]) >= mastery_needed and _loadout.get_school_cards(fusion.schools[1]) >= mastery_needed:
-			unlock(fusion)

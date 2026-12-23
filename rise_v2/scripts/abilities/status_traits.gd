@@ -20,6 +20,10 @@ extends Node
 @export var wildfire_keep: float = 0.85
 ## Damage of a shattering body, before the player's damage bonus.
 @export var shatter_damage: float = 14.0
+## The same three with the passive upgraded.
+@export var better_wildfire_count: int = 6
+@export var better_wildfire_keep: float = 0.95
+@export var better_shatter_damage: float = 25.0
 @export var conductor_targets: int = 2
 @export var unravel_bonus: float = 0.15
 @export var pressure_point_targets: int = 2
@@ -47,10 +51,10 @@ func _apply() -> void:
 	var rules: StatusRules = horde.status.rules
 	rules.reset()
 	if _traits.has(&"wildfire"):
-		rules.spread_count = wildfire_count
-		rules.spread_keep = wildfire_keep
+		rules.spread_count = int(PlayerPassives.UPGRADES.grade(_traits, &"wildfire", wildfire_count, better_wildfire_count))
+		rules.spread_keep = PlayerPassives.UPGRADES.grade(_traits, &"wildfire", wildfire_keep, better_wildfire_keep)
 	if _traits.has(&"shatter"):
-		rules.shatter_damage = shatter_damage * _stats.get_damage_multiplier(Schools.School.FROST)
+		rules.shatter_damage = PlayerPassives.UPGRADES.grade(_traits, &"shatter", shatter_damage, better_shatter_damage) * _stats.get_damage_multiplier(Schools.School.FROST)
 	if _traits.has(&"conductor"):
 		rules.arc_targets = conductor_targets
 	if _traits.has(&"unravel"):

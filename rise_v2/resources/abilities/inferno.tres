@@ -121,6 +121,7 @@ kind = 0
 behaviour = ExtResource("2")
 can_start_run = false
 status = 0
+is_big_move = true
 summary = "Sets a patch of ground on fire under the thickest group of enemies."
 base_values = {"damage": 3.0, "cooldown": 6.0, "radius": 2.6, "duration": 4.0, "range": 13.0, "zones": 1.0, "status_time": 2.0, "status_power": 2.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_duration"), SubResource("u_cooldown"), SubResource("u_zones")])

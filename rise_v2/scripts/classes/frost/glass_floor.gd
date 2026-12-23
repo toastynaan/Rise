@@ -5,11 +5,13 @@ extends TraitRule
 
 const SOURCE: StringName = &"glass_floor"
 const _DEATHS: int = 5
+const _BETTER_DEATHS: int = 3
 ## Deaths this close together, in space and time, come from one block.
 const _NEAR: float = 3.6
 const _WINDOW: float = 1.5
 const _RADIUS: float = 3.2
 const _TIME: float = 4.0
+const _BETTER_TIME: float = 8.0
 const _MAX_SHEETS: int = 3
 const _RATE: float = 2.0
 
@@ -35,7 +37,7 @@ func _on_agent_killed(death: DeathInfo) -> void:
 		if death.position.distance_to(entry[0]) <= _NEAR:
 			near.append(entry)
 			middle += entry[0]
-	if near.size() < _DEATHS:
+	if near.size() < int(grade(_DEATHS, _BETTER_DEATHS)):
 		return
 	for entry in near:
 		_deaths.erase(entry)
@@ -46,7 +48,7 @@ func _lay(place: Vector3) -> void:
 	var sheets: Array[IceSheet] = IceSheets.find(self).find_from(SOURCE)
 	if sheets.size() >= _MAX_SHEETS:
 		sheets[0].melt()
-	var sheet: IceSheet = IceSheets.lay(self, place, _RADIUS * player.stats.get_area_multiplier(), _TIME * player.stats.get_duration_multiplier(), SOURCE, IceSheet.Look.ICE)
+	var sheet: IceSheet = IceSheets.lay(self, place, _RADIUS * player.stats.get_area_multiplier(), grade(_TIME, _BETTER_TIME) * player.stats.get_duration_multiplier(), SOURCE, IceSheet.Look.ICE)
 	if sheet != null:
 		FrostFx.burst(self, place, sheet.radius)
 		Sfx.play(&"spell", -8.0)

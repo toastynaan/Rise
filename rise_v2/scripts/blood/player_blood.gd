@@ -41,7 +41,8 @@ var over_full: Callable
 var pay_instead: Callable
 
 var _healing: float = 0.0
-var _echo: bool = false
+## How many abilities of other schools still fire twice.
+var _echoes: int = 0
 
 @onready var _health: HealthComponent = $"../Health"
 @onready var _traits: PlayerTraits = $"../Traits"
@@ -99,12 +100,13 @@ func pay(amount: float) -> float:
 
 ## True once after a payment, for an ability of another school.
 func claim_echo(school: int) -> bool:
-	if not _echo or school == Schools.School.BLOOD:
+	if _echoes <= 0 or school == Schools.School.BLOOD:
 		return false
-	_echo = false
+	_echoes -= 1
 	return true
 
 
 func _on_paid(amount: float) -> void:
-	_echo = _traits.has(&"blood_price")
+	if _traits.has(&"blood_price"):
+		_echoes = int(PlayerPassives.UPGRADES.grade(_traits, &"blood_price", 1, 2))
 	paid.emit(amount)

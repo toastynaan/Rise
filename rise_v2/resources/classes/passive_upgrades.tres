@@ -1,0 +1,281 @@
+[gd_resource type="Resource" script_class="PassiveUpgradeList" format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/passive_upgrade_list.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/passive_upgrade.gd" id="2"]
+
+[sub_resource type="Resource" id="critical_mass"]
+script = ExtResource("2")
+passive = &"critical_mass"
+title = "Second Dawn"
+text = "Critical Mass also makes Meteor ready again."
+trait_name = &"second_dawn"
+
+[sub_resource type="Resource" id="backblaze"]
+script = ExtResource("2")
+passive = &"backblaze"
+title = "Phoenix"
+text = "Backblaze also heals you for each enemy it kills."
+trait_name = &"phoenix"
+
+[sub_resource type="Resource" id="bloodthirst"]
+script = ExtResource("2")
+passive = &"bloodthirst"
+title = "Red Shell"
+text = "Healing above full health becomes a red shell that absorbs damage, up to 30% of your health."
+trait_name = &"red_shell"
+
+[sub_resource type="Resource" id="cornered"]
+script = ExtResource("2")
+passive = &"cornered"
+title = "Nothing to Lose"
+text = "While Cornered, Blood abilities are free."
+trait_name = &"nothing_to_lose"
+
+[sub_resource type="Resource" id="one_block"]
+script = ExtResource("2")
+passive = &"one_block"
+title = "One Mass"
+text = "One Block also takes in Brittle enemies. Hits on the frozen crowd reach the heavy enemy or boss standing in it."
+trait_name = &"archon_of_ice"
+
+[sub_resource type="Resource" id="downhill"]
+script = ExtResource("2")
+passive = &"downhill"
+title = "Head-On"
+text = "Running into a Brittle enemy at full speed breaks its ice at once, for half again the stored damage. That spends the speed."
+trait_name = &"head_on"
+
+[sub_resource type="Resource" id="combustion"]
+script = ExtResource("2")
+passive = &"combustion"
+title = "Chain Combustion"
+text = "Combustion's bursts deal twice the damage."
+trait_name = &"chain_combustion"
+
+[sub_resource type="Resource" id="open_flame"]
+script = ExtResource("2")
+passive = &"open_flame"
+title = "White Flame"
+text = "Open Flame makes it burn three times as fast, not twice."
+trait_name = &"white_flame"
+
+[sub_resource type="Resource" id="heat"]
+script = ExtResource("2")
+passive = &"heat"
+title = "Furnace"
+text = "Heat now gives up to 100% attack speed."
+trait_name = &"furnace"
+
+[sub_resource type="Resource" id="smother"]
+script = ExtResource("2")
+passive = &"smother"
+title = "Choking Smoke"
+text = "Smothered enemies hit you 35% softer."
+trait_name = &"choking_smoke"
+
+[sub_resource type="Resource" id="ashes"]
+script = ExtResource("2")
+passive = &"ashes"
+title = "Cinders"
+text = "Ash now gives 50% attack speed, for five seconds."
+trait_name = &"cinders"
+
+[sub_resource type="Resource" id="flashpoint"]
+script = ExtResource("2")
+passive = &"flashpoint"
+title = "Short Fuse"
+text = "Enemies burst into flame after two seconds of Burning, not four."
+trait_name = &"short_fuse"
+
+[sub_resource type="Resource" id="wildfire"]
+script = ExtResource("2")
+passive = &"wildfire"
+title = "Spreading Fire"
+text = "The fire jumps to six enemies and keeps 95% of its strength."
+trait_name = &"spreading_fire"
+
+[sub_resource type="Resource" id="thin_blood"]
+script = ExtResource("2")
+passive = &"thin_blood"
+title = "Running Thin"
+text = "Those enemies take three wounds at a time, not two."
+trait_name = &"running_thin"
+
+[sub_resource type="Resource" id="ripe"]
+script = ExtResource("2")
+passive = &"ripe"
+title = "Overripe"
+text = "A Ripe enemy opens three wounds on everyone beside it, not one."
+trait_name = &"overripe"
+
+[sub_resource type="Resource" id="red_haze"]
+script = ExtResource("2")
+passive = &"red_haze"
+title = "Seeing Red"
+text = "Red Haze now gives up to 110% attack speed."
+trait_name = &"seeing_red"
+
+[sub_resource type="Resource" id="blood_price"]
+script = ExtResource("2")
+passive = &"blood_price"
+title = "Paid Twice"
+text = "After you pay health, your next two abilities from other schools fire twice."
+trait_name = &"paid_twice"
+
+[sub_resource type="Resource" id="blood_debt"]
+script = ExtResource("2")
+passive = &"blood_debt"
+title = "With Interest"
+text = "Half as much again comes back as you paid."
+trait_name = &"with_interest"
+
+[sub_resource type="Resource" id="open_wounds"]
+script = ExtResource("2")
+passive = &"open_wounds"
+title = "Crippled"
+text = "Enemies with five wounds or more walk 45% slower."
+trait_name = &"crippled"
+
+[sub_resource type="Resource" id="red_footprints"]
+script = ExtResource("2")
+passive = &"red_footprints"
+title = "Red Road"
+text = "Spilled blood heals you twice as much."
+trait_name = &"red_road"
+
+[sub_resource type="Resource" id="preserved"]
+script = ExtResource("2")
+passive = &"preserved"
+title = "Cold Storage"
+text = "Enemies that carry another school's state also stay Frozen half as long again."
+trait_name = &"cold_storage"
+
+[sub_resource type="Resource" id="glass_floor"]
+script = ExtResource("2")
+passive = &"glass_floor"
+title = "Sheet Ice"
+text = "Three deaths are enough, and the ice lasts eight seconds."
+trait_name = &"sheet_ice"
+
+[sub_resource type="Resource" id="breaker"]
+script = ExtResource("2")
+passive = &"breaker"
+title = "Icefall"
+text = "Breaker deals twice the damage, and shatters normal enemies below 75% health."
+trait_name = &"icefall"
+
+[sub_resource type="Resource" id="scattered"]
+script = ExtResource("2")
+passive = &"scattered"
+title = "Thrown Wide"
+text = "The states land on six enemies, not three."
+trait_name = &"thrown_wide"
+
+[sub_resource type="Resource" id="black_ice"]
+script = ExtResource("2")
+passive = &"black_ice"
+title = "Treacherous Ground"
+text = "Black Ice reaches 9 m, and they stay down almost twice as long."
+trait_name = &"treacherous_ground"
+
+[sub_resource type="Resource" id="cold_skin"]
+script = ExtResource("2")
+passive = &"cold_skin"
+title = "Rime Skin"
+text = "Cold Skin is ready again after 1.5 seconds."
+trait_name = &"rime_skin"
+
+[sub_resource type="Resource" id="shatter"]
+script = ExtResource("2")
+passive = &"shatter"
+title = "Shrapnel"
+text = "The shards deal 80% more damage."
+trait_name = &"shrapnel"
+
+[sub_resource type="Resource" id="front_line"]
+script = ExtResource("2")
+passive = &"front_line"
+title = "Hold the Line"
+text = "Enemies within 4 m take 40% more damage, not 20%."
+trait_name = &"hold_the_line"
+
+[sub_resource type="Resource" id="second_wind"]
+script = ExtResource("2")
+passive = &"second_wind"
+title = "Third Wind"
+text = "Second Wind heals 12% of your health."
+trait_name = &"third_wind"
+
+[sub_resource type="Resource" id="double_cast"]
+script = ExtResource("2")
+passive = &"double_cast"
+title = "Rapid Cast"
+text = "Every fifth ability goes off twice, not every eighth."
+trait_name = &"rapid_cast"
+
+[sub_resource type="Resource" id="lingering"]
+script = ExtResource("2")
+passive = &"lingering"
+title = "Long Memory"
+text = "Your states last 50% longer."
+trait_name = &"long_memory"
+
+[sub_resource type="Resource" id="first_cut"]
+script = ExtResource("2")
+passive = &"first_cut"
+title = "Opening Blow"
+text = "Your first hit on an unhurt enemy deals triple damage."
+trait_name = &"opening_blow"
+
+[sub_resource type="Resource" id="light_feet"]
+script = ExtResource("2")
+passive = &"light_feet"
+title = "Full Sprint"
+text = "Light Feet makes you 30% faster."
+trait_name = &"full_sprint"
+
+[sub_resource type="Resource" id="brace"]
+script = ExtResource("2")
+passive = &"brace"
+title = "Iron Stance"
+text = "Brace is ready again after three seconds."
+trait_name = &"iron_stance"
+
+[sub_resource type="Resource" id="hold_ground"]
+script = ExtResource("2")
+passive = &"hold_ground"
+title = "Unmoved"
+text = "In a crowd you take 30% less damage."
+trait_name = &"unmoved"
+
+[sub_resource type="Resource" id="rage"]
+script = ExtResource("2")
+passive = &"rage"
+title = "Blind Rage"
+text = "Rage now gives up to 70% attack speed."
+trait_name = &"blind_rage"
+
+[sub_resource type="Resource" id="bloodied"]
+script = ExtResource("2")
+passive = &"bloodied"
+title = "Blood Up"
+text = "Below 40% health you deal 50% more damage."
+trait_name = &"blood_up"
+
+[sub_resource type="Resource" id="grave_call"]
+script = ExtResource("2")
+passive = &"grave_call"
+title = "Open Graves"
+text = "A skeleton rises every 20 kills."
+trait_name = &"open_graves"
+
+[sub_resource type="Resource" id="pack_leader"]
+script = ExtResource("2")
+passive = &"pack_leader"
+title = "The Pack"
+text = "Three skeleton warriors follow you."
+trait_name = &"the_pack"
+
+[resource]
+script = ExtResource("1")
+upgrades = Array[ExtResource("2")]([SubResource("critical_mass"), SubResource("backblaze"), SubResource("bloodthirst"), SubResource("cornered"), SubResource("one_block"), SubResource("downhill"), SubResource("combustion"), SubResource("open_flame"), SubResource("heat"), SubResource("smother"), SubResource("ashes"), SubResource("flashpoint"), SubResource("wildfire"), SubResource("thin_blood"), SubResource("ripe"), SubResource("red_haze"), SubResource("blood_price"), SubResource("blood_debt"), SubResource("open_wounds"), SubResource("red_footprints"), SubResource("preserved"), SubResource("glass_floor"), SubResource("breaker"), SubResource("scattered"), SubResource("black_ice"), SubResource("cold_skin"), SubResource("shatter"), SubResource("front_line"), SubResource("second_wind"), SubResource("double_cast"), SubResource("lingering"), SubResource("first_cut"), SubResource("light_feet"), SubResource("brace"), SubResource("hold_ground"), SubResource("rage"), SubResource("bloodied"), SubResource("grave_call"), SubResource("pack_leader")])
