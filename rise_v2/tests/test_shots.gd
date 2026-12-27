@@ -7,6 +7,13 @@ const START: Vector3 = Vector3(0.0, 0.0, 3.0)
 var _is_running: bool = false
 
 
+## level=forest takes the pictures in the forest.
+func _get_scene_path() -> String:
+	if "level=forest" in OS.get_cmdline_user_args():
+		return "res://scenes/floors/forest.tscn"
+	return ARENA_SCENE
+
+
 func _process(delta: float) -> void:
 	if _is_running:
 		var rig: CameraRig = player.get_node("CameraPivot")
@@ -22,6 +29,10 @@ func _run_tests() -> void:
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = Vector2i(1280, 720)
 	await place(START)
+	if arena.has_node("Run"):
+		await get_tree().create_timer(2.0).timeout
+		arena.get_node("Run/Pacing").set_physics_process(false)
+		silence_abilities()
 	spawner.spawn_rate = 80.0
 	spawner.target_count = int(options.get("crowd", "150"))
 	horde.health_scale = float(options.get("health", "1"))
@@ -46,9 +57,13 @@ func _run_tests() -> void:
 		Input.action_press("move_forward")
 	if options.has("at"):
 		var spot: PackedStringArray = String(options["at"]).split(":")
-		await place(Vector3(float(spot[0]), 0.0, float(spot[1])))
+		var at: Vector3 = Vector3(float(spot[0]), 0.0, float(spot[1]))
+		at.y = horde.nav.height_at(at) + 0.1
+		await place(at)
 	if options.has("yaw"):
 		(player.get_node("CameraPivot") as CameraRig).set_look_angles(deg_to_rad(float(options["yaw"])), deg_to_rad(-24.0))
+	if options.has("slide"):
+		player.slide.press()
 	var first: float = float(options.get("wait", "5"))
 	await get_tree().create_timer(first).timeout
 	for n in int(options.get("shots", "4")):

@@ -12,13 +12,12 @@ extends Node
 ##   4. If an ability has reached a tier with a choice: that choice. At most
 ##      one a level.
 ##
-## A chest asks one more question: three treasure cards, which raise an
-## ability's tier early. Chests
-## opened during a level-up wait their turn. The core of a deeper floor
-## does the same on arrival.
+## A chest asks one more question: which of three trophies to take. Chests
+## opened during a level-up wait their turn. The core of a deeper floor gives
+## three treasure cards on arrival, which raise an ability's tier early.
 ##
 ## Add as a child of Player, named "LevelUp". It expects siblings named
-## "Experience", "Stats" and "Classes".
+## "Experience", "Stats", "Classes" and "Trophies".
 ##
 ## Questions are put to the ChoiceScreen in the HUD. Without one (in a
 ## test) the first option is taken, or whatever `picker` returns.
@@ -28,7 +27,6 @@ extends Node
 signal level_finished(level: int)
 
 const CARD_COUNT: int = 3
-const _EMPTY_CHEST_POINTS: int = 3
 
 ## Before the first class, a free attribute point comes on every level that
 ## divides by this.
@@ -41,9 +39,9 @@ const _EMPTY_CHEST_POINTS: int = 3
 @export var card_every_level_until: int = 100
 ## Extra free points on a level without cards, or with none left to deal.
 @export var quiet_level_points: int = 2
-## The schools a run deals. Only these follow the class ladder so far. The
+## The schools a run deals. Only these follow the build system so far. The
 ## others can be played in the training arena. Empty deals every school.
-@export var open_schools: Array[int] = [Schools.School.FIRE, Schools.School.BLOOD, Schools.School.FROST]
+@export var open_schools: Array[int] = [Schools.School.FIRE, Schools.School.BLOOD, Schools.School.FROST, Schools.School.BLADE, Schools.School.FORCE]
 
 ## Optional. A function that takes the options and returns the index to
 ## pick, used by tests and the balance bot instead of the screen.
@@ -58,6 +56,8 @@ var banishes: int = 0
 var _pending: int = 0
 ## Chests waiting to be opened.
 var _chests: int = 0
+## Questions from places on the floor, oldest first. See offer_reward().
+var _rewards: Array[Callable] = []
 var _is_busy: bool = false
 var _evolution: EvolutionFlow
 
@@ -65,6 +65,7 @@ var _evolution: EvolutionFlow
 @onready var _experience: Experience = $"../Experience"
 @onready var _stats: PlayerStats = $"../Stats"
 @onready var _classes: PlayerClasses = $"../Classes"
+@onready var _trophies: PlayerTrophies = $"../Trophies"
 
 
 func _ready() -> void:
@@ -80,7 +81,7 @@ func _ready() -> void:
 ## Asks the first question of a run: which ability the core gives.
 func offer_first_ability() -> void:
 	var options: Array[ChoiceOption] = dealer.deal_first_abilities(CARD_COUNT)
-	var index: int = await _ask("THE CORE HAS CLAIMED YOU", "Take a power. Climb out before the raiders break the core.", options)
+	var index: int = await _ask("THE DUNGEON HAS TAKEN YOU", "Choose a power. Reach the core before the others do.", options)
 	dealer.apply(options[index])
 
 
@@ -89,7 +90,7 @@ func offer_first_ability() -> void:
 func offer_core_gift(plan: FloorPlan) -> void:
 	rerolls += plan.rerolls_gained
 	_is_busy = true
-	await _offer_cards("THE CORE FEEDS YOU", "A power for the floor ahead. Choose one.", true)
+	await _offer_cards("THE DUNGEON FEEDS YOU", "A power for the floor ahead. Choose one.", true)
 	_is_busy = false
 	if _pending > 0 or _chests > 0:
 		_run_pending()
@@ -101,19 +102,35 @@ func _on_leveled_up(_level: int) -> void:
 		_run_pending()
 
 
-## Opens a chest: three treasure cards.
+## Opens a chest: three trophies, take one.
 func offer_chest() -> void:
 	_chests += 1
 	if not _is_busy:
 		_run_pending()
 
 
+## Puts a question of a place in line. `reward` asks it and applies the
+## answer. See PlaceRewards.
+func offer_reward(reward: Callable) -> void:
+	_rewards.append(reward)
+	if not _is_busy:
+		_run_pending()
+
+
+## Asks which of three moves evolves for free.
+func offer_evolution(title: String, subtitle: String) -> void:
+	await _offer_cards(title, subtitle, true)
+
+
 func _run_pending() -> void:
 	_is_busy = true
-	while _pending > 0 or _chests > 0:
+	while _pending > 0 or _chests > 0 or not _rewards.is_empty():
 		if _pending > 0:
 			_pending -= 1
 			await _run_one_level()
+		elif not _rewards.is_empty():
+			var reward: Callable = _rewards.pop_front()
+			await reward.call()
 		else:
 			_chests -= 1
 			await _open_chest()
@@ -121,21 +138,25 @@ func _run_pending() -> void:
 
 
 func _open_chest() -> void:
-	if not await _offer_cards("CHEST", "The dungeon's hoard. Choose one.", true):
-		# Nothing left to offer. Pay out in attribute points.
-		_stats.grant_free_points(_EMPTY_CHEST_POINTS)
+	var dealt: Array[TrophyDefinition] = _trophies.deal(CARD_COUNT)
+	var options: Array[ChoiceOption] = []
+	for trophy in dealt:
+		options.append(ChoiceOption.for_trophy(trophy, _trophies.get_count(trophy.id)))
+	var chosen: int = await _ask("CHEST", "Take one. It works for the rest of the run.", options)
+	_trophies.take(dealt[chosen].id)
+	Sfx.play(&"level_up")
 
 
 func _run_one_level() -> void:
-	if _classes.current == null and _experience.level % levels_per_free_point == 0:
+	# Several levels can arrive at once. This is the one being worked on.
+	var level: int = _experience.level - _pending
+	if _classes.current == null and level % levels_per_free_point == 0:
 		_stats.grant_free_points(1)
-	_classes.grant_level_points()
+	_classes.grant_level_points(level)
 	Sfx.play(&"level_up")
 
 	await _evolution.run()
 
-	# Several levels can arrive at once. This is the one being worked on.
-	var level: int = _experience.level - _pending
 	if not _has_cards(level) or not await _offer_cards("LEVEL %d" % level, "Choose one.", false):
 		_stats.grant_free_points(quiet_level_points)
 	level_finished.emit(level)
@@ -180,15 +201,19 @@ func _offer_form(picked: AbilityDefinition) -> void:
 	var ability: Ability = waiting[0]
 	if _player.loadout.find(picked) in waiting:
 		ability = _player.loadout.find(picked)
-	var definition: AbilityDefinition = ability.definition
 	var forms: Array[AbilityMilestone] = ability.get_owed_options()
 	var options: Array[ChoiceOption] = []
 	for form in forms:
-		options.append(ChoiceOption.for_milestone(definition, form))
+		options.append(ChoiceOption.for_milestone(ability, form))
 	var title: String = "%s  ·  %s" % [ability.get_display_name().to_upper(), AbilityTier.NAMES[forms[0].tier].to_upper()]
 	var chosen: int = await _ask(title, "It takes a new form. Choose one. You keep it for the run.", options)
 	ability.choose_milestone(forms[chosen])
 	Sfx.play(&"level_up")
+
+
+## The same as _ask(), for PlaceRewards.
+func ask(title: String, subtitle: String, options: Array[ChoiceOption]) -> int:
+	return await _ask(title, subtitle, options)
 
 
 ## A question with one answer: the index of the option picked.

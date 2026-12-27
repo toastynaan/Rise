@@ -10,7 +10,7 @@ extends Ability
 ##   cost      Souls to raise one again after it falls
 ##   health, damage, rate, area   multipliers for this summon
 ##
-## New summons, from ranks, tiers, Wisdom or a class, are free and come
+## New summons, from ranks, tiers, Vitality or a class, are free and come
 ## one straight after the other. Raising a fallen one costs Souls, waits
 ## for the cooldown and for its turn. See ArmyRecruiter.
 ##
@@ -99,7 +99,7 @@ func _exit_tree() -> void:
 		army.set_rule(rule, false)
 
 
-## True for the one ability that Wisdom and the class add summons to.
+## True for the one ability that Vitality and the class add summons to.
 func _takes_bonus() -> bool:
 	for id in _BONUS_ORDER:
 		for ability in player.loadout.get_abilities():

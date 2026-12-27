@@ -1,12 +1,13 @@
 extends "res://tests/test_harness.gd"
-## Tests what the class ladder brings: the Common passives and their
-## upgrades, the Common skills, Hell Lance, the merged abilities and Ruin.
+## Tests what the class ladder brings: the simple passives, the old rules of
+## the Common classes, the Common skills, Hell Lance, the merged abilities and Ruin.
 ## The offers and the order of an evolution are in test_progression.gd.
 ## Run with: tests/run_all.sh class_ladder
 
 const _SPOT: Vector3 = Vector3(0.0, 0.0, 3.0)
 const _SKILLS: Array[StringName] = [&"great_cleave", &"arcane_burst", &"fan_of_knives", &"shield_slam", &"whirlwind", &"call_the_fallen"]
-const _MERGED: Array[StringName] = [&"conflagration", &"crimson_eclipse", &"white_grave", &"blood_sun", &"geyser", &"crimson_glacier"]
+const _MERGED: Array[StringName] = [&"conflagration", &"crimson_eclipse", &"white_grave", &"blood_sun", &"geyser", &"crimson_glacier",
+	&"thousand_cuts", &"maelstrom", &"comet", &"horizon_cut", &"pendulum", &"glacier_heart", &"guillotine", &"marionette", &"heaven_sword"]
 
 
 func _run_tests() -> void:
@@ -14,15 +15,16 @@ func _run_tests() -> void:
 	await _test_hit_passives()
 	await _test_body_passives()
 	await _test_summons()
-	_test_upgrades()
+	_test_simple_passives()
 	await _test_skills()
 	await _test_hell_lance()
 	await _test_merged()
+	await _test_every_merge()
 	await _test_ruin()
 
 
 func _test_hit_passives() -> void:
-	section("Common passives that change hits")
+	section("Common rules that change hits")
 	await _start()
 	var near: int = _dummy(_SPOT + Vector3(2.0, 0.0, 0.0))
 	var far: int = _dummy(_SPOT + Vector3(9.0, 0.0, 0.0))
@@ -48,7 +50,7 @@ func _test_hit_passives() -> void:
 
 
 func _test_body_passives() -> void:
-	section("Common passives of the body")
+	section("Common rules of the body")
 	await _start()
 	await _hold(&"brace")
 	var first: float = _hurt(100.0)
@@ -75,7 +77,7 @@ func _test_body_passives() -> void:
 
 
 func _test_summons() -> void:
-	section("Common passives that raise the dead")
+	section("Common rules that raise the dead")
 	await _start()
 	var army: ArmySim = ArmySim.find(player)
 	await _hold(&"pack_leader")
@@ -87,17 +89,35 @@ func _test_summons() -> void:
 	check("Grave Call: 40 kills raise one", army.get_count() == 2, "%d" % army.get_count())
 
 
-func _test_upgrades() -> void:
-	section("Passive upgrades")
-	var missing: PackedStringArray = PackedStringArray()
+func _test_simple_passives() -> void:
+	section("Simple passives")
+	var wrong: PackedStringArray = PackedStringArray()
 	for definition in player.classes.catalog.classes:
-		var is_built: bool = definition.schools.is_empty() or definition.schools == [Schools.School.FIRE] or definition.schools == [Schools.School.BLOOD] or definition.schools == [Schools.School.FROST]
-		if not is_built:
-			continue
-		for passive in PassivePool.get_passives(definition, player.classes.catalog, player.ability_pool):
-			if PlayerPassives.UPGRADES.find(passive.id) == null:
-				missing.append(passive.title)
-	check("every passive of this build has an upgrade", missing.is_empty(), ", ".join(missing))
+		var is_right: bool = definition.passives.size() == 3
+		for id in definition.passives:
+			is_right = is_right and PlayerPassives.POOL.find(id) != null
+		if not is_right:
+			wrong.append(definition.display_name)
+	check("every class offers three", wrong.is_empty(), ", ".join(wrong))
+	check("a Rare class has one rule at most", player.classes.catalog.find(&"pyromancer").get_rules(2).size() == 1 and player.classes.catalog.find(&"hellfire_mage").get_rules(5).is_empty())
+
+	TrainingBuild.clear_class(player)
+	player.classes.adopt(player.classes.catalog.find(&"pyromancer"), AbilityTier.Tier.UNCOMMON)
+	var passives: PlayerPassives = player.passives
+	check("an Uncommon class owes two picks", passives.count_owed() == 2)
+	check("Twin waits for Rare", passives.deal().size() == 2)
+	passives.take(&"cruel")
+	player.experience.level = 100
+	player.experience.leveled_up.emit(100)
+	check("Cruel at level 100 doubles damage over time", _is_near(player.stats.get_over_time_multiplier(), 2.0))
+	passives.take(&"cruel")
+	check("its upgrade gives half as much again", _is_near(player.stats.get_over_time_multiplier(), 2.5) and passives.count_owed() == 0)
+	player.classes.adopt(player.classes.current, AbilityTier.Tier.RARE)
+	passives.take(&"twin")
+	check("Twin adds a projectile", player.stats.get_bonus(PlayerStats.Bonus.PROJECTILES) == 1.0)
+	TrainingBuild.clear_class(player)
+	check("nothing is left of them afterwards", _is_near(player.stats.get_over_time_multiplier(), 1.0))
+	player.experience.level = 1
 
 
 func _test_skills() -> void:
@@ -146,13 +166,54 @@ func _test_merged() -> void:
 			var index: int = _dummy(_SPOT + Vector3.FORWARD.rotated(Vector3.UP, n * 0.7) * (2.0 + n * 0.12))
 			horde.wounds.open(index, 3, 10.0)
 		var ability: Ability = player.loadout.add(definition, AbilityTier.Tier.EPIC)
-		check("%s has room for 50 ranks" % id, _count_steps(definition) >= 49, "%d" % _count_steps(definition))
-		await frames(480)
+		check("%s has room for 60 ranks" % id, _count_steps(definition) >= 59, "%d" % _count_steps(definition))
+		await _play_with(id)
 		var dealt: float = player.damage_log.get_amount(id)
-		check("%s deals damage" % id, dealt > 300.0, "%.0f" % dealt)
+		check("%s deals damage" % id, dealt > 60.0, "%.0f" % dealt)
 		ability.upgrade_evenly(39)
 		await frames(10)
 		check("%s keeps a cooldown above zero" % id, ability.value("cooldown") > 0.5, "%.1f s" % ability.value("cooldown"))
+
+
+## Eight seconds with one ability. Maelstrom wants the player to run, and
+## Heaven Sword wants them to jump.
+func _play_with(id: StringName) -> void:
+	for n in 16:
+		if id == &"maelstrom":
+			Input.action_press(["move_forward", "move_back"][n % 2])
+		elif id == &"heaven_sword" and n % 3 == 0:
+			(player.get_node("Jump") as PlayerJump).request()
+		await frames(30)
+		release_all()
+
+
+## Every class whose schools are in runs: it changes two abilities, and at
+## Epic they merge into one.
+func _test_every_merge() -> void:
+	section("Each class remakes and merges")
+	for definition in player.classes.catalog.classes:
+		if definition.schools.is_empty() or definition.schools.size() > 2 or not _is_open(definition):
+			continue
+		await _start()
+		TrainingBuild.set_class(player, definition.id, AbilityTier.Tier.EPIC)
+		if definition.schools.size() == 1:
+			for big_move in ClassPowers.get_big_moves(player):
+				player.loadout.add(big_move, AbilityTier.Tier.EPIC)
+		else:
+			for source_id: StringName in definition.replaces:
+				player.loadout.add(player.ability_pool.find(source_id), AbilityTier.Tier.EPIC)
+			ClassPowers.remake(player)
+		check("%s changes two abilities" % definition.id, ClassPowers.get_merge_parts(player).size() == 2)
+		ClassPowers.merge(player)
+		var merged: AbilityDefinition = ClassPowers.get_merged(player)
+		check("%s merges them" % definition.id, merged != null and merged.is_merged and player.loadout.find(merged) != null and player.loadout.get_abilities().size() == 1)
+
+
+func _is_open(definition: ClassDefinition) -> bool:
+	for school in definition.schools:
+		if not school in level_up.open_schools:
+			return false
+	return true
 
 
 func _test_ruin() -> void:

@@ -27,6 +27,8 @@ var nova_radius: float = 7.0
 ## Given: it leaves burning ground for this many seconds.
 var ground_hit: HitInfo
 var ground_time: float = 2.5
+## Called with its place when it bursts or goes nova.
+var on_end: Callable
 
 var _direction: Vector3 = Vector3.FORWARD
 var _travelled: float = 0.0
@@ -111,7 +113,7 @@ func _end() -> void:
 	FireFx.burst(self, global_position, burst_radius * 1.1)
 	GameEvents.camera_shake_requested.emit(0.2)
 	Sfx.play(&"blast", -4.0)
-	queue_free()
+	_leave()
 
 
 ## It hangs still, draws the crowd a little closer and grows.
@@ -137,6 +139,12 @@ func _go_nova() -> void:
 	Destruction.blast(get_tree(), global_position, nova_radius, 20.0)
 	GameEvents.camera_shake_requested.emit(0.55)
 	Sfx.play(&"blast")
+	_leave()
+
+
+func _leave() -> void:
+	if on_end.is_valid():
+		on_end.call(global_position)
 	queue_free()
 
 

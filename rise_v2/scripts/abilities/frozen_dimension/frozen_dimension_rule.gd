@@ -52,7 +52,7 @@ func _on_hit(index: int, hit: HitInfo) -> void:
 
 
 func _step(delta: float) -> void:
-	gone.damage = _DAMAGE * player.stats.get_damage_multiplier(Schools.School.FROST)
+	gone.damage = _DAMAGE * player.stats.get_hit_multiplier()
 	for serial in _noted:
 		var index: int = horde.agents.find(serial)
 		if index != -1 and horde.status.ice.is_frozen(index):

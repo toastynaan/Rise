@@ -9,6 +9,7 @@ tier = 0
 title = "Rage"
 text = "The less health you have, the faster you attack, up to 40%."
 trait_name = &"rage"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -16,6 +17,7 @@ tier = 0
 title = "Bloodied"
 text = "Below 40% health you deal 25% more damage."
 trait_name = &"bloodied"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +26,8 @@ display_name = "Berserker"
 archetype = "Any school"
 schools = Array[int]([])
 summary = "More dangerous the worse it gets."
-fixed_attributes = Array[int]([3, 2])
+fixed_attributes = Array[int]([1, 4])
+passives = Array[StringName]([&"quick", &"hearty", &"swift"])
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
 primary_skill = &"whirlwind"
 movement_skill = &"dash"

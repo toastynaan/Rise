@@ -11,7 +11,7 @@ height = 5.0
 
 [node name="SealWarden" type="CharacterBody3D" groups=["guardian"]]
 collision_layer = 16
-collision_mask = 1
+collision_mask = 33
 script = ExtResource("1")
 display_name = "Seal Warden"
 radius = 1.5

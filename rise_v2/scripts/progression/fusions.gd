@@ -10,13 +10,18 @@ extends Node
 ##   its rule       a trait with the Fusion's id. The scripts that carry
 ##                  the rule ask `traits.has(&"sword_dominion")`.
 ##   one ability    a card whose data has this `fusion`.
-##   transformations  AbilityMilestone entries with this `fusion`.
+##   transformations  AbilityMilestone entries with this `fusion`. Some of
+##                  them mix: they need no Fusion, only MIX_CARDS cards in
+##                  the other school.
 ## A Fusion class brings its hand-fired skill. See ClassDefinition.
 ##
 ## To add a Fusion, make a FusionDefinition file in resources/fusions/ and
 ## list it in ALL.
 
 signal unlocked(fusion: FusionDefinition)
+
+## Cards in a second school that let an ability take a mixed form.
+const MIX_CARDS: int = 5
 
 const ALL: Array[FusionDefinition] = [
 	preload("res://resources/fusions/sword_dominion.tres"),
@@ -79,6 +84,7 @@ const ALL: Array[FusionDefinition] = [
 var _held: Array[StringName] = []
 
 @onready var _traits: PlayerTraits = $"../Traits"
+@onready var _loadout: AbilityLoadout = $"../Abilities"
 
 
 func get_held() -> Array[StringName]:
@@ -87,6 +93,23 @@ func get_held() -> Array[StringName]:
 
 func has(id: StringName) -> bool:
 	return id in _held
+
+
+## The Fusions whose mixed forms an ability of `school` can take, held or not:
+## those with a school the player has enough cards in.
+func get_mixed_for(school: int) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for fusion in ALL:
+		if school in fusion.schools and _has_cards_beside(school, fusion):
+			result.append(fusion.id)
+	return result
+
+
+func _has_cards_beside(school: int, fusion: FusionDefinition) -> bool:
+	for other in fusion.schools:
+		if other != school and _loadout.get_school_cards(other) < MIX_CARDS:
+			return false
+	return true
 
 
 func unlock(fusion: FusionDefinition) -> void:

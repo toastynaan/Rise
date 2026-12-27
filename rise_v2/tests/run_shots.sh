@@ -9,7 +9,8 @@
 #   shots      how many (4)     gap    seconds between them (0.6)
 #   skill=1    fires the class skill before every shot, skill=2 the Shift skill
 #   jump=1     jumps before every shot
-#   run=0      stands still   yaw   which way the camera looks, in degrees
+#   slide=1    slides    run=0      stands still   yaw   which way the camera looks, in degrees
+#   level=forest  in the forest instead of the arena. at=x:z sets the place
 #   health     enemy health multiplier (1). 5 or so shows a later floor
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 cd "$(dirname "$0")/.." || exit 1

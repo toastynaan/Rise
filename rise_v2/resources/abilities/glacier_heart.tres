@@ -8,8 +8,8 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 14.0
-max_steps = 5
+amount = 29.4
+max_steps = 41
 weight = 1.5
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -17,7 +17,7 @@ script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
 amount = -0.7
-max_steps = 4
+max_steps = 7
 unit = " s"
 
 [sub_resource type="Resource" id="u_range"]
@@ -25,7 +25,7 @@ script = ExtResource("up")
 stat = "range"
 label = "Range"
 amount = 1.0
-max_steps = 3
+max_steps = 12
 unit = " m"
 
 [resource]
@@ -38,6 +38,7 @@ fusion = &"glacial_cataclysm"
 behaviour = ExtResource("2")
 can_start_run = false
 status = -1
+is_merged = true
 summary = "Presses up to eight Frozen enemies into one block of ice and shoves it at the toughest enemy. The block breaks on it, and the eight slide on in every direction. With none Frozen near, it freezes a few first."
-base_values = {"cooldown": 10.0, "damage": 60.0, "force": 10.0, "range": 13.0, "bodies": 8.0}
+base_values = {"cooldown": 10.0, "damage": 190.0, "force": 10.0, "range": 13.0, "bodies": 8.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])

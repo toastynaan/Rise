@@ -86,7 +86,7 @@ func _test_fireball() -> void:
 	section("Fireball")
 	await _reset()
 	await _hold_crowd(Vector3(0.0, 0.0, -5.0), 8, 0.8)
-	TrainingBuild.set_ability(player, &"fireball", 5, 0, 1)
+	TrainingBuild.set_ability(player, &"fireball", 5, 2, 1)
 	var ability: Ability = player.loadout.get_abilities()[0]
 	ability.set("_fired", 4)
 	ability.set("_cooldown_left", 0.05)
@@ -101,6 +101,15 @@ func _test_fireball() -> void:
 	check("then goes nova", await _wait_for(func() -> bool: return get_suns.call() == 0, 160))
 	await frames(40)
 	check("which hits hard", _get_total_loss() - before > 300.0, "%.0f damage" % (_get_total_loss() - before))
+
+	await _reset()
+	await _hold_crowd(Vector3(0.0, 0.0, -5.0), 8, 0.8)
+	ability = TrainingBuild.set_ability(player, &"fireball", 4, 0, 1)
+	ability.set("_fired", 4)
+	ability.set("_cooldown_left", 0.05)
+	await frames(12)
+	silence_abilities()
+	check("the sun of a Cluster Bomb breaks into three", get_suns.call() == 1 and await _wait_for(func() -> bool: return get_suns.call() == 3, 240))
 
 
 func _test_nova_and_inferno() -> void:

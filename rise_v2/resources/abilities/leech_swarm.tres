@@ -58,6 +58,7 @@ tier = 2
 title = "Brood"
 text = "Twice as many leeches, and smaller ones."
 scale = {"leeches": 2.0, "damage": 0.65, "size": 0.7, "heal": 0.6}
+grades = Array[int]([1, 3, 1])
 
 [sub_resource type="Resource" id="m_gorged"]
 script = ExtResource("ms")
@@ -67,6 +68,7 @@ title = "Gorged"
 text = "Fewer leeches, and fatter ones. Each heals you much more."
 scale = {"leeches": 0.6, "damage": 1.9, "size": 1.7, "heal": 4.0}
 add = {"latch": 0.5}
+grades = Array[int]([1, 1, 3])
 
 [sub_resource type="Resource" id="m_red_ring"]
 script = ExtResource("ms")
@@ -110,6 +112,7 @@ display_name = "Leech Swarm"
 school = 9
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([1, 2, 2])
 summary = "Three leeches latch on for two seconds and open wounds. Then they fly back to you, biting everything on the way, and heal you a little."
 base_values = {"damage": 4.5, "cooldown": 5.5, "leeches": 3.0, "latch": 2.0, "heal": 0.8, "size": 1.0, "range": 13.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_leeches"), SubResource("u_cooldown"), SubResource("u_latch"), SubResource("u_heal")])

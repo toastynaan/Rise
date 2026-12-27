@@ -10,6 +10,7 @@ display_name = "Glacial Overlord"
 title = "Cold Collision"
 text = "Whoever a body from Sheer Ice strikes is Frozen by the blow, and slides on with it."
 trait_name = &"cold_collision"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "The Great Avalanche"
 title = "The Great Avalanche"
 text = "The lane is three times as wide and takes up to 60 enemies. An avalanche follows them down it and buries everyone left standing."
 trait_name = &"great_avalanche"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "Without Rest"
 text = "Sheer Ice recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,10 @@ archetype = "Fusion"
 schools = Array[int]([1, 4])
 fusion = &"glacial_cataclysm"
 summary = "You break the crowd like the opening shot in pool, with frozen bodies for balls."
-fixed_attributes = Array[int]([0, 4])
+fixed_attributes = Array[int]([0, 2])
+passives = Array[StringName]([&"strong", &"vast", &"lasting"])
 primary_skill = &"sheer_ice"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
+replaces = {&"psychic_bolt": &"bank_shot", &"ice_shards": &"break_shot"}
+merged_ability = &"glacier_heart"

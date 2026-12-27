@@ -292,7 +292,7 @@ func _leap(from: Vector3) -> void:
 
 
 func _get_strength() -> float:
-	return player.stats.get_damage_multiplier(Schools.School.FIRE)
+	return player.stats.get_over_time_multiplier()
 
 
 func _forget_cold() -> void:

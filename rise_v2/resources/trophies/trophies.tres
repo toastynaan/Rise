@@ -1,0 +1,143 @@
+[gd_resource type="Resource" script_class="TrophyList" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scripts/trophies/trophy_list.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/trophies/trophy_definition.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/trophies/war_drum.gd" id="war_drum"]
+[ext_resource type="Script" path="res://scripts/trophies/powder_keg.gd" id="powder_keg"]
+[ext_resource type="Script" path="res://scripts/trophies/masons_hammer.gd" id="masons_hammer"]
+[ext_resource type="Script" path="res://scripts/trophies/bowling_skull.gd" id="bowling_skull"]
+[ext_resource type="Script" path="res://scripts/trophies/giants_knuckle.gd" id="giants_knuckle"]
+
+[sub_resource type="Resource" id="t_butchers_cleaver"]
+script = ExtResource("2")
+id = &"butchers_cleaver"
+title = "Butcher's Cleaver"
+text = "+10% hit damage"
+rarity = 0
+bonus = 0
+amount = 0.1
+
+[sub_resource type="Resource" id="t_twitching_hand"]
+script = ExtResource("2")
+id = &"twitching_hand"
+title = "Twitching Hand"
+text = "+8% attack speed"
+rarity = 0
+bonus = 1
+amount = 0.08
+
+[sub_resource type="Resource" id="t_black_bile"]
+script = ExtResource("2")
+id = &"black_bile"
+title = "Black Bile"
+text = "+10% damage over time"
+rarity = 0
+bonus = 2
+amount = 0.1
+
+[sub_resource type="Resource" id="t_giants_marrow"]
+script = ExtResource("2")
+id = &"giants_marrow"
+title = "Giant's Marrow"
+text = "+10% size"
+rarity = 0
+bonus = 3
+amount = 0.1
+
+[sub_resource type="Resource" id="t_greasy_guts"]
+script = ExtResource("2")
+id = &"greasy_guts"
+title = "Greasy Guts"
+text = "+15 evasion"
+rarity = 0
+bonus = 6
+amount = 15.0
+
+[sub_resource type="Resource" id="t_cracked_buckler"]
+script = ExtResource("2")
+id = &"cracked_buckler"
+title = "Cracked Buckler"
+text = "+15 armor"
+rarity = 0
+bonus = 7
+amount = 15.0
+
+[sub_resource type="Resource" id="t_lucky_tooth"]
+script = ExtResource("2")
+id = &"lucky_tooth"
+title = "Lucky Tooth"
+text = "+8 luck"
+rarity = 0
+bonus = 9
+amount = 8.0
+
+[sub_resource type="Resource" id="t_raiders_journal"]
+script = ExtResource("2")
+id = &"raiders_journal"
+title = "Raider's Journal"
+text = "+8% experience"
+rarity = 0
+bonus = 11
+amount = 0.08
+
+[sub_resource type="Resource" id="t_candle_stub"]
+script = ExtResource("2")
+id = &"candle_stub"
+title = "Candle Stub"
+text = "+12% duration"
+rarity = 0
+bonus = 4
+amount = 0.12
+
+[sub_resource type="Resource" id="t_war_drum"]
+script = ExtResource("2")
+id = &"war_drum"
+title = "War Drum"
+text = "10% more enemies. More danger, more experience."
+rarity = 2
+power = ExtResource("war_drum")
+
+[sub_resource type="Resource" id="t_powder_keg"]
+script = ExtResource("2")
+id = &"powder_keg"
+title = "Powder Keg"
+text = "6% chance that a killed enemy explodes."
+rarity = 2
+power = ExtResource("powder_keg")
+
+[sub_resource type="Resource" id="t_masons_hammer"]
+script = ExtResource("2")
+id = &"masons_hammer"
+title = "Mason's Hammer"
+text = "Broken walls throw twice the chunks."
+rarity = 2
+power = ExtResource("masons_hammer")
+
+[sub_resource type="Resource" id="t_bowling_skull"]
+script = ExtResource("2")
+id = &"bowling_skull"
+title = "Bowling Skull"
+text = "Every ten seconds a giant skull rolls through the crowd."
+rarity = 3
+power = ExtResource("bowling_skull")
+
+[sub_resource type="Resource" id="t_giants_knuckle"]
+script = ExtResource("2")
+id = &"giants_knuckle"
+title = "Giant's Knuckle"
+text = "2% chance for a hit to deal 15 times its damage."
+rarity = 3
+power = ExtResource("giants_knuckle")
+
+[sub_resource type="Resource" id="t_twin_idol"]
+script = ExtResource("2")
+id = &"twin_idol"
+title = "Twin Idol"
+text = "+1 projectile"
+rarity = 4
+bonus = 5
+amount = 1.0
+
+[resource]
+script = ExtResource("1")
+trophies = Array[ExtResource("2")]([SubResource("t_butchers_cleaver"), SubResource("t_twitching_hand"), SubResource("t_black_bile"), SubResource("t_giants_marrow"), SubResource("t_greasy_guts"), SubResource("t_cracked_buckler"), SubResource("t_lucky_tooth"), SubResource("t_raiders_journal"), SubResource("t_candle_stub"), SubResource("t_war_drum"), SubResource("t_powder_keg"), SubResource("t_masons_hammer"), SubResource("t_bowling_skull"), SubResource("t_giants_knuckle"), SubResource("t_twin_idol")])

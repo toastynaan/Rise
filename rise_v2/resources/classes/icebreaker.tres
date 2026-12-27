@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("2")
-tier = 0
+tier = 2
 display_name = ""
 title = "Breaker"
 text = "Running into a Frozen enemy strikes it, once for each freeze. A normal one below half health shatters and dies."
@@ -18,6 +18,7 @@ display_name = ""
 title = "Scattered"
 text = "An enemy broken this way throws the states of other schools it carried onto the three enemies nearest to it."
 trait_name = &"scattered"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -26,6 +27,7 @@ display_name = ""
 title = "Downhill"
 text = "Each body broken makes you run 4% faster for three seconds, up to 40%. At full speed, Breaker kills a normal enemy at any health."
 trait_name = &"downhill"
+is_resting = true
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Glacial Vanguard"
 title = "Head-On"
 text = "Running into a Brittle enemy at full speed breaks its ice at once, for half again the stored damage. That spends the speed."
 trait_name = &"head_on"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Iceberg"
 text = "Ice Ram becomes an iceberg. You can steer it, and enemies it brushes past are Frozen."
 trait_name = &"iceberg"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "The Moving Glacier"
 title = "The Moving Glacier"
 text = "At full speed a wave of ice runs 4 m to each side of you. It freezes what it reaches, and Breaker strikes what was already Frozen."
 trait_name = &"moving_glacier"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,8 @@ archetype = "Warrior"
 schools = Array[int]([4])
 fusion = &""
 summary = "Runs through the frozen and leaves splinters."
-fixed_attributes = Array[int]([1, 5])
+fixed_attributes = Array[int]([0, 3])
+passives = Array[StringName]([&"strong", &"swift", &"hardened"])
 primary_skill = &"ice_ram"
 movement_skill = &"ice_slide"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

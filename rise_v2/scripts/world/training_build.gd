@@ -3,12 +3,17 @@ extends RefCounted
 ## Gives the player any part of a build at once, at any tier. The training
 ## menu, the sandbox arena and the tests use it. A real run never does.
 
+## Tests turn this on, so that the class rules that runs leave out for now
+## stay tested. See ClassStep.is_resting.
+static var gives_resting_rules: bool = false
 
-## Gives an ability at `tier`. `form` (0 or 1) answers every choice it owes.
+
+## Gives an ability at `tier`. `form` (0, 1 or 2) answers every choice it owes.
 ## `rank` below 1 means the highest rank of that tier. An ability the
 ## player already has is replaced. With `take_fusion` a Fusion
-## transformation is preferred over the school's own Epic.
-static func set_ability(player: PlayerController, id: StringName, tier: int = 0, form: int = 0, rank: int = 0, take_fusion: bool = false) -> Ability:
+## transformation is preferred over the school's own Epic. `transformation`
+## names one to add on top, held or not.
+static func set_ability(player: PlayerController, id: StringName, tier: int = 0, form: int = 0, rank: int = 0, take_fusion: bool = false, transformation: StringName = &"") -> Ability:
 	var definition: AbilityDefinition = player.ability_pool.find(id)
 	if definition == null:
 		return null
@@ -26,6 +31,8 @@ static func set_ability(player: PlayerController, id: StringName, tier: int = 0,
 				if (option.fusion != &"") == take_fusion:
 					pick = option
 		ability.choose_milestone(pick)
+	if transformation != &"" and tier >= AbilityTier.Tier.EPIC:
+		ability.choose_milestone(definition.find_milestone(transformation))
 	if rank < 1:
 		rank = ability.get_max_rank()
 	ability.upgrade_evenly(rank - 1)
@@ -50,17 +57,18 @@ static func set_class(player: PlayerController, id: StringName, tier: int, start
 		if starter == null:
 			starter = _find_starter(player, definition.schools[0])
 		player.classes.adopt(starter, tier)
-		_add_steps(player, starter, tier)
+		_add_resting_rules(player, starter, tier)
 	player.classes.adopt(definition, tier)
-	_add_steps(player, definition, tier)
+	_add_resting_rules(player, definition, tier)
 	# No evolution may take the class away again.
 	player.classes.evolutions = EvolutionRules.LEVELS.size()
 
 
-## Every passive and step of a class at once. A run lets the player pick.
-static func _add_steps(player: PlayerController, definition: ClassDefinition, tier: int) -> void:
+static func _add_resting_rules(player: PlayerController, definition: ClassDefinition, tier: int) -> void:
+	if not gives_resting_rules:
+		return
 	for step in definition.steps:
-		if step.tier <= tier and step.trait_name != &"":
+		if step.is_resting and step.tier <= tier:
 			player.traits.add(step.trait_name)
 
 

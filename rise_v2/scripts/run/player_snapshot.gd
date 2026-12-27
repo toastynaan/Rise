@@ -5,7 +5,7 @@ extends RefCounted
 ## Used by Ascent. A new floor is a new scene with a new Player node, so
 ## everything the run has earned is written down here and given back:
 ## level, attributes, abilities with their upgrades and forms, passives,
-## class, hand-fired skills, Souls, rerolls and the damage totals.
+## trophies, class, hand-fired skills, Souls, rerolls and the damage totals.
 ##
 ## Summons are not carried. The raise abilities bring the army back for
 ## free when the floor starts.
@@ -21,8 +21,11 @@ static func save(player: PlayerController) -> Dictionary:
 			"steps": ability.get_steps().duplicate(),
 			"milestones": ability.get_milestones().duplicate(),
 			"tier": ability.tier,
+			"extra_ranks": ability.extra_ranks,
 			"bought_tiers": ability.bought_tiers,
 			"new_name": ability.new_name,
+			"grade_raises": ability.get_raises().duplicate(),
+			"inherited_grades": ability.get_inherited_grades().duplicate(),
 		})
 	var skills: Array[AbilityDefinition] = []
 	for slot in SkillSlots.SLOT_COUNT:
@@ -47,6 +50,7 @@ static func save(player: PlayerController) -> Dictionary:
 		"fusions": player.fusions.get_held().duplicate(),
 		"passives": player.passives.get_held().duplicate(),
 		"passive_upgrades": player.passives.get_upgraded().duplicate(),
+		"trophies": player.trophies.get_counts().duplicate(),
 		"merges": player.loadout.merge_count,
 		"merged_away": player.loadout.merged_away.duplicate(),
 		"souls": player.souls.current,
@@ -54,6 +58,9 @@ static func save(player: PlayerController) -> Dictionary:
 		"rerolls": player.level_up.rerolls,
 		"banishes": player.level_up.banishes,
 		"banished": player.level_up.dealer.get_banished(),
+		"extra_slots": player.loadout.extra_slots,
+		"open_schools": player.level_up.dealer.open_schools,
+		"max_schools": player.level_up.dealer.max_schools,
 	}
 
 
@@ -63,6 +70,9 @@ static func restore(player: PlayerController, data: Dictionary) -> void:
 	# The Fusions come first: the abilities' transformations need them.
 	player.fusions.restore(data["fusions"])
 	player.loadout.merge_count = data["merges"]
+	player.loadout.extra_slots = data["extra_slots"]
+	player.level_up.dealer.open_schools = data["open_schools"]
+	player.level_up.dealer.max_schools = data["max_schools"]
 	player.loadout.merged_away = data["merged_away"]
 	for entry: Dictionary in data["abilities"]:
 		var ability: Ability = player.loadout.add(entry["definition"])
@@ -70,7 +80,9 @@ static func restore(player: PlayerController, data: Dictionary) -> void:
 		milestones.assign(entry["milestones"])
 		ability.restore(entry["steps"], milestones, entry["tier"])
 		ability.bought_tiers = entry["bought_tiers"]
+		ability.extra_ranks = entry["extra_ranks"]
 		ability.new_name = entry["new_name"]
+		ability.set_grades(entry["grade_raises"], entry["inherited_grades"])
 	# Adding the abilities counted a card each. The real counts go on top.
 	player.loadout.set_all_school_cards(data["school_cards"])
 	var skills: Array = data["skills"]
@@ -78,9 +90,11 @@ static func restore(player: PlayerController, data: Dictionary) -> void:
 		if skills[slot] != null:
 			player.skills.equip(slot, skills[slot])
 	player.classes.restore(data["class"], data["starter_class"], data["class_tier"], data["evolutions"])
-	player.passives.restore(data["passives"], data["passive_upgrades"])
 	player.stats.restore(data["points"], data["free_points"])
 	player.experience.restore(data["level"], data["xp"])
+	# After the level: most passives grow with it.
+	player.passives.restore(data["passives"], data["passive_upgrades"])
+	player.trophies.restore(data["trophies"])
 	player.souls.add(data["souls"])
 	player.damage_log.set_totals(data["damage"])
 	player.level_up.rerolls = data["rerolls"]

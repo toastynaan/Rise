@@ -10,6 +10,7 @@ display_name = "Emperor of Blades"
 title = "Second Flock"
 text = "Ten Thousand Swords lasts two seconds longer, and its swords pin what they kill to the walls."
 trait_name = &"second_flock"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "The Sword Throne"
 title = "The Sword Throne"
 text = "When Ten Thousand Swords ends, the swords stay in the floor where they fell. Your next Blade ability calls them all back through the crowd."
 trait_name = &"sword_throne"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "Without Rest"
 text = "Ten Thousand Swords recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,10 @@ archetype = "Fusion"
 schools = Array[int]([0, 1])
 fusion = &"sword_dominion"
 summary = "Swords obey without a hand on them, and every thrown body is a blade."
-fixed_attributes = Array[int]([0, 2])
+fixed_attributes = Array[int]([0, 1])
+passives = Array[StringName]([&"strong", &"twin", &"vast"])
 primary_skill = &"ten_thousand_swords"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
+replaces = {&"blade_orbit": &"hovering_court", &"telekinetic_grasp": &"spinning_throw"}
+merged_ability = &"heaven_sword"

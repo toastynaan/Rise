@@ -37,7 +37,7 @@ func _activate() -> bool:
 	comet.capacity = int(value("bodies", 40.0))
 	comet.roll_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _ROLL_SHARE, _ROLL_FORCE)
 	comet.burst_hit = make_hit(HitInfo.Kind.BLUNT, value("damage"), _BURST_FORCE)
-	comet.ground_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _GROUND_SHARE, 0.0)
+	comet.ground_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage") * _GROUND_SHARE, 0.0)
 	comet.ground_time = value("ground", 2.5) * player.stats.get_duration_multiplier()
 	comet.roll(self, target)
 	return true

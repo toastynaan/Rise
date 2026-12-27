@@ -60,6 +60,7 @@ tier = 2
 title = "Firestorm"
 text = "The fire covers more than twice as much ground.\nIt comes 15% slower."
 scale = {"radius": 1.5, "cooldown": 1.15}
+grades = Array[int]([1, 2, 3])
 
 [sub_resource type="Resource" id="m_kiln"]
 script = ExtResource("ms")
@@ -68,6 +69,7 @@ tier = 2
 title = "Kiln"
 text = "The fire deals 80% more damage and burns 80% harder.\nIt is 15% smaller."
 scale = {"damage": 1.8, "status_power": 1.8, "radius": 0.85}
+grades = Array[int]([2, 1, 3])
 
 [sub_resource type="Resource" id="m_creeping_fire"]
 script = ExtResource("ms")
@@ -90,6 +92,7 @@ script = ExtResource("ms")
 id = &"crimson_inferno"
 tier = 3
 fusion = &"hellfire"
+mixes = true
 title = "Crimson Inferno"
 text = "The fire drinks. Each enemy that dies in it heals you."
 assign = {"drinks": 0.01}
@@ -119,6 +122,7 @@ display_name = "Inferno"
 school = 3
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
 can_start_run = false
 status = 0
 is_big_move = true

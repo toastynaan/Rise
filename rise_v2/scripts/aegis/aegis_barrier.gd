@@ -37,7 +37,7 @@ signal filled
 
 const BASE_SIZE: float = 30.0
 const SIZE_PER_MASTERY: float = 1.0
-const SIZE_PER_FORTITUDE: float = 0.5
+const SIZE_PER_VITALITY: float = 1.0
 ## Every blow takes at least this share of the full barrier.
 const SMALLEST_BLOW: float = 0.05
 ## After something caught a blow, this many go through.
@@ -113,7 +113,7 @@ func get_broken_left() -> float:
 
 
 func get_full() -> float:
-	var size: float = BASE_SIZE + SIZE_PER_MASTERY * get_mastery() + SIZE_PER_FORTITUDE * _player.stats.get_points(PlayerStats.Attribute.FORTITUDE)
+	var size: float = BASE_SIZE + SIZE_PER_MASTERY * get_mastery() + SIZE_PER_VITALITY * _player.stats.get_points(PlayerStats.Attribute.VITALITY)
 	return minf(size, _player.health.max_health)
 
 

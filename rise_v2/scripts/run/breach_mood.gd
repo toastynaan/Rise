@@ -1,6 +1,6 @@
 extends WorldEnvironment
-## Turns the floor's light red and shakes the camera while the core is
-## breaking.
+## Turns the floor's light red and shakes the camera while the floor
+## collapses.
 ##
 ## Attach to the floor's WorldEnvironment node.
 

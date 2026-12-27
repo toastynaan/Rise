@@ -8,8 +8,7 @@ extends Node
 ## last one of a wave dies, it leaves a chest where it fell. Their health
 ## also grows with the floor (FloorPlan.boss_health).
 ##
-## When the core breaks, the adventurers have what they came for: any
-## still alive teleport out.
+## When the floor collapses, any still alive teleport out.
 
 ## The arrivals, earliest first.
 @export var waves: Array[AdventurerWave] = []

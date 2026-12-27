@@ -219,7 +219,7 @@ func _test_telekinetic() -> void:
 	check("and they come down hurt", _get_worst_loss() > 0.0)
 
 	await _reset()
-	TrainingBuild.set_class(player, &"telekinetic", 0)
+	TrainingBuild.set_class(player, &"telekinetic", 2)
 	await frames(2)
 	for n in 8:
 		spawn_tough(Vector3(12.0, 0.0, -6.0) + _around(n, 8, 1.0))

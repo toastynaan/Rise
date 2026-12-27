@@ -17,13 +17,21 @@ const _ROW_START: float = 1.6
 const _GRAVE_REACH: float = 0.9
 
 
+## Extra projectiles are pillars under more enemies.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
-	var foes: Array[Foe] = Foe.toughest(self, global_position, value("range", 14.0), maxi(int(value("pillars", 1.0)), 1))
-	for foe in foes:
+	var own: int = maxi(int(value("pillars", 1.0)), 1)
+	var foes: Array[Foe] = Foe.toughest(self, global_position, value("range", 14.0), own + get_extra_count())
+	for n in foes.size():
+		set_share(n, own)
 		if is_on("fault"):
-			_run_fault(foe)
+			_run_fault(foes[n])
 		else:
-			_raise(foe.get_position(), foe, 1.0, 0.35)
+			_raise(foes[n].get_position(), foes[n], 1.0, 0.35)
+	shot_share = 1.0
 	return not foes.is_empty()
 
 
@@ -38,11 +46,11 @@ func _raise(place: Vector3, foe: Foe, strength: float, delay: float) -> void:
 	pillar.hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * strength, 0.0)
 	pillar.melt_time = value("melts", 0.0)
 	if value("crack", 0.0) > 0.0:
-		pillar.crack_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _CRACK_SHARE, 0.0)
+		pillar.crack_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage") * _CRACK_SHARE, 0.0)
 		pillar.crack_time = value("crack") * player.stats.get_duration_multiplier()
 	if value("erupts", 0.0) > 0.0 and strength >= 1.0:
 		pillar.erupts_for = value("erupts")
-		pillar.ember_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _EMBER_SHARE, 0.0)
+		pillar.ember_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage") * _EMBER_SHARE, 0.0)
 	if value("dead", 0.0) > 0.0 and strength >= 1.0:
 		pillar.on_erupt = _open_grave
 	pillar.rise(self, place)
@@ -63,11 +71,14 @@ func _open_grave(place: Vector3) -> void:
 func _run_fault(foe: Foe) -> void:
 	var way: Vector3 = foe.get_position() - global_position
 	way.y = 0.0
+	var share: float = shot_share
 	var fault: FaultLine = FaultLine.new()
 	fault.target = foe
 	fault.erupt = func(place: Vector3, is_last: bool) -> void:
+		shot_share = share
 		if is_last:
 			_raise(place, foe, 1.0, 0.1)
 		else:
 			_raise(place, null, _ROW_SHARE, 0.0)
+		shot_share = 1.0
 	fault.run(self, global_position + way.limit_length(_ROW_START))

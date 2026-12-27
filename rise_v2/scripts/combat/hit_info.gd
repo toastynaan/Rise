@@ -78,6 +78,9 @@ var status_power: float = 0.0
 var freezes_all: bool = false
 ## How many wounds it opens on a target that survives. See Wounds.
 var wounds: int = 0
+## The damage those wounds store. It grows with Intelligence, where the hit
+## itself grows with Might. Below 0 means the same as `damage`.
+var wound_damage: float = -1.0
 ## True if it bursts every wound on what it touches.
 var bursts_wounds: bool = false
 ## True once this attack has gone through a wound. See OpenVeinRule.
@@ -92,3 +95,10 @@ var is_heavy_blow: bool = false
 ## What dealt the hit, for the damage breakdown: an ability's id, or one
 ## of the names in DamageLog. Empty counts as "other".
 var source: StringName = &""
+
+
+## What its wounds are opened with. See Wounds.open().
+func get_wound_damage() -> float:
+	if wound_damage < 0.0:
+		return damage
+	return wound_damage

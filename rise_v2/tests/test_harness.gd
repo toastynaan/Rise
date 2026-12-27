@@ -51,6 +51,7 @@ func _run_tests() -> void:
 
 
 func _main() -> void:
+	TrainingBuild.gives_resting_rules = true
 	await _load_arena()
 	await _run_tests()
 	release_all()

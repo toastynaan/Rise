@@ -168,7 +168,8 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	var visual: MeshInstance3D = _take(_rings) as MeshInstance3D
 	visual.global_position = Vector3(at.x, _floor_height(at) + 0.13, at.z)
 	visual.scale = Vector3(radius, 1.0, radius) * 1.06
-	visual.rotation.y = randf() * TAU
+	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
+	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
 	material.set_shader_parameter("progress", 0.0)
 	var tween: Tween = _restart(visual)

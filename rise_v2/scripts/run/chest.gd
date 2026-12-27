@@ -1,11 +1,13 @@
 class_name Chest
 extends Node3D
-## A chest. Walking up to it opens it and offers three treasure
-## cards. See CardDealer.deal_treasure().
+## A chest. Walking up to it opens it and shows three trophies, of which the
+## player takes one. See LevelUpFlow.offer_chest().
 ##
 ## Place one in a level as a Node3D with this script, or make one in code
 ## with Chest.spawn(). Mini-bosses drop one, and the floor hides some
 ## behind breakable walls. The box and its glow are built in code.
+
+const GROUP: String = "chests"
 
 @export var open_radius: float = 2.2
 @export var color: Color = Color(1.0, 0.72, 0.2)
@@ -23,6 +25,7 @@ static func spawn(level: Node, position: Vector3) -> Chest:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_build()
 	_connect.call_deferred()
 
@@ -36,6 +39,13 @@ func _physics_process(_delta: float) -> void:
 		return
 	if EnemyAttacks.is_in_circle(_player.global_position, global_position, open_radius, 2.5):
 		_open()
+
+
+## Someone else opened it first. See AdventurerParty.
+func take_away() -> void:
+	_is_open = true
+	BlastRing.spawn(Level.of(self), global_position, 2.5)
+	queue_free()
 
 
 func _open() -> void:

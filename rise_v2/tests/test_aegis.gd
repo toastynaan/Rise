@@ -30,7 +30,7 @@ func _test_barrier() -> void:
 	_use(&"shield_throw", 0, 0, 1)
 	await frames(2)
 	check("with one Aegis ability there is", barrier.is_up() and barrier.get_share() >= 0.99)
-	check("it holds 30, 1 more for each mastery and half of that for Fortitude", is_equal_approx(barrier.get_full(), 30.0 + barrier.get_mastery() + 0.5 * player.stats.get_points(PlayerStats.Attribute.FORTITUDE)), "%.0f" % barrier.get_full())
+	check("it holds 30, 1 more for each mastery and 1 more for each Vitality", is_equal_approx(barrier.get_full(), 30.0 + barrier.get_mastery() + player.stats.get_points(PlayerStats.Attribute.VITALITY)), "%.0f" % barrier.get_full())
 
 	before = health.get_current_health()
 	health.set("_safe_until_tick", 0)

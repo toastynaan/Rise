@@ -22,6 +22,11 @@ extends Ability
 const _GROUP_RADIUS: float = 2.6
 
 
+## Extra projectiles are further cuts through the point.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	var center: Vector3 = Targeting.densest(self, global_position, value("range", 11.0), _GROUP_RADIUS)
 	if not Targeting.found(center):
@@ -33,7 +38,9 @@ func _activate() -> bool:
 	direction = direction.normalized()
 
 	var cross: CrossCut = CrossCut.new()
-	cross.line_count = maxi(int(value("lines")), 2)
+	var own: int = maxi(int(value("lines")), 2)
+	var make_cut: Callable = _make_cut.bind(get_volley_share(own))
+	cross.line_count = own + get_extra_count()
 	cross.length = scaled_area(value("length"))
 	cross.half_width = scaled_area(value("width"))
 	cross.hang_time = value("hang")
@@ -41,15 +48,15 @@ func _activate() -> bool:
 	cross.turns = is_on("mill")
 	cross.quarters = is_on("quarters")
 	cross.queue = int(value("queue"))
-	cross.make_cut = _make_cut
+	cross.make_cut = make_cut
 	Level.of(self).add_child(cross)
 	cross.start(center, direction)
 	var army: ArmySim = ArmySim.find(self)
 	if is_on("warriors") and army != null:
-		CrossingSwords.send(army, center, cross.get_ways(direction), cross.length, _make_cut)
+		CrossingSwords.send(army, center, cross.get_ways(direction), cross.length, make_cut)
 	player.offense.report_cut(direction, self)
 	return true
 
 
-func _make_cut() -> HitInfo:
-	return make_hit(HitInfo.Kind.CUT, value("damage"), 2.5)
+func _make_cut(strength: float) -> HitInfo:
+	return make_hit(HitInfo.Kind.CUT, value("damage") * strength, 2.5)

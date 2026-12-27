@@ -16,6 +16,11 @@ const _LANDING_SHARE: float = 3.0
 const _FROST_TIME: float = 1.6
 
 
+## Extra projectiles are further fires.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	var reach: float = value("range", 13.0)
 	var target: Vector3 = Targeting.densest(self, global_position, reach, _GROUP_RADIUS)
@@ -25,9 +30,12 @@ func _activate() -> bool:
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
 		var in_range: PackedInt32Array = horde.query_circle(global_position, reach)
-		for n in int(value("zones", 1.0)) - 1:
+		var own: int = int(value("zones", 1.0))
+		for n in range(1, own + get_extra_count()):
 			if not in_range.is_empty():
+				set_share(n, own)
 				_open(horde.get_agent_position(in_range[randi() % in_range.size()]))
+		shot_share = 1.0
 	Sfx.play(&"well", -6.0)
 	return true
 
@@ -45,9 +53,11 @@ func _open(at: Vector3) -> void:
 	if is_on("whirl"):
 		field.whirl_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _LANDING_SHARE, 0.0)
 	var seconds: float = value("duration", 4.0) * player.stats.get_duration_multiplier()
-	if not field.burn(self, at, scaled_area(value("radius", 2.6)), seconds, make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)):
+	if not field.burn(self, at, scaled_area(value("radius", 2.6)), seconds, make_lasting_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)):
 		field.free()
-	elif value("hearth") > 0.0 and player.offense.double_share <= 0.0:
+		return
+	field.get_patch().is_extra = shot_share < 1.0
+	if value("hearth") > 0.0 and player.offense.double_share <= 0.0:
 		var hearth: BlueHearth = BlueHearth.new()
 		hearth.patch = field.get_patch()
 		hearth.player = player
@@ -57,7 +67,6 @@ func _open(at: Vector3) -> void:
 
 ## Frostfire. What the field does while it is ice.
 func _make_frost() -> HitInfo:
-	var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0, Schools.School.FROST)
-	hit.source = definition.id
-	player.offense.add_status(hit, Status.Kind.FROZEN, _FROST_TIME, 0.0)
+	var hit: HitInfo = make_other_lasting_hit(Schools.School.FROST, HitInfo.Kind.BLUNT, value("damage"), 0.0)
+	add_status(hit, Status.Kind.FROZEN, _FROST_TIME, 0.0)
 	return hit

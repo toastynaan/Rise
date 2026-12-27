@@ -54,7 +54,7 @@ func _apply() -> void:
 		rules.spread_count = int(PlayerPassives.UPGRADES.grade(_traits, &"wildfire", wildfire_count, better_wildfire_count))
 		rules.spread_keep = PlayerPassives.UPGRADES.grade(_traits, &"wildfire", wildfire_keep, better_wildfire_keep)
 	if _traits.has(&"shatter"):
-		rules.shatter_damage = PlayerPassives.UPGRADES.grade(_traits, &"shatter", shatter_damage, better_shatter_damage) * _stats.get_damage_multiplier(Schools.School.FROST)
+		rules.shatter_damage = PlayerPassives.UPGRADES.grade(_traits, &"shatter", shatter_damage, better_shatter_damage) * _stats.get_hit_multiplier()
 	if _traits.has(&"conductor"):
 		rules.arc_targets = conductor_targets
 	if _traits.has(&"unravel"):

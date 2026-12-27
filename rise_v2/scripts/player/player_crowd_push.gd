@@ -3,7 +3,7 @@ extends Node
 ## Makes the swarm solid for the player.
 ##
 ## Add as a child of Player, named "CrowdPush". It expects a sibling named
-## "Stats": Fortitude makes the crowd push and slow the player less.
+## "Stats": armor makes the crowd push and slow the player less.
 ##
 ## Swarm enemies are not physics bodies, so the player would run straight
 ## through them. Each tick this node looks at the enemies touching the

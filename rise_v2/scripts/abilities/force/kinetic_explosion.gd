@@ -22,6 +22,10 @@ const _IMPACT_SHARE: float = 0.7
 const _MAX_PACKED: float = 0.7
 const _SECOND_DELAY: float = 0.32
 const _SECOND_SCALE: float = 1.5
+## The blast of an extra projectile is wider and pushes less, so that it
+## reaches those who have just been thrown and keeps them in reach.
+const _REPEAT_WIDTH: float = 2.4
+const _REPEAT_PUSH: float = 0.35
 ## Flying this much faster goes twice as far.
 const _TWICE_AS_FAR: float = 1.41
 const _FRONT_RANK_SHARE: float = 0.35
@@ -49,6 +53,7 @@ const _UPDRAFT_WIDTH: float = 1.3
 const _SMASH_WORTH: float = 3.0
 const _SMASH_WIDTH: float = 0.75
 
+var _radius: float = 0.0
 var _second_left: float = 0.0
 var _second_radius: float = 0.0
 ## Break Ranks waits for the second blast, if one follows.
@@ -135,7 +140,15 @@ func _watch_landing() -> void:
 		_peak = maxf(_peak, height)
 
 
+## An extra projectile is one more blast, just after. The crowd is in the air
+## by then, so it does not wait for enemies to press in.
+func _repeat() -> void:
+	_holds_ranks = true
+	_blast(_radius * _REPEAT_WIDTH, _REPEAT_PUSH)
+
+
 func _set_off(radius: float) -> void:
+	_radius = radius
 	var strength: float = 1.0
 	# When the blow passes through the crowd the front rank only drops.
 	if is_on("cradle") and _start_cradle() and not is_on("directed"):

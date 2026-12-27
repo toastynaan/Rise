@@ -2,6 +2,8 @@
 
 **Date:** 23 December 2026 · **Status:** approved by the designer. First pass built (Fire, Blood, Frost)
 
+**Changed on 26 December 2026:** `11_BUILD_SYSTEM.md` replaces the rules here for stats, passives, evolution ranks, the level of the Mythic evolution and experience. It is not built yet.
+
 Where this disagrees with `06_CORE_SYSTEM.md`, this one wins: class tiers, ability tiers, passives, Fusion unlocks and the experience curve. Only Fire, Blood and Frost follow it so far. The other eight schools stay in the training arena until they are converted.
 
 **Goal:** every run gets a class at level 10. Classes evolve, bring the passives, and turn small abilities into powerful ones.

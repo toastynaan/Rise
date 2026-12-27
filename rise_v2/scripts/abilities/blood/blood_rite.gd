@@ -20,6 +20,9 @@ const _MOST_THREADS: int = 10
 
 ## Damage the player took since the last rite.
 var _pain: float = 0.0
+## The size and damage of the last ring, for its repeats.
+var _ring_radius: float = 0.0
+var _ring_damage: float = 0.0
 var _moon_left: float = 0.0
 var _moon: Node3D
 var _horde: HordeSim
@@ -58,16 +61,27 @@ func _activate() -> bool:
 		_pain = 0.0
 	if is_on("blood_moon"):
 		_start_moon()
-	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, damage * strength, 5.0)
-	hit.wounds = maxi(int(value("wounds", 1.0)), 1)
-	var ring: BloodRingWave = BloodRingWave.release(player, player.global_position, radius, hit, value("kill_heal"))
-	ring.returns = is_on("returns")
-	if is_on("penitent"):
-		MartyrRule.await_break(self, value("penitent"), radius, hit, value("kill_heal"))
+	_ring_radius = radius
+	_ring_damage = damage * strength
+	_send_ring()
 	if strength >= 1.0:
 		SpilledBlood.of(self).spill(player.global_position, 0.8)
 	Sfx.play(&"cleave", -4.0)
 	return true
+
+
+## An extra projectile is one more ring, just after. It costs nothing.
+func _repeat() -> void:
+	_send_ring()
+
+
+func _send_ring() -> void:
+	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, _ring_damage, 5.0)
+	hit.wounds = maxi(int(value("wounds", 1.0)), 1)
+	var ring: BloodRingWave = BloodRingWave.release(player, player.global_position, _ring_radius, hit, value("kill_heal"))
+	ring.returns = is_on("returns")
+	if is_on("penitent"):
+		MartyrRule.await_break(self, value("penitent"), _ring_radius, hit, value("kill_heal"))
 
 
 ## Every wound counts double while the moon is up.

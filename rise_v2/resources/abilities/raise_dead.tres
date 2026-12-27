@@ -19,7 +19,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Warrior damage"
 amount = 0.2
-max_steps = 9
+max_steps = 14
 as_percent = true
 
 [sub_resource type="Resource" id="u_health"]

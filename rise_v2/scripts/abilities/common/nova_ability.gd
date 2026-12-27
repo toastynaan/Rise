@@ -14,6 +14,8 @@ const _PULSE_GROWTH: float = 1.35
 var _pulses_left: int = 0
 var _pulse_wait: float = 0.0
 var _pulse_radius: float = 0.0
+## The radius of the last cast's first ring.
+var _first_radius: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -32,11 +34,17 @@ func _activate() -> bool:
 	var radius: float = scaled_area(value("radius", 3.5))
 	if not Targeting.found(Targeting.nearest(self, global_position, radius)):
 		return false
+	_first_radius = radius
 	_burst(radius)
 	_pulses_left = int(value("pulses", 1.0)) - 1
 	_pulse_wait = _PULSE_GAP
 	_pulse_radius = radius
 	return true
+
+
+## An extra projectile is one more ring, just after.
+func _repeat() -> void:
+	_burst(_first_radius)
 
 
 func _burst(radius: float) -> void:

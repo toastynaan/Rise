@@ -35,6 +35,8 @@ const _AHEAD_DISTANCE: float = 9.0
 ## it can be pulled out sooner.
 const _STAB_AGAIN: float = 3.0
 const _PULL_AGAIN: float = 0.6
+## Attack speed shortens both, but not below this.
+const _LEAST_AGAIN: float = 0.5
 const _DANCE_COUNT: int = 10
 const _DANCE_DISTANCE: float = 10.0
 ## Swords in the air at once, waiting ones included.
@@ -65,6 +67,7 @@ func _physics_process(delta: float) -> void:
 	_allowance = minf(_allowance + _STABS_PER_SECOND * delta, _STABS_PER_SECOND)
 	_cooldown_left = 1.0 - minf(_allowance, 1.0)
 	_passed.reach = value("reach")
+	_passed.again_after = _get_pass_pause()
 	_passed.step(player)
 	var horde: HordeSim = HordeSim.find(self)
 	for index in _passed.fresh:
@@ -89,7 +92,6 @@ func _on_upgraded() -> void:
 	if is_on("icicle") and _stuck == null:
 		_stuck = StuckSwords.new()
 		add_child(_stuck)
-		_passed.again_after = _PULL_AGAIN
 	if is_on("patient") and _patient == null:
 		_patient = PatientSwords.new()
 		_patient.ability = self
@@ -135,7 +137,7 @@ func _pull_out(key: int) -> bool:
 		Sfx.play(&"slash", -7.0)
 		_stabbed[key] = now
 		return true
-	if now - int(_stabbed.get(key, -10000)) < _STAB_AGAIN * Engine.physics_ticks_per_second:
+	if now - int(_stabbed.get(key, -10000)) < _get_pause(_STAB_AGAIN) * Engine.physics_ticks_per_second:
 		return true
 	if _stabbed.size() > 200:
 		_stabbed.clear()
@@ -165,6 +167,7 @@ func _on_passed(place: Vector3) -> void:
 			_stab(place, direction.rotated(Vector3.UP, side))
 	else:
 		_stab(place, direction)
+	_stab_with_extra(place, direction)
 	player.offense.report_cut(direction, self)
 	Sfx.play(&"slash", -9.0)
 
@@ -176,7 +179,7 @@ func _look_below(horde: HordeSim) -> void:
 	for index in horde.query_circle(feet, _OVER_REACH):
 		var place: Vector3 = horde.get_agent_position(index)
 		var serial: int = horde.agents.serials[index]
-		if feet.y - place.y < _OVER_HEIGHT or now - int(_jumped.get(serial, -10000)) < _STAB_AGAIN * 60.0:
+		if feet.y - place.y < _OVER_HEIGHT or now - int(_jumped.get(serial, -10000)) < _get_pause(_STAB_AGAIN) * 60.0:
 			continue
 		_jumped[serial] = now
 		_passed.ticks[serial] = now
@@ -210,6 +213,24 @@ func _dance() -> void:
 	Sfx.play(&"judgement", -8.0)
 
 
+## Swords cannot be in more than one place, so attack speed beyond the
+## shortest pause makes them hit harder.
+func get_overflow() -> float:
+	return maxf(get_rate() * _LEAST_AGAIN / _STAB_AGAIN, 1.0)
+
+
+## Seconds before the same enemy is stabbed again.
+func _get_pause(seconds: float) -> float:
+	return maxf(seconds / get_rate(), _LEAST_AGAIN)
+
+
+## Seconds before the same enemy counts as passed again.
+func _get_pass_pause() -> float:
+	if _stuck != null:
+		return _get_pause(_PULL_AGAIN)
+	return _get_pause(_STAB_AGAIN)
+
+
 ## True if a stab may start now: a sword is free and there were not too
 ## many this second.
 func _take_stab() -> bool:
@@ -234,6 +255,19 @@ func _stab(place: Vector3, direction: Vector3) -> void:
 		_first_stabs[sword] = true
 		sword.stab(place, direction, _get_half_width(), _make_cut())
 		SearingEdgeRule.leave(self, place - direction * 1.5 + Vector3.UP, place + direction * 1.5 + Vector3.UP, _make_cut())
+
+
+## An extra projectile is one more sword that stabs the same enemy, each from
+## another side. They do nothing further.
+func _stab_with_extra(place: Vector3, direction: Vector3) -> void:
+	var count: int = get_extra_count()
+	for n in count:
+		var sword: PhantomSword = _get_idle_sword()
+		if sword == null:
+			break
+		set_share(n, 0)
+		sword.stab(place, direction.rotated(Vector3.UP, TAU * (n + 1) / (count + 1)), _get_half_width(), _make_cut())
+	shot_share = 1.0
 
 
 func _on_stab_finished(sword: PhantomSword, place: Vector3, direction: Vector3) -> void:

@@ -21,18 +21,28 @@ enum Aim {
 
 const _BOLT_HEIGHT: float = 1.1
 const _GROUP_RADIUS: float = 3.5
+## The widest a fan of bolts opens, in radians.
+const _MAX_FAN: float = 2.6
+
+
+## Extra projectiles are bolts of the same volley.
+func adds_projectiles() -> bool:
+	return true
 
 
 func _activate() -> bool:
 	var reach: float = value("range", 14.0)
-	var bolts: int = maxi(int(value("bolts", 1.0)), 1)
+	var own: int = _count_bolts()
+	var bolts: int = own + get_extra_count()
 	var aim: int = int(value("aim", 0.0))
 	var horde: HordeSim = HordeSim.find(self)
 	if aim == Aim.SCATTERED and horde != null:
 		var in_range: PackedInt32Array = horde.query_circle(global_position, reach)
 		if not in_range.is_empty():
 			for n in bolts:
+				set_share(n, own)
 				_launch_at(Portals.aim(self, horde.get_agent_position(in_range[randi() % in_range.size()])))
+			shot_share = 1.0
 			Sfx.play(&"bolt", -5.0)
 			return true
 
@@ -45,11 +55,18 @@ func _activate() -> bool:
 	var direction: Vector3 = _flat_direction_to(target)
 	if direction == Vector3.ZERO:
 		return false
-	var spread: float = value("spread", 0.16)
+	var spread: float = minf(value("spread", 0.16), _MAX_FAN / bolts)
 	for n in bolts:
-		_launch(direction.rotated(Vector3.UP, (n - (bolts - 1) * 0.5) * spread))
+		set_share(n, own)
+		_launch(direction.rotated(Vector3.UP, get_fan_place(n, own) * spread))
+	shot_share = 1.0
 	Sfx.play(&"bolt", -5.0)
 	return true
+
+
+## The bolts of one volley, without the extra ones.
+func _count_bolts() -> int:
+	return maxi(int(value("bolts", 1.0)), 1)
 
 
 ## The damage of one burst. Override to add a bonus of the ability's own.

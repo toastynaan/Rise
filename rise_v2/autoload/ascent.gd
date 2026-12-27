@@ -1,5 +1,5 @@
 extends Node
-## Carries one run up the dungeon, floor by floor. Registered as the
+## Carries one run down the dungeon, floor by floor. Registered as the
 ## autoload "Ascent".
 ##
 ## It knows which floor the run is on, holds that floor's FloorPlan, and
@@ -9,15 +9,15 @@ extends Node
 ##   Ascent.plan         the numbers for this floor
 ##   Ascent.climb(...)   leave this floor for the next
 ##
-## Every floor uses the same graybox layout for now. When a floor gets
-## its own scene, change its entry in FLOORS.
+## Floor 1 is the forest. The others use the old stone floor until their own
+## worlds are built: then change their entry in FLOORS.
 
 ## Sent after the floor number went up. In the game the next floor's scene
 ## loads by itself. A test that built its level by hand swaps it here.
 signal climbed(depth: int)
 
 const FLOORS: Array[String] = [
-	"res://scenes/floors/floor_01.tscn",
+	"res://scenes/floors/forest.tscn",
 	"res://scenes/floors/floor_01.tscn",
 	"res://scenes/floors/floor_01.tscn",
 ]

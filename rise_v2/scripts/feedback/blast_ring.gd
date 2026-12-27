@@ -15,6 +15,7 @@ static func spawn(level: Node, origin: Vector3, radius: float, color: Color = _R
 	var ring: BlastRing = BlastRing.new()
 	level.add_child(ring)
 	ring.global_position = origin + Vector3.UP * 0.15
+	GroundTilt.lay(ring)
 	ring._play(radius, color)
 
 

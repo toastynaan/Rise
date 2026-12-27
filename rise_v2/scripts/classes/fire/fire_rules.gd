@@ -96,7 +96,7 @@ func _apply() -> void:
 	if horde == null or not horde.is_running():
 		return
 	_is_passed_on = true
-	var strength: float = _stats.get_damage_multiplier(Schools.School.FIRE)
+	var strength: float = _stats.get_over_time_multiplier()
 	var burn: BurnRules = horde.status.burn
 	burn.flash_after = PlayerPassives.UPGRADES.grade(_traits, &"flashpoint", flashpoint_seconds, better_flashpoint_seconds) if _traits.has(&"flashpoint") else 0.0
 	burn.flash_damage = flashpoint_damage * strength

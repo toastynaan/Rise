@@ -89,17 +89,15 @@ func _test_mage() -> void:
 
 func _test_chest() -> void:
 	section("Chests")
-	await frames(120)
-	give(&"severing_slash")
-	var slash: Ability = player.loadout.get_abilities()[0]
-	var cards: Array[ChoiceOption] = level_up.dealer.deal_treasure(3)
-	check("a chest offers a tier-up for an owned ability", cards.size() == 3 and cards[0].action == ChoiceOption.Action.TIER_UP)
+	await clear_horde()
+	player.trophies.clear()
 	var chest: Chest = Chest.spawn(arena, OPEN_GROUND + Vector3(8.0, 0.0, 0.0))
 	await frames(10)
-	check("a chest waits until the player reaches it", is_instance_valid(chest) and slash.tier == AbilityTier.Tier.COMMON)
+	check("a chest waits until the player reaches it", is_instance_valid(chest) and player.trophies.get_counts().is_empty())
 	await place(chest.global_position + Vector3(1.0, 0.0, 0.0))
 	await frames(10)
-	check("opening a chest raises the tier", slash.tier > AbilityTier.Tier.COMMON, AbilityTier.NAMES[slash.tier])
+	check("opening a chest gives one trophy", player.trophies.get_counts().size() == 1 and not is_instance_valid(chest))
+	player.trophies.clear()
 
 
 func _spawn_boss(path: String, position: Vector3) -> BigEnemy:

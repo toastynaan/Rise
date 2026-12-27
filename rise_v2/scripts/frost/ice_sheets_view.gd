@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 		var size: float = sheet.radius * _SCALE
 		# Each lies a hair above the last, so overlaps do not flicker.
 		var place: Vector3 = sheet.position + Vector3.UP * (0.025 + fmod(shown * 0.0007, 0.05))
-		_batch.set_instance_transform(shown, Transform3D(Basis.from_scale(Vector3(size, 1.0, size)), place))
+		_batch.set_instance_transform(shown, Transform3D(GroundTilt.get_basis(self, place) * Basis.from_scale(Vector3(size, 1.0, size)), place))
 		var solid: float = clampf(sheet.time_left / _FADE_TIME, 0.0, 1.0)
 		_batch.set_instance_custom_data(shown, Color(sheet.look_seed, solid, float(sheet.look), smoothstep(0.0, _GROW_TIME, sheet.age)))
 		shown += 1

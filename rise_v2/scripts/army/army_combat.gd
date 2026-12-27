@@ -6,7 +6,7 @@ extends RefCounted
 ## to hit (Summon.aim). A summon in reach raises its arms, and the blow
 ## lands after the type's `wind_up`.
 ##
-## Damage grows with the player's Wisdom, the ability's upgrades and an
+## Damage grows with the player's Might, the ability's upgrades and an
 ## active Command. See ArmySim.make_hit().
 ##
 ## Traits handled here:

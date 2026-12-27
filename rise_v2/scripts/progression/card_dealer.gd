@@ -3,7 +3,7 @@ extends RefCounted
 ## Decides which cards a level-up offers.
 ##
 ## A card is one of: a new automatic ability, one more rank for an owned
-## ability, a tier-up, or a Fusion transformation. There are no plain stat
+## ability, a tier-up, or a transformation. There are no plain stat
 ## cards. Passives, hand-fired and movement skills come from classes.
 ##
 ## Only a school's basic abilities are dealt at first. Its big moves join
@@ -12,7 +12,9 @@ extends RefCounted
 ## went into one.
 ##
 ## An ability at its tier's highest rank is offered a tier-up, and one card
-## of the three is always a tier-up while any ability waits for one.
+## of the three is always a tier-up while any ability waits for one. A maxed
+## ability is still dealt, less often, for a little damage. So a build never
+## runs out of cards.
 ##
 ## Cards from schools the player already uses are `_OWNED_WEIGHT` times as
 ## likely, and at least one card is always from such a school when one
@@ -29,6 +31,7 @@ extends RefCounted
 
 const _OWNED_WEIGHT: float = 3.0
 const _FUSION_CLASS_WEIGHT: float = 2.0
+const _MAXED_WEIGHT: float = 0.35
 const _BIG_MOVE_LEVEL: int = 25
 const _BIG_MOVE_CARDS: int = 8
 
@@ -70,7 +73,7 @@ func deal(count: int) -> Array[ChoiceOption]:
 	return options
 
 
-## The cards of a chest or a core's gift: tier-ups for owned abilities,
+## The cards of a core's gift: tier-ups for owned abilities,
 ## whatever their rank. Ordinary cards fill the empty places.
 func deal_treasure(count: int) -> Array[ChoiceOption]:
 	var owned: Array[Ability] = []
@@ -111,6 +114,31 @@ func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 	return options
 
 
+## One random starting move from each of up to `count` schools the player
+## holds nothing of, open or not. For a school altar.
+func deal_new_schools(count: int) -> Array[ChoiceOption]:
+	var by_school: Dictionary = {}
+	for definition in _pool.abilities:
+		if definition.kind == AbilityDefinition.Kind.AUTO and definition.can_start_run and not definition.is_big_move and definition.fusion == &"" and not _is_owned_school(definition):
+			if not by_school.has(definition.school):
+				by_school[definition.school] = []
+			by_school[definition.school].append(definition)
+	var schools: Array = by_school.keys()
+	schools.shuffle()
+	var options: Array[ChoiceOption] = []
+	for school: int in schools.slice(0, count):
+		options.append(ChoiceOption.for_new(by_school[school].pick_random()))
+	return options
+
+
+## Lets the run draw from `school` too, on top of the usual limit.
+func open_school(school: int) -> void:
+	max_schools += 1
+	if not _is_open(school):
+		open_schools = open_schools.duplicate()
+		open_schools.append(school)
+
+
 ## Takes a card out of the run for good.
 func banish(definition: AbilityDefinition) -> void:
 	if definition != null and definition.id not in _banished:
@@ -131,6 +159,8 @@ func apply(option: ChoiceOption) -> void:
 	match option.action:
 		ChoiceOption.Action.RANK:
 			_player.loadout.upgrade(definition, option.rolls)
+		ChoiceOption.Action.EXTRA_RANK:
+			_player.loadout.add_extra_rank(definition)
 		ChoiceOption.Action.TIER_UP:
 			_player.loadout.raise_tier(definition, option.tier)
 		ChoiceOption.Action.TRANSFORM:
@@ -165,9 +195,18 @@ func _make_card(definition: AbilityDefinition) -> ChoiceOption:
 		return ChoiceOption.for_new(definition, _get_new_tier(definition))
 	if owned.get_open_transformation() != null:
 		return ChoiceOption.for_transformation(owned, owned.get_open_transformation())
+	if owned.is_maxed():
+		return ChoiceOption.for_extra_rank(owned)
 	if owned.is_capped():
 		return ChoiceOption.for_tier_up(owned)
-	return ChoiceOption.for_rank(owned)
+	return ChoiceOption.for_rank(owned, _roll_ranks(owned))
+
+
+## With luck a rank card gives two ranks, if there is room for them.
+func _roll_ranks(owned: Ability) -> int:
+	if owned.rank + 2 <= owned.get_max_rank() and randf() < _player.stats.get_luck_chance():
+		return 2
+	return 1
 
 
 ## The tier a new ability is offered at. Only as high as it has content.
@@ -205,7 +244,7 @@ func _can_offer(definition: AbilityDefinition) -> bool:
 			var owned: Ability = _player.loadout.find(definition)
 			if owned == null:
 				return _player.loadout.has_free_slot() and _is_open_yet(definition)
-			return not owned.is_maxed() or owned.get_open_transformation() != null
+			return true
 	return false
 
 
@@ -224,7 +263,9 @@ func _is_open(school: int) -> bool:
 ## transformation.
 func _awaits_tier(definition: AbilityDefinition) -> bool:
 	var owned: Ability = _player.loadout.find(definition)
-	return owned != null and (owned.is_capped() or owned.get_open_transformation() != null)
+	if owned == null:
+		return false
+	return owned.get_open_transformation() != null or (owned.is_capped() and not owned.is_maxed())
 
 
 func _is_owned_school(definition: AbilityDefinition) -> bool:
@@ -262,4 +303,7 @@ func _weight_of(definition: AbilityDefinition) -> float:
 	var current: ClassDefinition = _player.classes.current
 	if definition.fusion != &"" and current != null and current.fusion == definition.fusion:
 		weight *= _FUSION_CLASS_WEIGHT
+	var owned: Ability = _player.loadout.find(definition)
+	if owned != null and owned.is_maxed():
+		weight *= _MAXED_WEIGHT
 	return weight

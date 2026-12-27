@@ -154,7 +154,7 @@ func _process(_delta: float) -> void:
 func _spread_fire(arrow: Arrow, horde: HordeSim, victim: int) -> void:
 	var burn: BurnRules = horde.status.burn
 	var player: PlayerController = PlayerController.find(self)
-	var power: float = _BURN_POWER * player.stats.get_damage_multiplier(Schools.School.FIRE)
+	var power: float = _BURN_POWER * player.stats.get_over_time_multiplier()
 	var seconds: float = _BURN_TIME * player.stats.get_duration_multiplier()
 	if not burn.is_burning(victim):
 		if arrow.burns:

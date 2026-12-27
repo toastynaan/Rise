@@ -28,6 +28,12 @@ const _DECOY_REACH: float = 1.0
 @export var max_agents: int = 800
 ## How much flow-field rebuild work is done per tick, in cells.
 @export var flow_cells_per_tick: int = 700
+## How many steps from the player the shared path map reaches. 0 covers the
+## whole level. A large level needs a limit. See FlowField.
+@export var flow_reach: int = 0
+## Enemies further from the player than this, in meters, are brought back
+## ahead of them. 0 never does. See HordeStragglers.
+@export var straggler_range: float = 0.0
 
 var agents: HordeAgents
 var nav: NavGrid
@@ -42,6 +48,7 @@ var speed_scale: float = 1.0
 
 var _grid: HordeGrid
 var _flow: FlowField
+var _stragglers: HordeStragglers
 var _separation: HordeSeparation
 var _steering: HordeSteering
 var _damage: HordeDamage
@@ -86,6 +93,7 @@ func _ready() -> void:
 	bodies = HordeBodies.new(self)
 	lost = LostEnemies.new(self)
 	strikes = HordeStrikes.new(self)
+	_stragglers = HordeStragglers.new(self)
 	nav.changed.connect(_on_nav_changed)
 
 
@@ -104,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	wounds.step()
 	lost.step(delta)
 	bodies.step(delta * tempo)
+	_stragglers.step(player_position, delta)
 	strikes.hold()
 	_separation.step(agents, _grid)
 	blockers.step(agents, _grid, nav, _separation, player_position)
@@ -180,6 +189,20 @@ func find_spot(toward: Vector3 = Vector3.ZERO, spread: float = PI) -> Vector3:
 	return _spawner.find_spot(toward, spread)
 
 
+## Makes one enemy walk toward `place` for some ticks, whatever the player
+## does. Adventurers draw the swarm to themselves with it.
+func lure(index: int, place: Vector3, ticks: int) -> void:
+	var way: Vector3 = (place - agents.positions[index]).slide(Vector3.UP).normalized()
+	agents.flow_x[index] = way.x
+	agents.flow_z[index] = way.z
+	agents.lured_ends[index] = Engine.get_physics_frames() + ticks
+
+
+## Sends `count` more enemies at the player at once. See HordeSpawner.
+func send_extra(count: int) -> void:
+	_spawner.send_extra(count)
+
+
 ## Hits one enemy. `direction` is the flat direction the hit travels in.
 func damage_agent(index: int, hit: HitInfo, direction: Vector3) -> void:
 	_damage.hit(index, hit, direction)
@@ -227,6 +250,11 @@ func is_reachable(position: Vector3) -> bool:
 	return _flow.distances[cell] != FlowField.UNREACHED
 
 
+## True while the player stands somewhere the swarm has no way to.
+func is_player_shut_in() -> bool:
+	return is_running() and _flow.is_shut_in
+
+
 ## The flat direction to walk from `position` to reach the player. Zero
 ## when there is no path. Bosses use this to find their way around walls.
 func get_flow_direction(position: Vector3) -> Vector3:
@@ -241,6 +269,7 @@ func _start() -> void:
 	nav.build()
 	_grid = HordeGrid.new(nav, max_agents)
 	_flow = FlowField.new(nav)
+	_flow.reach = flow_reach
 	_separation = HordeSeparation.new(nav, max_agents)
 	_steering = HordeSteering.new(nav)
 	_player = get_tree().get_first_node_in_group("player") as Node3D

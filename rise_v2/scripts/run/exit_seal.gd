@@ -1,7 +1,7 @@
 class_name ExitSeal
 extends Node3D
-## The way up to the next floor. Sealed until the floor guardian dies.
-## Stepping onto it once it is open ends the run with an escape.
+## The way down to the next floor. Sealed until the floor guardian dies.
+## On the last floor it is the dungeon core, and stepping onto it wins the run.
 ##
 ## Add to the guardian chamber as a Node3D named "ExitSeal". The disc and
 ## light are built in code.

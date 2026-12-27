@@ -31,6 +31,11 @@ const _MAX_ENDLESS: int = 6
 var _wave_count: int = 0
 
 
+## Extra projectiles are further waves.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	var target: Vector3 = Portals.aim(self, Targeting.nearest(self, global_position, value("range", 14.0)))
 	if not Targeting.found(target):
@@ -41,12 +46,14 @@ func _activate() -> bool:
 		return false
 	direction = direction.normalized()
 
-	var waves: int = int(value("waves", 1.0))
-	for n in waves:
-		var aim: Vector3 = direction.rotated(Vector3.UP, (n - (waves - 1) * 0.5) * _FAN_ANGLE)
+	var own: int = int(value("waves", 1.0))
+	for n in own + get_extra_count():
+		set_share(n, own)
+		var aim: Vector3 = direction.rotated(Vector3.UP, get_fan_place(n, own) * _FAN_ANGLE)
 		launch(global_position, aim)
 		if is_on("rear"):
 			launch(global_position, -aim)
+	shot_share = 1.0
 	player.offense.report_cut(direction, self)
 	Sfx.play(&"slash", -4.0)
 	return true

@@ -25,6 +25,11 @@ func _exit_tree() -> void:
 			leech.queue_free()
 
 
+## Extra projectiles are further leeches.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	_leeches = _keep_living(_leeches)
 	var prey: Prey = Prey.nearest(self, global_position, value("range", 13.0))
@@ -38,9 +43,11 @@ func _activate() -> bool:
 		else:
 			busy += 1
 	var taken: Dictionary = {}
-	for n in mini(maxi(roundi(value("leeches", 3.0)), 1), _MOST - busy):
+	var own: int = maxi(roundi(value("leeches", 3.0)), 1)
+	for n in mini(own + get_extra_count(), _MOST - busy):
 		taken[prey.key] = true
 		if waiting.is_empty():
+			set_share(n, own)
 			var leech: Leech = _make_leech(value("damage"), value("size", 1.0))
 			leech.heals = value("heal", 1.0)
 			leech.circles = is_on("circles")
@@ -56,6 +63,7 @@ func _activate() -> bool:
 			next = Prey.nearest(self, global_position, value("range", 13.0))
 		if next != null:
 			prey = next
+	shot_share = 1.0
 	if is_on("queen"):
 		_send_queen()
 	Sfx.play(&"grasp", -7.0)
@@ -91,7 +99,7 @@ func _bear_young(place: Vector3) -> void:
 func _make_leech(damage: float, size: float) -> Leech:
 	var leech: Leech = Leech.new()
 	leech.player = player
-	leech.hit = make_hit(HitInfo.Kind.BLUNT, damage, 1.0)
+	leech.hit = make_lasting_hit(HitInfo.Kind.BLUNT, damage, 1.0)
 	leech.latch_time = value("latch", 2.0)
 	leech.size = size
 	leech.jumps = is_on("jumps")

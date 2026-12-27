@@ -18,6 +18,8 @@ const MAX_SLOTS: int = 6
 ## How many times the player has merged two abilities. Each merge opens the
 ## build to one more school. See CardDealer.
 var merge_count: int = 0
+## Slots gained beyond MAX_SLOTS, from the Heart Tree.
+var extra_slots: int = 0
 ## The ids of the abilities that went into a merged one.
 var merged_away: Array[StringName] = []
 
@@ -32,7 +34,7 @@ func get_abilities() -> Array[Ability]:
 
 
 func has_free_slot() -> bool:
-	return _abilities.size() < MAX_SLOTS
+	return _abilities.size() < MAX_SLOTS + extra_slots
 
 
 ## The owned ability made from `definition`, or null.
@@ -80,6 +82,16 @@ func upgrade(definition: AbilityDefinition, rolls: Dictionary) -> void:
 	changed.emit()
 
 
+## Gives an owned ability that is maxed one card more.
+func add_extra_rank(definition: AbilityDefinition) -> void:
+	var ability: Ability = find(definition)
+	if ability == null:
+		return
+	ability.add_extra_rank()
+	count_card(definition.school)
+	changed.emit()
+
+
 ## Raises an owned ability's tier by a card.
 func raise_tier(definition: AbilityDefinition, tier: int) -> void:
 	var ability: Ability = find(definition)
@@ -99,6 +111,8 @@ func swap(old: Ability, definition: AbilityDefinition) -> Ability:
 	add_child(fresh)
 	fresh.set_tier(old.tier)
 	fresh.bought_tiers = old.bought_tiers
+	fresh.extra_ranks = old.extra_ranks
+	fresh.set_grades(old.get_raises(), [])
 	fresh.upgrade_evenly(old.rank - 1)
 	_abilities[_abilities.find(old)] = fresh
 	old.queue_free()
@@ -107,13 +121,17 @@ func swap(old: Ability, definition: AbilityDefinition) -> Ability:
 
 
 ## Makes one ability out of two. It takes the first one's slot, and the
-## second one's slot is free again. It starts with the ranks of both.
+## second one's slot is free again. It starts with the ranks of both, and
+## with the better grade of the two in each place.
 func merge(first: Ability, second: Ability, definition: AbilityDefinition) -> Ability:
 	var ranks: int = first.rank + second.rank
 	var highest: int = maxi(first.tier, second.tier)
+	var grades: Array[int] = AbilityGrades.best_of(first.get_grades(), second.get_grades())
 	var merged: Ability = swap(first, definition)
+	merged.set_grades([0, 0, 0], grades)
 	merged.set_tier(highest)
 	merged.upgrade_evenly(mini(ranks, merged.get_max_rank()) - merged.rank)
+	merged.extra_ranks += second.extra_ranks
 	remove(second)
 	merge_count += 1
 	merged_away.append_array([first.definition.id, second.definition.id])

@@ -7,12 +7,12 @@ extends CanvasLayer
 ## and closed with the "training_menu" action (T). The game is paused while
 ## it is open. The controls are built in code.
 ##
-## Top: one button per school. The abilities and passives shown are those
-## of the chosen school and its Fusions.
+## Top: one button per school. The abilities and rules shown are those of the
+## chosen school and its Fusions.
 ##
 ## Left: abilities. - and + move the tier, from "off" to Mythic. "Form"
-## switches between an ability's two Rare forms, "Fusion" its
-## transformation.
+## goes through an ability's Rare forms, "Epic" through its transformations:
+## the mixed ones, and those of the Fusions the player holds.
 ## Right: class, Fusions, passives, attributes and enemies.
 
 const _OFF: int = -1
@@ -33,7 +33,8 @@ var _tabs: HFlowContainer
 var _rows: VBoxContainer
 var _extras: VBoxContainer
 var _note: Label
-## What each ability is set to, by id: {tier, form, fusion}.
+## What each ability is set to, by id: {tier, form, epic}. `epic` is the id of
+## a transformation, or empty.
 var _settings: Dictionary = {}
 
 
@@ -77,7 +78,7 @@ func _connect() -> void:
 func _refresh() -> void:
 	for child in _tabs.get_children() + _rows.get_children() + _extras.get_children():
 		child.queue_free()
-	_note.text = "%d of %d ability slots used   ·   %s" % [_player.loadout.get_abilities().size(), AbilityLoadout.MAX_SLOTS, _player.classes.get_title()]
+	_note.text = "%d of %d ability slots used   ·   %s" % [_player.loadout.get_abilities().size(), AbilityLoadout.MAX_SLOTS + _player.loadout.extra_slots, _player.classes.get_title()]
 	for school in _get_schools():
 		var tab: Button = _button(Schools.name_of(school), _show_school.bind(school), 110.0)
 		tab.add_theme_color_override("font_color", Schools.color_of(school))
@@ -117,7 +118,7 @@ func _get_setting(id: StringName) -> Dictionary:
 		var tier: int = _OFF
 		if owned != null:
 			tier = owned.tier
-		_settings[id] = {"tier": tier, "form": 0, "fusion": false}
+		_settings[id] = {"tier": tier, "form": 0, "epic": &""}
 	return _settings[id]
 
 
@@ -141,14 +142,22 @@ func _make_ability_row(definition: AbilityDefinition) -> Control:
 	var forms: Array[AbilityMilestone] = definition.get_options(AbilityTier.Tier.RARE, [])
 	if forms.size() > 1:
 		row.add_child(_button("Form: " + forms[setting["form"]].title, _switch_form.bind(definition.id), 190.0))
-	for form in definition.milestones:
-		if form.fusion != &"" and _player.fusions.has(form.fusion):
-			var text: String = "Epic: own"
-			if setting["fusion"]:
-				text = "Epic: " + form.title
-			row.add_child(_button(text, _switch_fusion.bind(definition.id), 190.0))
-			break
+	if _get_transformations(definition).size() > 1:
+		var text: String = "Epic: own"
+		if setting["epic"] != &"":
+			text = "Epic: " + definition.find_milestone(setting["epic"]).title
+		row.add_child(_button(text, _switch_epic.bind(definition.id), 190.0))
 	return row
+
+
+## The ids of the transformations that can be tried. The first is empty: only
+## the school's own Epic.
+func _get_transformations(definition: AbilityDefinition) -> Array[StringName]:
+	var result: Array[StringName] = [&""]
+	for form in definition.milestones:
+		if form.fusion != &"" and (form.mixes or _player.fusions.has(form.fusion)):
+			result.append(form.id)
+	return result
 
 
 func _shift_tier(id: StringName, step: int) -> void:
@@ -156,7 +165,8 @@ func _shift_tier(id: StringName, step: int) -> void:
 	var definition: AbilityDefinition = _player.ability_pool.find(id)
 	var tier: int = setting["tier"] + step
 	# Skip tiers that give this ability nothing, such as most Mythics.
-	while tier > 0 and tier < AbilityTier.COUNT and definition.get_options(tier, _player.fusions.get_held()).is_empty():
+	var chosen: Array[AbilityMilestone] = definition.get_options(AbilityTier.Tier.RARE, []).slice(setting["form"], setting["form"] + 1)
+	while tier > 0 and tier < AbilityTier.COUNT and definition.get_options(tier, _player.fusions.get_held(), [], chosen).is_empty():
 		tier += step
 	if tier < _OFF or tier >= AbilityTier.COUNT:
 		return
@@ -168,12 +178,15 @@ func _shift_tier(id: StringName, step: int) -> void:
 
 
 func _switch_form(id: StringName) -> void:
-	_get_setting(id)["form"] = 1 - int(_get_setting(id)["form"])
+	var forms: int = _player.ability_pool.find(id).get_options(AbilityTier.Tier.RARE, []).size()
+	_get_setting(id)["form"] = (int(_get_setting(id)["form"]) + 1) % forms
 	_give(id)
 
 
-func _switch_fusion(id: StringName) -> void:
-	_get_setting(id)["fusion"] = not _get_setting(id)["fusion"]
+func _switch_epic(id: StringName) -> void:
+	var choices: Array[StringName] = _get_transformations(_player.ability_pool.find(id))
+	var next: int = choices.find(_get_setting(id)["epic"]) + 1
+	_get_setting(id)["epic"] = choices[next % choices.size()]
 	_give(id)
 
 
@@ -182,7 +195,7 @@ func _give(id: StringName) -> void:
 	if setting["tier"] == _OFF:
 		TrainingBuild.remove_ability(_player, id)
 	else:
-		TrainingBuild.set_ability(_player, id, setting["tier"], setting["form"], 0, setting["fusion"])
+		TrainingBuild.set_ability(_player, id, setting["tier"], setting["form"], 0, false, setting["epic"])
 	_refresh()
 
 
@@ -206,7 +219,22 @@ func _fill_extras() -> void:
 			text += "  ✓"
 		fusions.add_child(_button(text, _unlock.bind(fusion.id), 130.0))
 
-	_heading("PASSIVES")
+	_heading("PASSIVES  ·  once to take, twice to upgrade")
+	var simple: HFlowContainer = _flow()
+	for passive in PlayerPassives.POOL.passives:
+		var button: Button = _button(passive.title + _get_passive_mark(passive.id), _step_passive.bind(passive.id), 110.0)
+		button.tooltip_text = passive.get_text(_player.passives.has(passive.id))
+		simple.add_child(button)
+
+	_heading(PlayerTrophies.PLURAL.to_upper() + "  ·  each click adds one")
+	var trophies: HFlowContainer = _flow()
+	for trophy in PlayerTrophies.get_pool().trophies:
+		var button: Button = _button("%s  %d" % [trophy.title, _player.trophies.get_count(trophy.id)], _add_trophy.bind(trophy.id), 150.0)
+		button.tooltip_text = trophy.text
+		trophies.add_child(button)
+	trophies.add_child(_button("Drop all", _drop_trophies, 110.0))
+
+	_heading("OLD PASSIVES  ·  not in runs for now")
 	var passives: HFlowContainer = _flow()
 	for definition in _player.ability_pool.abilities:
 		if definition.kind == AbilityDefinition.Kind.PASSIVE and definition.school == _school:
@@ -251,6 +279,33 @@ func _set_class(definition: ClassDefinition) -> void:
 
 func _unlock(id: StringName) -> void:
 	TrainingBuild.unlock_fusion(_player, id)
+	_refresh()
+
+
+func _get_passive_mark(id: StringName) -> String:
+	if _player.passives.is_upgraded(id):
+		return "  ✓✓"
+	if _player.passives.has(id):
+		return "  ✓"
+	return ""
+
+
+## Off, then held, then upgraded, then off again.
+func _step_passive(id: StringName) -> void:
+	if _player.passives.is_upgraded(id):
+		_player.passives.drop(id)
+	else:
+		_player.passives.take(id)
+	_refresh()
+
+
+func _add_trophy(id: StringName) -> void:
+	_player.trophies.take(id)
+	_refresh()
+
+
+func _drop_trophies() -> void:
+	_player.trophies.clear()
 	_refresh()
 
 

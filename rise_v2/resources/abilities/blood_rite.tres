@@ -10,7 +10,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage"
 amount = 5.95
-max_steps = 14
+max_steps = 18
 
 [sub_resource type="Resource" id="u_radius"]
 script = ExtResource("up")
@@ -58,6 +58,7 @@ tier = 2
 title = "Deep Cut"
 text = "It costs twice as much and hits two and a half times as hard."
 scale = {"cost": 2.0, "damage": 2.5}
+grades = Array[int]([3, 1, 1])
 
 [sub_resource type="Resource" id="m_shared_pain"]
 script = ExtResource("ms")
@@ -66,6 +67,7 @@ tier = 2
 title = "Shared Pain"
 text = "It adds the damage you took since the last rite."
 assign = {"shared_pain": 1.0}
+grades = Array[int]([2, 1, 3])
 
 [sub_resource type="Resource" id="m_desperate_rite"]
 script = ExtResource("ms")
@@ -116,6 +118,7 @@ display_name = "Blood Rite"
 school = 9
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 1, 2])
 can_start_run = false
 is_big_move = true
 summary = "With enemies close, spends 4 health and releases a ring that wounds everything near. It never takes you below 30% health. Then it is half as strong."

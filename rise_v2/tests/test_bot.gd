@@ -14,7 +14,9 @@ extends "res://tests/test_harness.gd"
 ## never dodges.
 ##
 ## The bot picks the card worth most to the build it was asked for, and
-## spends its free points. See tests/bot_picks.gd. It never opens chests. When
+## spends its free points. See tests/bot_picks.gd. In the forest it walks from
+## place to place (tests/bot_route.gd). On a stone floor it runs laps and
+## opens no chests. When
 ## its health runs out it is healed to full and a "down" is counted, so
 ## the run always reaches the end of the clock. A down is a death. It
 ## does not fight the Warden.
@@ -24,6 +26,7 @@ const ROOM_MIDDLE: Vector3 = Vector3(0.0, 0.0, 1.0)
 const BOT_PICKUP_RADIUS: float = 6.0
 const BotKite: GDScript = preload("res://tests/bot_kite.gd")
 const BotPicks: GDScript = preload("res://tests/bot_picks.gd")
+const BotRoute: GDScript = preload("res://tests/bot_route.gd")
 ## Seconds between two looks at where to run.
 const _STEER_INTERVAL: float = 0.15
 const _CROWD_RADIUS: float = 4.0
@@ -31,6 +34,8 @@ const _CROWD_RADIUS: float = 4.0
 var run: RunDirector
 var _build: String = "mixed"
 var _kite: RefCounted
+## Only on a floor with a WorldMap.
+var _route: RefCounted
 var _picks: RefCounted
 var _steer_left: float = 0.0
 ## Enemies close to the bot, added up over the minute, and the ticks counted.
@@ -40,6 +45,10 @@ var _warden_reported: bool = false
 var _waypoint: int = 0
 var _is_running: bool = false
 var _downs: int = 0
+## How long the swarm has been nearly empty.
+var _quiet_time: float = 0.0
+var _is_broken: bool = false
+var _last_good: String = ""
 ## The down count when the current floor began.
 var _floor_downs: int = 0
 var _damage_taken: float = 0.0
@@ -61,12 +70,48 @@ var _breaks: int = 0
 
 
 func _get_scene_path() -> String:
-	return "res://scenes/floors/floor_01.tscn"
+	return Ascent.FLOORS[Ascent.depth - 1]
+
+
+## Says so once when the swarm cannot reach the bot any more.
+func _watch_swarm(delta: float) -> void:
+	if horde.get_count() * 4 > spawner.target_count or spawner.target_count < 20:
+		_quiet_time = 0.0
+		return
+	_quiet_time += delta
+	if _quiet_time < 8.0 or _quiet_time - delta >= 8.0:
+		return
+	var cell: int = horde.nav.cell_at(player.global_position)
+	var reached: int = 0
+	for steps in horde._flow.distances:
+		if steps != FlowField.UNREACHED:
+			reached += 1
+	info("QUIET at %s left: bot at %s, floor %.1f, cell open %d, on floor %s, path map covers %d cells, wanted %d built %d" % [
+		UiKit.clock_text(run.time_left), player.global_position, horde.nav.height_at(player.global_position), horde.nav.walkable[cell],
+		player.is_on_floor(), reached, horde._flow._wanted_target, horde._flow._built_target])
+
+
+## Says so once when a position is no number any more. Everything that reads
+## it breaks without an error.
+func _watch_numbers() -> void:
+	if _is_broken:
+		return
+	for index in horde.get_count():
+		if not horde.get_agent_position(index).is_finite():
+			_is_broken = true
+			info("BROKEN enemy %d, type %d, flags %d, knock %.1f %.1f, at %s left" % [index, horde.agents.type_ids[index], horde.agents.body_flags[index], horde.agents.knock_x[index], horde.agents.knock_z[index], UiKit.clock_text(run.time_left)])
+	if player.global_position.is_finite():
+		_last_good = "%s, velocity %s, steering %s, push %s, skill %s" % [player.global_position, player.velocity, player.get_move_direction(), player.get_node("CrowdPush").get_push(), player.skills.get_children()]
+		return
+	_is_broken = true
+	info("BROKEN player at %s left. Now: velocity %s, steering %s, push %s. One tick before: %s" % [UiKit.clock_text(run.time_left), player.velocity, player.get_move_direction(), player.get_node("CrowdPush").get_push(), _last_good])
 
 
 func _physics_process(delta: float) -> void:
 	if not _is_running:
 		return
+	_watch_swarm(delta)
+	_watch_numbers()
 	_steer_left -= delta
 	if _steer_left <= 0.0:
 		_steer_left = _STEER_INTERVAL
@@ -118,6 +163,9 @@ func _enter_floor() -> void:
 	if _use_kite:
 		_kite = BotKite.new(horde, self)
 	_warden_reported = false
+	_route = null
+	if arena.has_node("WorldPaths"):
+		_route = BotRoute.new(player)
 	run = arena.get_node("Run")
 	# The bot is here to measure the whole clock, so it must not escape.
 	var seal: Node = arena.find_child("ExitSeal", true, false)
@@ -149,7 +197,8 @@ func _enter_floor() -> void:
 		run.start_raid()
 	if Ascent.depth == 1:
 		info("first ability: " + player.loadout.get_abilities()[0].definition.display_name)
-	await place(Vector3(0.0, 0.0, 11.0))
+	if _route == null:
+		await place(Vector3(0.0, 0.0, 11.0))
 
 
 ## Plays the floor's clock and prints a line for every minute.
@@ -208,6 +257,8 @@ func _on_damaged(amount: float) -> void:
 ## "forward".
 func _steer() -> void:
 	var goal: Vector3 = LAP[_waypoint]
+	if _route != null:
+		goal = _route.call("get_goal", _STEER_INTERVAL)
 	# The crowd can wedge the bot into a corner, such as a hole in a broken
 	# wall. Walk to the middle of the room for a moment to get free.
 	var delta: float = _STEER_INTERVAL
@@ -222,10 +273,11 @@ func _steer() -> void:
 		player.get_node("Jump").request()
 	if _detour_left > 0.0:
 		_detour_left -= delta
-		goal = ROOM_MIDDLE
+		if _route == null:
+			goal = ROOM_MIDDLE
 	var offset: Vector3 = goal - player.global_position
 	offset.y = 0.0
-	if offset.length() < 3.0:
+	if _route == null and offset.length() < 3.0:
 		_waypoint = (_waypoint + 1) % LAP.size()
 		return
 	if _kite != null:

@@ -10,7 +10,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage"
 amount = 2.5
-max_steps = 14
+max_steps = 19
 
 [sub_resource type="Resource" id="u_swords"]
 script = ExtResource("up")
@@ -51,6 +51,7 @@ tier = 2
 title = "Twin Phantoms"
 text = "Two swords cross through each enemy from opposite sides."
 assign = {"twin": 1.0}
+grades = Array[int]([1, 3, 0])
 
 [sub_resource type="Resource" id="m_hanging_swords"]
 script = ExtResource("ms")
@@ -59,6 +60,7 @@ tier = 2
 title = "Hanging Swords"
 text = "Each sword waits in the air for two more seconds and falls on the next enemy beneath it."
 assign = {"hangs": 1.0}
+grades = Array[int]([3, 1, 0])
 
 [sub_resource type="Resource" id="m_vanguard"]
 script = ExtResource("ms")
@@ -90,6 +92,7 @@ script = ExtResource("ms")
 id = &"icicle_swords"
 tier = 3
 fusion = &"cold_steel"
+mixes = true
 title = "Icicle Swords"
 text = "The sword stays in its enemy for three seconds and keeps it Chilled. Run past it again to pull the sword out, which is another cut. Up to twelve swords."
 assign = {"icicle": 1.0}
@@ -119,6 +122,7 @@ display_name = "Phantom Blades"
 school = 0
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
 summary = "Run past an enemy and a phantom sword appears behind it and stabs it. Each enemy at most once every three seconds."
 base_values = {"damage": 12.0, "swords": 1.0, "reach": 2.5, "size": 1.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_swords"), SubResource("u_reach"), SubResource("u_size")])

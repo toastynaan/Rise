@@ -28,13 +28,18 @@ var _volleys: int = 0
 var _fringe: IcicleFringe
 
 
+## Extra projectiles are shards of the same volley.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	if is_on("fringe") and _hang_on_barrier():
 		return true
 	var target: Vector3 = Portals.aim(self, Targeting.nearest(self, global_position, value("range", 13.0)))
 	if not Targeting.found(target):
 		return false
-	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force", 2.0))
+	var hit: HitInfo = _make_shard_hit(1.0)
 	var shards: FrostShards = FrostShards.find(self)
 	if is_on("stays"):
 		shards.call_back(definition.id, hit)
@@ -54,13 +59,20 @@ func _fire(shards: FrostShards, target: Vector3, hit: HitInfo) -> void:
 	if way.length_squared() < 0.0001:
 		way = player.get_facing_direction()
 	way = way.normalized()
-	var count: int = _get_count()
+	var own: int = _get_own_count()
 	if is_on("break_shot") and BreakShot.fly(self, value("range", 13.0), hit):
-		count -= 1
+		own -= 1
+	var count: int = own + get_extra_count()
+	set_share(own, own)
+	var weak_hit: HitInfo = _make_shard_hit(1.0)
+	shot_share = 1.0
 	var spread: float = minf(value("spread", 0.22), _MAX_FAN / maxf(count - 1, 1))
 	for n in count:
-		var heading: Vector3 = way.rotated(Vector3.UP, (n - (count - 1) * 0.5) * spread)
-		var shard: FrostShard = shards.fly(from + heading * 0.6, heading, hit)
+		var heading: Vector3 = way.rotated(Vector3.UP, get_fan_place(n, own) * spread)
+		var blow: HitInfo = hit
+		if n >= own:
+			blow = weak_hit
+		var shard: FrostShard = shards.fly(from + heading * 0.6, heading, blow)
 		if shard == null:
 			break
 		_prepare(shard)
@@ -77,7 +89,7 @@ func _hang(shards: FrostShards) -> void:
 	var over: Vector3 = Targeting.densest(self, global_position, value("range", 13.0), _GROUP_RADIUS)
 	if not Targeting.found(over):
 		over = global_position
-	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage") * _HANGING_SHARE, value("force", 2.0))
+	var hit: HitInfo = _make_shard_hit(_HANGING_SHARE * get_volley_share(_get_own_count()))
 	var count: int = maxi(_get_count() * 2, _LEAST_HANGING)
 	for n in count:
 		var out: float = sqrt((n + 0.5) / count) * scaled_area(_HANG_RADIUS)
@@ -99,7 +111,7 @@ func _hang_on_barrier() -> bool:
 		_fringe = IcicleFringe.new()
 		_fringe.player = player
 		add_child(_fringe)
-	return _fringe.add(_get_count(), int(value("fringe")), make_hit(HitInfo.Kind.BLUNT, value("damage"), value("force", 2.0)), value("range", 13.0))
+	return _fringe.add(_get_count(), int(value("fringe")), _make_shard_hit(get_volley_share(_get_own_count())), value("range", 13.0))
 
 
 func _prepare(shard: FrostShard) -> void:
@@ -108,5 +120,14 @@ func _prepare(shard: FrostShard) -> void:
 	shard.size = value("size", 1.0)
 
 
-func _get_count() -> int:
+func _make_shard_hit(strength: float) -> HitInfo:
+	return make_hit(HitInfo.Kind.BLUNT, value("damage") * strength, value("force", 2.0))
+
+
+## The shards of one volley, without the extra ones.
+func _get_own_count() -> int:
 	return maxi(roundi(value("bolts", 2.0)), 1)
+
+
+func _get_count() -> int:
+	return _get_own_count() + get_extra_count()

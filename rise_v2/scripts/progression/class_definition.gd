@@ -11,8 +11,11 @@ extends Resource
 ##   two     Rare. Brings a Fusion and remakes one ability of each school.
 ##   three   Mythic. Brings the Fusions between all three.
 ##
-## Steps up to Rare are passives the player can pick. The later ones come
-## with the tier. When a class can evolve is in EvolutionRules.
+## A class gives simple passives to pick from, and rules that come with its
+## tier. The classes of Fire, Frost, Blood, Blade and Force have one rule from
+## Rare on. For a class of two schools that is its Fusion's. The other classes
+## still have a rule at every tier. When a class can evolve is in
+## EvolutionRules.
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -24,6 +27,8 @@ extends Resource
 ## The two attributes the class raises by itself on every level. The first
 ## one gets the odd point.
 @export var fixed_attributes: Array[PlayerStats.Attribute] = [PlayerStats.Attribute.MIGHT, PlayerStats.Attribute.VITALITY]
+## The ids of the three simple passives it offers. See PlayerPassives.
+@export var passives: Array[StringName] = []
 ## The ids of its skills in the ability pool. An empty one changes nothing.
 @export var primary_skill: StringName = &""
 @export var movement_skill: StringName = &""
@@ -76,11 +81,11 @@ func get_color() -> Color:
 	return Schools.color_of(schools[0])
 
 
-func get_step(tier: int) -> ClassStep:
-	for step in steps:
-		if step.tier == tier:
-			return step
-	return null
+## The rules it gives up to `tier`, lowest first.
+func get_rules(tier: int) -> Array[ClassStep]:
+	var result: Array[ClassStep] = steps.filter(func(step: ClassStep) -> bool: return step.tier <= tier and not step.is_resting)
+	result.sort_custom(func(a: ClassStep, b: ClassStep) -> bool: return a.tier < b.tier)
+	return result
 
 
 ## The class's name at `tier`.

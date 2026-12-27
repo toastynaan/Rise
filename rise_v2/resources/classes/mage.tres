@@ -9,6 +9,7 @@ tier = 0
 title = "Double Cast"
 text = "Every eighth ability you fire goes off twice."
 trait_name = &"double_cast"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -16,6 +17,7 @@ tier = 0
 title = "Lingering"
 text = "Burning, Chilled and other states last 25% longer."
 trait_name = &"lingering"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +26,8 @@ display_name = "Mage"
 archetype = "Any school"
 schools = Array[int]([])
 summary = "Casts more, and for longer."
-fixed_attributes = Array[int]([1, 4])
+fixed_attributes = Array[int]([2, 1])
+passives = Array[StringName]([&"cruel", &"lasting", &"learned"])
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
 primary_skill = &"arcane_burst"
 movement_skill = &"dash"

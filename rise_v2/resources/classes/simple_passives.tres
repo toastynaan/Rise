@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="SimplePassiveList" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/progression/simple_passive_list.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/progression/simple_passive.gd" id="2"]
+
+[sub_resource type="Resource" id="strong"]
+script = ExtResource("2")
+id = &"strong"
+title = "Strong"
+text = "+1% hit damage per level"
+upgraded_text = "+1.5% hit damage per level"
+bonus = 0
+amount = 0.01
+upgraded_amount = 0.015
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="quick"]
+script = ExtResource("2")
+id = &"quick"
+title = "Quick"
+text = "+0.7% attack speed per level"
+upgraded_text = "+1% attack speed per level"
+bonus = 1
+amount = 0.007
+upgraded_amount = 0.01
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="cruel"]
+script = ExtResource("2")
+id = &"cruel"
+title = "Cruel"
+text = "+1% damage over time per level"
+upgraded_text = "+1.5% damage over time per level"
+bonus = 2
+amount = 0.01
+upgraded_amount = 0.015
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="vast"]
+script = ExtResource("2")
+id = &"vast"
+title = "Vast"
+text = "+0.5% size per level"
+upgraded_text = "+0.75% size per level"
+bonus = 3
+amount = 0.005
+upgraded_amount = 0.0075
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="lasting"]
+script = ExtResource("2")
+id = &"lasting"
+title = "Lasting"
+text = "+0.5% duration per level"
+upgraded_text = "+0.75% duration per level"
+bonus = 4
+amount = 0.005
+upgraded_amount = 0.0075
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="slippery"]
+script = ExtResource("2")
+id = &"slippery"
+title = "Slippery"
+text = "+0.4 evasion per level"
+upgraded_text = "+0.6 evasion per level"
+bonus = 6
+amount = 0.4
+upgraded_amount = 0.6
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="hardened"]
+script = ExtResource("2")
+id = &"hardened"
+title = "Hardened"
+text = "+0.4 armor per level"
+upgraded_text = "+0.6 armor per level"
+bonus = 7
+amount = 0.4
+upgraded_amount = 0.6
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="hearty"]
+script = ExtResource("2")
+id = &"hearty"
+title = "Hearty"
+text = "+4 health per level"
+upgraded_text = "+6 health per level"
+bonus = 8
+amount = 4.0
+upgraded_amount = 6.0
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="lucky"]
+script = ExtResource("2")
+id = &"lucky"
+title = "Lucky"
+text = "+0.4 luck per level"
+upgraded_text = "+0.6 luck per level"
+bonus = 9
+amount = 0.4
+upgraded_amount = 0.6
+is_per_level = true
+lowest_tier = 0
+
+[sub_resource type="Resource" id="swift"]
+script = ExtResource("2")
+id = &"swift"
+title = "Swift"
+text = "+15% run speed"
+upgraded_text = "+25% run speed"
+bonus = 10
+amount = 0.15
+upgraded_amount = 0.25
+is_per_level = false
+lowest_tier = 0
+
+[sub_resource type="Resource" id="learned"]
+script = ExtResource("2")
+id = &"learned"
+title = "Learned"
+text = "+20% experience"
+upgraded_text = "+35% experience"
+bonus = 11
+amount = 0.2
+upgraded_amount = 0.35
+is_per_level = false
+lowest_tier = 0
+
+[sub_resource type="Resource" id="twin"]
+script = ExtResource("2")
+id = &"twin"
+title = "Twin"
+text = "+1 projectile"
+upgraded_text = "+2 projectiles"
+bonus = 5
+amount = 1.0
+upgraded_amount = 2.0
+is_per_level = false
+lowest_tier = 2
+
+[resource]
+script = ExtResource("1")
+passives = Array[ExtResource("2")]([SubResource("strong"), SubResource("quick"), SubResource("cruel"), SubResource("vast"), SubResource("lasting"), SubResource("slippery"), SubResource("hardened"), SubResource("hearty"), SubResource("lucky"), SubResource("swift"), SubResource("learned"), SubResource("twin")])

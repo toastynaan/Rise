@@ -2,41 +2,44 @@
 
 Godot 4.8 project. The build authority is `../Rise_Prototype_Spec/`. The long-term vision is `../Rise_Design_Document/`.
 
-Current state: **the class ladder.** `09_CLASS_LADDER.md` in the spec says how classes, passives and abilities work. Fire, Blood and Frost follow it, and only these three appear in a run (`open_schools` on `Player/LevelUp`). Blade, Force, Necromancy, Lightning, Void, Soul, Ki and Aegis are built too, with all fifty-five Fusions (`resources/fusions/`), but not converted yet. Play them in the training arena. `08_BUILD_WAVES.md` lists what was simplified in each school. A run climbs three floors; the design calls for five.
+Current state: **the build system.** `11_BUILD_SYSTEM.md` in the spec says how stats, grades, moves, passives and trophies work together, and `09_CLASS_LADDER.md` says how classes climb. Fire, Frost, Blood, Blade and Force follow both, and only these five appear in a run (`open_schools` on `Player/LevelUp`). Necromancy, Lightning, Void, Soul, Ki and Aegis are built too, with all fifty-five Fusions (`resources/fusions/`), but not converted yet. Play them in the training arena. `08_BUILD_WAVES.md` lists what was simplified in each school. A run goes down three floors; the design calls for five. Floor 1 is the forest (`12_FOREST_WORLD.md`). Floors 2 and 3 still use the old stone floor.
 
 Bodies are placeholder mannequins built from boxes and capsules. Stone, blood, fog and ability effects are made in code (`shaders/`, particles, simple shapes). Every sound is synthesized by `tools/make_sounds.py`.
 
 ## Run
 
-Open `project.godot` in Godot 4.8 and press F5. The main scene is `scenes/floors/floor_01.tscn`.
+Open `project.godot` in Godot 4.8 and press F5. The main scene is `scenes/floors/forest.tscn`.
 
 The game starts fullscreen. Quit with Cmd+Q or from the pause menu. If it opens inside the editor's Game tab instead, turn off "Embed Game on Next Play" in that tab.
 
-To try abilities without playing a run, press Escape and choose "Training arena". There, T opens a menu that sets any ability, tier, form, class, Fusion, passive and crowd size.
+To try abilities without playing a run, press Escape and choose "Training arena". There, T opens a menu that sets any ability, tier, form, class, Fusion, passive, trophy and crowd size.
 
 ## How a run goes
 
-A run climbs three floors. They share one graybox layout for now.
+A run goes down three floors. The first is a forest. The other two share one stone graybox for now.
 
-1. You start in the core room. Walk up to the glowing core and pick one of three abilities, each from a different school chosen at random. That starts the clock. A run draws on three schools at most: once you hold cards from three, the others stop appearing. The core only offers abilities that can carry the first minute alone (`can_start_run` in the ability's data file).
+1. You are teleported onto a hill at the south end of the forest and pick one of three abilities, each from a different school chosen at random. That starts the clock: 13 minutes. A run draws on three schools at most: once you hold cards from three, the others stop appearing. The first choice only offers abilities that can carry the first minute alone (`can_start_run` in the ability's data file).
 2. The floor opens with about ten enemies, and the first levels are cheap, so a new build has time to grow. After 90 seconds a banner says the dungeon stirs: from then on every enemy gains health and damage by the minute. The crowd thickens the whole time, and tougher types join. Kills drop experience orbs. Walk over them. An orb left lying for five seconds drifts to you slowly, so kills made at range still pay.
-3. Each level gives a choice of three cards. A card for an ability you own raises its rank by one and says which number grows. At its tier's highest rank (10, 15, 20, 25, 30, 35) an ability is offered a tier-up card, from Common to Mythic. Cards alone reach Legendary. A tier changes what the ability does. After level 100 only every second level has cards. The others give attribute points and do not stop the game. Spend attribute points with Tab.
+3. Each level gives a choice of three cards. A card for an ability you own raises its rank by one and says which number grows. At its tier's highest rank (5, 10, 15, 22, 30, 40) an ability is offered a tier-up card, from Common to Mythic. Cards alone reach Legendary. A tier changes what the ability does. Once nothing is left to raise, its cards still come, rarer, and add 2% damage each. A lucky card gives two ranks. After level 100 only every second level has cards. The others give attribute points and do not stop the game. Spend attribute points with Tab.
 4. On the card screen, R deals three new cards (a reroll) and B then a card removes that card from the run (a banish). You start with two rerolls and one banish.
-5. At Rare an ability takes a form: you pick one of two, and keep it. Severing Slash becomes Crosscut (waves also go out behind you) or Heavy Edge (bigger, harder, slower).
+5. At Rare an ability takes a form: you pick one of two or three, and keep it. Severing Slash becomes Crosscut (waves also go out behind you) or Heavy Edge (bigger, harder, slower).
+   - **Grades** say how well an ability uses Might, Dexterity and Intelligence: A 150%, B 100%, C 50%. Cards show them, and a form can change them. So your attributes tell you which form to take.
+   - **Mixed schools:** at Epic an ability can take a form from another school you hold five cards in, with no class needed. Fireball with Blade becomes Piercing Flame.
 6. At level 10 you always get a class. The six Common ones (Warrior, Mage, Rogue, Guardian, Berserker, Summoner) are always offered. Six cards in one school add that school's two Uncommon classes. A class brings a hand-fired skill for the left mouse button, a movement skill, attribute points and passives.
-   - **Evolutions** come at levels 25, 50, 100 and 150. Each moves the class up one rarity, and a strong build moves it up two. The rarity has a ceiling at each level: Uncommon, Rare, Epic, Legendary, Mythic. You can change to any class of that rarity from schools you hold.
+   - **Evolutions** come at levels 25, 50, 100 and 200. Each moves the class up one rarity, and a strong build moves it up two. The rarity has a ceiling at each level: Uncommon, Rare, Epic, Legendary, Mythic. You can change to any class of that rarity from schools you hold.
    - **One school (Uncommon):** one of your basic abilities turns into the school's big move, such as Blizzard. At Rare a second one does.
    - **Two schools (Rare):** the class brings the Fusion of its schools and remakes one ability of each. Hellfire Mage turns Fireball into Hellfire and Blood Lance into Hell Lance.
    - **Merging (Epic and up):** the class's two abilities can become a single, much stronger one. That frees a slot for any school, even a fourth.
    - **Three schools (Mythic):** Herald of Ruin, for Fire, Blood and Frost with 30 cards each.
-   - **Passives** come only from classes: one at Common, two at Uncommon, three from Rare on. Epic, Legendary and Mythic each upgrade one. You choose every time, and you keep them when the class changes.
+   - **Passives** come only from classes: one pick for each rarity, so one at Common and six at Mythic. A pick is a new passive or the upgrade of one you hold. They are plain boosts, such as +1% hit damage per level, and you keep them when the class changes.
+   - **The special rule:** a class of Rare or better also brings one rule of its own.
 7. Fast packs arrive from behind from 7:00. Exploding elites arrive from 5:00. They explode a second after they die.
-8. Adventurers arrive at 7:00 (a Knight), 4:30 (an Archer and a Mage) and 2:00 (all three). Killing a whole group leaves a chest.
-9. Two more chests are sealed in the north-west and south-east corners of the floor, behind breakable wall. A chest offers three cards of a higher rarity.
-10. The Seal Warden waits in the north chamber. Kill it and step onto the seal behind it to climb to the next floor. You keep your whole build. Leaving early means arriving with fewer levels.
+8. Six parties of adventurers enter the forest during the raid, from one to four strong. They walk to the chests and then to the way down, and fight the swarm, each other and you. A dead party leaves what it looted, and its key. On the stone floors adventurers arrive at 7:00, 4:30 and 2:00 and hunt only you.
+9. The forest has places that work once a run: three shrines (hold the ring, +10 to a stat), two Master's Graves (beat the ghost, evolve a move), a school altar, a forge (raises one grade of a move) and the Heart Tree (a seventh slot). Gates bar the way to some. A move of the right school opens a gate, and so does a key. A chest shows three trophies and you take one. Trophies stack without limit: Butcher's Cleaver gives +10% hit damage each time, and Powder Keg makes some kills explode.
+10. The Seal Warden guards the way down in the deep grove in the north. Kill it and step onto the seal behind it to reach the next floor. You keep your whole build. Leaving early means arriving with fewer levels.
 11. The next floor starts in its own core room. Its core offers three cards of a high rarity and gives one reroll. This floor's own enemies are a step above the last floor's, so it opens ahead of you. The last floor's enemies still appear, and now they die easily.
-12. At 0:00 the core breaks. The swarm loses every limit and the floor explodes 60 seconds later. The way up is still open until then.
-13. Stepping onto the seal of floor 3 is the escape. The end screen lists the floor reached, the build and what share of the damage each ability dealt.
+12. At 0:00 the floor starts to collapse. The swarm loses every limit and the floor is gone 60 seconds later. The way down is still open until then.
+13. The seal of floor 3 is the dungeon core. Stepping onto it wins the run. The end screen lists the floor reached, the build and what share of the damage each ability dealt.
 
 ## Controls
 
@@ -45,9 +48,10 @@ A run climbs three floors. They share one graybox layout for now.
 | W / A / S / D | `move_forward`, `move_left`, `move_back`, `move_right` | Move, relative to the camera |
 | Mouse | (mouse motion, no action) | Look |
 | Space | `jump` | Jump. Also how to clear the Warden's shockwave ring. |
+| C or right mouse (hold) | `slide` | Slide. Downhill it gains speed, on the flat it loses it. Jump from slope to slope to keep it. |
 | Left mouse | `skill_primary` | Your class's skill, the one hand-fired skill of a run. Common classes: Great Cleave, Arcane Burst, Fan of Knives, Shield Slam, Whirlwind or Call the Fallen. Blade: Judgement Cut (hold to aim, release to cut). Force: Kinetic Slam. Necromancy: Command (the army charges where you look). Fire: Meteor. Frost: Absolute Zero or Ice Ram. Lightning: Thunder Spear or Ride the Lightning. Void: Black Hole. Soul: Reap or Spirit Doppelganger. Ki: Rising Dragon or Vanishing Fist. Aegis: Challenge or Battering Ram. |
 | Shift | `movement_skill` | Your movement skill, such as Flash Step, Kinetic Leap, Cloud Walk or Shield Surf |
-| Tab | `status_window` | Status window: spend attribute points, read the build. Tab or Escape closes it. Keys 1 to 4 spend a point. |
+| Tab | `status_window` | Status window: spend attribute points, read the build. Tab or Escape closes it. Keys 1 to 6 spend a point. |
 | Escape | `pause` | Pause menu |
 | 1 to 9 | (keys, no action) | Pick a card on a choice screen |
 | R / B | (keys, no action) | On a card screen: reroll the three cards, or banish one (B, then pick it) |
@@ -67,15 +71,20 @@ A run climbs three floors. They share one graybox layout for now.
 - Several abilities share one script in `scripts/abilities/common/` and differ only in their data: `shot_ability.gd` (Soul Shards, Fireball and others), `nova_ability.gd` (Flame Nova, Frost Nova), `well_ability.gd` (Gravity Well). Try a new ability as data on one of these before writing a script.
 - An ability's effects take the colour of its school (`get_color()`).
 - A rule change (a passive or a class perk) is a name in `PlayerTraits`. The script that owns the rule asks `traits.has(&"name")`. The list is in `player_traits.gd`.
-- A class is a data file in `resources/classes/`. The number of schools in it decides its lowest rarity: none is Common, one Uncommon, two Rare, three Mythic. Steps up to Rare are the passives it offers. Later steps come with the tier. `big_move`, `replaces` and `merged_ability` name the abilities it changes.
+- **Bonuses** all go through `PlayerStats.set_bonus()`. The formulas are in `StatFormulas`: bonuses of one kind add up, different kinds multiply. A passive, a trophy or an attribute never changes an ability directly.
+- **Grades** are in `AbilityGrades`. An ability lists its three in `grades`, and a form can replace them. Use `make_hit()` for a hit that Might raises, and `make_lasting_hit()` for damage over time, which Intelligence raises.
+- **Extra projectiles** reach an ability through `get_extra_count()`. One that shoots nothing goes off again a moment later instead.
+- A form with `mixes` on its milestone is open to any player with five cards in the partner school. Without it, the form needs the class that brings the Fusion.
+- A class is a data file in `resources/classes/`. The number of schools in it decides its lowest rarity: none is Common, one Uncommon, two Rare, three Mythic. `passives` names the three simple passives it offers. `steps` hold its special rule and its names. A step with `is_resting` gives only the name: runs leave its rule out for now. `big_move`, `replaces` and `merged_ability` name the abilities it changes.
 - The class ladder is split into small scripts in `scripts/progression/`:
-  - `EvolutionRules`: levels, ceilings, how many passives, and what counts as a strong build. **Tune the ladder here.**
+  - `EvolutionRules`: levels, ceilings, and what counts as a strong build. **Tune the ladder here.**
   - `PlayerClasses`: the offers, and the class the player holds.
   - `EvolutionFlow`: what an evolution asks the player, in order.
   - `ClassPowers`: lifting tiers, big moves, remade abilities and merges.
-  - `PassivePool` and `PlayerPassives`: which passives a class offers, and which the player holds.
-- Every passive has an upgrade in `resources/classes/passive_upgrades.tres`. A passive's script reads its number with `grade(base, better)`.
-- A merged ability (`scripts/abilities/merged/`) extends the script of one of its two parts and adds the other. It has upgrades for 50 ranks.
+  - `PlayerPassives`: which passives the player holds, what a pick offers, and the boosts they give. All of them are in `resources/classes/simple_passives.tres`.
+- A rule's script reads its number with `grade(base, better)`. The better versions are in `resources/classes/passive_upgrades.tres`. Only the training arena gives them now.
+- A trophy is an entry in `resources/trophies/trophies.tres`. Most add one bonus. One that does something by itself has a `power`, a script that extends `TrophyPower`. **The name players see is in one place:** `NAME` and `PLURAL` in `scripts/trophies/player_trophies.gd`.
+- A merged ability (`scripts/abilities/merged/`) extends the script of one of its two parts and adds the other. It has upgrades for 60 ranks.
 - Every hit carries a `source`, the id of the ability that made it. `DamageLog` (on the Player) adds up the damage each source dealt. The end screen and the balance bot print it. Use it to see which abilities are weak or too strong.
 
 ### Status effects and the newer schools
@@ -269,7 +278,7 @@ A player has a barrier while they hold an Aegis ability or an Aegis class. `Heal
 - Every Blood hit opens a wound. `Wounds` (`horde.wounds`) counts them, up to ten on the swarm and twenty on a boss, and bursts them when full. Calls: `open()`, `open_around()`, `burst()`, `get_count()`, and `open_boss()`, `burst_boss()`, `get_boss_count()`. A burst never kills a boss. `HitInfo.wounds` and `HitInfo.bursts_wounds` do the same through a hit.
 - The numbers that passives and class steps change are in `WoundRules` (`horde.wounds.rules`).
 - `SpilledBlood` is the blood on the floor that powers can use: `SpilledBlood.of(node)`, then `spill()`, `is_wet()`, `get_places()`, `drink()`, `crawl()`. It is a capped set of floor cells that dry after eight seconds. `BloodSplats` in `scripts/gore/` is only a picture.
-- `PlayerBlood` (`player.blood`) is health as a price. `pay()` never goes below 30% health and returns the strength to use: 1, or 0.5 when it could not be paid. All Blood healing goes through `heal()`, which is capped at 3% of full health a second.
+- `PlayerBlood` (`player.blood`) is health as a price. `pay()` never goes below 30% health and returns the strength to use: 1, or 0.5 when it could not be paid. All Blood healing goes through `heal()`, which is capped at 3 health and 1% of full health a second.
 - `Prey` lets one script aim at a swarm enemy or a boss without asking which it is.
 - The look is shared: `BloodLook` (materials and meshes) and `BloodFx` (pooled rings, bursts, tendrils and mist).
 
@@ -706,25 +715,39 @@ A swarm enemy is not a node. It is a row of numbers in `HordeAgents`. One loop m
 | `scripts/aegis/` | What all of Aegis shares: the barrier, blows and breaks, the Brand, hammers, reflections, mirrors, the Bastion's ring, and the look. Its passives and class steps are in `scripts/classes/aegis/`, with `aegis_rules.gd`. |
 | `scripts/skills/` | Hand-fired skills: the two slots (class skill and movement skill), the base script, camera aiming, the class skills and the movement skills. `common/` holds those of the Common classes |
 | `scripts/attacks/` | Things abilities launch: the cutting wave, the kinetic blast, bolts, the gravity well, ground zones, the void orb, ice spikes, spiralling spirits, beams |
-| `scripts/progression/` | Experience, orbs, attributes, traits, Souls, cards, upgrade rolls and rarity, level-up flow, classes |
+| `scripts/progression/` | Experience, orbs, attributes and their formulas, grades, traits, Souls, cards, upgrade rolls and rarity, level-up flow, classes, passives |
+| `scripts/trophies/` | Trophies: the list, what a chest shows, what the player has, and one script for each that does something by itself |
 | `scripts/run/` | One floor's run: phases and clock, pacing, adventurer waves, pack spawns, chests, core, exit. Also what differs between floors (`floor_plan.gd`, `spawn_share.gd`) and what is carried between them (`player_snapshot.gd`). |
 | `scripts/enemies/` | Bosses, which are real nodes: the shared body, Knight, Archer, Mage, Seal Warden, charge, shockwave, delayed blast circles. `enemy_attacks.gd` is how all of them deal area damage. |
 | `scripts/combat/` | Hit and death descriptions, the list of status effects and the numbers passives change in them, health for scene nodes, and the damage log |
 | `scripts/player/` | Input, running, jumping, camera, crowd push, death |
 | `scripts/feedback/` | Visual feedback only. Deleting any of these changes nothing about gameplay. |
 | `scripts/ui/` | HUD pieces and screens. They build their controls in code with `UiKit`. |
-| `scripts/world/` | Level helpers, and the sandbox arena's setup |
+| `scripts/world/` | Level helpers, sloping ground (`ground_heights.gd`, `ground_tilt.gd`), and the sandbox arena's setup |
+| `scripts/forest/` | The forest itself: ground, river, trees that can be felled, rocks, grass |
+| `scripts/places/` | Places that give something once, the gates between them, keys, and `WorldMap`, which knows them all |
+| `scripts/adventurers/` | Parties of adventurers: when they come, where they go, whom they fight |
 | `autoload/` | `GameEvents` (game-wide signals), `Sfx` (sounds), `HitStop`, `GamePause`, `Codex` (classes found, saved between runs), `Ascent` (which floor the run is on, that floor's plan, and the build carried to the next) |
 | `resources/` | Data: `enemies/`, `summons/`, `abilities/`, `classes/`, `floors/`. Each of the first three has one list file: `enemy_roster.tres`, `summon_roster.tres`, `ability_pool.tres`. `floors/` has one `FloorPlan` per floor. |
 | `assets/audio/` | Generated placeholder sounds. Replace a `.wav` with a real one of the same name. |
 | `shaders/` | Mannequin, blood splat and cutting wave shaders |
 | `scenes/` | One folder per kind of scene |
-| `tools/` | Scene builders for the floor and the sandbox arena, their shared helpers (`scene_builder.gd`), the floor's raid schedule (`floor_01_run.gd`), and the sound generator |
+| `tools/` | Scene builders for the floors and the sandbox arena, their shared helpers (`scene_builder.gd`), each floor's raid schedule (`forest_run.gd`, `floor_01_run.gd`), and the sound generator |
 | `tests/` | Headless tests, the benchmark and the balance bot |
 
 ## Scenes
 
 ```text
+Forest (scenes/floors/forest.tscn, generated by tools/build_forest.gd)
+│   Where things stand: tools/forest_layout.gd. The hills: tools/forest_hills.gd.
+├── WorldMap, WorldPaths, SlideTip           places/world_map.gd, adventurers/world_paths.gd, world/slide_tip.gd
+├── Ground, River, Air, Trees, Rocks, Cliffs forest/*.gd
+├── Bridge..., GreatTree, FrozenRiver        four ways over the river
+├── Shrine1-3, OpenGrave, CryptGrave, Forge, SchoolAltar, HeartTree   places/*.gd
+├── Thorns, Boulder, BloodSeal, CryptDoor    places/*_gate.gd
+├── Run                                      as below, with Parties (adventurers/adventurer_parties.gd). Built by tools/forest_run.gd.
+└── Core                                     run/arrival_circle.gd
+
 Floor01 (scenes/floors/floor_01.tscn, generated by tools/build_floor_01.gd)
 ├── Sun, WorldEnvironment (run/breach_mood.gd), room lights
 ├── Floor, walls, platforms, ramps, blocks   StaticBody3D on the "world" layer
@@ -779,7 +802,7 @@ Player (CharacterBody3D)            player/player_controller.gd. In group "playe
 ├── CrowdPush (Node)                player/player_crowd_push.gd. Makes the swarm solid.
 ├── Health (Node)                   combat/health_component.gd. 100 health, 0.3 s grace after a hit.
 ├── Death (Node)                    player/player_death.gd
-├── Stats (Node)                    progression/player_stats.gd. Might, Vitality, Agility, Spirit.
+├── Stats (Node)                    progression/player_stats.gd. The six attributes and every bonus.
 ├── Traits (Node)                   progression/player_traits.gd
 ├── Offense (Node)                  abilities/player_offense.gd. Builds every hit.
 ├── Impacts (Node)                  abilities/body_impacts.gd. Landing bodies.
@@ -799,6 +822,7 @@ Player (CharacterBody3D)            player/player_controller.gd. In group "playe
 ├── Souls (Node)                    progression/souls.gd. The resource of Necromancy and Soul.
 ├── Classes (Node)                  progression/player_classes.gd
 ├── Passives (Node)                 progression/player_passives.gd
+├── Trophies (Node)                 trophies/player_trophies.gd. One child per trophy with a power.
 ├── CommonRules (Node)              classes/common/common_rules.gd
 └── LevelUp (Node)                  progression/level_up_flow.gd
 
@@ -830,6 +854,9 @@ The swarm reads the level through the nav grid, not through physics.
 - A wall must be more than 3 m tall. Anything up to 2.5 m tall is a ledge that enemies climb. The player can jump onto 1.5 m.
 - Nothing may hang over a doorway or a breakable section. The grid reads heights from above, so a beam would read as a wall.
 - The grid covers 90 m × 90 m around the origin and one storey. Change `NavGrid`'s exports for a different size.
+- **Slopes:** give `NavGrid.ground` a `GroundHeights` resource, and build the ground's collision from the same one. Heights are then measured from the ground. Keep slopes under 0.55 m up for each meter along x or z.
+- Something new that lies flat on the floor needs `GroundTilt.lay(self)`. Something that flies level needs `nav.glide(place, above)`. Both do nothing on level floors.
+- On a large map set `flow_reach` and `straggler_range` on the Horde, so the path map stays small and nobody is left behind.
 - The two builder scripts rewrite their scenes. Edits made to those scenes in the editor are lost when they run again.
 - To add an enemy or summon type, add its file to the end of `enemy_roster.tres` or `summon_roster.tres`. Every level reads those files, so nothing needs rebuilding.
 - Swarm enemies spawn 22 to 40 m from the player, behind a wall when one is there (`HordeSpawner.find_spot()`).
@@ -838,6 +865,10 @@ The swarm reads the level through the nav grid, not through physics.
 
 | To change | Look at |
 |---|---|
+| How well an ability uses each attribute | `grades` in `resources/abilities/*.tres`, and on its milestones |
+| What a passive or a trophy gives | `resources/classes/simple_passives.tres`, `resources/trophies/trophies.tres` |
+| How rare each trophy is | `scripts/trophies/trophy_dealer.gd` |
+| How many cards open a mixed form | `MIX_CARDS` in `scripts/progression/fusions.gd` |
 | How an ability starts, and what each upgrade step adds | `base_values` and `upgrades` in `resources/abilities/*.tres` |
 | How often a card rolls one upgrade over another | `weight` on the upgrade |
 | An ability's forms, and the level that offers them | `milestones` in `resources/abilities/*.tres` |
@@ -866,11 +897,13 @@ The swarm reads the level through the nav grid, not through physics.
 | What is carried from floor to floor | `scripts/run/player_snapshot.gd` |
 | The core breach | exports on `Run/Pacing` |
 | Clock length, collapse length | exports on `Run` |
-| When adventurers, packs and elites arrive, and which pack and elite type each floor uses | `tools/floor_01_run.gd`, then rebuild the floor |
+| When adventurers, packs and elites arrive, and which pack and elite type each floor uses | `tools/forest_run.gd` or `tools/floor_01_run.gd`, then rebuild the floor |
+| How a slide feels | exports on `Player/Slide` |
+| Hills, and where the forest's places stand | `tools/forest_hills.gd`, `tools/forest_layout.gd`, then rebuild the forest |
 | Summon health, damage and attack speed | `resources/summons/*.tres` |
 | Soul income and cap | exports on `Player/Souls` |
 | Highest rank of each tier | `MAX_RANK` in `ability_tier.gd` |
-| Evolution levels, rarity ceilings, strong builds, passives per rarity | `evolution_rules.gd` |
+| Evolution levels, rarity ceilings, strong builds | `evolution_rules.gd` |
 | Boss attacks | exports on each boss's `AI` node |
 | Enemy types | `resources/enemies/*.tres`. The roster's order is in `enemy_roster.gd`. |
 
@@ -953,14 +986,14 @@ tests/run_bot.sh blade 10 "" kite 3   # climb all three floors with one build
 | `test_dragon_fist.gd` | Cones by how long the fire burned, bosses, Bellows, Sleeping Sun, Coiled Dragon, Dragon's Breath, Dragon Rush and what stops it, and the Fist of the Sun line |
 | `test_white_crane.gd` | Kicks on the swarm and a boss, six in a row and the rest, Frozen Road, White Feathers, The Perch, Snow Crane, Falling Crane and the Frostfist line |
 | `test_ki.gd` | The Ruptured status, Flurry's heavy blow, the six class skills of the newer schools, the six status passives, the Monk |
-| `test_progression.gd` | Experience orbs, levels, attributes, card dealing, upgrades and maxed abilities, forms, banishing, and one whole class ladder up to a merge |
+| `test_progression.gd` | Experience orbs, levels, attributes, card dealing, upgrades and maxed abilities, grades, forms, mixed forms, passives, trophies, banishing, and one whole class ladder up to a merge |
 | `test_class_ladder.gd` | The Common passives and skills, passive upgrades, Hell Lance, the merged abilities and Herald of Ruin |
 | `test_spirit_storm.gd` | Standing souls and their limits, chains and arcs over them, the three transformations, Banshee, Last March and its class steps |
 | `test_devouring_abyss.gd` | How the hole follows, eats and shrinks, who falls in, the three transformations, The Thing Below, By the Fingertips and its class steps |
 | `test_soul.gd` | Marked, Fading, executions, bites, the Soul count, every Soul ability at every tier and form, the passives, skills and class steps, and doubles of every school's abilities |
 | `test_army.gd` | Raising summons, Souls, the army fighting, following and dying, Command, the two Necromancy pairings |
 | `test_necromancy.gd` | Graves, the front line, every Necromancy ability at every tier, its passives and both of its classes |
-| `test_enemies.gd` | The Volatile's blast, the Archer, the Mage, boss attacks against the army, chests and card rarity |
+| `test_enemies.gd` | The Volatile's blast, the Archer, the Mage, boss attacks against the army, and chests |
 | `test_ui.gd` | The status window and pause menu, driven by real key events: Tab and Escape open and close them |
 | `test_run.gd` | On the real floor: core room, pacing and the swarm's mix, packs, adventurers, the Warden, core breach, the climb to floor 2 with the build carried, the escape from the last floor |
 | `test_bench.gd` | Not a test. Frame rate and simulation cost under load. |

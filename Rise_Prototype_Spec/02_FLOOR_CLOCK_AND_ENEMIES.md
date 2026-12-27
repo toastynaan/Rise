@@ -4,7 +4,7 @@ All numbers are starting values. Tune them by play.
 
 ## Story frame
 
-This is the only story in the game.
+**Replaced on 26 December 2026 by `12_FOREST_WORLD.md`:** the player now starts at the top, goes down, and takes the core. The story below is no longer used. The floor described in this document is still floors 2 and 3.
 
 - You were an adventurer. You died in the dungeon when you touched its core.
 - You wake in the core room. The core has bound your soul. If you stay, you become one of its minions.
@@ -118,6 +118,13 @@ The old types stay in the swarm on purpose. A Crawler on floor 3 has the health 
 | Health | ×1.10 | About 2.3 times. |
 | Damage | ×1.045 | About 1.5 times. |
 | Speed | ×1.012 | About 1.1 times. |
+
+Those are floor 1's numbers. Deeper floors grow faster (balance step of doc 11, 26 December 2026), because a finished build walked through them:
+
+| Floor | Health each minute | Damage each minute | By 0:00 |
+|---|---|---|---|
+| 2 | ×1.16 | ×1.12 | About 3.9 and 2.9 times. |
+| 3 | ×1.32 | ×1.27 | About 13 and 9 times. |
 
 The difficulty pass grew health ×1.22 a minute, seven times by the end of the clock. That kept pace with the player by cancelling their growth: an enemy that took one hit at the start took one hit at the end only if the player had run to stand still. The tiers do the same job in a way the player can see.
 

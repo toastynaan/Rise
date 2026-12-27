@@ -6,8 +6,10 @@ extends Node
 ## Add as a child of Player, named "Offense". It expects siblings named
 ## "Stats" and "Traits".
 ##
-## Every ability calls make_hit() and never applies bonuses itself, so a
-## new bonus only has to be added here.
+## Every ability calls make_hit(), or make_lasting_hit() for damage that keeps
+## coming, and never applies bonuses itself. So a new bonus only has to be
+## added here. A `grade` says how much of the bonus the ability gets. 1 is
+## all of it. See AbilityGrades.
 ##
 ## Traits handled here:
 ##   clean_cut  cuts kill any crawling enemy they touch
@@ -72,11 +74,27 @@ func _physics_process(delta: float) -> void:
 
 
 ## Builds a hit. `damage` and `force` are the ability's own base numbers.
-## The school decides which attribute the damage grows with.
-func make_hit(kind: HitInfo.Kind, damage: float, force: float, school: int = Schools.School.BLADE) -> HitInfo:
+## `lasting_grade` is for the wounds it opens.
+func make_hit(kind: HitInfo.Kind, damage: float, force: float, school: int = Schools.School.BLADE, grade: float = 1.0, lasting_grade: float = 1.0) -> HitInfo:
 	var hit: HitInfo = HitInfo.new()
+	hit.damage = damage * _stats.get_hit_multiplier(grade) * damage_scale
+	hit.wound_damage = damage * _stats.get_over_time_multiplier(lasting_grade) * damage_scale
+	_finish(hit, kind, force, school)
+	return hit
+
+
+## The same for damage that keeps coming: a pool, a trail, a storm, a well.
+func make_lasting_hit(kind: HitInfo.Kind, damage: float, force: float, school: int = Schools.School.BLADE, grade: float = 1.0) -> HitInfo:
+	var hit: HitInfo = HitInfo.new()
+	hit.damage = damage * _stats.get_over_time_multiplier(grade) * damage_scale
+	hit.wound_damage = hit.damage
+	_finish(hit, kind, force, school)
+	return hit
+
+
+## Everything about a hit besides its damage.
+func _finish(hit: HitInfo, kind: HitInfo.Kind, force: float, school: int) -> void:
 	hit.kind = kind
-	hit.damage = damage * _stats.get_damage_multiplier(school) * damage_scale
 	hit.school = school
 	if school == Schools.School.BLOOD:
 		hit.wounds = 1
@@ -87,23 +105,25 @@ func make_hit(kind: HitInfo.Kind, damage: float, force: float, school: int = Sch
 		hit.lift = 0.5
 	if double_share > 0.0:
 		hit.damage *= double_share
+		hit.wound_damage *= double_share
 		hit.is_secondary = true
 		hit.is_double = true
-	return hit
 
 
 ## Puts a status on a finished hit, with the player's bonuses. `time`
 ## and `power` are the ability's own numbers. See Status.
-func add_status(hit: HitInfo, kind: Status.Kind, time: float, power: float) -> void:
+func add_status(hit: HitInfo, kind: Status.Kind, time: float, power: float, grade: float = 1.0) -> void:
 	if kind == Status.Kind.NONE:
 		return
 	hit.status = kind
 	hit.status_time = time * _stats.get_duration_multiplier() * state_time_scale
 	hit.status_power = power
 	if Status.scales_with_damage(kind):
-		hit.status_power *= _stats.get_damage_multiplier(hit.school)
+		hit.status_power *= _stats.get_over_time_multiplier(grade)
 		if double_share > 0.0:
 			hit.status_power *= double_share
+	else:
+		hit.status_time *= _stats.get_state_time_multiplier(grade)
 
 
 ## A Blade ability calls this when it swings, with itself as `cutter`. See

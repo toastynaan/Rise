@@ -26,7 +26,7 @@ var is_vise: bool = false
 
 func _physics_process(delta: float) -> void:
 	var before: Vector3 = global_position
-	global_position += _direction * speed * delta
+	fly(delta)
 	_travelled += speed * delta
 	if _horde == null:
 		return

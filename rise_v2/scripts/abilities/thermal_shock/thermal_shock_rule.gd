@@ -207,4 +207,4 @@ func _show(place: Vector3) -> void:
 
 
 func _get_plain_damage() -> float:
-	return _PLAIN_DAMAGE * player.stats.get_damage_multiplier(Schools.School.FIRE)
+	return _PLAIN_DAMAGE * player.stats.get_hit_multiplier()

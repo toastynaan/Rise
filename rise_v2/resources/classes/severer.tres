@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("2")
-tier = 0
+tier = 2
 display_name = ""
 title = "Clean Cut"
 text = "The next cut that touches a crawling enemy kills it. Cutting waves go one enemy further."
@@ -18,6 +18,7 @@ display_name = ""
 title = "Weak Seams"
 text = "Enemies carrying another school's state come apart sooner: an arm under 85% health, a leg under 55%."
 trait_name = &"weak_seams"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -26,6 +27,7 @@ display_name = ""
 title = "The Standing Dead"
 text = "An enemy killed by Clean Cut stays on its feet for a second before it falls apart, and blocks those behind it."
 trait_name = &"standing_dead"
+is_resting = true
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Grand Executioner"
 title = "Falling Timber"
 text = "The Standing Dead fall away from you, and each takes the legs from one enemy behind it."
 trait_name = &"falling_timber"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Verdict"
 text = "Judgement Cut also cuts every Maimed enemy in view, inside the zone or not."
 trait_name = &"verdict"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "Sovereign of Severance"
 title = "Nothing Is Whole"
 text = "A normal enemy that comes within 10 m of you loses an arm. The first cut that lands on it takes its leg."
 trait_name = &"nothing_is_whole"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,10 @@ archetype = "Warrior"
 schools = Array[int]([0])
 fusion = &""
 summary = "Stands off, cuts the front rank down and decides who dies."
-fixed_attributes = Array[int]([0, 3])
+fixed_attributes = Array[int]([0, 5])
+passives = Array[StringName]([&"strong", &"vast", &"lucky"])
 primary_skill = &"judgement_cut"
 movement_skill = &"flash_step"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+big_move = &"cross_slash"
+merged_ability = &"thousand_cuts"

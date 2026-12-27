@@ -73,6 +73,9 @@ var soul_looks: PackedInt32Array = PackedInt32Array()
 ## numb, the tick from which it can go numb again, and the share of its
 ## touch that still hurts while it is.
 var numb_ends: PackedInt32Array = PackedInt32Array()
+## Until this tick the enemy keeps its direction instead of reading the way
+## to the player. See HordeSim.lure().
+var lured_ends: PackedInt32Array = PackedInt32Array()
 var numb_guards: PackedInt32Array = PackedInt32Array()
 var numb_harms: PackedFloat32Array = PackedFloat32Array()
 ## Seconds it cannot find the player. Below 0: seconds until it can lose
@@ -159,6 +162,7 @@ func _init(max_agents: int) -> void:
 	fade_times.resize(capacity)
 	soul_looks.resize(capacity)
 	numb_ends.resize(capacity)
+	lured_ends.resize(capacity)
 	numb_guards.resize(capacity)
 	numb_harms.resize(capacity)
 	lost_times.resize(capacity)
@@ -235,6 +239,7 @@ func add(position: Vector3, type_id: int, type: EnemyType) -> int:
 	fade_times[index] = 0.0
 	soul_looks[index] = 0
 	numb_ends[index] = 0
+	lured_ends[index] = 0
 	numb_guards[index] = 0
 	numb_harms[index] = 0.0
 	lost_times[index] = 0.0
@@ -301,6 +306,7 @@ func remove(index: int) -> void:
 		fade_times[index] = fade_times[last]
 		soul_looks[index] = soul_looks[last]
 		numb_ends[index] = numb_ends[last]
+		lured_ends[index] = lured_ends[last]
 		numb_guards[index] = numb_guards[last]
 		numb_harms[index] = numb_harms[last]
 		lost_times[index] = lost_times[last]

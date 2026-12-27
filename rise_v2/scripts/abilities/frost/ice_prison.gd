@@ -17,17 +17,29 @@ extends Ability
 const _BAR_SHARE: float = 0.6
 const _ICICLE_SHARE: float = 0.6
 const _ICICLE_FREEZE: float = 2.0
+## How big a prison is that is not alone.
+const _SMALL_CELL: float = 0.7
 ## Tough enemies looked through for one that can turn Brittle now.
 const _LOOKED_AT: int = 6
 
 
+## Extra projectiles are further prisons.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
-	var cells: int = maxi(int(value("cells", 1.0)), 1)
-	var chosen: Array[Foe] = _choose(cells)
+	var own: int = maxi(int(value("cells", 1.0)), 1)
+	var chosen: Array[Foe] = _choose(own + get_extra_count())
 	if chosen.is_empty():
 		return false
-	for foe in chosen:
-		_close_on(foe, 1.0 if cells == 1 else 0.7)
+	for n in chosen.size():
+		set_share(n, own)
+		if n == 0 and own == 1:
+			_close_on(chosen[n], 1.0)
+		else:
+			_close_on(chosen[n], _SMALL_CELL)
+	shot_share = 1.0
 	return true
 
 
@@ -52,7 +64,7 @@ func _close_on(foe: Foe, size: float) -> void:
 	prison.hit = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
 	prison.hit.status = Status.Kind.CHILLED
 	prison.hit.status_power = 0.4
-	prison.hold_time = value("hold", 3.0) * player.stats.get_duration_multiplier()
+	prison.hold_time = value("hold", 3.0) * get_hold_scale()
 	prison.reach = scaled_area(value("reach", 1.5))
 	prison.store_share = value("store", 0.3)
 	prison.is_coffin = is_on("coffin")
@@ -64,7 +76,7 @@ func _close_on(foe: Foe, size: float) -> void:
 	if prison.icicles > 0:
 		prison.icicle_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _ICICLE_SHARE, 2.0)
 		prison.icicle_hit.status = Status.Kind.FROZEN
-		prison.icicle_hit.status_time = _ICICLE_FREEZE * player.stats.get_duration_multiplier()
+		prison.icicle_hit.status_time = _ICICLE_FREEZE * get_hold_scale()
 	prison.release(self)
 	if is_on("perch") and get_parent() == player.loadout and Perch.find(self) == null:
 		var perch: Perch = Perch.new()

@@ -10,6 +10,7 @@ display_name = "Crimson Warlock"
 title = "Blood Downpour"
 text = "What Hellmouth throws up comes down again. A moment after the column, wet blood rains on the floor around it and wounds who stands there. It is ready to be lit once more."
 trait_name = &"blood_downpour"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "Sovereign of the Burning Blood"
 title = "Sovereign of the Burning Blood"
 text = "The fire no longer needs a trail. From each enemy it sets off, it leaps to the nearest Bleeding enemy within 8 m."
 trait_name = &"sovereign_flame"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "Without Rest"
 text = "Hellmouth recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,8 @@ archetype = "Fusion"
 schools = Array[int]([3, 9])
 fusion = &"hellfire"
 summary = "Bleed the crowd, lead it around, then light the trail."
-fixed_attributes = Array[int]([1, 4])
+fixed_attributes = Array[int]([2, 1])
+passives = Array[StringName]([&"cruel", &"quick", &"twin"])
 primary_skill = &"hellmouth"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

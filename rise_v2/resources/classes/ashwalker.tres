@@ -10,6 +10,7 @@ display_name = ""
 title = "Heat"
 text = "The more enemies burn near you, the faster you attack, up to 60%."
 trait_name = &"heat"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = ""
 title = "Smother"
 text = "Enemies carrying any of your states hit you 20% softer."
 trait_name = &"smother"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Infernal Champion"
 title = "Phoenix"
 text = "Backblaze also heals you for each enemy it kills."
 trait_name = &"phoenix"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Scorched Earth"
 text = "Detonated enemies leave burning ground."
 trait_name = &"scorched_earth"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "Heart of the Volcano"
 title = "Heart of the Volcano"
 text = "At full Heat you cannot be pushed, and everything that touches you burns."
 trait_name = &"heart_of_the_volcano"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,8 @@ archetype = "Berserker"
 schools = Array[int]([3])
 fusion = &""
 summary = "Stands in the crowd and burns with it."
-fixed_attributes = Array[int]([1, 3])
+fixed_attributes = Array[int]([2, 3])
+passives = Array[StringName]([&"cruel", &"lasting", &"swift"])
 primary_skill = &"detonate"
 movement_skill = &"comet_step"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

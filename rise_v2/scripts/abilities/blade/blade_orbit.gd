@@ -41,6 +41,9 @@ const _SEEK_RANGE: float = 11.0
 const _SEEK_EVERY: float = 0.9
 ## A blade that has cut an arrow needs this long to cut another.
 const _ARROW_PAUSE: float = 2.0
+## Attack speed turns the circle this much faster at most. The rest makes the
+## blades hit harder.
+const _MOST_SPIN: float = 2.0
 ## With Searing Edge a blade leaves a line this often.
 const _LINE_EVERY: float = 0.5
 const _LINE_SWEEP: float = 1.1
@@ -80,7 +83,8 @@ func _physics_process(delta: float) -> void:
 		goal = well.global_position
 	_center = _center.lerp(goal, 1.0 - exp(-14.0 * delta))
 
-	var spin: float = value("spin", 3.2)
+	_keep_count()
+	var spin: float = _get_spin()
 	var radius: float = scaled_area(value("radius", 2.6))
 	if _blossom_left > 0.0:
 		radius = _step_blossom(radius, delta)
@@ -105,6 +109,19 @@ func _physics_process(delta: float) -> void:
 			_seek(radius, delta)
 
 
+## Extra projectiles are further blades.
+func adds_projectiles() -> bool:
+	return true
+
+
+func get_overflow() -> float:
+	return maxf(get_rate() / _MOST_SPIN, 1.0)
+
+
+func _get_spin() -> float:
+	return value("spin", 3.2) * minf(get_rate(), _MOST_SPIN)
+
+
 ## The cooldown is only used for the Steel Blossom.
 func _activate() -> bool:
 	if not is_on("blossom") or _blossom_left > 0.0:
@@ -119,7 +136,15 @@ func _activate() -> bool:
 
 
 func _on_upgraded() -> void:
-	var wanted: int = int(value("blades", 1.0)) * _get_rings()
+	_keep_count()
+
+
+## Extra projectiles come and go without an upgrade, so this is checked all
+## the time.
+func _keep_count() -> void:
+	var wanted: int = (int(value("blades", 1.0)) + get_extra_count()) * _get_rings()
+	while _blades.size() > wanted:
+		_blades.pop_back().queue_free()
 	while _blades.size() < wanted:
 		var blade: OrbitBlade = OrbitBlade.new()
 		add_child(blade)
@@ -196,7 +221,7 @@ func _cut_with_blades(radius: float, delta: float, is_at_well: bool) -> void:
 		var ring_radius: float = _get_ring_radius(radius, ring)
 		# A blade cuts again once it has swept its own width, so nothing
 		# in its path is skipped and nothing is cut twice in one pass.
-		blade.cut_wait = minf(2.0 * _BLADE_REACH / (value("spin", 3.2) * ring_radius), _MAX_CUT_INTERVAL)
+		blade.cut_wait = minf(2.0 * _BLADE_REACH / (_get_spin() * ring_radius), _MAX_CUT_INTERVAL)
 		if is_at_well:
 			blade.cut_wait *= 0.5
 		# The inner ring cuts from the player out. A further ring cuts
@@ -204,7 +229,9 @@ func _cut_with_blades(radius: float, delta: float, is_at_well: bool) -> void:
 		var inner: float = 0.5
 		if ring > 0:
 			inner = _get_ring_radius(radius, ring - 1)
+		set_share(index / _get_rings(), int(value("blades", 1.0)))
 		_cut_along(_get_blade_angle(index), _get_turn(ring), inner, ring_radius, _make_cut(), _get_center(index, ring_radius))
+	shot_share = 1.0
 
 
 ## Cuts the strip along one blade's spoke. Bodies are pushed the way the

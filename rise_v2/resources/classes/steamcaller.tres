@@ -10,6 +10,7 @@ display_name = "Elemental Magus"
 title = "Long Breath"
 text = "The jet leaves a cloud of steam where it ends."
 trait_name = &"long_breath"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "Elemental Cataclysm"
 title = "Elemental Cataclysm"
 text = "A second after the jet, its whole path turns to ice. Whoever stands there is Frozen, and the floor stays iced for three seconds."
 trait_name = &"elemental_cataclysm"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "Under Pressure"
 text = "Pressure Jet recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,8 @@ archetype = "Fusion"
 schools = Array[int]([3, 4])
 fusion = &"thermal_shock"
 summary = "Make a cloud, fight from inside it, and move to the next before it fades."
-fixed_attributes = Array[int]([1, 4])
+fixed_attributes = Array[int]([2, 4])
+passives = Array[StringName]([&"vast", &"lasting", &"hardened"])
 primary_skill = &"pressure_jet"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

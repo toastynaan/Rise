@@ -37,17 +37,26 @@ extends Node3D
 ## Kept lower than follow_speed so small bumps do not shake the camera.
 @export var vertical_follow_speed: float = 8.0
 
+@export_group("Speed")
+## The view widens by up to this many degrees at `full_speed`, in m/s.
+@export var speed_widening: float = 16.0
+@export var calm_speed: float = 9.0
+@export var full_speed: float = 24.0
+
 @export_group("Mouse")
 @export var capture_mouse_on_ready: bool = true
 
 var _target: Node3D
 var _pitch: float = 0.0
+var _calm_view: float = 70.0
 
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
+@onready var _camera: Camera3D = $SpringArm3D/Camera3D
 
 
 func _ready() -> void:
 	_target = get_parent() as Node3D
+	_calm_view = _camera.fov
 	top_level = true
 	# The camera moves every rendered frame, so it must not be physics-interpolated.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -76,6 +85,15 @@ func _process(delta: float) -> void:
 	new_position.z = lerpf(new_position.z, target_position.z, horizontal_weight)
 	new_position.y = lerpf(new_position.y, target_position.y, vertical_weight)
 	global_position = new_position
+	_widen_view(delta)
+
+
+func _widen_view(delta: float) -> void:
+	var player: PlayerController = _target as PlayerController
+	if player == null:
+		return
+	var share: float = clampf(inverse_lerp(calm_speed, full_speed, player.get_horizontal_speed()), 0.0, 1.0)
+	_camera.fov = lerpf(_camera.fov, _calm_view + speed_widening * share, 1.0 - exp(-6.0 * delta))
 
 
 func _input(event: InputEvent) -> void:

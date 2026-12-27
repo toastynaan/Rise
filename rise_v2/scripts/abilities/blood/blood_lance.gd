@@ -31,6 +31,11 @@ func _physics_process(delta: float) -> void:
 		_curse.step(player, delta)
 
 
+## Extra projectiles are lances of the same throw.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	var prey: Prey = null
 	var target: Vector3 = Targeting.nearest(self, global_position, value("range", 15.0))
@@ -47,12 +52,14 @@ func _activate() -> bool:
 	if direction.length_squared() < 0.001:
 		direction = player.get_facing_direction()
 	direction = direction.normalized()
-	var lances: int = maxi(int(value("lances", 1.0)), 1)
-	for n in lances:
-		var way: Vector3 = direction.rotated(Vector3.UP, (n - (lances - 1) * 0.5) * _SPREAD)
+	var own: int = maxi(int(value("lances", 1.0)), 1)
+	for n in own + get_extra_count():
+		set_share(n, own)
+		var way: Vector3 = direction.rotated(Vector3.UP, get_fan_place(n, own) * _SPREAD)
 		# Only the middle lance goes for the prey.
-		var is_aimed: bool = n == lances / 2
+		var is_aimed: bool = n == own / 2
 		_throw(direction if is_aimed else way, prey if is_aimed else null)
+	shot_share = 1.0
 	Sfx.play(&"spell", -5.0)
 	return true
 
@@ -66,7 +73,7 @@ func _throw(direction: Vector3, prey: Prey) -> void:
 	if is_on("hell"):
 		lance.hit.wounds = 2
 		lance.is_burning = true
-		player.offense.add_status(lance.hit, Status.Kind.BURNING, _HELL_BURN_TIME, _HELL_BURN_POWER)
+		add_status(lance.hit, Status.Kind.BURNING, _HELL_BURN_TIME, _HELL_BURN_POWER)
 	lance.half_width = scaled_area(_BASE_WIDTH * value("size", 1.0))
 	lance.pierce = int(value("pierce", 3.0))
 	lance.max_distance = value("range", 15.0) + 2.0

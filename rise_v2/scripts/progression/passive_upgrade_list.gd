@@ -27,12 +27,3 @@ func grade(traits: PlayerTraits, passive: StringName, base: float, better: float
 	if traits.has(get_trait(passive)):
 		return better
 	return base
-
-
-## True when `trait_name` is what some upgrade turns on. A class step with
-## such a trait is an upgrade the player picks, not a gift of the tier.
-func has_trait(trait_name: StringName) -> bool:
-	for upgrade in upgrades:
-		if upgrade.trait_name == trait_name:
-			return true
-	return false

@@ -1,6 +1,7 @@
 extends Ability
 ## Cinder Trail. Running leaves flames behind the player. The flames are
-## FirePatches. It has no cooldown: it draws as long as the player runs.
+## FirePatches. It has no cooldown: it draws as long as the player runs. An
+## extra projectile is one more trail beside it.
 ##
 ## Values read from the data file: damage (each half second), duration,
 ## width (radius of the trail), flares (1: a landing makes it flare up),
@@ -23,6 +24,9 @@ const _FOE_TIME: float = 1.3
 const _FOE_WIDTH: float = 0.6
 const _LOOP_SHARE: float = 6.0
 const _PILLAR_SHARE: float = 14.0
+## Trails beside the first, and how far apart they run, in widths.
+const _MOST_BESIDE: int = 4
+const _BESIDE_GAP: float = 1.7
 const _RAIL_FEWEST: int = 4
 const _RAIL_HEIGHT: float = 0.9
 const _RAIL_FOLLOW: float = 10.0
@@ -79,17 +83,36 @@ func _draw_trail() -> void:
 	if _last_place.is_finite() and place.distance_to(_last_place) < _STEP:
 		return
 	_last_place = place
-	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
-	var patch: FirePatch = FirePatches.light(self, place, scaled_area(value("width", 0.7)), _get_seconds(), hit)
+	var patch: FirePatch = _light(place)
+	_draw_beside(place)
 	if patch == null:
 		return
-	_trail.append(patch)
 	if is_on("distant"):
 		DistantSteps.draw(self, place, patch)
 	if is_on("loop"):
 		var loop: PackedVector2Array = _path.add(place, _get_seconds())
 		if not loop.is_empty():
 			_close_loop(loop)
+
+
+## Sets the floor on fire. Null where there is none.
+func _light(place: Vector3) -> FirePatch:
+	var hit: HitInfo = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
+	var patch: FirePatch = FirePatches.light(self, place, scaled_area(value("width", 0.7)), _get_seconds(), hit)
+	if patch != null:
+		patch.is_extra = shot_share < 1.0
+		_trail.append(patch)
+	return patch
+
+
+## The extra trails, on both sides in turns.
+func _draw_beside(place: Vector3) -> void:
+	var side: Vector3 = player.velocity.slide(Vector3.UP).normalized().cross(Vector3.UP)
+	var gap: float = scaled_area(value("width", 0.7)) * _BESIDE_GAP
+	for n in range(1, 1 + get_extra_count(_MOST_BESIDE)):
+		set_share(n, 1, _MOST_BESIDE)
+		_light(place + side * get_fan_place(n, 1) * gap)
+	shot_share = 1.0
 
 
 ## Live Rail. Run in a curve and it cuts across the inside of the bend.
@@ -147,7 +170,7 @@ func _draw_foe_trails(delta: float) -> void:
 	if burn == null:
 		return
 	var near: PackedInt32Array = burn.find_near(global_position, _FOE_RANGE)
-	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage") * 0.5, 0.0)
+	var hit: HitInfo = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage") * 0.5, 0.0)
 	for n in mini(_FOE_COUNT, near.size()):
 		if _foe_patches.size() >= _MAX_FOE_PATCHES:
 			return
@@ -180,7 +203,7 @@ func _erupt(loop: PackedVector2Array) -> void:
 func _carry_aura() -> void:
 	var radius: float = scaled_area(value("cataclysm"))
 	if _aura == null or not _aura.is_burning():
-		_aura = FirePatches.light(self, player.global_position, radius, 1.0, make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0))
+		_aura = FirePatches.light(self, player.global_position, radius, 1.0, make_lasting_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0))
 		if _aura == null:
 			return
 		# Low flames, or the player could not see the way ahead.

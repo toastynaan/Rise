@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/merged/maelstrom.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage of a boulder"
+amount = 4.0
+max_steps = 28
+weight = 1.5
+
+[sub_resource type="Resource" id="u_crush"]
+script = ExtResource("up")
+stat = "crush"
+label = "Damage of the well"
+amount = 8.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_stones"]
+script = ExtResource("up")
+stat = "stones"
+label = "Boulders"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_well_radius"]
+script = ExtResource("up")
+stat = "well_radius"
+label = "Size of the well"
+amount = 0.25
+max_steps = 6
+unit = " m"
+
+[resource]
+script = ExtResource("1")
+id = &"maelstrom"
+display_name = "Maelstrom"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+is_merged = true
+grades = Array[int]([2, 2, 3])
+summary = "Boulders circle you as you run and break arrows. When enough have gathered, a well opens under the thickest group and lifts it, and every boulder rolls into it."
+base_values = {"damage": 15.0, "cooldown": 5.0, "stones": 8.0, "per_stone": 1.2, "circle": 2.4, "speed": 20.0, "size": 0.95, "fan": 0.5, "knocks_down": 1.0, "returns": 1.0, "landslide": 1.0, "range": 14.0, "well_radius": 4.5, "well_time": 2.0, "crush": 30.0, "drop": 20.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_crush"), SubResource("u_stones"), SubResource("u_cooldown"), SubResource("u_well_radius")])

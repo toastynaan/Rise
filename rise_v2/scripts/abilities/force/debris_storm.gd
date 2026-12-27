@@ -28,6 +28,7 @@ const _MIN_RUN: float = 4.0
 const _TURN_COS: float = 0.5
 const _TURN_TICKS: int = 20
 const _TOUCH_GAP: float = 0.45
+const _STONES_PER_EXTRA: int = 2
 const _FLING_SCALE: float = 2.0
 const _FORCE: float = 8.0
 const _FLING_FORCE: float = 15.0
@@ -111,7 +112,8 @@ func _physics_process(delta: float) -> void:
 	if _horde == null or not _horde.is_running():
 		return
 	_tick += 1
-	_fling_wait -= delta * player.stats.get_cooldown_rate()
+	_fling_wait -= delta * get_rate()
+	shot_share = _get_stone_share()
 	for key: int in _recent.keys():
 		_recent[key] -= delta
 		if _recent[key] <= 0.0:
@@ -130,15 +132,37 @@ func _physics_process(delta: float) -> void:
 	_bone_painter.show_stones(_stones)
 
 
+func get_overflow() -> float:
+	return maxf(get_rate() / (MOST_PER_SECOND * _TOUCH_GAP), 1.0)
+
+
+## Seconds before a circling stone can hit the same enemy again.
+func _get_touch_gap() -> float:
+	return _TOUCH_GAP * get_overflow() / get_rate()
+
+
+## Each extra projectile adds two stones to the circle.
+func _get_most_stones() -> int:
+	return int(value("stones", 6.0)) + _STONES_PER_EXTRA * get_extra_count()
+
+
+## All stones hit alike, so the weaker extra ones make each a little weaker.
+func _get_stone_share() -> float:
+	var own: float = value("stones", 6.0) / _STONES_PER_EXTRA
+	return (own + EXTRA_SHARE * _count_extra()) / (own + get_extra_count())
+
+
 ## Pulls stones off the floor as the player runs.
 func _gather(delta: float) -> void:
 	var speed: float = player.get_horizontal_speed()
 	if speed < _MIN_RUN or not player.is_on_floor():
 		return
 	_run_distance += speed * delta
-	if _run_distance >= value("per_stone", 3.0):
+	# A larger circle fills in the same time.
+	var per_stone: float = value("per_stone", 3.0) * value("stones", 6.0) / _get_most_stones()
+	if _run_distance >= per_stone:
 		_run_distance = 0.0
-		if _count_circling() < int(value("stones", 6.0)):
+		if _count_circling() < _get_most_stones():
 			var stone: Stone = Stone.new()
 			stone.size = value("size", 0.4) * randf_range(0.85, 1.2)
 			stone.position = player.global_position
@@ -163,7 +187,7 @@ func _gather_bones(delta: float) -> void:
 	bones.size = _BONES_SIZE
 	bones.position = grave.position
 	bones.previous = bones.position
-	if _count_circling() >= int(value("stones", 6.0)):
+	if _count_circling() >= _get_most_stones():
 		for n in _stones.size():
 			if not _stones[n].is_flung and _stones[n].grave == null:
 				_stones.remove_at(n)
@@ -232,14 +256,14 @@ func _touch(place: Vector3, reach: float, weight: float) -> void:
 			continue
 		if hit == null:
 			hit = _make_stone_hit(weight, _FORCE)
-		_recent[serial] = _TOUCH_GAP
+		_recent[serial] = _get_touch_gap()
 		var away: Vector3 = _horde.get_agent_position(index) - player.global_position
 		away.y = 0.0
 		_strike(index, hit, away.normalized())
 	for enemy in Hits.get_big_enemies(self):
 		var key: int = -enemy.get_instance_id()
 		if not _recent.has(key) and enemy.get_flat_distance_to(place) <= reach + enemy.radius:
-			_recent[key] = _TOUCH_GAP
+			_recent[key] = _get_touch_gap()
 			enemy.take_hit(_make_stone_hit(weight, _FORCE), Vector3.ZERO)
 
 

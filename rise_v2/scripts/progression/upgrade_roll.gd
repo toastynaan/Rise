@@ -2,13 +2,25 @@ class_name UpgradeRoll
 extends RefCounted
 ## Decides which number an upgrade card raises.
 ##
-## A card gives one rank: one step of one upgrade. An upgrade that is
-## full is never picked.
+## A rank is one step of one upgrade. An upgrade that is full is never picked.
 
 
-## Stat name to steps added. `steps` is what the ability holds now. Empty
-## when the ability has nothing left to raise.
-static func roll(definition: AbilityDefinition, steps: Dictionary) -> Dictionary:
+## Stat name to steps added, for `ranks` ranks. `steps` is what the ability
+## holds now. Empty when the ability has nothing left to raise.
+static func roll(definition: AbilityDefinition, steps: Dictionary, ranks: int = 1) -> Dictionary:
+	var taken: Dictionary = steps.duplicate()
+	var result: Dictionary = {}
+	for n in ranks:
+		var stat: String = _roll_one(definition, taken)
+		if stat.is_empty():
+			break
+		taken[stat] = int(taken.get(stat, 0)) + 1
+		result[stat] = int(result.get(stat, 0)) + 1
+	return result
+
+
+## The name of the upgrade the next rank raises, or an empty text.
+static func _roll_one(definition: AbilityDefinition, steps: Dictionary) -> String:
 	var total: float = 0.0
 	var rank: int = 1
 	for stat: String in steps:
@@ -25,7 +37,5 @@ static func roll(definition: AbilityDefinition, steps: Dictionary) -> Dictionary
 		pick -= upgrade.weight
 		if pick <= 0.0:
 			break
-	if last.is_empty():
-		return {}
-	return {last: 1}
+	return last
 

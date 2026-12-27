@@ -9,6 +9,7 @@ tier = 0
 title = "First Cut"
 text = "Your first hit on an unhurt enemy deals double damage."
 trait_name = &"first_cut"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -16,6 +17,7 @@ tier = 0
 title = "Light Feet"
 text = "After running for three seconds without a stop you are 15% faster."
 trait_name = &"light_feet"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +26,8 @@ display_name = "Rogue"
 archetype = "Any school"
 schools = Array[int]([])
 summary = "Strikes first and never stands still."
-fixed_attributes = Array[int]([2, 0])
+fixed_attributes = Array[int]([1, 3])
+passives = Array[StringName]([&"quick", &"slippery", &"lucky"])
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
 primary_skill = &"fan_of_knives"
 movement_skill = &"dash"

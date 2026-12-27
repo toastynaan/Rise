@@ -18,7 +18,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Impact damage"
 amount = 4.0
-max_steps = 12
+max_steps = 17
 
 [sub_resource type="Resource" id="u_radius"]
 script = ExtResource("up")
@@ -61,6 +61,7 @@ text = "Throws 3 more bodies.
 Each lands 25% softer."
 add = {"count": 3.0}
 scale = {"damage": 0.75}
+grades = Array[int]([1, 3, 0])
 
 [sub_resource type="Resource" id="m_meteor"]
 script = ExtResource("ms")
@@ -70,6 +71,7 @@ title = "Meteor"
 text = "Landings are 70% wider and hit 60% harder.
 The grasp is 25% slower."
 scale = {"radius": 1.7, "damage": 1.6, "cooldown": 1.25}
+grades = Array[int]([3, 1, 0])
 
 [sub_resource type="Resource" id="m_heavy_lift"]
 script = ExtResource("ms")
@@ -109,6 +111,7 @@ script = ExtResource("ms")
 id = &"red_strings"
 tier = 3
 fusion = &"bloodgrip"
+mixes = true
 title = "Red Strings"
 text = "Grabs a whole string of Bleeding enemies, up to eight, and whips it through the crowd. With fewer than three Bleeding near, it throws as before."
 assign = {"strings": 8.0}
@@ -118,6 +121,7 @@ script = ExtResource("ms")
 id = &"burning_hail"
 tier = 3
 fusion = &"kinetic_inferno"
+mixes = true
 title = "Burning Hail"
 text = "Bodies are set alight and thrown high. They come down as burning hail and burst into flame. It throws two more."
 add = {"count": 2.0}
@@ -130,6 +134,7 @@ display_name = "Telekinetic Grasp"
 school = 1
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
 summary = "Picks up the nearest light enemy and hurls it into the thickest group. Everything it lands on is hit."
 base_values = {"cooldown": 3.5, "count": 1.0, "damage": 16.0, "radius": 2.0, "range": 8.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_range")])

@@ -14,10 +14,15 @@ This pack is the build authority for the prototype. Where it disagrees with `Ris
 6. `05_MILESTONES.md` — M0, M1, M2 scope and exit criteria.
 7. `06_CORE_SYSTEM.md` — the agreed next design: schools, Fusions, ability and class tiers, attributes, items, five floors. Not built yet. It wins over docs 00 to 05 where they disagree.
 8. `07_SCHOOL_CATALOG.md` — every school's abilities, classes and Fusions, designed one school at a time. In progress.
+9. `08_BUILD_WAVES.md` — what is built, wave by wave, and what was simplified.
+10. `09_CLASS_LADDER.md` — how classes, passives and ability tiers work. It wins over doc 06 where they disagree.
+11. `10_MOVE_BOOK.md` — every attack: what it does and how it looks.
+12. `11_BUILD_SYSTEM.md` — stats, formulas, grades, passives, trophies and experience. Built, and balanced with bot runs only. It wins over docs 06 and 09 where they disagree.
+13. `12_FOREST_WORLD.md` — the first world: the map, hills and sliding, places to find, gates and adventurers. It wins over docs 00, 02 and 06 on the direction of travel and the story.
 
 ## The game in one paragraph
 
-Rise is a third-person horde-survival roguelite in the style of Megabonk, with destructible walls and bloody body slicing. You are an adventurer who died touching a dungeon core. You wake in the core room and must climb out of the dungeon, floor by floor, before the dungeon takes your soul. Other adventurers are raiding the dungeon from the surface. If they break the core before you escape, you die with it. Attacks are automatic. You move, jump, pick upgrades and fire one or two class skills by hand. You start weak and become terrifying, and the dungeon keeps getting harder.
+Rise is a third-person horde-survival roguelite in the style of Megabonk, with destructible walls and bloody body slicing. You are teleported to the top of a dungeon. Each floor is its own world. You go down, floor by floor, to take the dungeon core at the bottom. Other adventurers want it too, alone and in teams, and they fight the dungeon, each other and you. Attacks are automatic. You move, jump, pick upgrades and fire one or two class skills by hand. You start weak and become terrifying, and the dungeon keeps getting harder.
 
 ## Decisions at a glance
 
@@ -26,14 +31,14 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 | Reference | Megabonk for moment-to-moment play. Added: breakable walls, slicing, ragdolls, blood. |
 | Camera | Third-person, mouse look. |
 | Combat | Automatic abilities. One manual class skill on left mouse. |
-| Base movement | Run and jump. No sprint. No dodge by default. |
+| Base movement | Run, jump and slide. A slide gains speed downhill and loses it on the flat (doc 12). No sprint. No dodge by default. |
 | Evasion | Comes from the build. It sits in a separate movement slot (Shift). |
-| Direction of travel | Up. The run starts at the core and ends at the surface. |
+| Direction of travel | Down. The run starts at the top and ends at the dungeon core (doc 12). |
 | Floor shape | One compact open dungeon floor with continuous spawns and things to seek out. Handcrafted graybox for the prototype. Three floors share it since the formula pass. |
 | Floor length | 10 minutes. Extend to 15 only if play shows it helps. |
-| Floor clock | A raid clock. At zero the core is breached and the run ends in a collapse. |
-| Floor exit | Kill the floor guardian to open the way up. |
-| Enemies | Dungeon spawns are the swarm. Adventurers are fewer, smarter and act as mini-bosses. Both attack only the player in the prototype. |
+| Floor clock | A raid clock. At zero the floor collapses. |
+| Floor exit | Kill the floor guardian to open the way down. |
+| Enemies | Dungeon spawns are the swarm. Adventurers are fewer, smarter and act as mini-bosses. In the forest adventurers also fight the swarm and each other (doc 12). |
 | Horde size | Starts small. 300 or more at peak. Tech target is 500 at 60 fps on the dev Mac. |
 | Corpses | Do not persist. Blood stays. Pieces fade. |
 | Destruction | Marked wall sections break into chunks. Heavy hits break them. |
@@ -53,7 +58,7 @@ Rise is a third-person horde-survival roguelite in the style of Megabonk, with d
 |---|---|
 | Top-down or elevated camera (doc 07) | Third-person mouse look. |
 | No manual casting (docs 01, 03) | One manual class skill. Everything else is automatic. |
-| Player descends (docs 01, 02) | Player climbs. The floor order is reversed later, when more floors exist. |
+| Player climbs out (doc 02) | Player goes down, since 26 December 2026 (doc 12). |
 | Dash or evade in the base kit (doc 08) | Jump only. Evasion is a movement-slot skill from the build. |
 | School mastery stages, awakenings and pairing unlocks as separate systems (docs 02, 04, 05) | One class system. See doc 03. |
 | 25–40 levels across six floors (doc 02) | About 21 levels on floor 1 and 11 on each floor after. |

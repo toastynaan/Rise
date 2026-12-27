@@ -51,6 +51,7 @@ tier = 2
 title = "Deep Freeze"
 text = "Enemies stay Frozen 60% longer."
 scale = {"status_time": 1.6}
+grades = Array[int]([1, 1, 3])
 
 [sub_resource type="Resource" id="m_ice_burst"]
 script = ExtResource("ms")
@@ -59,6 +60,7 @@ tier = 2
 title = "Ice Burst"
 text = "A second, wider ring follows the first."
 assign = {"pulses": 2.0}
+grades = Array[int]([1, 3, 1])
 
 [sub_resource type="Resource" id="m_catching_cold"]
 script = ExtResource("ms")
@@ -102,6 +104,7 @@ display_name = "Frost Nova"
 school = 4
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 2])
 can_start_run = false
 status = 2
 summary = "A ring of frost bursts from you when enemies are close. It freezes them for two seconds."

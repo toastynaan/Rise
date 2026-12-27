@@ -11,12 +11,20 @@ extends RefCounted
 ## spread over several ticks (see advance()), and enemies keep using the
 ## old map until the new one is finished.
 ##
+## On a large map `reach` keeps the map to the ground around the player.
+## Cells further than that many steps away count as having no path.
+##
+## If the player gets somewhere no enemy can follow, the last good map stays
+## in use. The swarm then keeps coming, as near as it can get.
+##
 ## Rules: enemies can drop any height, climb up to NavGrid.max_climb, and
 ## never enter a cell that is not walkable.
 ##
 ## Owned by HordeSim.
 
 const UNREACHED: int = 1 << 30
+## A map with fewer cells than this means the player is shut in.
+const SHUT_IN_CELLS: int = 200
 
 const _NEIGHBOR_X: Array[int] = [1, -1, 0, 0, 1, 1, -1, -1]
 const _NEIGHBOR_Z: Array[int] = [0, 0, 1, -1, 1, -1, 1, -1]
@@ -24,12 +32,19 @@ const _NEIGHBOR_Z: Array[int] = [0, 0, 1, -1, 1, -1, 1, -1]
 ## Steps from each cell to the player. UNREACHED where there is no path.
 var distances: PackedInt32Array = PackedInt32Array()
 
+## True while the player stands somewhere the swarm cannot get to.
+var is_shut_in: bool = false
+
+## The most steps from the player the map covers. 0 covers everything.
+var reach: int = 0
+
 var _nav: NavGrid
 var _building: PackedInt32Array = PackedInt32Array()
 var _queue: PackedInt32Array = PackedInt32Array()
 var _queue_head: int = 0
 var _queue_tail: int = 0
 var _is_building: bool = false
+var _has_good_map: bool = false
 var _built_target: int = -1
 var _wanted_target: int = -1
 
@@ -74,6 +89,8 @@ func advance(max_cells: int) -> void:
 		@warning_ignore("integer_division")
 		var cell_z: int = cell / width
 		var next_distance: int = _building[cell] + 1
+		if reach > 0 and next_distance > reach:
+			continue
 		var height: float = heights[cell]
 		if cell_x > 0:
 			_visit(cell - 1, height, next_distance)
@@ -155,7 +172,11 @@ func _visit(cell: int, from_height: float, distance: int) -> void:
 
 
 func _finish() -> void:
+	_is_building = false
+	is_shut_in = _queue_tail < SHUT_IN_CELLS
+	if is_shut_in and _has_good_map:
+		return
+	_has_good_map = not is_shut_in
 	var finished: PackedInt32Array = _building
 	_building = distances
 	distances = finished
-	_is_building = false

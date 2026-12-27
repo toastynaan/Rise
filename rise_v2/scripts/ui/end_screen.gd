@@ -4,13 +4,13 @@ extends CanvasLayer
 ## Attach to a CanvasLayer in the HUD, named "EndScreen". It opens when
 ## the RunDirector reports that the run has ended.
 ##
-## When the core breaks, the screen goes white first, then shows the result.
+## When the floor falls in, the screen goes white first, then shows the result.
 
-const _TITLES: Array[String] = ["YOU CLIMBED OUT", "THE DUNGEON KEEPS YOU", "THE CORE BROKE"]
+const _TITLES: Array[String] = ["YOU TOOK THE CORE", "THE DUNGEON KEEPS YOU", "THE FLOOR FELL IN"]
 const _SUBTITLES: Array[String] = [
-	"The last seal is broken. Your soul is your own.",
-	"Your soul stays below, one more minion.",
-	"The raiders shattered the core, and you with it.",
+	"One wish, and it is yours.",
+	"Your soul stays, one more minion.",
+	"The dungeon closed over you.",
 ]
 
 ## How many sources the damage breakdown lists.
@@ -73,7 +73,7 @@ func _describe(run: RunDirector) -> String:
 	lines.append("Class:  " + player.classes.get_display_name())
 	lines.append("")
 	for ability in player.loadout.get_abilities():
-		lines.append("%s  %s, rank %d%s" % [ability.definition.display_name, AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text()])
+		lines.append("%s  %s, rank %d%s" % [ability.definition.display_name, AbilityTier.NAMES[ability.tier], ability.get_shown_rank(), ability.get_form_text()])
 	var damage: PackedStringArray = player.damage_log.describe(_DAMAGE_LINES)
 	if not damage.is_empty():
 		lines.append("")

@@ -1,6 +1,7 @@
 extends Ability
 ## Blizzard (Frost). A storm of ice and snow that follows the player on a
-## long rope. The storm itself is BlizzardStorm.
+## long rope. The storm itself is BlizzardStorm. An extra projectile is a small
+## storm on a rope of its own.
 ##
 ## Values read from the data file: damage (each half second), cooldown,
 ## radius, duration, rope, status_power (the slow), and
@@ -16,25 +17,37 @@ extends Ability
 
 const _BLOCK_SHARE: float = 5.0
 const _WINTER_SHARE: float = 0.6
+const _MOST_SMALL: int = 3
+const _SMALL_SIZE: float = 0.55
+## The length of each small storm's rope, as a share of the big one's.
+const _SMALL_ROPES: Array[float] = [0.5, 1.5, 2.0]
 
 var _storm: BlizzardStorm
+var _small_storms: Array[BlizzardStorm] = []
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(_storm):
 		_storm.queue_free()
+	for small in _small_storms:
+		if is_instance_valid(small):
+			small.queue_free()
+
+
+func adds_projectiles() -> bool:
+	return true
 
 
 func _activate() -> bool:
 	if is_instance_valid(_storm) and _storm.is_endless:
 		_tell(_storm)
+		_send_small_storms()
 		return true
 	if not is_on("endless") and not Targeting.found(Targeting.nearest(self, global_position, value("range", 16.0))):
 		return false
-	_storm = BlizzardStorm.new()
-	_storm.player = player
-	_tell(_storm)
-	_storm.release(self, global_position - player.get_facing_direction() * value("rope", 7.0))
+	_storm = _release(value("rope", 7.0))
+	_small_storms.clear()
+	_send_small_storms()
 	Sfx.play(&"well", -8.0)
 	return true
 
@@ -42,8 +55,39 @@ func _activate() -> bool:
 func _on_upgraded() -> void:
 	if is_instance_valid(_storm):
 		_tell(_storm)
+		_send_small_storms()
 	if is_on("endless"):
 		_cooldown_left = 0.0
+
+
+func _release(rope: float) -> BlizzardStorm:
+	var storm: BlizzardStorm = BlizzardStorm.new()
+	storm.player = player
+	_tell(storm)
+	storm.release(self, global_position - player.get_facing_direction() * rope)
+	return storm
+
+
+## Makes the small storms that are missing, and tells all of them the numbers
+## of the big one.
+func _send_small_storms() -> void:
+	for n in get_extra_count(_MOST_SMALL):
+		set_share(n, 0, _MOST_SMALL)
+		var rope: float = value("rope", 7.0) * _SMALL_ROPES[n]
+		if n >= _small_storms.size():
+			_small_storms.append(_release(rope))
+		if is_instance_valid(_small_storms[n]):
+			_tell(_small_storms[n])
+			_shrink(_small_storms[n], rope)
+	shot_share = 1.0
+
+
+func _shrink(storm: BlizzardStorm, rope: float) -> void:
+	storm.radius *= _SMALL_SIZE
+	storm.rope = rope
+	storm.blocks = 0
+	storm.winter_radius = 0.0
+	storm.finds_the_still = false
 
 
 func _tell(storm: BlizzardStorm) -> void:
@@ -51,8 +95,8 @@ func _tell(storm: BlizzardStorm) -> void:
 	storm.is_endless = is_on("endless")
 	storm.radius = scaled_area(value("radius", 3.5))
 	storm.rope = value("rope", 7.0)
-	storm.hit = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
-	storm.freeze_time = value("freeze") * player.stats.get_duration_multiplier()
+	storm.hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
+	storm.freeze_time = value("freeze") * get_hold_scale()
 	storm.blocks = int(value("blocks"))
 	if storm.blocks > 0:
 		storm.block_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _BLOCK_SHARE, 7.0)
@@ -62,4 +106,4 @@ func _tell(storm: BlizzardStorm) -> void:
 	storm.is_red = is_on("red_snow")
 	storm.finds_the_still = is_on("closes")
 	storm.winter_radius = value("winter")
-	storm.winter_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * _WINTER_SHARE, 0.0)
+	storm.winter_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage") * _WINTER_SHARE, 0.0)

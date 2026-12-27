@@ -13,6 +13,7 @@ roster = ExtResource("5")
 
 [node name="NavGrid" type="Node3D" parent="."]
 script = ExtResource("2")
+world_mask = 33
 
 [node name="Renderer" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("3")

@@ -10,7 +10,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage"
 amount = 4.0
-max_steps = 12
+max_steps = 19
 
 [sub_resource type="Resource" id="u_cooldown"]
 script = ExtResource("up")

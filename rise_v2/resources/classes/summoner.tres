@@ -9,6 +9,7 @@ tier = 0
 title = "Grave Call"
 text = "Every 40 kills a skeleton rises and fights for 15 seconds."
 trait_name = &"grave_call"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -16,6 +17,7 @@ tier = 0
 title = "Pack Leader"
 text = "One skeleton warrior always follows you."
 trait_name = &"pack_leader"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +26,8 @@ display_name = "Summoner"
 archetype = "Any school"
 schools = Array[int]([])
 summary = "Never fights alone."
-fixed_attributes = Array[int]([4, 3])
+fixed_attributes = Array[int]([0, 5])
+passives = Array[StringName]([&"strong", &"lucky", &"learned"])
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
 primary_skill = &"call_the_fallen"
 movement_skill = &"dash"

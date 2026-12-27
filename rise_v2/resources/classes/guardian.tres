@@ -9,6 +9,7 @@ tier = 0
 title = "Brace"
 text = "Once every six seconds, a blow against you is halved."
 trait_name = &"brace"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -16,6 +17,7 @@ tier = 0
 title = "Hold Ground"
 text = "With ten enemies within 5 m you take 15% less damage."
 trait_name = &"hold_ground"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +26,8 @@ display_name = "Guardian"
 archetype = "Any school"
 schools = Array[int]([])
 summary = "Takes the blow and stays standing."
-fixed_attributes = Array[int]([5, 3])
+fixed_attributes = Array[int]([4, 2])
+passives = Array[StringName]([&"hardened", &"hearty", &"lasting"])
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
 primary_skill = &"shield_slam"
 movement_skill = &"dash"

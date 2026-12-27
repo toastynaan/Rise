@@ -26,7 +26,7 @@ end_share = 0.1
 
 [resource]
 script = ExtResource("1")
-display_name = "The Crypt"
+display_name = "The Forest"
 start_count = 10
 peak_count = 300
 start_rate = 1.5

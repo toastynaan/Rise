@@ -59,6 +59,7 @@ tier = 2
 title = "Twin Pillars"
 text = "A second pillar erupts under another tough enemy."
 add = {"pillars": 1.0}
+grades = Array[int]([1, 3, 1])
 
 [sub_resource type="Resource" id="m_volcano"]
 script = ExtResource("ms")
@@ -67,6 +68,7 @@ tier = 2
 title = "Volcano"
 text = "The pillar keeps erupting for two seconds and spits embers."
 assign = {"erupts": 2.0}
+grades = Array[int]([1, 1, 3])
 
 [sub_resource type="Resource" id="m_melted_armor"]
 script = ExtResource("ms")
@@ -100,6 +102,7 @@ display_name = "Fire Pillar"
 school = 3
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 2])
 can_start_run = false
 status = 0
 summary = "A pillar of fire erupts under the toughest enemy nearby and throws light ones into the air."

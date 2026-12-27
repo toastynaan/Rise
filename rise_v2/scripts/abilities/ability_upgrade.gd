@@ -15,7 +15,7 @@ extends Resource
 ## Added by each step. Negative for a number that should shrink, such as
 ## a cooldown.
 @export var amount: float = 1.0
-@export_range(1, 30) var max_steps: int = 5
+@export_range(1, 45) var max_steps: int = 5
 ## Only every so many of the ability's ranks may raise this number. 3 means
 ## at most every third rank. 1 is no limit.
 @export_range(1, 10) var rank_gap: int = 1

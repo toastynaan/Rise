@@ -36,6 +36,7 @@ static func _spawn(level: Node, center: Vector3, shape: Mesh, yaw: float, second
 	level.add_child(telegraph)
 	telegraph.global_position = center + Vector3.UP * _HEIGHT
 	telegraph.rotation.y = yaw
+	GroundTilt.lay(telegraph)
 	telegraph.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	telegraph._add_layer(shape, Color(color, 0.16))
 	var fill: MeshInstance3D = telegraph._add_layer(shape, Color(color, 0.34))

@@ -53,7 +53,7 @@ func _spray(death: DeathInfo) -> void:
 	if flat.length_squared() < 0.0001:
 		return
 	var hit: HitInfo = HitInfo.new()
-	hit.damage = spray_damage * _stats.get_damage_multiplier()
+	hit.damage = spray_damage * _stats.get_hit_multiplier()
 	hit.force = 2.0
 	hit.is_secondary = true
 	hit.source = &"bleeding_edge"
@@ -74,7 +74,7 @@ func _book_landing(death: DeathInfo) -> void:
 		scale = double_scale
 	var flight_time: float = maxf(2.0 * death.velocity.y / GibSim.GRAVITY, 0.2)
 	var hit: HitInfo = HitInfo.new()
-	hit.damage = impact_damage * scale * death.body_scale * _stats.get_damage_multiplier()
+	hit.damage = impact_damage * scale * death.body_scale * _stats.get_hit_multiplier()
 	hit.force = 5.0 * scale * death.body_scale
 	hit.source = &"launched_bodies"
 	var radius: float = impact_radius * scale * _stats.get_area_multiplier()

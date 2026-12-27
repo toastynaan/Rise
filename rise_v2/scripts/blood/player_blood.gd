@@ -5,7 +5,7 @@ extends Node
 ## Add as a child of Player, named "Blood". It expects siblings named
 ## "Health" and "Traits".
 ##
-##   player.blood.heal(3.0)       flows in, at most 3% of full health a second
+##   player.blood.heal(3.0)       flows in, only so fast. See get_most_per_second()
 ##   player.blood.pay(4.0)        returns the strength to fire at
 ##   player.blood.give_back(4.0)  returns paid health, outside the limit
 ##
@@ -27,7 +27,11 @@ signal paid(amount: float)
 
 const FLOOR: float = 0.3
 const UNPAID_STRENGTH: float = 0.5
-const _HEAL_PER_SECOND: float = 0.03
+## The most that flows in each second: this much, and this share of full
+## health. So it carries a weak body, and no longer outweighs every wound of
+## a strong one.
+const _HEAL_PER_SECOND: float = 3.0
+const _HEAL_SHARE_PER_SECOND: float = 0.01
 ## Healing that waits its turn, in seconds of flow. The rest is lost.
 const _WAITING_SECONDS: float = 4.0
 const _SHELL_SHARE: float = 0.3
@@ -52,7 +56,7 @@ var _echoes: int = 0
 func _physics_process(delta: float) -> void:
 	if _healing <= 0.0:
 		return
-	var flow: float = minf(_healing, _health.max_health * _HEAL_PER_SECOND * delta)
+	var flow: float = minf(_healing, get_most_per_second() * delta)
 	_healing -= flow
 	var room: float = _health.max_health - _health.get_current_health()
 	_health.heal(minf(flow, room))
@@ -64,11 +68,16 @@ func _physics_process(delta: float) -> void:
 		over_full.call(flow - room)
 
 
+## The most health that Blood gives back in a second.
+func get_most_per_second() -> float:
+	return _HEAL_PER_SECOND + _health.max_health * _HEAL_SHARE_PER_SECOND
+
+
 ## Healing from any Blood power.
 func heal(amount: float) -> void:
 	if _offense.double_share > 0.0:
 		return
-	_healing = minf(_healing + amount, _health.max_health * _HEAL_PER_SECOND * _WAITING_SECONDS)
+	_healing = minf(_healing + amount, get_most_per_second() * _WAITING_SECONDS)
 
 
 ## Heals by a share of full health.

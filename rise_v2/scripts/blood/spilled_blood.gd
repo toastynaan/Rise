@@ -191,7 +191,7 @@ func _wet(place: Vector3) -> void:
 	_places[slot] = Vector3((floorf(place.x / CELL) + 0.5) * CELL, _get_height(place), (floorf(place.z / CELL) + 0.5) * CELL)
 	_offsets[slot] = Vector3(randf_range(-0.2, 0.2), 0.0, randf_range(-0.2, 0.2))
 	var size: float = CELL * randf_range(1.5, 2.2)
-	_bases[slot] = Basis(Vector3.UP, randf() * TAU).scaled(Vector3(size, 1.0, size))
+	_bases[slot] = GroundTilt.get_basis(self, _places[slot]) * Basis(Vector3.UP, randf() * TAU).scaled(Vector3(size, 1.0, size))
 	multimesh.set_instance_custom_data(slot, Color(randf(), 0.0, 0.0, 0.0))
 	_draw(slot)
 

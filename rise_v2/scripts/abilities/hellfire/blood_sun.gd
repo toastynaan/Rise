@@ -23,8 +23,8 @@ func _activate() -> bool:
 	sun.full_blood = value("full_blood", 70.0)
 	sun.drops = int(value("drops", 14.0))
 	sun.full_drops = int(value("full_drops", 44.0))
-	sun.wound_damage = value("damage") * player.stats.get_damage_multiplier(definition.school)
-	sun.rain_hit = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
+	sun.rain_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
+	sun.wound_damage = sun.rain_hit.damage
 	Level.of(self).add_child(sun)
 	sun.rise(_move_away(target))
 	return true

@@ -94,7 +94,7 @@ func _open(portals: Portals, near: Vector3, far: Vector3) -> Portal:
 	if value("snap") > 0.0:
 		portal.snap_hit = make_hit(HitInfo.Kind.CUT, value("snap") + value("landing") * _HARD_SHARE, 3.0)
 	if value("storm_door") > 0.0:
-		var charge: float = value("storm_door") * player.stats.get_damage_multiplier(Schools.School.LIGHTNING)
+		var charge: float = value("storm_door") * player.stats.get_over_time_multiplier()
 		StormDoor.put_on(self, portal, portal.corrupt_time, charge)
 	if value("cold") > 0.0:
 		portal.on_enemy = _freeze_out

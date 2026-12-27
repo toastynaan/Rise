@@ -240,7 +240,7 @@ func _throw_splinters(place: Vector3) -> void:
 func add_class_steps(player: PlayerController) -> void:
 	if not player.traits.has(&"flying_splinters"):
 		return
-	splinter_hit = player.offense.make_hit(HitInfo.Kind.BLUNT, hit.damage * _SPLINTER_WORTH / player.stats.get_damage_multiplier(Schools.School.FROST), 2.0, Schools.School.FROST)
+	splinter_hit = player.offense.make_hit(HitInfo.Kind.BLUNT, hit.damage * _SPLINTER_WORTH / player.stats.get_hit_multiplier(), 2.0, Schools.School.FROST)
 	splinter_hit.source = &"flying_splinters"
 	splinter_hit.is_secondary = true
 	player.offense.add_status(splinter_hit, Status.Kind.CHILLED, 3.0, 0.4)

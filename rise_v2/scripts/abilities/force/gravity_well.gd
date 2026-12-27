@@ -36,7 +36,7 @@ func _open_point() -> bool:
 	var point: BentSpace = BentSpace.new()
 	point.seconds = value("bent") * player.stats.get_duration_multiplier() + value("duration", 2.5) - definition.base_values["duration"]
 	if value("crush") > 0.0:
-		point.crush_hit = make_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
+		point.crush_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
 	Level.of(self).add_child(point)
 	point.global_position = spot
 	return true
@@ -50,13 +50,12 @@ func _make_well() -> WellField:
 	if value("sling", 0.0) > 0.0:
 		well.landing_hit = make_hit(HitInfo.Kind.BLUNT, value("sling"), 10.0)
 	if value("thresh", 0.0) > 0.0:
-		well.thresh_hit = make_hit(HitInfo.Kind.CUT, value("thresh") + value("crush", 0.0) * _CRUSH_SHARE, 0.0)
+		well.thresh_hit = make_lasting_hit(HitInfo.Kind.CUT, value("thresh") + value("crush", 0.0) * _CRUSH_SHARE, 0.0)
 		well.thresh_hit.school = Schools.School.BLADE
 	if value("beat", 0.0) > 0.0:
-		well.beat_hit = make_hit(HitInfo.Kind.BLUNT, value("beat"), 0.0)
+		well.beat_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("beat"), 0.0)
 	if value("furnace", 0.0) > 0.0:
-		well.furnace_hit = player.offense.make_hit(HitInfo.Kind.BLUNT, value("furnace") + value("crush", 0.0) * _CRUSH_SHARE * 2.0, 0.0, Schools.School.FIRE)
-		player.offense.add_status(well.furnace_hit, Status.Kind.BURNING, _FURNACE_BURN_TIME, _FURNACE_BURN)
-		well.furnace_hit.source = definition.id
+		well.furnace_hit = make_other_lasting_hit(Schools.School.FIRE, HitInfo.Kind.BLUNT, value("furnace") + value("crush", 0.0) * _CRUSH_SHARE * 2.0, 0.0)
+		add_status(well.furnace_hit, Status.Kind.BURNING, _FURNACE_BURN_TIME, _FURNACE_BURN)
 	well.falls_up = is_on("sky")
 	return well

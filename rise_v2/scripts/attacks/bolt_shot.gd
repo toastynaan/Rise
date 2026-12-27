@@ -27,6 +27,8 @@ var _travelled: float = 0.0
 var _next_burst_at: float = 0.0
 var _hit: HitInfo
 var _horde: HordeSim
+## How high over the ground it flies. It follows slopes.
+var _above: float = 1.0
 
 
 ## Starts the bolt. `direction` must be flat and normalized.
@@ -37,11 +39,13 @@ func launch(origin: Vector3, direction: Vector3, hit: HitInfo) -> void:
 	add_to_group(PortalShots.SHOTS)
 	_add_visual()
 	global_position = origin
+	if _horde != null:
+		_above = _horde.nav.get_height_over(origin)
 	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:
-	global_position += _direction * speed * delta
+	fly(delta)
 	_travelled += speed * delta
 	var at_wall: bool = _horde != null and not _horde.nav.is_walkable_at(global_position)
 	if at_wall or (_travelled >= _next_burst_at and _has_reached_enemy()):
@@ -52,6 +56,13 @@ func _physics_process(delta: float) -> void:
 			queue_free()
 	elif _travelled >= max_distance:
 		queue_free()
+
+
+## Moves it along for one tick.
+func fly(delta: float) -> void:
+	global_position += _direction * speed * delta
+	if _horde != null:
+		global_position.y = _horde.nav.glide(global_position, _above)
 
 
 ## Puts it somewhere else, flying another way. See PortalShots.

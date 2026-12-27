@@ -89,13 +89,14 @@ func _describe_build() -> String:
 	var classes: PlayerClasses = _player.classes
 	lines.append("CLASS:  " + classes.get_title())
 	if classes.current != null:
-		for step in classes.get_steps():
-			lines.append("  %s: %s" % [step.title, step.text])
+		for rule in classes.get_rules():
+			lines.append("  %s: %s" % [rule.title, rule.text])
 		lines.append(classes.current.get_points_text())
 	lines.append("")
 	lines.append("ABILITIES")
 	for ability in _player.loadout.get_abilities():
-		lines.append("  %s   %s, rank %d%s" % [ability.get_display_name(), AbilityTier.NAMES[ability.tier], ability.rank, ability.get_form_text()])
+		lines.append("  %s   %s, rank %d%s" % [ability.get_display_name(), AbilityTier.NAMES[ability.tier], ability.get_shown_rank(), ability.get_form_text()])
+		lines.append("      " + AbilityGrades.describe(ability.get_grades()))
 	if not _player.fusions.get_held().is_empty():
 		lines.append("")
 		lines.append("FUSIONS")
@@ -104,11 +105,14 @@ func _describe_build() -> String:
 			lines.append("  %s: %s" % [fusion.display_name, fusion.rule])
 	lines.append("")
 	lines.append("PASSIVES")
-	for passive in _player.passives.get_held():
-		lines.append("  %s: %s" % [passive.title, passive.text])
-		if _player.passives.is_upgraded(passive.id):
-			var upgrade: PassiveUpgrade = PlayerPassives.UPGRADES.find(passive.id)
-			lines.append("      %s: %s" % [upgrade.title, upgrade.text])
+	for id in _player.passives.get_held():
+		var passive: SimplePassive = PlayerPassives.POOL.find(id)
+		lines.append("  %s: %s" % [passive.title, passive.get_text(_player.passives.is_upgraded(id))])
+	lines.append("")
+	lines.append(PlayerTrophies.PLURAL.to_upper())
+	for id: StringName in _player.trophies.get_counts():
+		var trophy: TrophyDefinition = PlayerTrophies.get_pool().find(id)
+		lines.append("  %d × %s: %s" % [_player.trophies.get_count(id), trophy.title, trophy.text])
 	lines.append("")
 	lines.append(_get_found_text(classes.catalog))
 	return "\n".join(lines)
@@ -155,7 +159,12 @@ func _build() -> void:
 	_build_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_build_text.custom_minimum_size = Vector2(700.0, 0.0)
 	_build_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(_build_text)
+	# A long run fills more than one screen.
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(720.0, 720.0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_build_text)
+	columns.add_child(scroll)
 
 
 func _make_attribute_row(attribute: int) -> Control:

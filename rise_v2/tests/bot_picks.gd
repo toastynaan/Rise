@@ -7,8 +7,7 @@ extends RefCounted
 ## weight). A new ability is worth most while the build has few.
 ##
 ## Free points go to Vitality and one other attribute in turn: Might for
-## Blade, Force and Ki, Wisdom for Necromancy, Fortitude for Aegis and
-## Intelligence for every other school.
+## Blade, Force and Ki, and Intelligence for every other school.
 ##
 ## The "careless" build is a bad start: any card, and the weakest class.
 
@@ -128,10 +127,6 @@ func spend_points(_level: int) -> void:
 	var first: PlayerStats.Attribute = PlayerStats.Attribute.INTELLIGENCE
 	if _schools.any(func(school: int) -> bool: return school in _MIGHT_SCHOOLS):
 		first = PlayerStats.Attribute.MIGHT
-	if Schools.School.NECROMANCY in _schools:
-		first = PlayerStats.Attribute.WISDOM
-	elif Schools.School.AEGIS in _schools:
-		first = PlayerStats.Attribute.FORTITUDE
 	while _player.stats.free_points > 0:
 		_points_spent += 1
 		if _points_spent % 2 == 0:
@@ -148,8 +143,8 @@ func pick(options: Array[ChoiceOption]) -> int:
 		return randi() % options.size()
 	if options[0].payload is ClassOffer:
 		return _pick_class(options)
-	# A passive, an upgrade or the basic to give up: every one gets played.
-	if options[0].payload is Passive or options[0].payload is PassiveUpgrade or options[0].payload is Ability:
+	# A passive or the basic to give up: every one gets played.
+	if options[0].payload is SimplePassive or options[0].payload is Ability:
 		return randi() % options.size()
 	# The first of the two merge cards makes them one.
 	if options[0].tag.begins_with("MERGE"):

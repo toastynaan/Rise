@@ -61,7 +61,7 @@ func add(position: Vector3, size: float) -> void:
 	_added += 1
 	# A tiny random lift stops overlapping splats from flickering.
 	var lifted: Vector3 = position + Vector3.UP * randf_range(0.02, 0.05)
-	var basis: Basis = Basis(Vector3.UP, randf() * TAU).scaled(Vector3(size, 1.0, size))
+	var basis: Basis = GroundTilt.get_basis(self, position) * Basis(Vector3.UP, randf() * TAU).scaled(Vector3(size, 1.0, size))
 	multimesh.set_instance_transform(slot, Transform3D(basis, lifted))
 	multimesh.set_instance_custom_data(slot, Color(randf(), 0.0, 0.0, 0.0))
 	multimesh.visible_instance_count = get_count()

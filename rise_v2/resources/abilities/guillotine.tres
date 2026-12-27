@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/crimson_edge/guillotine.gd" id="2"]
@@ -8,8 +8,8 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 8.0
-max_steps = 5
+amount = 16.8
+max_steps = 41
 weight = 1.5
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -17,7 +17,7 @@ script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
 amount = -0.7
-max_steps = 4
+max_steps = 6
 unit = " s"
 
 [sub_resource type="Resource" id="u_gather"]
@@ -25,7 +25,7 @@ script = ExtResource("up")
 stat = "gather"
 label = "Reach for blood"
 amount = 1.0
-max_steps = 3
+max_steps = 13
 unit = " m"
 
 [resource]
@@ -37,6 +37,7 @@ kind = 0
 fusion = &"crimson_edge"
 behaviour = ExtResource("2")
 can_start_run = false
+is_merged = true
 summary = "The spilled blood nearby rises into one huge blade and drops on the toughest enemy. More blood makes a bigger blade that hits harder. It always finds an opening in heavy armor."
-base_values = {"cooldown": 9.0, "damage": 30.0, "range": 14.0, "gather": 8.0, "width": 3.0, "full_width": 9.0, "full_blood": 60.0, "full_damage": 2.5}
+base_values = {"cooldown": 9.0, "damage": 100.0, "range": 14.0, "gather": 8.0, "width": 3.0, "full_width": 9.0, "full_blood": 60.0, "full_damage": 2.5}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_gather")])

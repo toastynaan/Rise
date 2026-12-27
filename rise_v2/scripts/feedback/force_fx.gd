@@ -113,7 +113,8 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	_next_ring = (_next_ring + 1) % _RINGS
 	visual.global_position = at + Vector3.UP * 0.14
 	visual.scale = Vector3(radius, 1.0, radius) * 1.06
-	visual.rotation.y = randf() * TAU
+	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
+	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
 	material.set_shader_parameter("progress", 0.0)
 	var tween: Tween = _restart(visual)

@@ -1,7 +1,7 @@
 class_name RunDirector
 extends Node
 ## Runs one floor from start to finish: the phases, the raid clock, the
-## objective, and how the floor ends: with the climb to the next floor,
+## objective, and how the floor ends: with the way down to the next floor,
 ## or with the end of the run.
 ##
 ## Which floor this is, and the build carried into it, come from Ascent.
@@ -11,22 +11,23 @@ extends Node
 ##
 ##   Run (Node)                  <- this script
 ##   ├── Pacing (Node)           <- raid_pacing.gd, how many enemies and how tough
-##   ├── MiniBosses (Node)       <- mini_boss_schedule.gd, when adventurers arrive
+##   ├── Parties (Node)          <- adventurer_parties.gd, who else is on their way
 ##   ├── LurkerPacks (Node)      <- pack_spawns.gd, fast packs from behind
 ##   └── Elites (Node)           <- pack_spawns.gd, the Volatile elites
 ##
-## Floor 1's schedule is written in tools/floor_01_run.gd.
+## The forest's schedule is written in tools/forest_run.gd. The old stone
+## floor has "MiniBosses" (mini_boss_schedule.gd) in place of "Parties", and
+## its schedule is in tools/floor_01_run.gd.
 ##
 ## Phases:
 ##   CORE_ROOM  Nothing spawns. Ends when the player takes a power from
 ##              the core (CoreAltar calls start_raid). Every floor starts
 ##              here.
 ##   RAID       The clock counts down from `floor_time`.
-##   BREACH     The clock hit zero. The raiders broke the core. The floor
-##              collapses in `collapse_time` seconds. Escape is still
-##              possible.
+##   BREACH     The clock hit zero. The floor collapses in `collapse_time`
+##              seconds. The way down stays open until then.
 ##   ENDED      The floor is over: the run ended (see Outcome), or the
-##              player is on the way up to the next floor.
+##              player is on the way down to the next floor.
 
 signal phase_changed(phase: Phase)
 signal run_ended(outcome: Outcome)
@@ -39,7 +40,7 @@ const GUARDIAN_GROUP: String = "guardian"
 
 ## Seconds on the raid clock.
 @export var floor_time: float = 600.0
-## Seconds between the core breaking and the floor exploding.
+## Seconds between the end of the clock and the end of the floor.
 @export var collapse_time: float = 60.0
 
 var phase: Phase = Phase.CORE_ROOM
@@ -89,13 +90,14 @@ func start_raid() -> void:
 		_set_phase(Phase.RAID)
 
 
-## True once the floor guardian is dead and the way up is open.
+## True once the floor guardian is dead and the way down is open.
 func is_exit_open() -> bool:
 	return _guardian_is_dead
 
 
-## Called by the ExitSeal when the player steps onto the open way up.
-## From the last floor that is the escape. From any other it leads to
+## Called by the ExitSeal when the player steps onto the open way down.
+## On the last floor that takes the dungeon core and wins the run. On any
+## other it leads to
 ## the next floor.
 func escape() -> void:
 	if phase != Phase.RAID and phase != Phase.BREACH:
@@ -110,21 +112,23 @@ func escape() -> void:
 
 func get_objective_text() -> String:
 	if phase == Phase.CORE_ROOM:
-		return "Touch the core"
-	var text: String = "Find the Seal Warden and break the seal"
-	if _guardian_is_dead:
-		text = "The way up is open. Escape."
+		return "Take a power"
+	var text: String = "Find the Seal Warden. It guards the way down."
+	if _guardian_is_dead and Ascent.is_last_floor():
+		text = "The dungeon core is open. Take it."
+	elif _guardian_is_dead:
+		text = "The way down is open. Go deeper."
 	elif _guardian_is_awake:
 		text = "Kill the Seal Warden"
 	if phase == Phase.BREACH:
-		return "THE CORE IS BREAKING  ·  " + text
+		return "THE FLOOR IS COLLAPSING  ·  " + text
 	return text
 
 
 func _begin_breach() -> void:
 	time_left = 0.0
 	_set_phase(Phase.BREACH)
-	GameEvents.announced.emit("THE CORE IS BREAKING")
+	GameEvents.announced.emit("THE FLOOR IS COLLAPSING")
 	GameEvents.camera_shake_requested.emit(1.0)
 	Sfx.play(&"breach")
 
@@ -155,7 +159,7 @@ func _connect() -> void:
 		_arrive()
 
 
-## The player has come up from the floor below. Hands their build back.
+## The player has come down from the floor above. Hands their build back.
 func _arrive() -> void:
 	# One tick, so that every part of the new Player has finished starting.
 	await get_tree().physics_frame

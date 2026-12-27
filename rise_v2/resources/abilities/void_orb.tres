@@ -10,7 +10,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage each tick"
 amount = 1.5
-max_steps = 10
+max_steps = 15
 
 [sub_resource type="Resource" id="u_burst"]
 script = ExtResource("up")

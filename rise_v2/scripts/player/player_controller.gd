@@ -11,6 +11,7 @@ extends CharacterBody3D
 ##   ├── CameraPivot (Node3D)   <- camera_rig.gd
 ##   ├── Walk (Node)            <- player_walk.gd, run speed
 ##   ├── Jump (Node)            <- player_jump.gd
+##   ├── Slide (Node)           <- player_slide.gd, sliding down slopes
 ##   ├── CrowdPush (Node)       <- player_crowd_push.gd, the swarm pushes back
 ##   ├── Health (Node)          <- health_component.gd
 ##   ├── Death (Node)           <- player_death.gd
@@ -39,10 +40,15 @@ extends CharacterBody3D
 ##   ├── Fusions (Node)         <- fusions.gd, what two schools make together
 ##   ├── Classes (Node)         <- player_classes.gd, the current class
 ##   ├── Passives (Node)        <- player_passives.gd, picked from classes
+##   ├── Trophies (Node)        <- player_trophies.gd, finds that stack
 ##   └── LevelUp (Node)         <- level_up_flow.gd, what a new level gives
 ##
 ## The Player root never rotates. Only VisualRoot turns, so collision stays
 ## the same no matter which way the character faces.
+
+## The feet follow ground that falls away by this much in one tick, so
+## running downhill never turns into falling.
+const _GROUND_SNAP: float = 0.35
 
 var _move_direction: Vector3 = Vector3.ZERO
 ## The part of the velocity that comes from running. The crowd's push is
@@ -65,11 +71,14 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var fusions: Fusions = $Fusions
 @onready var classes: PlayerClasses = $Classes
 @onready var passives: PlayerPassives = $Passives
+@onready var trophies: PlayerTrophies = $Trophies
 @onready var souls: Souls = $Souls
 @onready var blood: PlayerBlood = $Blood
 @onready var barrier: AegisBarrier = $Barrier
 @onready var damage_log: DamageLog = $DamageLog
 @onready var level_up: LevelUpFlow = $LevelUp
+@onready var rewards: PlaceRewards = $Rewards
+@onready var slide: PlayerSlide = $Slide
 
 @onready var _input: PlayerInput = $Input
 @onready var _facing: PlayerFacing = $VisualRoot
@@ -90,6 +99,8 @@ func _ready() -> void:
 	_input.skill_primary_pressed.connect(skills.press.bind(SkillSlots.Slot.PRIMARY))
 	_input.skill_primary_released.connect(skills.release.bind(SkillSlots.Slot.PRIMARY))
 	_input.movement_skill_pressed.connect(skills.press.bind(SkillSlots.Slot.MOVEMENT))
+	_input.slide_pressed.connect(slide.press)
+	_input.slide_released.connect(slide.release)
 
 
 func _physics_process(delta: float) -> void:
@@ -102,19 +113,35 @@ func _physics_process(delta: float) -> void:
 		steering *= _crowd.get_speed_factor()
 		push = _crowd.get_push()
 
-	_run_velocity = _walk.get_next_velocity(_run_velocity, steering, on_floor, delta)
-	velocity.x = _run_velocity.x + push.x
-	velocity.z = _run_velocity.z + push.z
-	velocity.y = _jump.get_next_vertical_speed(velocity.y, on_floor, not skills.blocks_jump(), delta)
+	var fall: float = velocity.y
+	velocity = _run_velocity + Vector3.UP * fall
+	var slides: bool = slide.is_active(velocity, on_floor, delta)
+	if slides:
+		floor_snap_length = 0.0
+		velocity = slide.get_next_velocity(steering, on_floor, not skills.blocks_jump(), delta) + push
+	else:
+		floor_snap_length = _GROUND_SNAP
+		_run_velocity = _walk.get_next_velocity(_run_velocity, steering, on_floor, delta)
+		velocity = _run_velocity + push
+		velocity.y = _jump.get_next_vertical_speed(fall, on_floor, not skills.blocks_jump(), delta)
 	# A skill in use may take over the movement, for example a dash.
+	var wanted: Vector3 = velocity
 	velocity = skills.adjust_velocity(velocity, on_floor, delta)
+	if slides and velocity != wanted:
+		slide.cancel()
+		slides = false
 
 	move_and_slide()
 	# Running into a wall stops the run, so keep what is left after sliding.
 	_run_velocity = Vector3(velocity.x - push.x, 0.0, velocity.z - push.z)
+	if slides:
+		slide.after_move()
+		_run_velocity = slide.get_flat_velocity()
 	skills.after_move(is_on_floor())
 
-	if _move_direction.length() > 0.1:
+	if slide.is_sliding:
+		_facing.turn_toward(slide.get_flat_velocity().normalized(), delta)
+	elif _move_direction.length() > 0.1:
 		_facing.turn_toward(_move_direction, delta)
 
 

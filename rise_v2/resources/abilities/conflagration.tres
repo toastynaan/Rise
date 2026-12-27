@@ -9,7 +9,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage each tick"
 amount = 1.4
-max_steps = 16
+max_steps = 27
 weight = 1.5
 
 [sub_resource type="Resource" id="u_blast"]
@@ -65,9 +65,10 @@ display_name = "Conflagration"
 school = 3
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
 can_start_run = false
 status = 0
 is_merged = true
 summary = "Whirls of fire tear up the thickest group and wander on through the crowd. They grow with everyone who dies in them. Running leaves a broad road of flames."
-base_values = {"damage": 9.0, "blast": 40.0, "cooldown": 7.0, "radius": 3.0, "duration": 5.0, "range": 15.0, "zones": 2.0, "feeds": 1.0, "creeps": 1.0, "whirl": 1.0, "trail": 7.0, "trail_width": 1.0, "trail_time": 3.0, "status_time": 3.0, "status_power": 5.0}
+base_values = {"damage": 7.5, "blast": 40.0, "cooldown": 7.0, "radius": 3.0, "duration": 5.0, "range": 15.0, "zones": 2.0, "feeds": 1.0, "creeps": 1.0, "whirl": 1.0, "trail": 7.0, "trail_width": 1.0, "trail_time": 3.0, "status_time": 3.0, "status_power": 5.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_blast"), SubResource("u_trail"), SubResource("u_cooldown"), SubResource("u_duration"), SubResource("u_radius"), SubResource("u_zones")])

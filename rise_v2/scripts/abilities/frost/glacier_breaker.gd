@@ -33,6 +33,11 @@ const _JET_FORCE: float = 4.0
 var _casts: int = 0
 
 
+## Extra projectiles are further rows.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	var target: Vector3 = Targeting.densest(self, global_position, value("range", 12.0), _GROUP_RADIUS)
 	if not Targeting.found(target):
@@ -44,13 +49,15 @@ func _activate() -> bool:
 	direction = direction.normalized()
 
 	_casts += 1
-	var lines: int = maxi(int(value("lines", 1.0)), 1)
+	var own: int = maxi(int(value("lines", 1.0)), 1)
 	var forks: Array[int] = [int(value("forks"))]
-	for n in lines:
+	for n in own + get_extra_count():
+		set_share(n, own)
 		var row: IceRow = _make_row(1.0)
-		row.direction = direction.rotated(Vector3.UP, (n - (lines - 1) * 0.5) * _FAN)
+		row.direction = direction.rotated(Vector3.UP, get_fan_place(n, own) * _FAN)
 		row.forks = forks
 		row.release(self, global_position + row.direction * _START_GAP)
+	shot_share = 1.0
 	var every: int = int(value("glacier"))
 	if every > 0 and _casts % every == 0:
 		_send_glacier(direction)
@@ -66,17 +73,17 @@ func _make_row(share: float) -> IceRow:
 	row.half_width = scaled_area(value("width", 1.2))
 	row.stand_time = value("stand")
 	if row.stand_time > 0.0:
-		row.stand_hit = make_hit(HitInfo.Kind.BLUNT, value("damage") * share * _STAND_SHARE, 0.0)
+		row.stand_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("damage") * share * _STAND_SHARE, 0.0)
 		row.stand_hit.status = Status.Kind.CHILLED
 		row.stand_hit.status_power = 0.4
 	if value("forks") > 0.0:
 		row.wall_force = _WALL_FORCE
 	if is_on("boils"):
-		row.on_grown = _set_boiling.bind(row.half_width, share, row.stand_time)
+		row.on_grown = _set_boiling.bind(row.half_width, share * shot_share, row.stand_time)
 	if is_on("swords"):
 		_set_swords(row)
 	if is_on("fence"):
-		row.on_grown = _raise_fence.bind(row.half_width, share, row.stand_time)
+		row.on_grown = _raise_fence.bind(row.half_width, share * shot_share, row.stand_time)
 	return row
 
 
@@ -100,8 +107,7 @@ func _report_swords(from: Vector3, to: Vector3, hit: HitInfo) -> void:
 ## Boiling Fissure. The spikes wait for fire.
 func _set_boiling(from: Vector3, to: Vector3, half_width: float, share: float, seconds: float) -> void:
 	var boiling: BoilingRow = BoilingRow.new()
-	boiling.hit = player.offense.make_hit(HitInfo.Kind.BLUNT, value("damage") * share * _JET_SHARE, _JET_FORCE, Schools.School.FIRE)
-	boiling.hit.source = definition.id
+	boiling.hit = make_other_hit(Schools.School.FIRE, HitInfo.Kind.BLUNT, value("damage") * share * _JET_SHARE, _JET_FORCE)
 	boiling.half_width = half_width
 	boiling.time_left = seconds
 	boiling.wait(self, from, to)

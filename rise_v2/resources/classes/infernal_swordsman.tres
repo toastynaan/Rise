@@ -10,6 +10,7 @@ display_name = "Cinder Blademaster"
 title = "Falling Cinders"
 text = "The lines do not go out. Once they have ignited they fall, and burn on the floor for two seconds."
 trait_name = &"cinder_lines"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "The Sun's Edge"
 title = "The Sun's Edge"
 text = "After the flash each line turns a quarter about its middle and ignites once more."
 trait_name = &"suns_edge"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "Without Rest"
 text = "Signature recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,10 @@ archetype = "Fusion"
 schools = Array[int]([3, 0])
 fusion = &"searing_edge"
 summary = "Paint the room with cuts, then wait for the flash."
-fixed_attributes = Array[int]([0, 1])
+fixed_attributes = Array[int]([1, 2])
+passives = Array[StringName]([&"quick", &"cruel", &"twin"])
 primary_skill = &"signature"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
+replaces = {&"fireball": &"split_sun", &"severing_slash": &"closing_walls"}
+merged_ability = &"horizon_cut"

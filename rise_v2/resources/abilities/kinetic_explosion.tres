@@ -50,6 +50,7 @@ tier = 2
 title = "Double Blast"
 text = "A second, wider shockwave catches them in the air and throws them again."
 assign = {"double": 1.0}
+grades = Array[int]([1, 3, 0])
 
 [sub_resource type="Resource" id="m_directed_blast"]
 script = ExtResource("ms")
@@ -58,6 +59,7 @@ tier = 2
 title = "Directed Blast"
 text = "The whole blast goes one way, at the thickest group, and throws twice as far."
 assign = {"directed": 1.0}
+grades = Array[int]([3, 1, 0])
 
 [sub_resource type="Resource" id="m_hard_landing"]
 script = ExtResource("ms")
@@ -118,6 +120,7 @@ display_name = "Kinetic Explosion"
 school = 1
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
 summary = "When four enemies press in on you, a shockwave throws them straight outward."
 base_values = {"damage": 10.0, "cooldown": 3.4, "radius": 2.8, "force": 11.0, "crowd": 4.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_force")])

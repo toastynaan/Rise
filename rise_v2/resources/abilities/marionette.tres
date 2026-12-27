@@ -8,8 +8,8 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 5.0
-max_steps = 5
+amount = 10.5
+max_steps = 41
 weight = 1.5
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -17,15 +17,15 @@ script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
 amount = -0.8
-max_steps = 4
+max_steps = 7
 unit = " s"
 
 [sub_resource type="Resource" id="u_radius"]
 script = ExtResource("up")
 stat = "radius"
 label = "Reach of its blows"
-amount = 0.25
-max_steps = 3
+amount = 0.15
+max_steps = 12
 unit = " m"
 
 [resource]
@@ -37,6 +37,7 @@ kind = 0
 fusion = &"bloodgrip"
 behaviour = ExtResource("2")
 can_start_run = false
+is_merged = true
 summary = "Seizes the toughest heavy enemy near for five seconds and makes it fight for you. Its blows wound and throw. With nothing heavy near, it takes a normal one."
-base_values = {"cooldown": 12.0, "damage": 16.0, "duration": 5.0, "range": 13.0, "radius": 2.0}
+base_values = {"cooldown": 12.0, "damage": 33.6, "duration": 5.0, "range": 13.0, "radius": 2.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius")])

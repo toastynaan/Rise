@@ -10,6 +10,7 @@ display_name = ""
 title = "Red Haze"
 text = "The less health you have, the faster you attack."
 trait_name = &"red_haze"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = ""
 title = "Blood Price"
 text = "After you pay health, your next ability from another school fires twice."
 trait_name = &"blood_price"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Crimson Warlord"
 title = "Nothing to Lose"
 text = "While Cornered, Blood abilities are free."
 trait_name = &"nothing_to_lose"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Paid in Full"
 text = "If Offering kills ten enemies, all the health it cost comes back."
 trait_name = &"paid_in_full"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "Avatar of Carnage"
 title = "Too Angry to Die"
 text = "At zero health you fight on for five seconds. Thirty kills in that time bring you back at 30%. Once a floor."
 trait_name = &"too_angry_to_die"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,8 @@ archetype = "Berserker"
 schools = Array[int]([9])
 fusion = &""
 summary = "Fights best when nearly dead."
-fixed_attributes = Array[int]([3, 2])
+fixed_attributes = Array[int]([0, 4])
+passives = Array[StringName]([&"strong", &"hearty", &"quick"])
 primary_skill = &"offering"
 movement_skill = &"blood_mist"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

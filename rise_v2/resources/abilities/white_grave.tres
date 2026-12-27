@@ -9,7 +9,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage of the storm"
 amount = 1.8
-max_steps = 16
+max_steps = 27
 weight = 1.5
 
 [sub_resource type="Resource" id="u_tomb_damage"]
@@ -58,6 +58,7 @@ display_name = "White Grave"
 school = 4
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 1, 3])
 can_start_run = false
 status = 1
 is_merged = true

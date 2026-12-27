@@ -10,3 +10,6 @@ extends Resource
 @export_multiline var text: String = ""
 ## The trait it turns on. See PlayerTraits.
 @export var trait_name: StringName = &""
+## True for a rule that runs leave out for now. It may come back as a find.
+## Its class name still counts.
+@export var is_resting: bool = false

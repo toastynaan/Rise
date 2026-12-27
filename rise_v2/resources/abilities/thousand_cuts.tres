@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/abilities/merged/thousand_cuts.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage of the blades"
+amount = 3.2
+max_steps = 25
+weight = 1.5
+
+[sub_resource type="Resource" id="u_cross_damage"]
+script = ExtResource("up")
+stat = "cross_damage"
+label = "Damage of the cross"
+amount = 9.0
+max_steps = 14
+
+[sub_resource type="Resource" id="u_blades"]
+script = ExtResource("up")
+stat = "blades"
+label = "Blades in each ring"
+amount = 1.0
+max_steps = 4
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.3
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size of the circle"
+amount = 0.15
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_hang"]
+script = ExtResource("up")
+stat = "hang"
+label = "The cross stays"
+amount = 0.5
+max_steps = 4
+unit = " s"
+
+[resource]
+script = ExtResource("1")
+id = &"thousand_cuts"
+display_name = "Thousand Cuts"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+status = 0
+is_merged = true
+grades = Array[int]([2, 2, 0])
+summary = "Two rings of blades circle you and cut arrows out of the air. Every few seconds they open wide, and four long cuts cross in the thickest group and turn there like a mill."
+base_values = {"blades": 4.0, "damage": 12.0, "radius": 2.6, "spin": 3.2, "cooldown": 6.0, "rings": 2.0, "cuts_arrows": 1.0, "seeks": 1.0, "blossom": 1.0, "cross_damage": 34.0, "lines": 4.0, "length": 8.0, "width": 0.8, "hang": 3.0, "range": 13.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cross_damage"), SubResource("u_blades"), SubResource("u_cooldown"), SubResource("u_radius"), SubResource("u_hang")])

@@ -10,6 +10,7 @@ display_name = "Glacial Executioner"
 title = "White Silence"
 text = "Whoever The Long Silence freezes is already white. The next cut kills them."
 trait_name = &"white_silence"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "The Last Winter"
 title = "The Last Winter"
 text = "The Long Silence runs the full circle, and two seconds later it returns."
 trait_name = &"the_last_winter"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "A Shorter Silence"
 text = "The Long Silence recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,10 @@ archetype = "Fusion"
 schools = Array[int]([4, 0])
 fusion = &"cold_steel"
 summary = "Pass through and cut, run a short loop, and come back when they are white."
-fixed_attributes = Array[int]([2, 1])
+fixed_attributes = Array[int]([1, 3])
+passives = Array[StringName]([&"quick", &"slippery", &"lasting"])
 primary_skill = &"the_long_silence"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
+replaces = {&"glacier_breaker": &"row_of_swords", &"cleave": &"frozen_axe"}
+merged_ability = &"pendulum"

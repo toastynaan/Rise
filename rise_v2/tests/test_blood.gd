@@ -82,7 +82,7 @@ func _test_health_as_a_price() -> void:
 	_set_health(50.0)
 	player.blood.heal(500.0)
 	await frames(60)
-	check("healing is capped at 3% a second", absf(health.get_current_health() - 53.0) < 0.3, "%.1f" % health.get_current_health())
+	check("healing is capped at 3 and 1% a second", absf(health.get_current_health() - 54.0) < 0.3, "%.1f" % health.get_current_health())
 	await frames(240)
 	check("and little of it waits", health.get_current_health() <= 70.5, "%.1f" % health.get_current_health())
 

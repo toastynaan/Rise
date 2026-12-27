@@ -41,7 +41,7 @@ script = ExtResource("up")
 stat = "landing"
 label = "Landing damage"
 amount = 8.0
-max_steps = 6
+max_steps = 11
 
 [sub_resource type="Resource" id="m_long_drop"]
 script = ExtResource("ms")

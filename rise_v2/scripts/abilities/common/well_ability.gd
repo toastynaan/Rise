@@ -1,8 +1,6 @@
 extends Ability
 ## Opens a well at the thickest group of enemies and drags them
-## together. Gravity Well (Force) holds them for seconds. Spatial
-## Collapse (Void) is the same script with a half-second well that
-## crushes what it gathered.
+## together. Gravity Well (Force) is built on it.
 ##
 ## Values read from the data file: cooldown, radius, duration, range,
 ## crush (damage when it closes), release (damage of the outward blast
@@ -13,6 +11,13 @@ extends Ability
 const _GROUP_RADIUS: float = 4.0
 ## How many enemies are tried as the middle of a second well.
 const _SECOND_SAMPLES: int = 8
+const _MOST_SMALL: int = 3
+const _SMALL_SIZE: float = 0.6
+
+
+## Extra projectiles are small wells at other groups.
+func adds_projectiles() -> bool:
+	return true
 
 
 func _activate() -> bool:
@@ -26,6 +31,13 @@ func _activate() -> bool:
 		var second: Vector3 = _find_second(target, radius)
 		if Targeting.found(second):
 			_open(second, radius)
+	for n in get_extra_count(_MOST_SMALL):
+		var other: Vector3 = _find_second(target, radius * _SMALL_SIZE)
+		if not Targeting.found(other):
+			other = target
+		set_share(n, 0, _MOST_SMALL)
+		_open(other, radius * _SMALL_SIZE)
+	shot_share = 1.0
 	return true
 
 
@@ -36,7 +48,7 @@ func _open(target: Vector3, radius: float) -> void:
 	well.pull_speed = value("pull", well.pull_speed)
 	well.duration = value("duration", 3.0) * player.stats.get_duration_multiplier()
 	if value("crush", 0.0) > 0.0:
-		well.crush_hit = make_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
+		well.crush_hit = make_lasting_hit(HitInfo.Kind.BLUNT, value("crush"), 0.0)
 	if value("release", 0.0) > 0.0:
 		well.release_hit = make_hit(HitInfo.Kind.BLUNT, value("release"), value("release_force", 14.0))
 	Level.of(self).add_child(well)

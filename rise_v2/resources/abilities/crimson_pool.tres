@@ -59,6 +59,7 @@ tier = 2
 title = "Deep Pool"
 text = "Enemies sink to their knees and barely move."
 assign = {"sinks": 1.0, "slow": 0.88}
+grades = Array[int]([2, 1, 3])
 
 [sub_resource type="Resource" id="m_feeding_pool"]
 script = ExtResource("ms")
@@ -67,6 +68,7 @@ tier = 2
 title = "Feeding Pool"
 text = "It heals you while you stand in it."
 assign = {"feeds": 0.035}
+grades = Array[int]([1, 2, 3])
 
 [sub_resource type="Resource" id="m_red_hands"]
 script = ExtResource("ms")
@@ -118,6 +120,7 @@ display_name = "Crimson Pool"
 school = 9
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
 can_start_run = false
 summary = "A pool of blood under the thickest group. It slows enemies and opens a wound every second."
 base_values = {"damage": 5.0, "cooldown": 8.0, "radius": 2.4, "duration": 4.0, "slow": 0.35, "range": 12.0, "feeds": 0.0, "tide": 5.0}

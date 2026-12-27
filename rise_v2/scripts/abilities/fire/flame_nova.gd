@@ -45,7 +45,7 @@ func _burst(radius: float) -> void:
 	# The first ring of two does not stand: only the widest one does.
 	if value("wall", 0.0) > 0.0 and radius >= _get_last_radius() - 0.01:
 		ring.wall_time = value("wall") * player.stats.get_duration_multiplier()
-		ring.wall_hit = make_hit(HitInfo.Kind.BLUNT, damage * _WALL_SHARE, 6.0)
+		ring.wall_hit = make_lasting_hit(HitInfo.Kind.BLUNT, damage * _WALL_SHARE, 6.0)
 	if is_on("chain"):
 		ring.chain_hit = make_hit(HitInfo.Kind.BLUNT, damage * _CHAIN_SHARE, 5.0)
 	if is_on("spills_fire"):

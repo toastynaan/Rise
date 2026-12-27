@@ -20,7 +20,7 @@ signal died
 ## player this stops a crowd from landing all its hits in one instant.
 @export var grace_after_hit: float = 0.0
 
-## Damage taken is multiplied by this. Fortitude lowers it.
+## Damage taken is multiplied by this. Armor lowers it.
 var damage_scale: float = 1.0
 ## The chance, from 0 to 1, that a hit misses altogether. From Agility.
 var evade_chance: float = 0.0
@@ -76,6 +76,12 @@ func set_max_health(value: float) -> void:
 	if is_node_ready():
 		_current_health = clampf(_current_health + maxf(increase, 0.0), 0.0, max_health)
 		health_changed.emit(_current_health, max_health)
+
+
+## Sets the health left as a share of the most it can have.
+func set_ratio(share: float) -> void:
+	_current_health = clampf(share, 0.01, 1.0) * max_health
+	health_changed.emit(_current_health, max_health)
 
 
 func heal(amount: float) -> void:

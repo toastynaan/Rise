@@ -3,7 +3,7 @@ extends "res://tests/test_harness.gd"
 ## enemies, gives the player a mid-run build and a full army of 50
 ## summons, and reports the frame rate.
 ##
-## Run with: tests/run_bench.sh [enemy count] [fullscreen]
+## Run with: tests/run_bench.sh [enemy count] [fullscreen] [folder] [forest]
 ##
 ## The player runs in a wide circle with god mode on and slams every few
 ## seconds, so every system is busy: steering, climbing, all three death
@@ -26,6 +26,12 @@ var _step_total: float = 0.0
 var _army_step_total: float = 0.0
 var _turning: bool = false
 var _screenshot_folder: String = ""
+
+
+func _get_scene_path() -> String:
+	if "forest" in OS.get_cmdline_user_args():
+		return "res://scenes/floors/forest.tscn"
+	return ARENA_SCENE
 
 
 func _process(delta: float) -> void:
@@ -58,6 +64,9 @@ func _run_tests() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 	section("Benchmark: %d enemies" % enemy_count)
+	if arena.has_node("Run"):
+		await get_tree().create_timer(2.0).timeout
+		arena.get_node("Run/Pacing").set_physics_process(false)
 	spawner.spawn_rate = 200.0
 	spawner.target_count = enemy_count
 	# A build from late in the first floor.

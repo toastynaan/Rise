@@ -14,7 +14,7 @@ extends RefCounted
 
 ## The rarity of a player with no class yet.
 const NO_CLASS: int = -1
-const LEVELS: Array[int] = [10, 25, 50, 100, 150]
+const LEVELS: Array[int] = [10, 25, 50, 100, 200]
 const CEILINGS: Array[int] = [
 	AbilityTier.Tier.UNCOMMON,
 	AbilityTier.Tier.RARE,
@@ -22,11 +22,6 @@ const CEILINGS: Array[int] = [
 	AbilityTier.Tier.LEGENDARY,
 	AbilityTier.Tier.MYTHIC,
 ]
-
-## How many passives a class of each rarity holds, and how many of them
-## are upgraded. Change these two lists to try more passives.
-const PASSIVE_COUNTS: Array[int] = [1, 2, 3, 3, 3, 3]
-const UPGRADE_COUNTS: Array[int] = [0, 0, 0, 1, 2, 3]
 
 ## A strong build at the first evolution: cards in one school.
 const FIRST_CARDS: int = 6

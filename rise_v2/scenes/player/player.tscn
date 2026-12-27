@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2"]
@@ -21,9 +21,11 @@
 [ext_resource type="Script" path="res://scripts/skills/skill_slots.gd" id="20"]
 [ext_resource type="Script" path="res://scripts/progression/player_classes.gd" id="21"]
 [ext_resource type="Script" path="res://scripts/progression/player_passives.gd" id="passives"]
+[ext_resource type="Script" path="res://scripts/trophies/player_trophies.gd" id="trophies"]
 [ext_resource type="Script" path="res://scripts/classes/common/common_rules.gd" id="common_rules"]
 [ext_resource type="Script" path="res://scripts/progression/level_up_flow.gd" id="22"]
 [ext_resource type="Script" path="res://scripts/progression/souls.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/progression/place_rewards.gd" id="rewards"]
 [ext_resource type="Script" path="res://scripts/combat/damage_log.gd" id="24"]
 [ext_resource type="Script" path="res://scripts/abilities/status_traits.gd" id="25"]
 [ext_resource type="Script" path="res://scripts/progression/fusions.gd" id="26"]
@@ -41,6 +43,7 @@
 [ext_resource type="Script" path="res://scripts/classes/aegis/aegis_rules.gd" id="aegis_rules"]
 [ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="30"]
 [ext_resource type="Resource" path="res://resources/classes/class_catalog.tres" id="31"]
+[ext_resource type="Script" path="res://scripts/player/player_slide.gd" id="32"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.4
@@ -51,7 +54,7 @@ radius = 0.25
 
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 33
 script = ExtResource("1")
 ability_pool = ExtResource("30")
 
@@ -86,6 +89,9 @@ script = ExtResource("7")
 
 [node name="Jump" type="Node" parent="."]
 script = ExtResource("8")
+
+[node name="Slide" type="Node" parent="."]
+script = ExtResource("32")
 
 [node name="CrowdPush" type="Node" parent="."]
 script = ExtResource("9")
@@ -178,5 +184,11 @@ catalog = ExtResource("31")
 [node name="Passives" type="Node" parent="."]
 script = ExtResource("passives")
 
+[node name="Trophies" type="Node" parent="."]
+script = ExtResource("trophies")
+
 [node name="LevelUp" type="Node" parent="."]
 script = ExtResource("22")
+
+[node name="Rewards" type="Node" parent="."]
+script = ExtResource("rewards")

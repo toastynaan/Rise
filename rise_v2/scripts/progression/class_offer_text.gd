@@ -4,10 +4,6 @@ extends RefCounted
 ## that they do not have yet. One short line for each thing, so that ten
 ## cards fit on the screen.
 
-## A longer list of passives is only counted.
-const _MOST_NAMES: int = 4
-
-
 static func write(player: PlayerController, definition: ClassDefinition, tier: int) -> String:
 	var pool: AbilityPool = player.ability_pool
 	var lines: PackedStringArray = PackedStringArray()
@@ -21,10 +17,8 @@ static func write(player: PlayerController, definition: ClassDefinition, tier: i
 	if move != null and player.loadout.find(move) == null:
 		lines.append("BIG MOVE  %s: %s" % [move.display_name, get_brief(move.summary)])
 	_add_remade(lines, player, definition)
-	for step in definition.steps:
-		if step.tier <= tier and PlayerClasses.comes_by_itself(step) and not player.traits.has(step.trait_name):
-			lines.append("%s: %s" % [step.title, get_brief(step.text)])
-	_add_passives(lines, player, definition, tier)
+	_add_rules(lines, player, definition, tier)
+	_add_passives(lines, definition)
 	return "\n\n".join(lines)
 
 
@@ -47,19 +41,19 @@ static func _add_remade(lines: PackedStringArray, player: PlayerController, defi
 			lines.append("%s becomes %s: %s" % [from.get_display_name(), form.title, get_brief(form.text)])
 
 
-static func _add_passives(lines: PackedStringArray, player: PlayerController, definition: ClassDefinition, tier: int) -> void:
-	var owed: int = EvolutionRules.PASSIVE_COUNTS[tier] - player.passives.get_held().size()
+## The Fusion's rule for a class of two schools, and the class's own rules.
+static func _add_rules(lines: PackedStringArray, player: PlayerController, definition: ClassDefinition, tier: int) -> void:
+	for id in definition.get_fusions():
+		if not player.fusions.has(id):
+			var fusion: FusionDefinition = Fusions.find_definition(id)
+			lines.append("RULE  %s: %s" % [fusion.display_name, get_brief(fusion.rule)])
+	for rule in definition.get_rules(tier):
+		if not player.traits.has(rule.trait_name):
+			lines.append("RULE  %s: %s" % [rule.title, get_brief(rule.text)])
+
+
+static func _add_passives(lines: PackedStringArray, definition: ClassDefinition) -> void:
 	var names: PackedStringArray = PackedStringArray()
-	for passive in PassivePool.get_passives(definition, player.classes.catalog, player.ability_pool):
-		if not player.traits.has(passive.id):
-			names.append(passive.title)
-	var gains: PackedStringArray = PackedStringArray()
-	if owed > 0 and names.size() <= _MOST_NAMES:
-		gains.append("choose %d: %s" % [owed, ", ".join(names)])
-	elif owed > 0:
-		gains.append("choose %d of %d" % [owed, names.size()])
-	var upgrades: int = EvolutionRules.UPGRADE_COUNTS[tier] - player.passives.get_upgraded().size()
-	if upgrades > 0:
-		gains.append("improve %d" % upgrades)
-	if not gains.is_empty():
-		lines.append("PASSIVES  " + ", and ".join(gains))
+	for id in definition.passives:
+		names.append(PlayerPassives.POOL.find(id).title)
+	lines.append("PASSIVES  " + ", ".join(names))

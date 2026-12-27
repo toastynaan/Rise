@@ -29,6 +29,9 @@ var has_crossed: bool = false
 var flare: float = 0.0
 var flame_seed: float = randf()
 
+## True for the weaker fire of an extra projectile. See FirePatches.
+var is_extra: bool = false
+
 ## Seconds until it next hurts what stands on it.
 var wait: float = 0.0
 var _is_out: bool = false

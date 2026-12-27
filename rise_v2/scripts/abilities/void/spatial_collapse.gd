@@ -60,7 +60,7 @@ func _open(center: Vector3, ends: Array[Vector3], tough: Foe, strength: float) -
 	if is_on("snapback"):
 		collapse.snapback = Snapback.new()
 		collapse.snapback.most = int(value("snapback"))
-		collapse.snapback.power = _SNAP_CHARGE * player.stats.get_damage_multiplier(Schools.School.LIGHTNING)
+		collapse.snapback.power = _SNAP_CHARGE * player.stats.get_over_time_multiplier()
 	Level.of(self).add_child(collapse)
 	collapse.global_position = center
 

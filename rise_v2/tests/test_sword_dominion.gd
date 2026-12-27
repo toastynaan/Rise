@@ -223,7 +223,7 @@ func _test_class_skill() -> void:
 	check("and follows it", horde.get_agent_health(aside) < TOUGH, "head %s aside %s" % [_find_flock().get("_head"), horde.get_agent_position(aside)])
 	await frames(120)
 	check("it is over after four seconds", _find_flock() == null)
-	var cuts: float = (TOUGH - horde.get_agent_health(ahead)) / (skill.value("damage") * player.stats.get_damage_multiplier(Schools.School.BLADE))
+	var cuts: float = (TOUGH - horde.get_agent_health(ahead)) / (skill.value("damage") * player.stats.get_hit_multiplier())
 	check("twice a second at most", cuts <= 9.0 * 1.5, "%.1f cuts' worth" % cuts)
 
 

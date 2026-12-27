@@ -41,11 +41,17 @@ func _physics_process(delta: float) -> void:
 		_spawn_one()
 
 
+## Sends `count` more enemies at once, on top of the target.
+func send_extra(count: int) -> void:
+	for n in count:
+		_spawn_one()
+
+
 func _spawn_one() -> void:
 	var spot: Vector3 = find_spot()
 	# No open ground this time. The spawn is just delayed.
 	if spot.is_finite():
-		_sim.spawn(_pick_type(), spot)
+		_sim.spawn(pick_type(), spot)
 
 
 ## A place on walkable ground in the ring around the player that enemies
@@ -80,7 +86,8 @@ func find_spot(toward: Vector3 = Vector3.ZERO, spread: float = PI) -> Vector3:
 	return in_the_open
 
 
-func _pick_type() -> int:
+## A type of enemy, by the shares in `mix`.
+func pick_type() -> int:
 	if mix.is_empty():
 		if _sim.enemy_types.size() > 1 and randf() < heavy_share:
 			return 1

@@ -11,7 +11,7 @@ height = 2.4
 
 [node name="Archer" type="CharacterBody3D"]
 collision_layer = 16
-collision_mask = 1
+collision_mask = 33
 script = ExtResource("1")
 display_name = "Archer"
 radius = 0.6

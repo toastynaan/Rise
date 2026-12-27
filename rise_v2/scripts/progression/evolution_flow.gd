@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ##   1. Which class.
 ##   2. Which basic ability becomes the school's big move.
-##   3. New passives, one pick at a time, then passive upgrades.
+##   3. Passives, one pick at a time: a new one, or an upgrade.
 ##   4. From Epic on: merge the class's two abilities, or keep both. Asked
 ##      again at every later evolution until they are merged.
 ##
@@ -32,7 +32,6 @@ func run() -> void:
 	ClassPowers.remake(_player)
 	ClassPowers.lift(_player)
 	await _pick_passives()
-	await _pick_upgrades()
 	await _offer_merge()
 
 
@@ -70,26 +69,14 @@ func _turn_into(big_move: AbilityDefinition, basics: Array[Ability]) -> void:
 
 func _pick_passives() -> void:
 	while _player.passives.count_owed() > 0:
-		var dealt: Array[Passive] = _player.passives.deal()
+		var dealt: Array[SimplePassive] = _player.passives.deal()
 		if dealt.is_empty():
 			return
 		var options: Array[ChoiceOption] = []
 		for passive in dealt:
-			options.append(ChoiceOption.for_passive(passive))
-		var chosen: int = await _ask.call("PASSIVE", "Choose one. You keep it for the run.", options)
-		_player.passives.take(dealt[chosen])
-
-
-func _pick_upgrades() -> void:
-	while _player.passives.count_owed_upgrades() > 0:
-		var dealt: Array[PassiveUpgrade] = _player.passives.deal_upgrades()
-		if dealt.is_empty():
-			return
-		var options: Array[ChoiceOption] = []
-		for upgrade in dealt:
-			options.append(ChoiceOption.for_passive_upgrade(upgrade))
-		var chosen: int = await _ask.call("PASSIVE UPGRADE", "Choose one passive to improve.", options)
-		_player.passives.upgrade(dealt[chosen])
+			options.append(ChoiceOption.for_passive(passive, _player.passives.has(passive.id)))
+		var chosen: int = await _ask.call("PASSIVE", "Take a new one, or improve one you have. You keep it for the run.", options)
+		_player.passives.take(dealt[chosen].id)
 
 
 func _offer_merge() -> void:

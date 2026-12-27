@@ -48,8 +48,8 @@ func _rebuild() -> void:
 	_sources.clear()
 
 	for ability in _player.loadout.get_abilities():
-		_add_chip(ability.get_display_name(), "%s %d" % [AbilityTier.NAMES[ability.tier], ability.rank], _get_chip_color(ability), ability.get_cooldown_ratio)
-	for n in AbilityLoadout.MAX_SLOTS - _player.loadout.get_abilities().size():
+		_add_chip(ability.get_display_name(), "%s %d" % [AbilityTier.NAMES[ability.tier], ability.get_shown_rank()], _get_chip_color(ability), ability.get_cooldown_ratio)
+	for n in AbilityLoadout.MAX_SLOTS + _player.loadout.extra_slots - _player.loadout.get_abilities().size():
 		_add_chip("", "", UiKit.MUTED, Callable())
 
 	var gap: Control = Control.new()

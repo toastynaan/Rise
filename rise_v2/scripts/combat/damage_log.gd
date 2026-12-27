@@ -16,6 +16,12 @@ const UNNAMED: StringName = &"other"
 ## Names for sources that are not abilities in the pool.
 const _NAMES: Dictionary = {
 	&"other": "Other",
+	&"falling_tree": "Falling trees",
+	&"river": "The river",
+	&"adventurer": "Adventurers",
+	&"slide": "Sliding into them",
+	&"powder_keg": "Powder Keg",
+	&"bowling_skull": "Bowling Skull",
 	&"grave_call": "Grave Call",
 	&"pack_leader": "Pack Leader",
 	&"ruin": "Ruin",

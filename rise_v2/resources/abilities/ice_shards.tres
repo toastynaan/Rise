@@ -58,6 +58,7 @@ tier = 2
 title = "Hail"
 text = "Twice as many shards.\nEach deals 40% less."
 scale = {"bolts": 2.0, "damage": 0.6}
+grades = Array[int]([1, 3, 1])
 
 [sub_resource type="Resource" id="m_glacial_lance"]
 script = ExtResource("ms")
@@ -67,6 +68,7 @@ title = "Glacial Lance"
 text = "A third fewer shards, twice as heavy.\nThey pass through 4 more enemies."
 add = {"pierce": 4.0}
 scale = {"damage": 2.0, "bolts": 0.67, "size": 1.7}
+grades = Array[int]([3, 1, 1])
 
 [sub_resource type="Resource" id="m_ice_garden"]
 script = ExtResource("ms")
@@ -127,6 +129,7 @@ display_name = "Ice Shards"
 school = 4
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
 status = 1
 summary = "Fires two shards at the nearest enemy. They pass through one enemy, and those they hit walk slower."
 base_values = {"damage": 9.6, "cooldown": 1.1, "bolts": 2.0, "spread": 0.22, "pierce": 1.0, "range": 13.0, "force": 2.0, "speed": 26.0, "size": 1.0, "status_time": 2.5, "status_power": 0.35}

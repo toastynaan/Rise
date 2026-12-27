@@ -35,6 +35,8 @@ const _AXE_CHILL: float = 0.4
 ## Seconds until the next cut that is already owed. 0 when none is.
 var _next_cut: float = 0.0
 var _repeats_owed: int = 0
+## Which cut of its row it is at, counted from 0.
+var _cut_number: int = 0
 var _strikes_left: int = 0
 var _target: Vector3 = Vector3.ZERO
 var _kin: NextOfKin = NextOfKin.new()
@@ -55,6 +57,11 @@ func _physics_process(delta: float) -> void:
 		_cut_and_plan()
 
 
+## Extra projectiles are extra cuts, after its own.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	_target = Vector3.INF
 	if is_on("riposte") and get_parent() == player.loadout:
@@ -65,7 +72,8 @@ func _activate() -> bool:
 		_target = _find_target()
 	if not Targeting.found(_target):
 		return false
-	_repeats_owed = int(value("repeats"))
+	_repeats_owed = int(value("repeats")) + get_extra_count()
+	_cut_number = 0
 	_strikes_left = maxi(int(value("chain")), 1) - 1
 	_cut_and_plan()
 	return true
@@ -106,7 +114,9 @@ func _find_iced() -> Vector3:
 ## Cuts the target, then books the next cut: on the next toughest enemy if
 ## this one died, or else an extra cut on the same spot.
 func _cut_and_plan() -> void:
+	set_share(_cut_number, 1 + int(value("repeats")))
 	var did_kill: bool = _cut(_target)
+	shot_share = 1.0
 	if did_kill and _strikes_left > 0:
 		_strikes_left -= 1
 		var next: Vector3 = _find_target()
@@ -116,7 +126,8 @@ func _cut_and_plan() -> void:
 			return
 	if _repeats_owed > 0:
 		_repeats_owed -= 1
-		_next_cut = _REPEAT_DELAY
+		_cut_number += 1
+		_next_cut = minf(_REPEAT_DELAY, value("cooldown", 1.0) / get_rate() / (_repeats_owed + 2))
 
 
 ## Returns true if the enemy it was aimed at died.

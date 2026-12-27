@@ -29,6 +29,10 @@ const _WALK_STRIDE: float = 2.6
 const _PLAYER_HEIGHT_REACH: float = 1.4
 ## An enemy pushed into a wall faster than this slams into it, in m/s.
 const _SLAM_SPEED: float = 7.0
+## An enemy pushed faster than this, in m/s, goes over the bank of a river.
+const _FALL_IN_SPEED: float = 4.0
+## The feet follow a slope exactly while they are this close to it.
+const _FOLLOW_WITHIN: float = 0.35
 const IN_AIR: int = HordeBodies.Flag.FLYING | HordeBodies.Flag.HANGING
 
 ## Closer than this, enemies walk straight at the player.
@@ -108,6 +112,12 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 	var push_x: PackedFloat32Array = separation.push_x
 	var push_z: PackedFloat32Array = separation.push_z
 	var heights: PackedFloat32Array = _nav.heights
+	var water: PackedByteArray = _nav.water
+	var has_slopes: bool = _nav.ground != null
+	var bare: PackedByteArray = _nav.bare
+	var slopes_x: PackedFloat32Array = _nav.slopes_x
+	var slopes_z: PackedFloat32Array = _nav.slopes_z
+	var half_cell: float = _nav.cell_size * 0.5
 	var origin_x: float = _nav.origin.x
 	var origin_z: float = _nav.origin.z
 	var inverse_cell: float = 1.0 / _nav.cell_size
@@ -136,7 +146,7 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 		var dir_z: float = 0.0
 		var go_direct: bool = distance_squared < direct_range_squared and height_gap < _PLAYER_HEIGHT_REACH
 		if not go_direct:
-			if (i + _tick) % _FLOW_REFRESH_TICKS == 0:
+			if (i + _tick) % _FLOW_REFRESH_TICKS == 0 and agents.lured_ends[i] <= now:
 				var flow_direction: Vector2 = flow.direction_from(cell)
 				flow_x[i] = flow_direction.x
 				flow_z[i] = flow_direction.y
@@ -226,6 +236,8 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 					status = _enter_status(cell, probe_cell, y, step_height, max_climb)
 					if status == _OPEN and heights[probe_cell] > support:
 						support = heights[probe_cell]
+				if status == _BLOCKED and water[probe_cell] == 1 and (in_air or absf(knock_now_x) > _FALL_IN_SPEED):
+					status = _OPEN
 			if status == _OPEN:
 				new_x += move_x
 			elif status == _CLIMB and not in_air:
@@ -244,6 +256,8 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 					status = _enter_status(cell, probe_cell, y, step_height, max_climb)
 					if status == _OPEN and heights[probe_cell] > support:
 						support = heights[probe_cell]
+				if status == _BLOCKED and water[probe_cell] == 1 and (in_air or absf(knock_now_z) > _FALL_IN_SPEED):
+					status = _OPEN
 			if status == _OPEN:
 				new_z += move_z
 			elif status == _CLIMB and not in_air:
@@ -256,10 +270,22 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 		# that sits diagonally ahead.
 		if new_x != position.x and new_z != position.z:
 			var final_cell: int = floori((new_z - origin_z) * inverse_cell) * width + floori((new_x - origin_x) * inverse_cell)
-			if final_cell != cell and _enter_status(cell, final_cell, y, step_height, max_climb) != _OPEN:
+			if final_cell != cell and water[final_cell] == 0 and _enter_status(cell, final_cell, y, step_height, max_climb) != _OPEN:
 				new_z = position.z
 
 		# 5. Height, facing, animation.
+		# On a slope the floor rises and falls inside the cell as well.
+		if has_slopes:
+			var column_now: int = clampi(floori((new_x - origin_x) * inverse_cell), 0, width - 1)
+			var row_now: int = clampi(floori((new_z - origin_z) * inverse_cell), 0, depth - 1)
+			var cell_now: int = row_now * width + column_now
+			if bare[cell_now] == 1:
+				var from_x: float = new_x - origin_x - column_now * _nav.cell_size - half_cell
+				var from_z: float = new_z - origin_z - row_now * _nav.cell_size - half_cell
+				support = heights[cell_now] + from_x * slopes_x[cell_now] + from_z * slopes_z[cell_now]
+				climbing = false
+				if not in_air and absf(support - y) < _FOLLOW_WITHIN:
+					y = support
 		if in_air:
 			if body_flags[i] & HordeBodies.Flag.HANGING:
 				y = lerpf(y, support + agents.hover_heights[i], minf(6.0 * delta, 1.0))

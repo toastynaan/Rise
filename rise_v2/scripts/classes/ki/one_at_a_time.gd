@@ -42,6 +42,6 @@ func _on_heavy(blow: HeavyBlow) -> void:
 		var index: int = foe.get_index()
 		if index == -1 or horde.is_agent_heavy(index) or not horde.strikes.cancel(index):
 			continue
-		var power: float = _BURST * player.stats.get_damage_multiplier(Schools.School.KI)
+		var power: float = _BURST * player.stats.get_over_time_multiplier()
 		horde.status.ruptures.rupture(index, RuptureRules.TIME, power)
 		KiFx.ring(player, foe.get_position(), 1.2)

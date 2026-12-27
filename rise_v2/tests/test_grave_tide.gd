@@ -79,7 +79,7 @@ func _test_break_ranks() -> void:
 		var most: int = 0
 		var grips: int = 0
 		var furthest: float = 0.0
-		for n in 45:
+		for n in 60:
 			await frames(2)
 			most = maxi(most, army.throws.count_in_air())
 			var now: int = 0

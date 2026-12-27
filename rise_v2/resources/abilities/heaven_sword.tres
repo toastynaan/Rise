@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/abilities/dominion/heaven_sword.gd" id="2"]
@@ -8,8 +8,8 @@
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 14.0
-max_steps = 4
+amount = 29.3
+max_steps = 41
 weight = 1.5
 
 [sub_resource type="Resource" id="u_width"]
@@ -17,7 +17,7 @@ script = ExtResource("up")
 stat = "width"
 label = "Width of the cut"
 amount = 0.4
-max_steps = 2
+max_steps = 11
 unit = " m"
 
 [sub_resource type="Resource" id="u_cooldown"]
@@ -25,7 +25,7 @@ script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
 amount = -1.0
-max_steps = 3
+max_steps = 8
 unit = " s"
 
 [resource]
@@ -37,6 +37,7 @@ kind = 0
 fusion = &"sword_dominion"
 behaviour = ExtResource("2")
 can_start_run = false
+is_merged = true
 summary = "A sword 10 m long hangs over you for eight seconds. It rises when you jump and falls edge first in front of you when you land, up to four times. It breaks marked walls."
-base_values = {"cooldown": 16.0, "damage": 45.0, "length": 10.0, "width": 2.4, "hang": 8.0, "falls": 4.0, "force": 24.0}
+base_values = {"cooldown": 16.0, "damage": 94.5, "length": 10.0, "width": 2.4, "hang": 8.0, "falls": 4.0, "force": 24.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_width"), SubResource("u_cooldown")])

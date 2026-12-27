@@ -35,6 +35,7 @@ schools = Array[int]([2, 0])
 fusion = &"deathblade"
 summary = "One cut, and the dead around you make the same cut."
 fixed_attributes = Array[int]([0, 4])
+passives = Array[StringName]([&"strong", &"hearty", &"vast"])
 primary_skill = &"as_one"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])

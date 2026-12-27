@@ -10,6 +10,7 @@ display_name = "Comet Lord"
 title = "Rolling Fire"
 text = "Where Firelift lands, the bodies it threw are crushed into a Comet that rolls on."
 trait_name = &"rolling_fire"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = "World Annihilator"
 title = "World Annihilator"
 text = "Firelift tears up all burning floor within 20 m, and three Comets roll on from where it lands."
 trait_name = &"world_annihilator"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -25,6 +27,7 @@ tier = 4
 title = "Without Rest"
 text = "Firelift recovers 40% sooner."
 trait_name = &"fusion_skill_haste"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -34,7 +37,10 @@ archetype = "Fusion"
 schools = Array[int]([3, 1])
 fusion = &"kinetic_inferno"
 summary = "Your fire has weight, and you decide where it falls."
-fixed_attributes = Array[int]([1, 0])
+fixed_attributes = Array[int]([0, 2])
+passives = Array[StringName]([&"vast", &"strong", &"twin"])
 primary_skill = &"firelift"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
+replaces = {&"fireball": &"orbiting_suns", &"telekinetic_grasp": &"burning_hail"}
+merged_ability = &"comet"

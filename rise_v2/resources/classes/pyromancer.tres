@@ -10,6 +10,7 @@ display_name = ""
 title = "Combustion"
 text = "Hitting a Burning enemy with a different fire ability makes it burst."
 trait_name = &"combustion"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = ""
 title = "Open Flame"
 text = "A Burning enemy that also carries another school's state burns twice as fast."
 trait_name = &"open_flame"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Solar Magus"
 title = "Second Dawn"
 text = "Critical Mass also makes Meteor ready again."
 trait_name = &"second_dawn"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Meteor Shower"
 text = "Meteor becomes a shower of five."
 trait_name = &"meteor_shower"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "Walking Cataclysm"
 title = "Undying Flame"
 text = "Fires you light never go out until their victim dies."
 trait_name = &"undying_flame"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,8 @@ archetype = "Mage"
 schools = Array[int]([3])
 fusion = &""
 summary = "Burns the whole room from a distance."
-fixed_attributes = Array[int]([1, 4])
+fixed_attributes = Array[int]([2, 1])
+passives = Array[StringName]([&"cruel", &"vast", &"twin"])
 primary_skill = &"meteor"
 movement_skill = &"comet_step"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])

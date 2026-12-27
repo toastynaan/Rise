@@ -66,7 +66,7 @@ Checked: every test, a benchmark (400 enemies and an army of 46 at 127 fps),
 screenshots, and bots on all three floors. Nobody has played it by hand yet.
 
 Changed from the design:
-- Blood heals at most 3% of full health a second, not 5%. At 5% the bot almost
+- (Changed again on 26 December, see the end.) Blood heals at most 3% of full health a second, not 5%. At 5% the bot almost
   never went down after floor 1. Blood Lance, Crimson Pool, Leech Swarm and
   Hemorrhage hit about 25 to 40% harder in return.
 
@@ -439,3 +439,41 @@ Simplified or decided while building:
 - **To judge in play:** whether some rarities should hold more than three passives. The counts
   are two lists in `evolution_rules.gd`.
 Still to come: save slots, the Fire-only start, school quests, Ascended, floors 4 and 5.
+
+## The forest: 26 December 2026
+`12_FOREST_WORLD.md` is the design. Floor 1 is now the forest. Floors 2 and 3 keep the old
+stone floor. Simplified or decided while building:
+- **The forest lasts 13 minutes** instead of 10, because there is more to walk to.
+- **Adventurers far from the player have no bodies.** They are a point on a path, and grow a
+  little stronger over time as if they were fighting.
+- **They do not use the places,** only chests. They cannot open gates.
+- **Enemies left more than 62 m behind come back ahead of the player,** out of sight.
+- **Not every effect follows a slope.** Shots, waves, rings, blood, fire and ice do. The
+  effects of schools that are not in runs yet have not been checked on hills.
+
+## Build system, steps 1 to 7 of doc 11: 26 December 2026
+Stats, grades, evolutions, experience, passives, trophies, and Blade and Force in runs are
+built and merged with the forest. Decided while building:
+- **Extra projectiles** make a move without projectiles go off again at 60% strength.
+- **Mixed forms:** 18 are open with five cards in the partner school. 14 still need their class.
+- **A maxed move** still gets cards, rarer, for +2% damage each.
+- **The forge** offers three grades of the moves you hold, and raises one.
+- **Mason's Hammer** also throws splinters from felled trees.
+- **To look at in balance:** Blood Rite with many extra projectiles, and the merged moves, whose
+  damage is far apart.
+
+## Build system, step 8, balance: 26 December 2026
+Judged with bot runs over three floors, mostly one or two for each build and setting. Two runs of
+the same build differ a lot (Fire and Force went down 14 times on floor 3, then never), so only
+what several builds share counts.
+
+- **Floors 2 and 3 grow faster.** Before, no build went down on floor 3. See doc 02 for the numbers.
+- **Last round, downs on floor 3:** Frost and Force 4, Crimson 10, Fire and Frost 1, Fire and
+  Force 1, Blade 0, Hellfire 0. The danger comes in the last two or three minutes.
+- **Powder Keg** deals about half. It was a fifth to a quarter of all damage in some builds.
+- **Merged moves:** Comet, Guillotine and Glacier Heart hit harder, Conflagration softer.
+- **Blood heals at most 3 health and 1% of full health a second,** not 3%. Runs without any Blood
+  healing went down no more often on floor 3, so this limit is a precaution, not a proven need.
+- **Levels** after the floors: about 50, 100 and 145 to 180. Mythic (200) needs floors 4 and 5.
+- **Still open:** floor 1 is hard for bots (5 to 29 downs in most runs), but they do not dodge. Fire and Force and
+  Frost and Force go down more than others on floor 2 (8 to 15 against 0 to 7; the careless build had 13).

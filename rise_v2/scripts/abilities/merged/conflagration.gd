@@ -41,4 +41,4 @@ func _draw_trail() -> void:
 		return
 	_last_place = place
 	var seconds: float = value("trail_time") * player.stats.get_duration_multiplier()
-	FirePatches.light(self, place, scaled_area(value("trail_width")), seconds, make_hit(HitInfo.Kind.BLUNT, value("trail"), 0.0))
+	FirePatches.light(self, place, scaled_area(value("trail_width")), seconds, make_lasting_hit(HitInfo.Kind.BLUNT, value("trail"), 0.0))

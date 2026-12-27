@@ -12,7 +12,8 @@ extends Node3D
 ##
 ## `hit` comes from the ability's make_hit(). An enemy on several patches
 ## of one ability (the same `hit.source`) is hurt once per beat, not once
-## for each patch.
+## for each patch. The weaker patches of extra projectiles (`is_extra`) are
+## counted on their own, so they never take the place of a full hit.
 ##
 ## At most CAPACITY burn at once. A new one then takes the place of the one
 ## that had the least time left. FirePatchesView draws them.
@@ -28,6 +29,7 @@ var all: Array[FirePatch] = []
 
 ## Who was hurt lately, one CutOnce for each source.
 var _touched: Dictionary = {}
+var _touched_by_extra: Dictionary = {}
 var _forget_wait: float = _FORGET_AFTER
 
 
@@ -131,6 +133,7 @@ func _physics_process(delta: float) -> void:
 	if _forget_wait <= 0.0:
 		_forget_wait = _FORGET_AFTER
 		_touched.clear()
+		_touched_by_extra.clear()
 	for n in range(all.size() - 1, -1, -1):
 		var patch: FirePatch = all[n]
 		patch.age += delta
@@ -146,9 +149,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _burn(patch: FirePatch) -> void:
-	var touched: CutOnce = _touched.get(patch.hit.source)
+	var by_source: Dictionary = _touched
+	if patch.is_extra:
+		by_source = _touched_by_extra
+	var touched: CutOnce = by_source.get(patch.hit.source)
 	if touched == null:
 		touched = CutOnce.new()
 		touched.again_after = BEAT * 0.9
-		_touched[patch.hit.source] = touched
+		by_source[patch.hit.source] = touched
 	touched.strip(self, patch.position, patch.position, patch.radius, patch.hit, Vector3.ZERO)

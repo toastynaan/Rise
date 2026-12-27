@@ -28,7 +28,7 @@ func _bury(foe: Foe) -> void:
 	tomb.size = 1.0
 	tomb.hit = _make_cold(value("tomb_damage"), 0.0)
 	tomb.bar_hit = _make_cold(value("tomb_damage") * _BAR_SHARE, 5.0)
-	tomb.hold_time = value("hold", 3.0) * player.stats.get_duration_multiplier()
+	tomb.hold_time = value("hold", 3.0) * get_hold_scale()
 	tomb.reach = scaled_area(value("reach", 2.0))
 	tomb.store_share = value("store", 0.6)
 	tomb.is_coffin = true

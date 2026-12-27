@@ -9,6 +9,7 @@ tier = 0
 title = "Front Line"
 text = "Enemies within 4 m of you take 20% more damage."
 trait_name = &"front_line"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -16,6 +17,7 @@ tier = 0
 title = "Second Wind"
 text = "Kill 25 enemies within ten seconds to heal 6% of your health, at most every ten seconds."
 trait_name = &"second_wind"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -24,7 +26,8 @@ display_name = "Warrior"
 archetype = "Any school"
 schools = Array[int]([])
 summary = "Holds the front and hits what is close."
-fixed_attributes = Array[int]([0, 3])
+fixed_attributes = Array[int]([0, 4])
+passives = Array[StringName]([&"strong", &"hearty", &"hardened"])
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1")])
 primary_skill = &"great_cleave"
 movement_skill = &"dash"

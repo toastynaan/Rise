@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="s0"]
 script = ExtResource("2")
-tier = 0
+tier = 2
 display_name = ""
 title = "Living Shot"
 text = "Enemies killed by knockback fly on as projectiles and damage what they hit."
@@ -18,6 +18,7 @@ display_name = ""
 title = "Loaded Bodies"
 text = "A thrown enemy that carries another school's state lands as if it were armored. It breaks marked walls and knocks down everything within 2 m."
 trait_name = &"loaded_bodies"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -26,6 +27,7 @@ display_name = ""
 title = "Stepping Stones"
 text = "Landing on a Staggered enemy kicks it away and bounces you back into the air, up to three times in a row."
 trait_name = &"stepping_stones"
+is_resting = true
 
 [sub_resource type="Resource" id="s3"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Impact Warlord"
 title = "Third Step"
 text = "The third bounce makes your class skill ready."
 trait_name = &"third_step"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Aftermath"
 text = "Everything Kinetic Slam throws is dragged back into the crater a second later and crushed together."
 trait_name = &"aftermath"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "Unstoppable Force"
 title = "Unstoppable Force"
 text = "After three seconds at full run the crowd cannot block you. Light enemies in the way are thrown aside."
 trait_name = &"unstoppable_force"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,10 @@ archetype = "Battlemage"
 schools = Array[int]([1])
 fusion = &""
 summary = "The heaviest thing in the room. Fights from the air and lands on people."
-fixed_attributes = Array[int]([0, 2])
+fixed_attributes = Array[int]([0, 3])
+passives = Array[StringName]([&"strong", &"swift", &"vast"])
 primary_skill = &"kinetic_slam"
 movement_skill = &"kinetic_leap"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+big_move = &"debris_storm"
+merged_ability = &"maelstrom"

@@ -10,7 +10,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage each tick"
 amount = 1.44
-max_steps = 12
+max_steps = 16
 
 [sub_resource type="Resource" id="u_duration"]
 script = ExtResource("up")
@@ -58,6 +58,7 @@ tier = 2
 title = "Long Road"
 text = "The trail lasts twice as long."
 scale = {"duration": 2.0}
+grades = Array[int]([1, 0, 3])
 
 [sub_resource type="Resource" id="m_broad_burn"]
 script = ExtResource("ms")
@@ -66,6 +67,7 @@ tier = 2
 title = "Broad Burn"
 text = "The trail is twice as wide."
 scale = {"width": 2.0}
+grades = Array[int]([2, 0, 3])
 
 [sub_resource type="Resource" id="m_walking_torches"]
 script = ExtResource("ms")
@@ -116,6 +118,7 @@ display_name = "Cinder Trail"
 school = 3
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([1, 0, 3])
 can_start_run = false
 status = 0
 is_big_move = true

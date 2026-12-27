@@ -17,9 +17,12 @@ extends Node
 signal changed
 
 const NO_CLASS_NAME: String = "Core-Touched"
-## Attribute points per level, by class tier.
-const FIXED_POINTS: Array[int] = [2, 2, 2, 3, 3, 4]
-const FREE_POINTS: Array[int] = [1, 1, 2, 2, 3, 3]
+## Points a level gives: to each of the class's two attributes, and to spend.
+const MAIN_POINTS: int = 1
+const FREE_POINTS: int = 1
+## From Legendary on a level also raises all six attributes: every second
+## level at Legendary, and every level at Mythic.
+const LEGENDARY_ALL_EVERY: int = 2
 ## Points the first class puts in each of its two attributes at once.
 const FIRST_POINTS: int = 5
 ## Cards needed in each school of a class of three.
@@ -93,9 +96,8 @@ func adopt(definition: ClassDefinition, new_tier: int = 0) -> void:
 	tier = maxi(tier, new_tier)
 	for fusion in definition.get_fusions():
 		_fusions.unlock(Fusions.find_definition(fusion))
-	for step in definition.steps:
-		if step.tier <= tier and comes_by_itself(step):
-			_traits.add(step.trait_name)
+	for rule in definition.get_rules(tier):
+		_traits.add(rule.trait_name)
 	if is_new:
 		_equip(SkillSlots.Slot.PRIMARY, definition.primary_skill)
 		_equip(SkillSlots.Slot.MOVEMENT, definition.movement_skill)
@@ -122,34 +124,30 @@ func clear() -> void:
 	changed.emit()
 
 
-## Adds the class's attribute points for one level. The fixed ones go to
-## the class's two attributes and the rest are the player's to spend.
-func grant_level_points() -> void:
+## Adds the points for reaching `level`: one to each of the class's two
+## attributes, one to spend, and one to all six for a high class.
+func grant_level_points(level: int) -> void:
 	if current == null:
 		return
-	var fixed: int = FIXED_POINTS[tier]
-	_stats.add_points(current.fixed_attributes[0], ceili(fixed * 0.5))
-	_stats.add_points(current.fixed_attributes[1], floori(fixed * 0.5))
-	_stats.grant_free_points(FREE_POINTS[tier])
+	for attribute in current.fixed_attributes:
+		_stats.add_points(attribute, MAIN_POINTS)
+	_stats.grant_free_points(FREE_POINTS)
+	if _raises_all(level):
+		for attribute in PlayerStats.ATTRIBUTE_COUNT:
+			_stats.add_points(attribute, 1)
 
 
-## What the class gives by itself, lowest tier first. Its passives are in
-## PlayerPassives.
-func get_steps() -> Array[ClassStep]:
-	var result: Array[ClassStep] = []
+func _raises_all(level: int) -> bool:
+	if tier == AbilityTier.Tier.MYTHIC:
+		return true
+	return tier == AbilityTier.Tier.LEGENDARY and level % LEGENDARY_ALL_EVERY == 0
+
+
+## The rules of the class. Its passives are in PlayerPassives.
+func get_rules() -> Array[ClassStep]:
 	if current == null:
-		return result
-	for wanted in tier + 1:
-		var step: ClassStep = current.get_step(wanted)
-		if step != null and comes_by_itself(step):
-			result.append(step)
-	return result
-
-
-## Steps up to Rare are passives to pick from, and some Epic ones are the
-## upgrade of a passive. All others come with the tier.
-static func comes_by_itself(step: ClassStep) -> bool:
-	return step.tier > AbilityTier.Tier.RARE and not PlayerPassives.UPGRADES.has_trait(step.trait_name)
+		return []
+	return current.get_rules(tier)
 
 
 ## True when `definition` exists at `next` and the player's cards fit it.

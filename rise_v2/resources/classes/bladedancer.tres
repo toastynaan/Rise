@@ -10,6 +10,7 @@ display_name = ""
 title = "Through the Gap"
 text = "While you keep running, normal enemies cannot block or slow you. They can still hurt."
 trait_name = &"through_the_gap"
+is_resting = true
 
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("2")
@@ -18,6 +19,7 @@ display_name = ""
 title = "Carried on the Wind"
 text = "Running past an enemy with a status carries it to the next three enemies you pass. Once a second."
 trait_name = &"carried_on_the_wind"
+is_resting = true
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("2")
@@ -34,6 +36,7 @@ display_name = "Sword Saint"
 title = "Parting Gift"
 text = "The hit that ends Untouched sets off Sheathe for free, at most once every 20 seconds."
 trait_name = &"parting_gift"
+is_resting = true
 
 [sub_resource type="Resource" id="s4"]
 script = ExtResource("2")
@@ -42,6 +45,7 @@ display_name = ""
 title = "Second Pass"
 text = "After Sheathe, a phantom of you runs the same five seconds of path again and cuts what stands on it."
 trait_name = &"second_pass"
+is_resting = true
 
 [sub_resource type="Resource" id="s5"]
 script = ExtResource("2")
@@ -50,6 +54,7 @@ display_name = "The Unseen Edge"
 title = "The Unseen Edge"
 text = "While you run, the swarm strikes at where you stood half a second ago. Bosses and adventurers are not fooled."
 trait_name = &"unseen_edge"
+is_resting = true
 
 [resource]
 script = ExtResource("1")
@@ -59,7 +64,10 @@ archetype = "Assassin"
 schools = Array[int]([0])
 fusion = &""
 summary = "Runs through the crowd and lets the cuts arrive later."
-fixed_attributes = Array[int]([2, 0])
+fixed_attributes = Array[int]([1, 3])
+passives = Array[StringName]([&"quick", &"slippery", &"twin"])
 primary_skill = &"sheathe"
 movement_skill = &"flash_step"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
+big_move = &"blade_orbit"
+merged_ability = &"thousand_cuts"

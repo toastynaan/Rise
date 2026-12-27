@@ -117,7 +117,7 @@ func _strike(hit: HitInfo, direction: Vector3) -> void:
 		if vein != null:
 			vein.note_boss_hit(self, hit)
 	if hit.wounds > 0:
-		HordeSim.find(self).wounds.open_boss(self, hit.wounds, hit.damage)
+		HordeSim.find(self).wounds.open_boss(self, hit.wounds, hit.get_wound_damage())
 	if hit.bursts_wounds:
 		HordeSim.find(self).wounds.burst_boss(self)
 	if is_cut and is_alive():

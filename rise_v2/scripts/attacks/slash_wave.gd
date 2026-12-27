@@ -63,6 +63,8 @@ var _bosses_cut: Array[BigEnemy] = []
 var _material: ShaderMaterial = ShaderMaterial.new()
 var _visual: MeshInstance3D
 var _first_width: float = 1.7
+## How high over the ground it flies. It follows slopes.
+var _above: float = 1.0
 
 
 ## Starts the wave. `direction` must be flat and normalized.
@@ -90,6 +92,8 @@ func _start_crossing(origin: Vector3, direction: Vector3) -> void:
 	_direction = direction
 	_side = direction.cross(Vector3.UP)
 	_travelled = 0.0
+	if _horde != null:
+		_above = _horde.nav.get_height_over(origin)
 	_breach_end = -1.0
 	_bosses_cut.clear()
 	global_transform = Transform3D(Basis.looking_at(direction, Vector3.UP), origin)
@@ -104,6 +108,8 @@ func _physics_process(delta: float) -> void:
 	if cuts_walls and Destruction.blast(get_tree(), _origin + _direction * _travelled, half_width, _WALL_FORCE) > 0:
 		_breach_end = _travelled + _BREACH_LENGTH
 	global_position = _origin + _direction * _travelled
+	if _horde != null:
+		global_position.y = _horde.nav.glide(global_position, _above)
 	if is_low and Engine.get_physics_frames() % _SPARK_EVERY_TICKS == 0:
 		SteelSparks.fire(self, global_position + _side * randf_range(-0.6, 0.6) * half_width, -_direction)
 	if crossings <= 1:

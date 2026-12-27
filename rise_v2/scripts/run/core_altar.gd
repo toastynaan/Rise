@@ -1,13 +1,13 @@
 class_name CoreAltar
 extends Node3D
-## The dungeon core. Walking up to it gives the player a power and starts
+## The light each floor starts at. Walking up to it gives the player a power and starts
 ## the raid clock. On floor 1 the power is their first ability. On a
 ## deeper floor it is a pick from three cards of a high rarity.
 ##
 ## Add to the core room as a Node3D named "Core". The glowing mesh and
 ## light are built in code.
 ##
-## When the core breaks (the BREACH phase) it turns red.
+## When the floor collapses (the BREACH phase) it turns red.
 
 @export var touch_radius: float = 3.2
 @export var color: Color = Color(0.45, 0.8, 1.0)

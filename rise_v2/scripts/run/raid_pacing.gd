@@ -10,7 +10,7 @@ extends Node
 ## and how much they grow by the minute. A banner tells the player when
 ## the growing starts.
 ##
-## The numbers here are for after the core breaks. Every limit comes off,
+## The numbers here are for after the clock runs out. Every limit comes off,
 ## and every `surge_interval` seconds the swarm gets faster, tougher and
 ## hits harder.
 

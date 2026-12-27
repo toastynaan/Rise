@@ -9,7 +9,7 @@ script = ExtResource("up")
 stat = "damage"
 label = "Damage of the ring"
 amount = 5.0
-max_steps = 16
+max_steps = 27
 weight = 1.5
 
 [sub_resource type="Resource" id="u_per_wound"]
@@ -50,6 +50,7 @@ display_name = "Crimson Eclipse"
 school = 9
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 1, 2])
 can_start_run = false
 is_merged = true
 summary = "A red moon rises and a wide ring of blood wounds everyone. A moment later every wound inside it bursts at once. It spends 4 health."

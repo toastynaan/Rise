@@ -50,6 +50,7 @@ tier = 2
 title = "Outer Ring"
 text = "A second ring of as many blades circles further out, the other way round."
 assign = {"rings": 2.0}
+grades = Array[int]([3, 1, 0])
 
 [sub_resource type="Resource" id="m_razor_wind"]
 script = ExtResource("ms")
@@ -58,6 +59,7 @@ tier = 2
 title = "Razor Wind"
 text = "The blades spin 70% faster and cut 40% harder."
 scale = {"spin": 1.7, "damage": 1.4}
+grades = Array[int]([1, 3, 0])
 
 [sub_resource type="Resource" id="m_homing_steel"]
 script = ExtResource("ms")
@@ -81,6 +83,7 @@ script = ExtResource("ms")
 id = &"hovering_court"
 tier = 3
 fusion = &"sword_dominion"
+mixes = true
 title = "Hovering Court"
 text = "The blades stop circling. They hang at your shoulders and fly one after another at any enemy that lies on the floor, then return. They still answer an open well."
 assign = {"court": 1.0}
@@ -90,6 +93,7 @@ script = ExtResource("ms")
 id = &"blood_blades"
 tier = 3
 fusion = &"crimson_edge"
+mixes = true
 title = "Blood Blades"
 text = "Each enemy the circle kills adds a blade of its blood to the circle for five seconds, up to six. They open wounds."
 assign = {"blood_blades": 1.0}
@@ -119,7 +123,9 @@ display_name = "Blade Orbit"
 school = 0
 kind = 0
 behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
 can_start_run = false
+is_big_move = true
 summary = "A blade circles you and cuts whatever it touches."
 base_values = {"blades": 1.0, "damage": 6.0, "radius": 2.2, "spin": 2.8, "cooldown": 6.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_blades"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_spin")])

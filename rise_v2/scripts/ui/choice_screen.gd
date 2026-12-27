@@ -203,6 +203,10 @@ func _make_card(option: ChoiceOption, index: int) -> Button:
 	body.clip_text = true
 	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
 	column.add_child(body)
+	if not option.grades.is_empty():
+		var grades: Label = UiKit.label(option.grades, 14, UiKit.GOLD)
+		grades.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(grades)
 	if not is_small:
 		column.add_child(UiKit.label("[%d]" % (index + 1), 16, UiKit.MUTED))
 	return card

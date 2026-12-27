@@ -29,18 +29,26 @@ func _physics_process(delta: float) -> void:
 		_bleed()
 
 
+## Extra projectiles are further targets.
+func adds_projectiles() -> bool:
+	return true
+
+
 func _activate() -> bool:
 	var reach: float = value("range", 11.0)
 	var skip: Dictionary = {}
-	for n in maxi(int(value("targets", 1.0)), 1):
+	var own: int = maxi(int(value("targets", 1.0)), 1)
+	for n in own + get_extra_count():
 		var prey: Prey = Prey.most_wounded(self, global_position, reach, skip)
 		if prey == null:
 			break
 		skip[prey.key] = true
+		set_share(n, own)
 		if value("implode") >= 1.0:
 			_implode(prey)
 		else:
 			_burst(prey)
+	shot_share = 1.0
 	if not skip.is_empty():
 		return true
 	var fresh: Prey = Prey.toughest(self, global_position, reach)
@@ -123,6 +131,8 @@ func _bleed() -> void:
 		SpilledBlood.of(self).spill(prey.get_place(), 0.8)
 
 
-## The damage for one wound, with the player's bonuses.
+## The damage for one wound. It is a hit and a bursting wound at once, so it
+## takes the bonus that does more.
 func _get_damage() -> float:
-	return make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
+	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0)
+	return maxf(hit.damage, hit.wound_damage)

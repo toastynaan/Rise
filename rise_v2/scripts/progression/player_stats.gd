@@ -1,60 +1,65 @@
 class_name PlayerStats
 extends Node
-## The player's six attributes and everything worked out from them.
+## The player's six attributes, every other bonus they hold, and what the
+## two add up to.
 ##
 ## Add as a child of Player, named "Stats". It expects siblings named
 ## "Walk", "Jump" and "Health".
 ##
 ## Points arrive two ways: a class adds points automatically on each level
 ## (add_points), and the player spends free points in the status window
-## (spend_free_point).
+## (spend_free_point). Passives and finds do not add points. They add a
+## bonus of one kind with set_bonus().
 ##
-## Abilities never read attributes directly. They ask for a multiplier,
-## for example get_damage_multiplier(). The per-point numbers below are the
-## only place that says what a point is worth. Every percentage is added
-## to the base value. None of them compound.
+## Nothing outside reads points to work out a number. It asks for a
+## multiplier, for example get_hit_multiplier(). The formulas are in
+## StatFormulas. The per-point numbers below are the only place that says
+## what a point is worth.
+##
+## Many multipliers take a `grade`: how well a move uses that attribute. 1
+## is all of it. See AbilityGrades.
 
 signal changed
 
-enum Attribute { MIGHT, INTELLIGENCE, AGILITY, VITALITY, WISDOM, FORTITUDE }
+enum Attribute { MIGHT, DEXTERITY, INTELLIGENCE, AGILITY, VITALITY, LUCK }
+
+## What a passive or a find can raise. Shares, such as 0.1 for +10%, except
+## for PROJECTILES, EVASION, ARMOR, HEALTH and LUCK, which are amounts.
+enum Bonus { HIT_DAMAGE, ATTACK_SPEED, OVER_TIME, SIZE, DURATION, PROJECTILES, EVASION, ARMOR, HEALTH, LUCK, RUN_SPEED, EXPERIENCE }
 
 const ATTRIBUTE_COUNT: int = 6
-const NAMES: Array[String] = ["Might", "Intelligence", "Agility", "Vitality", "Wisdom", "Fortitude"]
+const NAMES: Array[String] = ["Might", "Dexterity", "Intelligence", "Agility", "Vitality", "Luck"]
 const DESCRIPTIONS: Array[String] = [
-	"+2% physical damage (Blade, Force, Ki), +1% knockback",
-	"+2% magical damage (every other school)",
-	"+0.5% attack speed, +0.2% run speed, +0.1% chance to evade",
-	"+6 max health, +0.05 health per second",
-	"+2% summon damage and health, +0.5% duration and skill recovery, one more summon every 25 points",
-	"Armor, +1.5% Aegis damage, +1 barrier, and the crowd pushes and slows you less",
+	"+1% hit damage, +0.5% knockback",
+	"+1% attack speed. Class skills recover 0.5% faster",
+	"+1% damage over time: burns, wounds, pools and storms. Other states last longer",
+	"+1 evasion, +0.2% run speed",
+	"+6 max health, +0.05 health per second. Stronger summons and barriers",
+	"Better cards and better finds",
 ]
-## The schools whose damage grows with Might. The rest use Intelligence.
-const _PHYSICAL: Array[int] = [Schools.School.BLADE, Schools.School.FORCE, Schools.School.KI]
 
-@export var damage_per_point: float = 0.02
-## Less than Might gives, because the same point also protects.
-@export var aegis_damage_per_fortitude: float = 0.01
-@export var knockback_per_might: float = 0.01
+@export var damage_per_might: float = 0.01
+@export var knockback_per_might: float = 0.005
+@export var speed_per_dexterity: float = 0.01
+@export var skill_rate_per_dexterity: float = 0.005
+@export var over_time_per_intelligence: float = 0.01
+## States that deal no damage last longer instead.
+@export var state_time_per_intelligence: float = 0.005
+@export var evasion_per_agility: float = 1.0
+@export var run_speed_per_agility: float = 0.002
+@export var max_run_speed_from_agility: float = 0.4
 @export var health_per_vitality: float = 6.0
 @export var regeneration_per_vitality: float = 0.05
-@export var speed_per_agility: float = 0.002
-@export var max_speed_bonus: float = 0.4
-@export var cooldown_per_agility: float = 0.005
-@export var evade_per_agility: float = 0.001
-@export var max_evade: float = 0.25
-@export var summon_power_per_wisdom: float = 0.02
-@export var duration_per_wisdom: float = 0.005
-@export var max_duration_bonus: float = 1.0
-@export var skill_rate_per_wisdom: float = 0.005
-## Wisdom points needed for one more summon, and the most it can give.
-@export var wisdom_per_summon: int = 25
+@export var summon_health_per_vitality: float = 0.01
+## Vitality points needed for one more summon, and the most it can give.
+@export var vitality_per_summon: int = 25
 @export var max_summon_bonus: int = 10
-## Damage taken is multiplied by this / (this + Fortitude).
-@export var armor_half_point: float = 200.0
 
 var points: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0])
 var free_points: int = 0
 
+## Bonus kind to a dictionary of source name to amount. See set_bonus.
+var _bonuses: Dictionary = {}
 ## Extra attack speed from effects that come and go, by name. See set_haste.
 var _haste: Dictionary = {}
 ## The same for run speed, and for the abilities of one school.
@@ -102,6 +107,26 @@ func spend_free_point(attribute: Attribute) -> bool:
 	return true
 
 
+## Sets what one source adds to a kind of bonus. 0 takes it away. `source`
+## is any name of its own, so the same source never counts twice.
+func set_bonus(source: StringName, kind: Bonus, amount: float) -> void:
+	if not _bonuses.has(kind):
+		_bonuses[kind] = {}
+	if is_zero_approx(amount):
+		_bonuses[kind].erase(source)
+	else:
+		_bonuses[kind][source] = amount
+	_apply()
+
+
+## Everything passives and finds add to one kind of bonus.
+func get_bonus(kind: Bonus) -> float:
+	var total: float = 0.0
+	for amount: float in _bonuses.get(kind, {}).values():
+		total += amount
+	return total
+
+
 ## Puts back points carried over from the floor below.
 func restore(carried_points: PackedInt32Array, carried_free_points: int) -> void:
 	points = carried_points.duplicate()
@@ -109,14 +134,14 @@ func restore(carried_points: PackedInt32Array, carried_free_points: int) -> void
 	_apply()
 
 
-## What a school's damage is multiplied by.
-func get_damage_multiplier(school: int = Schools.School.BLADE) -> float:
-	if school == Schools.School.AEGIS:
-		return 1.0 + points[Attribute.FORTITUDE] * aegis_damage_per_fortitude
-	var attribute: Attribute = Attribute.INTELLIGENCE
-	if school in _PHYSICAL:
-		attribute = Attribute.MIGHT
-	return 1.0 + points[attribute] * damage_per_point
+## What the damage of a hit is multiplied by.
+func get_hit_multiplier(grade: float = 1.0) -> float:
+	return StatFormulas.get_scale(points[Attribute.MIGHT] * damage_per_might + get_bonus(Bonus.HIT_DAMAGE), grade)
+
+
+## The same for damage that keeps coming: burns, wounds, pools, storms.
+func get_over_time_multiplier(grade: float = 1.0) -> float:
+	return StatFormulas.get_scale(points[Attribute.INTELLIGENCE] * over_time_per_intelligence + get_bonus(Bonus.OVER_TIME), grade)
 
 
 func get_knockback_multiplier() -> float:
@@ -124,11 +149,11 @@ func get_knockback_multiplier() -> float:
 
 
 ## How fast the automatic abilities' cooldowns run. 1 is normal.
-func get_cooldown_rate() -> float:
-	var rate: float = 1.0 + points[Attribute.AGILITY] * cooldown_per_agility
+func get_cooldown_rate(grade: float = 1.0) -> float:
+	var bonus: float = points[Attribute.DEXTERITY] * speed_per_dexterity + get_bonus(Bonus.ATTACK_SPEED)
 	for share: float in _haste.values():
-		rate += share
-	return rate
+		bonus += share
+	return StatFormulas.get_scale(bonus, grade)
 
 
 ## Speeds up the automatic abilities for as long as it is set. 0.3 is 30%
@@ -155,59 +180,71 @@ func set_school_rate(school: int, rate: float) -> void:
 	_school_rates[school] = rate
 
 
-func get_school_rate(school: int) -> float:
-	return get_cooldown_rate() * float(_school_rates.get(school, 1.0))
+func get_school_rate(school: int, grade: float = 1.0) -> float:
+	return get_cooldown_rate(grade) * float(_school_rates.get(school, 1.0))
 
 
 ## How fast the class and movement skills recover.
 func get_skill_rate() -> float:
-	return 1.0 + points[Attribute.WISDOM] * skill_rate_per_wisdom
+	return 1.0 + points[Attribute.DEXTERITY] * skill_rate_per_dexterity
 
 
-## No attribute raises area: it would cover the screen by level 100. Area
-## grows with ability ranks, and one day with items.
+## What every radius and width is multiplied by. Only passives and finds
+## raise it. See StatFormulas.get_length_scale().
 func get_area_multiplier() -> float:
-	return 1.0
+	return StatFormulas.get_length_scale(get_bonus(Bonus.SIZE))
 
 
+## How much longer things stay. Only passives and finds raise it.
 func get_duration_multiplier() -> float:
-	return 1.0 + minf(points[Attribute.WISDOM] * duration_per_wisdom, max_duration_bonus)
+	return StatFormulas.get_scale(get_bonus(Bonus.DURATION))
+
+
+## How much longer a state lasts that deals no damage, such as Frozen.
+func get_state_time_multiplier(grade: float = 1.0) -> float:
+	return StatFormulas.get_scale(points[Attribute.INTELLIGENCE] * state_time_per_intelligence, grade)
 
 
 func get_summon_damage_multiplier() -> float:
-	return 1.0 + points[Attribute.WISDOM] * summon_power_per_wisdom
+	return get_hit_multiplier()
 
 
 func get_summon_health_multiplier() -> float:
-	return 1.0 + points[Attribute.WISDOM] * summon_power_per_wisdom
+	return 1.0 + points[Attribute.VITALITY] * summon_health_per_vitality
 
 
 ## Extra summons the army may hold.
 func get_summon_bonus() -> int:
-	return mini(floori(float(points[Attribute.WISDOM]) / wisdom_per_summon), max_summon_bonus)
+	return mini(floori(float(points[Attribute.VITALITY]) / vitality_per_summon), max_summon_bonus)
+
+
+## The chance that a card or a find is better than usual.
+func get_luck_chance() -> float:
+	return StatFormulas.get_luck_chance(points[Attribute.LUCK] + get_bonus(Bonus.LUCK))
+
+
+## What experience is multiplied by.
+func get_experience_multiplier() -> float:
+	return StatFormulas.get_scale(get_bonus(Bonus.EXPERIENCE))
 
 
 ## The share of the crowd's push and slowdown that still reaches the player.
 func get_crowd_share() -> float:
-	return _get_armor_scale()
+	return StatFormulas.get_armor_scale(get_bonus(Bonus.ARMOR))
 
 
-func _get_armor_scale() -> float:
-	return armor_half_point / (armor_half_point + points[Attribute.FORTITUDE])
-
-
-## Pushes the attribute bonuses onto the nodes that own those numbers.
+## Pushes the bonuses onto the nodes that own those numbers.
 func _apply() -> void:
-	var agility: int = points[Attribute.AGILITY]
 	_apply_run_speed()
-	_health.max_health = _base_max_health + points[Attribute.VITALITY] * health_per_vitality
-	_health.damage_scale = _get_armor_scale()
-	_health.evade_chance = minf(agility * evade_per_agility, max_evade)
+	_health.max_health = _base_max_health + points[Attribute.VITALITY] * health_per_vitality + get_bonus(Bonus.HEALTH)
+	_health.damage_scale = StatFormulas.get_armor_scale(get_bonus(Bonus.ARMOR))
+	_health.evade_chance = StatFormulas.get_evade_chance(points[Attribute.AGILITY] * evasion_per_agility + get_bonus(Bonus.EVASION))
 	changed.emit()
 
 
 func _apply_run_speed() -> void:
-	var share: float = minf(points[Attribute.AGILITY] * speed_per_agility, max_speed_bonus)
+	var share: float = minf(points[Attribute.AGILITY] * run_speed_per_agility, max_run_speed_from_agility)
+	share += get_bonus(Bonus.RUN_SPEED)
 	for extra: float in _pace.values():
 		share += extra
 	_walk.run_speed = _base_run_speed * (1.0 + share)

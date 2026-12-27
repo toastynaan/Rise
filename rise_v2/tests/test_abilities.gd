@@ -3,6 +3,9 @@ extends "res://tests/test_harness.gd"
 ## let them combine. Run with: tests/run_all.sh abilities
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
+const RUNNING_MOVES: Array[StringName] = [&"cinder_trail", &"phantom_blades", &"debris_storm", &"blizzard"]
+const PRESSING_MOVES: Array[StringName] = [&"flame_nova", &"frost_nova", &"kinetic_explosion", &"blood_rite"]
+const FIRST_SCHOOLS: Array[int] = [Schools.School.FIRE, Schools.School.FROST, Schools.School.BLOOD, Schools.School.BLADE, Schools.School.FORCE]
 
 
 func _run_tests() -> void:
@@ -10,6 +13,9 @@ func _run_tests() -> void:
 	await _test_force()
 	await _test_skills()
 	await _test_combinations()
+	await _test_grades()
+	await _test_extra_projectiles()
+	await _test_mixed_forms()
 
 
 func _test_blade() -> void:
@@ -175,6 +181,109 @@ func _test_combinations() -> void:
 	Hits.circle(self, Vector3(0.0, 0.0, -10.0), 4.0, player.offense.make_hit(HitInfo.Kind.CUT, 1000.0, 3.0))
 	await frames(3)
 	check("an area cut with Bleeding Edge kills all it covers", horde.get_count() == 0, "%d of 12 left" % horde.get_count())
+
+
+func _test_grades() -> void:
+	section("Grades")
+	await _reset()
+	remove_abilities()
+	give(&"fireball", AbilityTier.Tier.UNCOMMON)
+	var fireball: Ability = player.loadout.get_abilities()[0]
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.HIT_DAMAGE, 1.0)
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.OVER_TIME, 1.0)
+	var hit: HitInfo = fireball.make_hit(HitInfo.Kind.BLUNT, 10.0, 0.0)
+	check("grade B uses all of a bonus", is_equal_approx(hit.damage, 20.0), "%.1f damage" % hit.damage)
+	fireball.set_tier(AbilityTier.Tier.RARE)
+	fireball.choose_milestone(fireball.definition.find_milestone(&"scorch"))
+	hit = fireball.make_hit(HitInfo.Kind.BLUNT, 10.0, 0.0)
+	var lasting: HitInfo = fireball.make_lasting_hit(HitInfo.Kind.BLUNT, 10.0, 0.0)
+	check("Scorch hits at C and burns the floor at A", is_equal_approx(hit.damage, 15.0) and is_equal_approx(lasting.damage, 25.0),
+		"%.1f and %.1f damage" % [hit.damage, lasting.damage])
+	check("a grade can be raised once from C to B and once to A", fireball.raise_grade(AbilityGrades.Kind.HIT) and fireball.raise_grade(AbilityGrades.Kind.HIT) and not fireball.raise_grade(AbilityGrades.Kind.HIT))
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.HIT_DAMAGE, 0.0)
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.OVER_TIME, 0.0)
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.ATTACK_SPEED, 30.0)
+	var most: float = Ability.MOST_PER_SECOND * fireball.value("cooldown")
+	check("attack speed past six casts a second becomes damage", fireball.get_overflow() > 1.5 and is_equal_approx(fireball.get_rate() / most, fireball.get_overflow()))
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.ATTACK_SPEED, 0.0)
+	remove_abilities()
+
+
+## Every move of the first five schools has to do more with extra
+## projectiles.
+func _test_extra_projectiles() -> void:
+	section("Extra projectiles")
+	for definition in player.ability_pool.abilities:
+		if definition.kind != AbilityDefinition.Kind.AUTO or definition.is_merged or definition.fusion != &"" or definition.school not in FIRST_SCHOOLS:
+			continue
+		var plain: float = await _measure_volley(definition.id, 0)
+		var more: float = await _measure_volley(definition.id, 8)
+		check("%s does more with eight extra projectiles" % definition.display_name, more > plain * 1.1, "%.0f against %.0f damage" % [more, plain])
+
+
+## The damage a move deals in six seconds to tough enemies all around. They only
+## press in for moves that push them away, and the player only runs for moves
+## that need it.
+func _measure_volley(id: StringName, extra: int) -> float:
+	await _reset()
+	remove_abilities()
+	# What the move before this one left behind has to end first.
+	await frames(150)
+	seed(7)
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.PROJECTILES, extra)
+	for n in 60:
+		var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, n * 2.4)
+		var enemy: int = spawn_tough(player.global_position + way * (1.6 + 0.12 * n))
+		if id not in PRESSING_MOVES:
+			horde.bodies.hold(enemy, 60.0)
+		if n % 2 == 0:
+			horde.wounds.open(enemy, 3, 5.0)
+	give(id, AbilityTier.Tier.COMMON, 0, 8)
+	var before: float = _get_total_health()
+	for n in 12:
+		if id in RUNNING_MOVES:
+			Input.action_press(["move_forward", "move_back"][n % 2])
+		await frames(30)
+		release_all()
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.PROJECTILES, 0)
+	return before - _get_total_health()
+
+
+## A mixed form has to work without its Fusion.
+func _test_mixed_forms() -> void:
+	section("Mixed forms without a class")
+	for definition in player.ability_pool.abilities:
+		for form in definition.milestones:
+			if form.mixes:
+				await _check_mixed_form(definition.id, form)
+	remove_abilities()
+
+
+func _check_mixed_form(id: StringName, form: AbilityMilestone) -> void:
+	await _reset()
+	remove_abilities()
+	for n in 40:
+		var enemy: int = spawn_tough(player.global_position + Vector3.FORWARD.rotated(Vector3.UP, n * 2.4) * (1.6 + 0.12 * n))
+		if n % 2 == 0:
+			horde.wounds.open(enemy, 3, 5.0)
+	TrainingBuild.set_ability(player, id, AbilityTier.Tier.EPIC, 0, 0, false, form.id)
+	var before: float = player.damage_log.get_amount(id)
+	for n in 8:
+		# Some of them only strike enemies on the floor, or while the player runs.
+		horde.bodies.put_down(n, 1.0)
+		if id in RUNNING_MOVES:
+			Input.action_press(["move_forward", "move_back"][n % 2])
+		await frames(25)
+		release_all()
+	var dealt: float = player.damage_log.get_amount(id) - before
+	check("%s (%s)" % [form.title, id], dealt > 0.0 and not player.fusions.has(form.fusion), "%.0f damage" % dealt)
+
+
+func _get_total_health() -> float:
+	var total: float = 0.0
+	for index in horde.get_count():
+		total += horde.get_agent_health(index)
+	return total
 
 
 func _reset() -> void:

@@ -58,7 +58,7 @@ func _physics_process(delta: float) -> void:
 	for n in wanted:
 		if is_instance_valid(_balls[n]):
 			continue
-		_ball_waits[n] -= delta
+		_ball_waits[n] -= delta * get_rate()
 		if _ball_waits[n] <= 0.0:
 			_ball_waits[n] = 0.3
 			_start_ball(n)
@@ -68,6 +68,11 @@ func _exit_tree() -> void:
 	for ball in _balls:
 		if is_instance_valid(ball):
 			ball.queue_free()
+
+
+## Extra projectiles are further bodies.
+func adds_projectiles() -> bool:
+	return true
 
 
 func _activate() -> bool:
@@ -81,7 +86,8 @@ func _activate() -> bool:
 	if value("strings") >= 1.0 and _whip(horde):
 		return true
 	var reach: float = value("range", 9.0)
-	var count: int = mini(int(value("count", 1.0)), _MAX_COUNT)
+	var own: int = mini(int(value("count", 1.0)), _MAX_COUNT)
+	var count: int = mini(own + get_extra_count(), _MAX_COUNT)
 	var target: Vector3 = Targeting.densest(self, global_position, _AIM_RANGE, _GROUP_RADIUS)
 	if not Targeting.found(target):
 		return false
@@ -89,9 +95,9 @@ func _activate() -> bool:
 		target = _lead(target)
 
 	var has_thrown: bool = is_on("chunks") and _throw_chunks(reach)
-	has_thrown = _throw_light(horde, reach, count, target) or has_thrown
+	has_thrown = _throw_light(horde, reach, own, count, target) or has_thrown
 	has_thrown = (is_on("heavy") and _throw_heavy(horde, reach, target)) or has_thrown
-	has_thrown = _throw_summons(ceili(count * 0.5), reach, target) or has_thrown
+	has_thrown = _throw_summons(ceili(own * 0.5), reach, target) or has_thrown
 	if has_thrown:
 		Sfx.play(&"grasp")
 	return has_thrown
@@ -124,16 +130,18 @@ func _whip(horde: HordeSim) -> bool:
 	return true
 
 
-func _throw_light(horde: HordeSim, reach: float, count: int, target: Vector3) -> bool:
+func _throw_light(horde: HordeSim, reach: float, own: int, count: int, target: Vector3) -> bool:
 	var grabbed: Array[int] = horde.bodies.force.pick_light(global_position, reach, count)
 	var radius: float = scaled_area(value("radius", 2.0))
-	var damage: float = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
 	for n in grabbed.size():
+		set_share(n, own)
+		var damage: float = make_hit(HitInfo.Kind.BLUNT, value("damage"), 0.0).damage
 		var spot: Vector3 = target
 		if n > 0:
 			# The first body lands on the group, the rest around it.
 			spot += Vector3.FORWARD.rotated(Vector3.UP, n * 2.4) * radius * 0.7
 		_throw(horde, horde.agents.find(grabbed[n]), spot, damage, radius)
+	shot_share = 1.0
 	return not grabbed.is_empty()
 
 
@@ -166,9 +174,8 @@ func _throw(horde: HordeSim, index: int, target: Vector3, damage: float, radius:
 ## bursts where the body lands.
 func _throw_hail(horde: HordeSim, index: int, target: Vector3, damage: float, radius: float) -> void:
 	var start: Vector3 = horde.get_agent_position(index)
-	var hit: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, value("hail"), 5.0, Schools.School.FIRE)
-	player.offense.add_status(hit, Status.Kind.BURNING, _HAIL_BURN_TIME, _HAIL_BURN)
-	hit.source = definition.id
+	var hit: HitInfo = make_other_hit(Schools.School.FIRE, HitInfo.Kind.BLUNT, value("hail"), 5.0)
+	add_status(hit, Status.Kind.BURNING, _HAIL_BURN_TIME, _HAIL_BURN)
 	_light_body(horde, index)
 	FireFx.embers(self, start + Vector3.UP)
 	horde.bodies.force.lob(index, target, damage, radius, definition.id, _HAIL_TIME)
@@ -176,7 +183,7 @@ func _throw_hail(horde: HordeSim, index: int, target: Vector3, damage: float, ra
 
 
 func _light_body(horde: HordeSim, index: int) -> void:
-	var power: float = _HAIL_BURN * player.stats.get_damage_multiplier(Schools.School.FIRE)
+	var power: float = _HAIL_BURN * player.stats.get_over_time_multiplier()
 	horde.status.burn.ignite(index, _HAIL_BURN_TIME * player.stats.get_duration_multiplier(), power, definition.id)
 
 

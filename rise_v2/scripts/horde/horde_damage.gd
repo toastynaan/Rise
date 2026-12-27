@@ -120,7 +120,7 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 		if hit_info.school == Schools.School.FORCE and not hit_info.is_secondary and _sim.wounds.grip != null and agents.wounds[index] > 0:
 			_sim.wounds.grip.note_hit(index)
 		if hit_info.wounds > 0:
-			_sim.wounds.open(index, hit_info.wounds, hit_info.damage)
+			_sim.wounds.open(index, hit_info.wounds, hit_info.get_wound_damage())
 		if hit_info.bursts_wounds and _sim.wounds.burst(index) > 0 and agents.healths[index] <= 0.0:
 			return
 		if hit_info.throws:
