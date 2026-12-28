@@ -14,7 +14,7 @@ uniform vec3 mist_color : source_color = vec3(0.18, 0.55, 0.62);
 uniform vec3 high_color : source_color = vec3(0.02, 0.05, 0.08);
 uniform vec3 gleam_color : source_color = vec3(0.45, 0.85, 0.88);
 uniform float blood : hint_range(0.0, 1.0) = 0.0;
-const int STEPS = 22;
+const int STEPS = 16;
 
 varying vec3 place;
 
@@ -51,14 +51,14 @@ void fragment() {
 		float behind = get_view_place(uv, INV_PROJECTION_MATRIX).z - at.z;
 		bool is_last = n == STEPS - 1;
 		// The last step reaches the far walls.
-		if ((behind > 0.0 && behind < stride * 2.0 + 0.6) || is_last) {
+		if ((behind > 0.0 && behind < stride * 1.6 + 0.6) || is_last) {
 			vec2 rim = smoothstep(vec2(0.0), vec2(0.08), uv) * smoothstep(vec2(0.0), vec2(0.08), 1.0 - uv);
 			if (!is_last || behind <= 0.0) {
 				mirrored = mix(mirrored, texture(screen, uv).rgb, rim.x * rim.y);
 			}
 			break;
 		}
-		stride *= 1.24;
+		stride *= 1.38;
 		went += stride;
 	}
 

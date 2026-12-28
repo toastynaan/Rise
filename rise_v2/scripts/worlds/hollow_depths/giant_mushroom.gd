@@ -29,7 +29,7 @@ func _build_chunk_meshes() -> void:
 	_visual = _make_part(CaveShapes.get_mushroom_stem(_kind, size.y), ForestLook.get_flat(_STEM))
 	add_child(_visual)
 	_visual.add_child(_make_part(CaveShapes.get_mushroom_cap(_kind, size.y), ForestLook.get_flat(_CAP)))
-	var gills: MeshInstance3D = _make_part(CaveShapes.get_mushroom_gills(_kind, size.y), ForestLook.make_glow(_GILLS, 0.7))
+	var gills: MeshInstance3D = _make_part(CaveShapes.get_mushroom_gills(_kind, size.y), ForestLook.make_glow(_GILLS, 0.45))
 	gills.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual.add_child(gills)
 

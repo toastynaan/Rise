@@ -69,7 +69,8 @@ func _shape_main_line() -> void:
 
 
 ## From the high terrace straight down to the lake, over a crack in the ground,
-## and with enough speed over 9 m of water to an islet with the great find.
+## and with enough speed over 7 m of water to an islet with the great find. A
+## jump from a run is too short for it.
 func _shape_hard_line() -> void:
 	var top: Vector2 = Vector2(_side * 92.0, 6.0)
 	var end: Vector2 = Vector2(_side * 37.5, 2.0)
@@ -77,7 +78,7 @@ func _shape_hard_line() -> void:
 	claim(top, 8.0)
 	shape.dig_line(PackedVector2Array([Vector2(_side * 62.0, -10.0), Vector2(_side * 61.0, 17.0)]), 2.3)
 	claim_line(Vector2(_side * 62.0, -12.0), Vector2(_side * 61.0, 19.0), 5.0)
-	shape.dig_line(PackedVector2Array([Vector2(_side * 32.0, -7.0), Vector2(_side * 32.0, 11.0)]), 4.4)
+	shape.dig_line(PackedVector2Array([Vector2(_side * 32.0, -7.0), Vector2(_side * 32.0, 11.0)]), 3.4)
 	shape.fill_disc(Vector2(_side * 20.0, 1.0), 6.4)
 	shape.fill_line(Vector2(_side * 20.0, 1.0), Vector2(_side * 8.0, 0.0), 2.4)
 	shape.level(Vector2(_side * 20.0, 1.0), 5.0, 3.0, DepthsShape.BASIN + 0.6)
@@ -178,8 +179,8 @@ func get_views() -> Dictionary:
 	return {
 		"arrival": [arrival, 0.0, -9.0],
 		"slide": [Vector2(0.0, 66.0), 0.0, -14.0],
-		"lake": [Vector2(-_side * 24.0, 29.0), -_side * 22.0, -4.0],
-		"play": [Vector2(_side * 40.0, -14.0), _side * 60.0, -14.0],
+		"lake": [Vector2(-_side * 11.0, 24.0), _side * 4.0, -10.0],
+		"play": [Vector2(-_side * 36.0, 30.0), -_side * 38.0, -12.0],
 		"mine": _look_at(_mine, 16.0),
 		"grotto": _look_at(_grotto, 12.0),
 		"mesa": _look_at(_mesa, 14.0),
