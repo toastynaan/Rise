@@ -4,6 +4,8 @@ extends "res://tests/test_harness.gd"
 ## rivals, the guardian has room, the swarm can come, and things break.
 ##
 ## One floor only: tests/run_test.gd -- worlds 3
+## One floor and one seed: tests/run_test.gd -- worlds 3 4321. tests/check_worlds.sh
+## runs all of them side by side, which is much quicker.
 
 const SEEDS: Array[int] = [7, 4321]
 ## A place may stand behind a gate or a wall that breaks. No more than this
@@ -22,8 +24,11 @@ func _main() -> void:
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
 	if arguments.size() > 1:
 		floors = [int(arguments[1])]
+	var seeds: Array[int] = SEEDS
+	if arguments.size() > 2:
+		seeds = [int(arguments[2])]
 	for depth: int in floors:
-		for luck in SEEDS:
+		for luck in seeds:
 			await _check_world(depth, luck)
 	print("\nFAILURES: ", _failures)
 	get_tree().quit(mini(_failures, 1))
