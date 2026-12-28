@@ -38,6 +38,15 @@ static func get_cracked_rock() -> ShaderMaterial:
 	return material
 
 
+## Plain flat colour in the light of the forest, for wood and mushrooms.
+static func get_flat(color: Color) -> ShaderMaterial:
+	var material: ShaderMaterial = _make(StringName("flat" + color.to_html()), _ROCK)
+	material.set_shader_parameter("rock_color", color)
+	material.set_shader_parameter("dark_color", color.darkened(0.55))
+	material.set_shader_parameter("moss", 0.0)
+	return material
+
+
 static func get_ground() -> ShaderMaterial:
 	return _make(&"ground", _GROUND)
 

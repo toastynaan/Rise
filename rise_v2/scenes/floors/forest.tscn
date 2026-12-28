@@ -1,71 +1,73 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/forest/forest_deal.gd" id="1_xfj5c"]
-[ext_resource type="Resource" path="res://resources/forest/spots.tres" id="2_lo3ve"]
-[ext_resource type="Resource" path="res://resources/forest/hills.res" id="3_wewsg"]
-[ext_resource type="Script" path="res://scripts/places/world_map.gd" id="4_eia2p"]
-[ext_resource type="Script" path="res://scripts/adventurers/world_paths.gd" id="5_5ce03"]
-[ext_resource type="Script" path="res://scripts/world/slide_tip.gd" id="6_1wws7"]
-[ext_resource type="Script" path="res://scripts/run/breach_mood.gd" id="7_yl2jb"]
-[ext_resource type="Script" path="res://scripts/forest/forest_weather.gd" id="8_eobhb"]
-[ext_resource type="Resource" path="res://resources/forest/moods/teal_mist.tres" id="9_vlsw5"]
-[ext_resource type="Script" path="res://scripts/forest/forest_ground.gd" id="10_3ew82"]
-[ext_resource type="Texture2D" path="res://resources/forest/paths.res" id="11_pb4rf"]
-[ext_resource type="Script" path="res://scripts/forest/river.gd" id="12_ej4w2"]
-[ext_resource type="Script" path="res://scripts/forest/forest_air.gd" id="13_s4kur"]
-[ext_resource type="Script" path="res://scripts/forest/forest_rocks.gd" id="14_c12tg"]
-[ext_resource type="Shader" path="res://shaders/stone.gdshader" id="15_ja0hh"]
-[ext_resource type="Script" path="res://scripts/places/tree_crossing.gd" id="16_p2p4b"]
-[ext_resource type="Script" path="res://scripts/places/ice_crossing.gd" id="17_vmmvy"]
-[ext_resource type="PackedScene" path="res://scenes/props/breakable_wall.tscn" id="18_53jb5"]
-[ext_resource type="Script" path="res://scripts/destruction/breakable_wall.gd" id="19_0v0jj"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/seal_warden.tscn" id="20_nma4m"]
-[ext_resource type="Script" path="res://scripts/enemies/big_enemy.gd" id="21_16sdw"]
-[ext_resource type="Script" path="res://scripts/run/exit_seal.gd" id="22_ckjle"]
-[ext_resource type="Script" path="res://scripts/forest/forest_landmark.gd" id="23_56fcv"]
-[ext_resource type="Script" path="res://scripts/places/seal_gate.gd" id="24_sjyg0"]
-[ext_resource type="Script" path="res://scripts/places/thorn_gate.gd" id="25_wgav0"]
-[ext_resource type="Script" path="res://scripts/places/boulder_gate.gd" id="26_avocc"]
-[ext_resource type="Script" path="res://scripts/places/master_grave.gd" id="27_axbjg"]
-[ext_resource type="Script" path="res://scripts/places/school_altar.gd" id="28_fnqdt"]
-[ext_resource type="Script" path="res://scripts/run/chest.gd" id="29_dx30u"]
-[ext_resource type="Script" path="res://scripts/places/shrine.gd" id="30_7ukue"]
-[ext_resource type="Script" path="res://scripts/places/forge.gd" id="31_u6e0a"]
-[ext_resource type="Script" path="res://scripts/places/heart_tree.gd" id="32_s0i64"]
-[ext_resource type="Script" path="res://scripts/forest/rock_table.gd" id="33_rbka7"]
-[ext_resource type="Script" path="res://scripts/forest/forest_remains.gd" id="34_htyo8"]
-[ext_resource type="Script" path="res://scripts/forest/rolling_boulder.gd" id="35_0val6"]
-[ext_resource type="Script" path="res://scripts/forest/forest_trees.gd" id="36_68oul"]
-[ext_resource type="PackedScene" path="res://scenes/horde/horde.tscn" id="37_wisec"]
-[ext_resource type="Script" path="res://scripts/horde/horde_sim.gd" id="38_mvac7"]
-[ext_resource type="Resource" path="res://resources/enemies/enemy_roster.tres" id="39_sfd0c"]
-[ext_resource type="Script" path="res://scripts/horde/nav_grid.gd" id="40_bo36b"]
-[ext_resource type="Script" path="res://scripts/horde/horde_renderer.gd" id="41_daph1"]
-[ext_resource type="Script" path="res://scripts/horde/horde_spawner.gd" id="42_e1t3s"]
-[ext_resource type="Script" path="res://scripts/horde/death_blasts.gd" id="43_wlayn"]
-[ext_resource type="PackedScene" path="res://scenes/gore/gore.tscn" id="44_kodpr"]
-[ext_resource type="Script" path="res://scripts/gore/death_director.gd" id="45_cm4yq"]
-[ext_resource type="PackedScene" path="res://scenes/army/army.tscn" id="46_7undb"]
-[ext_resource type="Script" path="res://scripts/army/army_sim.gd" id="47_5r5yc"]
-[ext_resource type="Resource" path="res://resources/summons/summon_roster.tres" id="48_gu7x1"]
-[ext_resource type="Script" path="res://scripts/progression/xp_orbs.gd" id="49_ka6rp"]
-[ext_resource type="Script" path="res://scripts/run/run_director.gd" id="50_3r1uh"]
-[ext_resource type="Script" path="res://scripts/run/raid_pacing.gd" id="51_eibmm"]
-[ext_resource type="Script" path="res://scripts/adventurers/adventurer_parties.gd" id="52_ln54v"]
-[ext_resource type="Script" path="res://scripts/adventurers/party_plan.gd" id="53_scci2"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/knight.tscn" id="54_3jb4n"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/archer.tscn" id="55_io3bt"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/mage.tscn" id="56_6p8km"]
-[ext_resource type="Script" path="res://scripts/run/pack_spawns.gd" id="57_6i5ee"]
-[ext_resource type="Script" path="res://scripts/run/arrival_circle.gd" id="58_5f5ti"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="59_cpplu"]
-[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="60_f7aux"]
-[ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="61_dxjgg"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="62_jmnkl"]
-[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="63_iwvyw"]
-[ext_resource type="Script" path="res://scripts/ui/debug_hud.gd" id="64_h4ooa"]
+[ext_resource type="Script" path="res://scripts/forest/forest_deal.gd" id="1_wewsg"]
+[ext_resource type="Resource" path="res://resources/forest/spots.tres" id="2_eia2p"]
+[ext_resource type="Resource" path="res://resources/forest/hills.res" id="3_5ce03"]
+[ext_resource type="Script" path="res://scripts/places/world_map.gd" id="4_1wws7"]
+[ext_resource type="Script" path="res://scripts/adventurers/world_paths.gd" id="5_yl2jb"]
+[ext_resource type="Script" path="res://scripts/world/slide_tip.gd" id="6_eobhb"]
+[ext_resource type="Script" path="res://scripts/run/breach_mood.gd" id="7_vlsw5"]
+[ext_resource type="Script" path="res://scripts/forest/forest_weather.gd" id="8_3ew82"]
+[ext_resource type="Resource" path="res://resources/forest/moods/teal_mist.tres" id="9_pb4rf"]
+[ext_resource type="Script" path="res://scripts/forest/forest_ground.gd" id="10_ej4w2"]
+[ext_resource type="Texture2D" path="res://resources/forest/paths.res" id="11_s4kur"]
+[ext_resource type="Script" path="res://scripts/forest/river.gd" id="12_c12tg"]
+[ext_resource type="Script" path="res://scripts/forest/forest_air.gd" id="13_ja0hh"]
+[ext_resource type="Script" path="res://scripts/forest/forest_rocks.gd" id="14_p2p4b"]
+[ext_resource type="Shader" path="res://shaders/stone.gdshader" id="15_vmmvy"]
+[ext_resource type="Script" path="res://scripts/places/tree_crossing.gd" id="16_53jb5"]
+[ext_resource type="Script" path="res://scripts/places/ice_crossing.gd" id="17_0v0jj"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/seal_warden.tscn" id="18_nma4m"]
+[ext_resource type="Script" path="res://scripts/enemies/big_enemy.gd" id="19_16sdw"]
+[ext_resource type="Script" path="res://scripts/run/exit_seal.gd" id="20_ckjle"]
+[ext_resource type="Script" path="res://scripts/forest/forest_landmark.gd" id="21_56fcv"]
+[ext_resource type="Script" path="res://scripts/places/seal_gate.gd" id="22_sjyg0"]
+[ext_resource type="Script" path="res://scripts/places/thorn_gate.gd" id="23_wgav0"]
+[ext_resource type="Script" path="res://scripts/places/boulder_gate.gd" id="24_avocc"]
+[ext_resource type="Script" path="res://scripts/places/master_grave.gd" id="25_axbjg"]
+[ext_resource type="Script" path="res://scripts/places/school_altar.gd" id="26_fnqdt"]
+[ext_resource type="Script" path="res://scripts/run/chest.gd" id="27_dx30u"]
+[ext_resource type="Script" path="res://scripts/places/shrine.gd" id="28_7ukue"]
+[ext_resource type="Script" path="res://scripts/places/forge.gd" id="29_u6e0a"]
+[ext_resource type="Script" path="res://scripts/places/heart_tree.gd" id="30_s0i64"]
+[ext_resource type="Script" path="res://scripts/forest/rock_table.gd" id="31_rbka7"]
+[ext_resource type="Script" path="res://scripts/forest/forest_remains.gd" id="32_htyo8"]
+[ext_resource type="Script" path="res://scripts/forest/rolling_boulder.gd" id="33_0val6"]
+[ext_resource type="Script" path="res://scripts/forest/breakable_rock.gd" id="34_68oul"]
+[ext_resource type="Script" path="res://scripts/forest/ruin_column.gd" id="35_wisec"]
+[ext_resource type="Script" path="res://scripts/forest/weak_wall.gd" id="36_mvac7"]
+[ext_resource type="Script" path="res://scripts/forest/forest_props.gd" id="37_sfd0c"]
+[ext_resource type="Script" path="res://scripts/forest/forest_trees.gd" id="38_bo36b"]
+[ext_resource type="PackedScene" path="res://scenes/horde/horde.tscn" id="39_daph1"]
+[ext_resource type="Script" path="res://scripts/horde/horde_sim.gd" id="40_e1t3s"]
+[ext_resource type="Resource" path="res://resources/enemies/enemy_roster.tres" id="41_wlayn"]
+[ext_resource type="Script" path="res://scripts/horde/nav_grid.gd" id="42_kodpr"]
+[ext_resource type="Script" path="res://scripts/horde/horde_renderer.gd" id="43_cm4yq"]
+[ext_resource type="Script" path="res://scripts/horde/horde_spawner.gd" id="44_7undb"]
+[ext_resource type="Script" path="res://scripts/horde/death_blasts.gd" id="45_5r5yc"]
+[ext_resource type="PackedScene" path="res://scenes/gore/gore.tscn" id="46_gu7x1"]
+[ext_resource type="Script" path="res://scripts/gore/death_director.gd" id="47_ka6rp"]
+[ext_resource type="PackedScene" path="res://scenes/army/army.tscn" id="48_3r1uh"]
+[ext_resource type="Script" path="res://scripts/army/army_sim.gd" id="49_eibmm"]
+[ext_resource type="Resource" path="res://resources/summons/summon_roster.tres" id="50_ln54v"]
+[ext_resource type="Script" path="res://scripts/progression/xp_orbs.gd" id="51_scci2"]
+[ext_resource type="Script" path="res://scripts/run/run_director.gd" id="52_3jb4n"]
+[ext_resource type="Script" path="res://scripts/run/raid_pacing.gd" id="53_io3bt"]
+[ext_resource type="Script" path="res://scripts/adventurers/adventurer_parties.gd" id="54_6p8km"]
+[ext_resource type="Script" path="res://scripts/adventurers/party_plan.gd" id="55_6i5ee"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/knight.tscn" id="56_5f5ti"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/archer.tscn" id="57_cpplu"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/mage.tscn" id="58_f7aux"]
+[ext_resource type="Script" path="res://scripts/run/pack_spawns.gd" id="59_dxjgg"]
+[ext_resource type="Script" path="res://scripts/run/arrival_circle.gd" id="60_jmnkl"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="61_iwvyw"]
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="62_h4ooa"]
+[ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="63_xq6g0"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="64_8cice"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="65_g1jb7"]
+[ext_resource type="Script" path="res://scripts/ui/debug_hud.gd" id="66_keu5i"]
 
-[sub_resource type="Environment" id="Environment_xq6g0"]
+[sub_resource type="Environment" id="Environment_a3emb"]
 background_mode = 1
 background_color = Color(0.025, 0.03, 0.055, 1)
 ambient_light_source = 2
@@ -86,24 +88,24 @@ adjustment_enabled = true
 adjustment_contrast = 1.06
 adjustment_saturation = 1.12
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_8cice"]
-size = Vector3(3, 40, 240)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_g1jb7"]
-size = Vector3(240, 40, 3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_keu5i"]
-size = Vector3(3, 40, 240)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_a3emb"]
-size = Vector3(240, 40, 3)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_0e67l"]
+size = Vector3(3, 40, 240)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qf12n"]
+size = Vector3(240, 40, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5l48y"]
+size = Vector3(3, 40, 240)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jgh24"]
+size = Vector3(240, 40, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a6vkl"]
 size = Vector3(6, 0.7, 15.4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qf12n"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_l83sf"]
 render_priority = 0
-shader = ExtResource("15_ja0hh")
+shader = ExtResource("15_vmmvy")
 shader_parameter/stone_color = Color(0.28, 0.28, 0.29, 1)
 shader_parameter/mortar_color = null
 shader_parameter/stain_color = null
@@ -114,500 +116,800 @@ shader_parameter/stain = null
 shader_parameter/cracks = null
 shader_parameter/follow_mesh = null
 
-[sub_resource type="BoxMesh" id="BoxMesh_5l48y"]
-material = SubResource("ShaderMaterial_qf12n")
-size = Vector3(6, 0.7, 15.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jgh24"]
-size = Vector3(0.7, 1.1, 15.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_a6vkl"]
-material = SubResource("ShaderMaterial_qf12n")
-size = Vector3(0.7, 1.1, 15.4)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_l83sf"]
-size = Vector3(0.7, 1.1, 15.4)
-
 [sub_resource type="BoxMesh" id="BoxMesh_ow5u2"]
-material = SubResource("ShaderMaterial_qf12n")
-size = Vector3(0.7, 1.1, 15.4)
+material = SubResource("ShaderMaterial_l83sf")
+size = Vector3(6, 0.7, 15.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_t4sra"]
-size = Vector3(6, 0.7, 15.4)
+size = Vector3(0.7, 1.1, 15.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_uftjb"]
-material = SubResource("ShaderMaterial_qf12n")
-size = Vector3(6, 0.7, 15.4)
+material = SubResource("ShaderMaterial_l83sf")
+size = Vector3(0.7, 1.1, 15.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_88ny6"]
 size = Vector3(0.7, 1.1, 15.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bt44i"]
-material = SubResource("ShaderMaterial_qf12n")
+material = SubResource("ShaderMaterial_l83sf")
 size = Vector3(0.7, 1.1, 15.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_xnxye"]
-size = Vector3(0.7, 1.1, 15.4)
+size = Vector3(6, 0.7, 15.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gwbcj"]
-material = SubResource("ShaderMaterial_qf12n")
+material = SubResource("ShaderMaterial_l83sf")
+size = Vector3(6, 0.7, 15.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8mwl0"]
 size = Vector3(0.7, 1.1, 15.4)
 
-[sub_resource type="Resource" id="Resource_8mwl0"]
-script = ExtResource("53_scci2")
+[sub_resource type="BoxMesh" id="BoxMesh_r4o2g"]
+material = SubResource("ShaderMaterial_l83sf")
+size = Vector3(0.7, 1.1, 15.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_682tj"]
+size = Vector3(0.7, 1.1, 15.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gtkxl"]
+material = SubResource("ShaderMaterial_l83sf")
+size = Vector3(0.7, 1.1, 15.4)
+
+[sub_resource type="Resource" id="Resource_md4ju"]
+script = ExtResource("55_6i5ee")
 enters_at = 100.0
-members = Array[PackedScene]([ExtResource("54_3jb4n")])
+members = Array[PackedScene]([ExtResource("56_5f5ti")])
 strength = 0.6
 has_key = true
 
-[sub_resource type="Resource" id="Resource_r4o2g"]
-script = ExtResource("53_scci2")
+[sub_resource type="Resource" id="Resource_tsxet"]
+script = ExtResource("55_6i5ee")
 enters_at = 210.0
-members = Array[PackedScene]([ExtResource("55_io3bt"), ExtResource("56_6p8km")])
+members = Array[PackedScene]([ExtResource("57_cpplu"), ExtResource("58_f7aux")])
 strength = 0.8
 
-[sub_resource type="Resource" id="Resource_682tj"]
-script = ExtResource("53_scci2")
+[sub_resource type="Resource" id="Resource_1gnx5"]
+script = ExtResource("55_6i5ee")
 enters_at = 320.0
-members = Array[PackedScene]([ExtResource("56_6p8km")])
+members = Array[PackedScene]([ExtResource("58_f7aux")])
 strength = 1.1
 has_key = true
 
-[sub_resource type="Resource" id="Resource_gtkxl"]
-script = ExtResource("53_scci2")
+[sub_resource type="Resource" id="Resource_43siv"]
+script = ExtResource("55_6i5ee")
 enters_at = 420.0
-members = Array[PackedScene]([ExtResource("54_3jb4n"), ExtResource("55_io3bt"), ExtResource("55_io3bt")])
+members = Array[PackedScene]([ExtResource("56_5f5ti"), ExtResource("57_cpplu"), ExtResource("57_cpplu")])
 strength = 1.1
 
-[sub_resource type="Resource" id="Resource_md4ju"]
-script = ExtResource("53_scci2")
+[sub_resource type="Resource" id="Resource_webua"]
+script = ExtResource("55_6i5ee")
 enters_at = 530.0
-members = Array[PackedScene]([ExtResource("54_3jb4n"), ExtResource("56_6p8km")])
+members = Array[PackedScene]([ExtResource("56_5f5ti"), ExtResource("58_f7aux")])
 strength = 1.4
 has_key = true
 
-[sub_resource type="Resource" id="Resource_tsxet"]
-script = ExtResource("53_scci2")
+[sub_resource type="Resource" id="Resource_foeoa"]
+script = ExtResource("55_6i5ee")
 enters_at = 640.0
-members = Array[PackedScene]([ExtResource("54_3jb4n"), ExtResource("54_3jb4n"), ExtResource("55_io3bt"), ExtResource("56_6p8km")])
+members = Array[PackedScene]([ExtResource("56_5f5ti"), ExtResource("56_5f5ti"), ExtResource("57_cpplu"), ExtResource("58_f7aux")])
 strength = 1.6
 
-[node name="Forest" type="Node3D" unique_id=1946577579]
+[node name="Forest" type="Node3D" unique_id=899877625]
 
-[node name="Deal" type="Node" parent="." unique_id=1578463039]
-script = ExtResource("1_xfj5c")
-spots = ExtResource("2_lo3ve")
-ground = ExtResource("3_wewsg")
+[node name="Deal" type="Node" parent="." unique_id=1526484733]
+script = ExtResource("1_wewsg")
+spots = ExtResource("2_eia2p")
+ground = ExtResource("3_5ce03")
 
-[node name="WorldMap" type="Node" parent="." unique_id=583691014]
-script = ExtResource("4_eia2p")
+[node name="WorldMap" type="Node" parent="." unique_id=418796794]
+script = ExtResource("4_1wws7")
 
-[node name="WorldPaths" type="Node" parent="." unique_id=695607129]
-script = ExtResource("5_5ce03")
+[node name="WorldPaths" type="Node" parent="." unique_id=1345086327]
+script = ExtResource("5_yl2jb")
 
-[node name="SlideTip" type="Node" parent="." unique_id=1381634492]
-script = ExtResource("6_1wws7")
+[node name="SlideTip" type="Node" parent="." unique_id=671106926]
+script = ExtResource("6_eobhb")
 
-[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1382351170]
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1294096692]
 transform = Transform3D(0.8480481, -0.43932298, 0.29632708, 0, 0.5591929, 0.82903755, -0.52991927, -0.7030637, 0.47422248, 0, 0, 0)
 light_color = Color(0.8, 0.86, 1, 1)
 light_energy = 1.5
 shadow_enabled = true
 directional_shadow_max_distance = 70.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=77184581]
-environment = SubResource("Environment_xq6g0")
-script = ExtResource("7_yl2jb")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1503897501]
+environment = SubResource("Environment_a3emb")
+script = ExtResource("7_vlsw5")
 
-[node name="Weather" type="Node" parent="." unique_id=1549528743]
-script = ExtResource("8_eobhb")
-mood = ExtResource("9_vlsw5")
+[node name="Weather" type="Node" parent="." unique_id=96407867]
+script = ExtResource("8_3ew82")
+mood = ExtResource("9_pb4rf")
 way_down = Vector3(0, 3, -114)
 
-[node name="Ground" type="StaticBody3D" parent="." unique_id=1719359390]
-script = ExtResource("10_3ew82")
-paths = ExtResource("11_pb4rf")
-ground = ExtResource("3_wewsg")
+[node name="Ground" type="StaticBody3D" parent="." unique_id=2063208205]
+script = ExtResource("10_ej4w2")
+paths = ExtResource("11_s4kur")
+ground = ExtResource("3_5ce03")
 
-[node name="River" type="Node3D" parent="." unique_id=1575454820]
-script = ExtResource("12_ej4w2")
+[node name="River" type="Node3D" parent="." unique_id=2084026254]
+script = ExtResource("12_c12tg")
 
-[node name="Air" type="Node3D" parent="." unique_id=51666376]
-script = ExtResource("13_s4kur")
-paths = ExtResource("11_pb4rf")
-ground = ExtResource("3_wewsg")
+[node name="Air" type="Node3D" parent="." unique_id=250242005]
+script = ExtResource("13_ja0hh")
+paths = ExtResource("11_s4kur")
+ground = ExtResource("3_5ce03")
 
-[node name="EdgeX-1" type="StaticBody3D" parent="." unique_id=351408333]
+[node name="EdgeX-1" type="StaticBody3D" parent="." unique_id=717087212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -118.5, 20, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeX-1" unique_id=958995233]
-shape = SubResource("BoxShape3D_8cice")
-
-[node name="EdgeZ-1" type="StaticBody3D" parent="." unique_id=1284372941]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -118.5)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeZ-1" unique_id=705778277]
-shape = SubResource("BoxShape3D_g1jb7")
-
-[node name="EdgeX1" type="StaticBody3D" parent="." unique_id=1801381148]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.5, 20, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeX1" unique_id=2042004844]
-shape = SubResource("BoxShape3D_keu5i")
-
-[node name="EdgeZ1" type="StaticBody3D" parent="." unique_id=589921251]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 118.5)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeZ1" unique_id=1795395137]
-shape = SubResource("BoxShape3D_a3emb")
-
-[node name="Cliffs" type="StaticBody3D" parent="." unique_id=995829246]
-script = ExtResource("14_c12tg")
-places = PackedVector3Array(-120.5, 7.145751, -120, -120, 7.957033, -120.5, 120.5, 8.350885, -120, -120, 8.326544, 120.5, -120.5, 8.355457, -114.5, -114.5, 6.998316, -120.5, 120.5, 6.5588226, -114.5, -114.5, 6.4730244, 120.5, -120.5, 6.2183104, -109, -109, 8.240065, -120.5, 120.5, 6.0526767, -109, -109, 7.3689766, 120.5, -120.5, 7.2855587, -103.5, -103.5, 7.7826214, -120.5, 120.5, 6.3954515, -103.5, -103.5, 6.855351, 120.5, -120.5, 6.361897, -98, -98, 6.576326, -120.5, 120.5, 7.620068, -98, -98, 8.024019, 120.5, -120.5, 6.0613647, -92.5, -92.5, 6.4105134, -120.5, 120.5, 7.9212704, -92.5, -92.5, 7.8808255, 120.5, -120.5, 7.692624, -87, -87, 8.247911, -120.5, 120.5, 7.2265434, -87, -87, 7.0868206, 120.5, -120.5, 6.035486, -81.5, -81.5, 8.072134, -120.5, 120.5, 8.451448, -81.5, -81.5, 7.4200163, 120.5, -120.5, 7.640501, -76, -76, 7.868781, -120.5, 120.5, 6.619054, -76, -76, 8.085337, 120.5, -120.5, 7.307021, -70.5, -70.5, 6.8491373, -120.5, 120.5, 6.1919003, -70.5, -70.5, 8.150966, 120.5, -120.5, 7.4751472, -65, -65, 7.9333577, -120.5, 120.5, 7.3075924, -65, -65, 8.352258, 120.5, -120.5, 6.93903, -59.5, -59.5, 8.0671625, -120.5, 120.5, 7.1347446, -59.5, -59.5, 7.181506, 120.5, -120.5, 8.261403, -54, -54, 6.641883, -120.5, 120.5, 7.333495, -54, -54, 6.4942913, 120.5, -120.5, 7.5177426, -48.5, -48.5, 6.57119, -120.5, 120.5, 6.69254, -48.5, -48.5, 7.138546, 120.5, -120.5, 7.7810955, -43, -43, 6.7390637, -120.5, 120.5, 7.886194, -43, -43, 7.551969, 120.5, -120.5, 6.5073338, -37.5, -37.5, 8.43262, -120.5, 120.5, 6.2475696, -37.5, -37.5, 8.293829, 120.5, -120.5, 7.8104696, -32, -32, 7.2699623, -120.5, 120.5, 7.9461136, -32, -32, 7.698402, 120.5, -120.5, 7.0300317, -26.5, -26.5, 6.8231955, -120.5, 120.5, 6.9945035, -26.5, -26.5, 7.6801143, 120.5, -120.5, 7.2371874, -21, -21, 7.7998047, -120.5, 120.5, 7.18803, -21, -21, 6.46711, 120.5, -120.5, 6.021484, -15.5, -15.5, 8.107294, -120.5, 120.5, 8.287371, -15.5, -15.5, 8.014694, 120.5, -120.5, 8.392662, -10, -10, 7.705719, -120.5, 120.5, 7.048793, -10, -10, 7.108431, 120.5, -120.5, 8.416231, -4.5, -4.5, 8.043215, -120.5, 120.5, 6.142878, -4.5, -4.5, 6.4353876, 120.5, -120.5, 7.5045857, 1, 1, 8.026302, -120.5, 120.5, 7.5998487, 1, 1, 8.097173, 120.5, -120.5, 8.007241, 6.5, 6.5, 7.2037497, -120.5, 120.5, 6.8983984, 6.5, 6.5, 6.598318, 120.5, -120.5, 8.145178, 12, 12, 6.005332, -120.5, 120.5, 7.1510344, 12, 12, 6.1733737, 120.5, -120.5, 8.225652, 17.5, 17.5, 7.7147655, -120.5, 120.5, 6.8363853, 17.5, 17.5, 7.8263597, 120.5, -120.5, 7.16833, 23, 23, 6.478007, -120.5, 120.5, 8.462, 23, 23, 8.327428, 120.5, -120.5, 7.8692617, 28.5, 28.5, 6.5185328, -120.5, 120.5, 6.2119703, 28.5, 28.5, 7.5243382, 120.5, -120.5, 8.431637, 34, 34, 8.021588, -120.5, 120.5, 7.7306323, 34, 34, 6.5119114, 120.5, -120.5, 6.097327, 39.5, 39.5, 6.0069656, -120.5, 120.5, 6.182344, 39.5, 39.5, 6.609246, 120.5, -120.5, 6.880306, 45, 45, 6.3532443, -120.5, 120.5, 7.324368, 45, 45, 7.782593, 120.5, -120.5, 6.3741827, 50.5, 50.5, 6.989271, -120.5, 120.5, 6.620037, 50.5, 50.5, 7.139476, 120.5, -120.5, 7.012537, 56, 56, 8.423037, -120.5, 120.5, 6.7323866, 56, 56, 6.5163684, 120.5, -120.5, 6.5619617, 61.5, 61.5, 8.136522, -120.5, 120.5, 6.8653355, 61.5, 61.5, 6.4908724, 120.5, -120.5, 7.8729854, 67, 67, 6.9525137, -120.5, 120.5, 7.315402, 67, 67, 7.794858, 120.5, -120.5, 6.0702667, 72.5, 72.5, 6.1182795, -120.5, 120.5, 7.057028, 72.5, 72.5, 7.252102, 120.5, -120.5, 7.6315765, 78, 78, 7.3107815, -120.5, 120.5, 7.0871215, 78, 78, 7.783342, 120.5, -120.5, 6.0307865, 83.5, 83.5, 6.6965027, -120.5, 120.5, 7.7026606, 83.5, 83.5, 6.82566, 120.5, -120.5, 8.4790535, 89, 89, 8.103877, -120.5, 120.5, 7.081509, 89, 89, 8.386163, 120.5, -120.5, 8.185739, 94.5, 94.5, 7.72517, -120.5, 120.5, 8.008686, 94.5, 94.5, 7.3543406, 120.5, -120.5, 6.928314, 100, 100, 6.0552635, -120.5, 120.5, 8.046218, 100, 100, 7.4673634, 120.5, -120.5, 7.094066, 105.5, 105.5, 6.664185, -120.5, 120.5, 6.0140195, 105.5, 105.5, 6.414756, 120.5, -120.5, 6.7007003, 111, 111, 6.50565, -120.5, 120.5, 8.19059, 111, 111, 6.120052, 120.5, -120.5, 7.9215474, 116.5, 116.5, 6.6853223, -120.5, 120.5, 8.166907, 116.5, 116.5, 7.124993, 120.5)
-is_solid = false
-ground = ExtResource("3_wewsg")
-
-[node name="Bridge-84" type="StaticBody3D" parent="." unique_id=1615933818]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.75, -0.3, 1.1652266)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Bridge-84" unique_id=1096426248]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeX-1" unique_id=1580605131]
 shape = SubResource("BoxShape3D_0e67l")
 
-[node name="Mesh" type="MeshInstance3D" parent="Bridge-84" unique_id=1065247781]
-mesh = SubResource("BoxMesh_5l48y")
+[node name="EdgeZ-1" type="StaticBody3D" parent="." unique_id=1530339944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -118.5)
 
-[node name="Rail-84_-1" type="StaticBody3D" parent="." unique_id=927751345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.15, 0.35, 1.1652266)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeZ-1" unique_id=2073399347]
+shape = SubResource("BoxShape3D_qf12n")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail-84_-1" unique_id=1275062679]
+[node name="EdgeX1" type="StaticBody3D" parent="." unique_id=1334366756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 118.5, 20, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeX1" unique_id=1429919336]
+shape = SubResource("BoxShape3D_5l48y")
+
+[node name="EdgeZ1" type="StaticBody3D" parent="." unique_id=1345072803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, 118.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeZ1" unique_id=1377478612]
 shape = SubResource("BoxShape3D_jgh24")
 
-[node name="Mesh" type="MeshInstance3D" parent="Rail-84_-1" unique_id=777154253]
-mesh = SubResource("BoxMesh_a6vkl")
+[node name="Cliffs" type="StaticBody3D" parent="." unique_id=606588188]
+script = ExtResource("14_p2p4b")
+places = PackedVector3Array(-120.5, 7.145751, -120, -120, 7.957033, -120.5, 120.5, 8.350885, -120, -120, 8.326544, 120.5, -120.5, 8.355457, -114.5, -114.5, 6.998316, -120.5, 120.5, 6.5588226, -114.5, -114.5, 6.4730244, 120.5, -120.5, 6.2183104, -109, -109, 8.240065, -120.5, 120.5, 6.0526767, -109, -109, 7.3689766, 120.5, -120.5, 7.2855587, -103.5, -103.5, 7.7826214, -120.5, 120.5, 6.3954515, -103.5, -103.5, 6.855351, 120.5, -120.5, 6.361897, -98, -98, 6.576326, -120.5, 120.5, 7.620068, -98, -98, 8.024019, 120.5, -120.5, 6.0613647, -92.5, -92.5, 6.4105134, -120.5, 120.5, 7.9212704, -92.5, -92.5, 7.8808255, 120.5, -120.5, 7.692624, -87, -87, 8.247911, -120.5, 120.5, 7.2265434, -87, -87, 7.0868206, 120.5, -120.5, 6.035486, -81.5, -81.5, 8.072134, -120.5, 120.5, 8.451448, -81.5, -81.5, 7.4200163, 120.5, -120.5, 7.640501, -76, -76, 7.868781, -120.5, 120.5, 6.619054, -76, -76, 8.085337, 120.5, -120.5, 7.307021, -70.5, -70.5, 6.8491373, -120.5, 120.5, 6.1919003, -70.5, -70.5, 8.150966, 120.5, -120.5, 7.4751472, -65, -65, 7.9333577, -120.5, 120.5, 7.3075924, -65, -65, 8.352258, 120.5, -120.5, 6.93903, -59.5, -59.5, 8.0671625, -120.5, 120.5, 7.1347446, -59.5, -59.5, 7.181506, 120.5, -120.5, 8.261403, -54, -54, 6.641883, -120.5, 120.5, 7.333495, -54, -54, 6.4942913, 120.5, -120.5, 7.5177426, -48.5, -48.5, 6.57119, -120.5, 120.5, 6.69254, -48.5, -48.5, 7.138546, 120.5, -120.5, 7.7810955, -43, -43, 6.7390637, -120.5, 120.5, 7.886194, -43, -43, 7.551969, 120.5, -120.5, 6.5073338, -37.5, -37.5, 8.43262, -120.5, 120.5, 6.2475696, -37.5, -37.5, 8.293829, 120.5, -120.5, 7.8104696, -32, -32, 7.2699623, -120.5, 120.5, 7.9461136, -32, -32, 7.698402, 120.5, -120.5, 7.0300317, -26.5, -26.5, 6.8231955, -120.5, 120.5, 6.9945035, -26.5, -26.5, 7.6801143, 120.5, -120.5, 7.2371874, -21, -21, 7.7998047, -120.5, 120.5, 7.18803, -21, -21, 6.46711, 120.5, -120.5, 6.021484, -15.5, -15.5, 8.107294, -120.5, 120.5, 8.287371, -15.5, -15.5, 8.014694, 120.5, -120.5, 8.392662, -10, -10, 7.705719, -120.5, 120.5, 7.048793, -10, -10, 7.108431, 120.5, -120.5, 8.416231, -4.5, -4.5, 8.043215, -120.5, 120.5, 6.142878, -4.5, -4.5, 6.4353876, 120.5, -120.5, 7.5045857, 1, 1, 8.026302, -120.5, 120.5, 7.5998487, 1, 1, 8.097173, 120.5, -120.5, 8.007241, 6.5, 6.5, 7.2037497, -120.5, 120.5, 6.8983984, 6.5, 6.5, 6.598318, 120.5, -120.5, 8.145178, 12, 12, 6.005332, -120.5, 120.5, 7.1510344, 12, 12, 6.1733737, 120.5, -120.5, 8.225652, 17.5, 17.5, 7.7147655, -120.5, 120.5, 6.8363853, 17.5, 17.5, 7.8263597, 120.5, -120.5, 7.16833, 23, 23, 6.478007, -120.5, 120.5, 8.462, 23, 23, 8.327428, 120.5, -120.5, 7.8692617, 28.5, 28.5, 6.5185328, -120.5, 120.5, 6.2119703, 28.5, 28.5, 7.5243382, 120.5, -120.5, 8.431637, 34, 34, 8.021588, -120.5, 120.5, 7.7306323, 34, 34, 6.5119114, 120.5, -120.5, 6.097327, 39.5, 39.5, 6.0069656, -120.5, 120.5, 6.182344, 39.5, 39.5, 6.609246, 120.5, -120.5, 6.880306, 45, 45, 6.3532443, -120.5, 120.5, 7.324368, 45, 45, 7.782593, 120.5, -120.5, 6.3741827, 50.5, 50.5, 6.989271, -120.5, 120.5, 6.620037, 50.5, 50.5, 7.139476, 120.5, -120.5, 7.012537, 56, 56, 8.423037, -120.5, 120.5, 6.7323866, 56, 56, 6.5163684, 120.5, -120.5, 6.5619617, 61.5, 61.5, 8.136522, -120.5, 120.5, 6.8653355, 61.5, 61.5, 6.4908724, 120.5, -120.5, 7.8729854, 67, 67, 6.9525137, -120.5, 120.5, 7.315402, 67, 67, 7.794858, 120.5, -120.5, 6.0702667, 72.5, 72.5, 6.1182795, -120.5, 120.5, 7.057028, 72.5, 72.5, 7.252102, 120.5, -120.5, 7.6315765, 78, 78, 7.3107815, -120.5, 120.5, 7.0871215, 78, 78, 7.783342, 120.5, -120.5, 6.0307865, 83.5, 83.5, 6.6965027, -120.5, 120.5, 7.7026606, 83.5, 83.5, 6.82566, 120.5, -120.5, 8.4790535, 89, 89, 8.103877, -120.5, 120.5, 7.081509, 89, 89, 8.386163, 120.5, -120.5, 8.185739, 94.5, 94.5, 7.72517, -120.5, 120.5, 8.008686, 94.5, 94.5, 7.3543406, 120.5, -120.5, 6.928314, 100, 100, 6.0552635, -120.5, 120.5, 8.046218, 100, 100, 7.4673634, 120.5, -120.5, 7.094066, 105.5, 105.5, 6.664185, -120.5, 120.5, 6.0140195, 105.5, 105.5, 6.414756, 120.5, -120.5, 6.7007003, 111, 111, 6.50565, -120.5, 120.5, 8.19059, 111, 111, 6.120052, 120.5, -120.5, 7.9215474, 116.5, 116.5, 6.6853223, -120.5, 120.5, 8.166907, 116.5, 116.5, 7.124993, 120.5)
+is_solid = false
+ground = ExtResource("3_5ce03")
 
-[node name="Rail-84_1" type="StaticBody3D" parent="." unique_id=366419384]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.35, 0.35, 1.1652266)
+[node name="Bridge-84" type="StaticBody3D" parent="." unique_id=899361474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84.75, -0.3, 1.1652266)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail-84_1" unique_id=1500671323]
-shape = SubResource("BoxShape3D_l83sf")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bridge-84" unique_id=20226756]
+shape = SubResource("BoxShape3D_a6vkl")
 
-[node name="Mesh" type="MeshInstance3D" parent="Rail-84_1" unique_id=1920203463]
+[node name="Mesh" type="MeshInstance3D" parent="Bridge-84" unique_id=8484160]
 mesh = SubResource("BoxMesh_ow5u2")
 
-[node name="Bridge90" type="StaticBody3D" parent="." unique_id=1936092354]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.75, -0.3, 9.640732)
+[node name="Rail-84_-1" type="StaticBody3D" parent="." unique_id=2123775654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.15, 0.35, 1.1652266)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Bridge90" unique_id=2006504143]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail-84_-1" unique_id=1601749002]
 shape = SubResource("BoxShape3D_t4sra")
 
-[node name="Mesh" type="MeshInstance3D" parent="Bridge90" unique_id=1648914970]
+[node name="Mesh" type="MeshInstance3D" parent="Rail-84_-1" unique_id=1579339090]
 mesh = SubResource("BoxMesh_uftjb")
 
-[node name="Rail90_-1" type="StaticBody3D" parent="." unique_id=1486730635]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.35, 0.35, 9.640732)
+[node name="Rail-84_1" type="StaticBody3D" parent="." unique_id=883054540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -81.35, 0.35, 1.1652266)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail90_-1" unique_id=2053367216]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail-84_1" unique_id=293951567]
 shape = SubResource("BoxShape3D_88ny6")
 
-[node name="Mesh" type="MeshInstance3D" parent="Rail90_-1" unique_id=1737630628]
+[node name="Mesh" type="MeshInstance3D" parent="Rail-84_1" unique_id=56166945]
 mesh = SubResource("BoxMesh_bt44i")
 
-[node name="Rail90_1" type="StaticBody3D" parent="." unique_id=1136815906]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.15, 0.35, 9.640732)
+[node name="Bridge90" type="StaticBody3D" parent="." unique_id=1658790602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90.75, -0.3, 9.640732)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail90_1" unique_id=1616652525]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bridge90" unique_id=1564912066]
 shape = SubResource("BoxShape3D_xnxye")
 
-[node name="Mesh" type="MeshInstance3D" parent="Rail90_1" unique_id=1024569764]
+[node name="Mesh" type="MeshInstance3D" parent="Bridge90" unique_id=2024811922]
 mesh = SubResource("BoxMesh_gwbcj")
 
-[node name="GreatTree" type="Node3D" parent="." unique_id=177875137]
+[node name="Rail90_-1" type="StaticBody3D" parent="." unique_id=1203832270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 87.35, 0.35, 9.640732)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail90_-1" unique_id=625842335]
+shape = SubResource("BoxShape3D_8mwl0")
+
+[node name="Mesh" type="MeshInstance3D" parent="Rail90_-1" unique_id=1527499338]
+mesh = SubResource("BoxMesh_r4o2g")
+
+[node name="Rail90_1" type="StaticBody3D" parent="." unique_id=24215364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94.15, 0.35, 9.640732)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rail90_1" unique_id=1230639003]
+shape = SubResource("BoxShape3D_682tj")
+
+[node name="Mesh" type="MeshInstance3D" parent="Rail90_1" unique_id=1147649797]
+mesh = SubResource("BoxMesh_gtkxl")
+
+[node name="GreatTree" type="Node3D" parent="." unique_id=1963602783]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.25, 0, 0.94590807)
-script = ExtResource("16_p2p4b")
+script = ExtResource("16_53jb5")
 title = "Great Tree"
 school = 0
 
-[node name="FrozenRiver" type="Node3D" parent="." unique_id=1522295528]
+[node name="FrozenRiver" type="Node3D" parent="." unique_id=138615548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.25, 0, 13.494026)
-script = ExtResource("17_vmmvy")
+script = ExtResource("17_0v0jj")
 title = "Slow Water"
 school = 4
 
-[node name="GuardianPillar1" type="StaticBody3D" parent="." unique_id=2010545513 groups=["breakable"] instance=ExtResource("18_53jb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.6, -80.5)
-script = ExtResource("19_0v0jj")
-size = Vector3(3, 5, 3)
-chunks = Vector3i(3, 6, 3)
-break_force = 24.0
-
-[node name="GuardianPillar2" type="StaticBody3D" parent="." unique_id=702308185 groups=["breakable"] instance=ExtResource("18_53jb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.6, -80.5)
-script = ExtResource("19_0v0jj")
-size = Vector3(3, 5, 3)
-chunks = Vector3i(3, 6, 3)
-break_force = 24.0
-
-[node name="GuardianPillar3" type="StaticBody3D" parent="." unique_id=623714500 groups=["breakable"] instance=ExtResource("18_53jb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.6, -94)
-script = ExtResource("19_0v0jj")
-size = Vector3(3, 5, 3)
-chunks = Vector3i(3, 6, 3)
-break_force = 24.0
-
-[node name="GuardianPillar4" type="StaticBody3D" parent="." unique_id=1412254437 groups=["breakable"] instance=ExtResource("18_53jb5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.6, -94)
-script = ExtResource("19_0v0jj")
-size = Vector3(3, 5, 3)
-chunks = Vector3i(3, 6, 3)
-break_force = 24.0
-
-[node name="SealWarden" type="CharacterBody3D" parent="." unique_id=1978381754 groups=["guardian"] instance=ExtResource("20_nma4m")]
+[node name="SealWarden" type="CharacterBody3D" parent="." unique_id=231153652 groups=["guardian"] instance=ExtResource("18_nma4m")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -88)
 collision_layer = 16
 collision_mask = 33
-script = ExtResource("21_16sdw")
+script = ExtResource("19_16sdw")
 display_name = "Seal Warden"
 radius = 1.5
 body_scale = 2.8
 tint = Color(0.5, 0.36, 0.2, 1)
 xp_value = 400
 
-[node name="ExitSeal" type="Node3D" parent="." unique_id=975314142]
+[node name="ExitSeal" type="Node3D" parent="." unique_id=851502732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -101)
-script = ExtResource("22_ckjle")
+script = ExtResource("20_ckjle")
 
-[node name="Landmark" type="Node3D" parent="." unique_id=1921823617]
+[node name="Landmark" type="Node3D" parent="." unique_id=1450546691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -114)
-script = ExtResource("23_56fcv")
+script = ExtResource("21_56fcv")
 way_down = Vector3(0, 0.6, -101)
 
-[node name="GroveLight" type="OmniLight3D" parent="." unique_id=1029749838]
+[node name="GroveLight" type="OmniLight3D" parent="." unique_id=1200930537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -88)
 light_color = Color(1, 0.6, 0.34, 1)
 light_energy = 1.6
 omni_range = 24.0
 
-[node name="CryptDoor" type="Node3D" parent="." unique_id=1794435475]
+[node name="CryptDoor" type="Node3D" parent="." unique_id=1681997261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("24_sjyg0")
+script = ExtResource("22_sjyg0")
 color = Color(0.45, 0.85, 0.95, 1)
 title = "Crypt"
 school = -1
 
-[node name="Thorns" type="Node3D" parent="." unique_id=1097750477]
+[node name="Thorns" type="Node3D" parent="." unique_id=895856985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("25_wgav0")
+script = ExtResource("23_wgav0")
 
-[node name="Boulder" type="Node3D" parent="." unique_id=983962171]
+[node name="Boulder" type="Node3D" parent="." unique_id=1606704773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("26_avocc")
+script = ExtResource("24_avocc")
 title = "Boulder"
 school = 1
 
-[node name="BloodSeal" type="Node3D" parent="." unique_id=982603610]
+[node name="BloodSeal" type="Node3D" parent="." unique_id=1995428158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("24_sjyg0")
+script = ExtResource("22_sjyg0")
 title = "Blood Seal"
 school = 9
 
-[node name="CryptGrave" type="Node3D" parent="." unique_id=2060428260]
+[node name="CryptGrave" type="Node3D" parent="." unique_id=1369561962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("27_axbjg")
+script = ExtResource("25_axbjg")
 strength = 1.6
 title = "Master's Grave"
 color = Color(1, 0.7, 0.46, 1)
 
-[node name="SchoolAltar" type="Node3D" parent="." unique_id=1372193199]
+[node name="SchoolAltar" type="Node3D" parent="." unique_id=282750438]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("28_fnqdt")
+script = ExtResource("26_fnqdt")
 title = "School Altar"
 color = Color(1, 0.86, 0.62, 1)
 
-[node name="RoomChest1" type="Node3D" parent="." unique_id=632462856]
+[node name="RoomChest1" type="Node3D" parent="." unique_id=137728284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="RoomChest2" type="Node3D" parent="." unique_id=1792768244]
+[node name="RoomChest2" type="Node3D" parent="." unique_id=2129082956]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="Shrine1" type="Node3D" parent="." unique_id=1878770134]
+[node name="Shrine1" type="Node3D" parent="." unique_id=318044671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("30_7ukue")
+script = ExtResource("28_7ukue")
 color = Color(1, 0.8, 0.42, 1)
 
-[node name="Shrine2" type="Node3D" parent="." unique_id=250094497]
+[node name="Shrine2" type="Node3D" parent="." unique_id=1074783874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("30_7ukue")
+script = ExtResource("28_7ukue")
 color = Color(1, 0.8, 0.42, 1)
 
-[node name="Shrine3" type="Node3D" parent="." unique_id=1896357479]
+[node name="Shrine3" type="Node3D" parent="." unique_id=419621537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("30_7ukue")
+script = ExtResource("28_7ukue")
 color = Color(1, 0.8, 0.42, 1)
 
-[node name="OpenGrave" type="Node3D" parent="." unique_id=1880202469]
+[node name="OpenGrave" type="Node3D" parent="." unique_id=1961273374]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("27_axbjg")
+script = ExtResource("25_axbjg")
 title = "Master's Grave"
 color = Color(1, 0.7, 0.46, 1)
 
-[node name="Forge" type="Node3D" parent="." unique_id=1352413199]
+[node name="Forge" type="Node3D" parent="." unique_id=638466780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("31_u6e0a")
+script = ExtResource("29_u6e0a")
 title = "Forge"
 color = Color(1, 0.46, 0.16, 1)
 
-[node name="HeartTree" type="Node3D" parent="." unique_id=1613937859 node_paths=PackedStringArray("wakes_with")]
+[node name="HeartTree" type="Node3D" parent="." unique_id=1028144803 node_paths=PackedStringArray("wakes_with")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("32_s0i64")
+script = ExtResource("30_s0i64")
 wakes_with = NodePath("../CryptGrave")
 title = "Heart Tree"
 color = Color(1, 0.56, 0.36, 1)
 
-[node name="Chest1" type="Node3D" parent="." unique_id=924458845]
+[node name="Chest1" type="Node3D" parent="." unique_id=539691871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="Chest2" type="Node3D" parent="." unique_id=1914298033]
+[node name="Chest2" type="Node3D" parent="." unique_id=443223657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="Chest3" type="Node3D" parent="." unique_id=703889055]
+[node name="Chest3" type="Node3D" parent="." unique_id=1819797918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="Chest4" type="Node3D" parent="." unique_id=1744398865]
+[node name="Chest4" type="Node3D" parent="." unique_id=168475686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="Table1" type="StaticBody3D" parent="." unique_id=520838541]
+[node name="Table1" type="StaticBody3D" parent="." unique_id=745042169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.774185, 5.6588964, 99.636154)
-script = ExtResource("33_rbka7")
+script = ExtResource("31_rbka7")
 
-[node name="Table2" type="StaticBody3D" parent="." unique_id=280974523]
+[node name="Table2" type="StaticBody3D" parent="." unique_id=1734011557]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.745346, 6.176678, 100.596344)
-script = ExtResource("33_rbka7")
+script = ExtResource("31_rbka7")
 
-[node name="Table3" type="StaticBody3D" parent="." unique_id=1364658280]
+[node name="Table3" type="StaticBody3D" parent="." unique_id=1432957388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.02986, 5.4549375, 96.51471)
-script = ExtResource("33_rbka7")
+script = ExtResource("31_rbka7")
 
-[node name="GreatChest" type="Node3D" parent="." unique_id=1678354634]
+[node name="GreatChest" type="Node3D" parent="." unique_id=431255204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100.02986, 7.6549377, 96.51471)
-script = ExtResource("29_dx30u")
+script = ExtResource("27_dx30u")
 
-[node name="Remains" type="Node3D" parent="." unique_id=1303341057]
-script = ExtResource("34_htyo8")
-ground = ExtResource("3_wewsg")
+[node name="Remains" type="Node3D" parent="." unique_id=693478021]
+script = ExtResource("32_htyo8")
+ground = ExtResource("3_5ce03")
 
-[node name="Boulder1" type="StaticBody3D" parent="." unique_id=1687742996]
+[node name="Boulder1" type="StaticBody3D" parent="." unique_id=1349884418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder2" type="StaticBody3D" parent="." unique_id=1661153243]
+[node name="Boulder2" type="StaticBody3D" parent="." unique_id=2012239888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder3" type="StaticBody3D" parent="." unique_id=1651585684]
+[node name="Boulder3" type="StaticBody3D" parent="." unique_id=2022310325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder4" type="StaticBody3D" parent="." unique_id=335500453]
+[node name="Boulder4" type="StaticBody3D" parent="." unique_id=54550805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder5" type="StaticBody3D" parent="." unique_id=332748000]
+[node name="Boulder5" type="StaticBody3D" parent="." unique_id=301044615]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder6" type="StaticBody3D" parent="." unique_id=1761634461]
+[node name="Boulder6" type="StaticBody3D" parent="." unique_id=1313024306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder7" type="StaticBody3D" parent="." unique_id=1458075152]
+[node name="Boulder7" type="StaticBody3D" parent="." unique_id=1697068403]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder8" type="StaticBody3D" parent="." unique_id=359388084]
+[node name="Boulder8" type="StaticBody3D" parent="." unique_id=306949340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder9" type="StaticBody3D" parent="." unique_id=109748032]
+[node name="Boulder9" type="StaticBody3D" parent="." unique_id=1650571868]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Boulder10" type="StaticBody3D" parent="." unique_id=325329372]
+[node name="Boulder10" type="StaticBody3D" parent="." unique_id=1754872493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24763465, 0)
-script = ExtResource("35_0val6")
+script = ExtResource("33_0val6")
 
-[node name="Rocks" type="StaticBody3D" parent="." unique_id=586025028]
-script = ExtResource("14_c12tg")
-places = PackedVector3Array(6, 3, -64.5, -6, 3, -64.5, 22.5, 3, -88.5, 22.5, 3, -87, 22.5, 3, -85.5, 22.5, 3, -84, 22.5, 3, -82.5, 22.5, 3, -81, 21, 3, -79.5, 21, 3, -78, 19.5, 3, -76.5, 19.5, 3, -75, 18, 3, -73.5, 16.5, 3, -72, 15, 3, -70.5, 13.5, 3, -70.5, 13.5, 3, -69, 12, 3, -67.5, 10.5, 3, -67.5, 9, 3, -67.5, 7.5, 3, -66, 6, 3, -66, -6, 3, -66, -7.5, 3, -66, -9, 3, -66, -9, 3, -67.5, -10.5, 3, -67.5, -12, 3, -69, -13.5, 3, -69, -15, 3, -70.5, -16.5, 3, -72, -18, 3, -73.5, -19.5, 3, -75, -19.5, 3, -76.5, -21, 3, -78, -21, 3, -79.5, -22.5, 3, -81, -22.5, 3, -82.5, -22.5, 3, -84, -22.5, 3, -85.5, -22.5, 3, -87, -22.5, 3, -88.5, -22.5, 3, -90, -22.5, 3, -91.5, -22.5, 3, -93, -22.5, 3, -94.5, -21, 3, -96, -21, 3, -97.5, -21, 3, -99, -19.5, 3, -100.5, -19.5, 3, -102, -18, 3, -102, -16.5, 3, -103.5, -16.5, 3, -105, -15, 3, -105, -13.5, 3, -106.5, -12, 3, -108, -10.5, 3, -108, -9, 3, -109.5, -7.5, 3, -109.5, -6, 3, -111, -4.5, 3, -111, -3, 3, -111, -1.5, 3, -111, 0, 3, -111, 1.5, 3, -111, 3, 3, -111, 4.5, 3, -111, 6, 3, -109.5, 7.5, 3, -109.5, 9, 3, -109.5, 10.5, 3, -108, 12, 3, -108, 13.5, 3, -106.5, 15, 3, -105, 16.5, 3, -103.5, 18, 3, -103.5, 18, 3, -102, 19.5, 3, -100.5, 19.5, 3, -99, 21, 3, -97.5, 21, 3, -96, 22.5, 3, -96, 22.5, 3, -94.5, 22.5, 3, -93, 22.5, 3, -91.5, 22.5, 3, -90, -85.5, 3, -73.5, -94.5, 3, -73.5, -79.5, 3, -84, -79.5, 3, -82.5, -79.5, 3, -81, -81, 3, -79.5, -81, 3, -78, -82.5, 3, -76.5, -84, 3, -75, -85.5, 3, -75, -94.5, 3, -75, -96, 3, -75, -97.5, 3, -76.5, -99, 3, -78, -99, 3, -79.5, -100.5, 3, -81, -100.5, 3, -82.5, -100.5, 3, -84, -100.5, 3, -85.5, -100.5, 3, -87, -99, 3, -88.5, -99, 3, -90, -97.5, 3, -91.5, -96, 3, -93, -94.5, 3, -93, -93, 3, -94.5, -91.5, 3, -94.5, -90, 3, -94.5, -88.5, 3, -94.5, -87, 3, -94.5, -85.5, 3, -93, -84, 3, -93, -82.5, 3, -91.5, -81, 3, -90, -81, 3, -88.5, -79.5, 3, -87, -79.5, 3, -85.5, 91.5, 3, -43.5, 82.5, 3, -43.5, 97.5, 3, -54, 97.5, 3, -52.5, 97.5, 3, -51, 96, 3, -49.5, 96, 3, -48, 94.5, 3, -46.5, 93, 3, -45, 91.5, 3, -45, 82.5, 3, -45, 81, 3, -45, 79.5, 3, -46.5, 78, 3, -48, 78, 3, -49.5, 76.5, 3, -51, 76.5, 3, -52.5, 76.5, 3, -54, 76.5, 3, -55.5, 76.5, 3, -57, 78, 3, -58.5, 78, 3, -60, 79.5, 3, -61.5, 81, 3, -63, 82.5, 3, -63, 84, 3, -64.5, 85.5, 3, -64.5, 87, 3, -64.5, 88.5, 3, -64.5, 90, 3, -64.5, 91.5, 3, -63, 93, 3, -63, 94.5, 3, -61.5, 96, 3, -60, 96, 3, -58.5, 97.5, 3, -57, 97.5, 3, -55.5, 88.5, 3, 37.5, 88.5, 3, 28.5, 109.5, 3, 33, 109.5, 3, 34.5, 109.5, 3, 36, 108, 3, 37.5, 108, 3, 39, 106.5, 3, 40.5, 105, 3, 42, 103.5, 3, 42, 102, 3, 43.5, 100.5, 3, 43.5, 99, 3, 43.5, 97.5, 3, 43.5, 96, 3, 43.5, 94.5, 3, 42, 93, 3, 42, 91.5, 3, 40.5, 90, 3, 39, 90, 3, 37.5, 90, 3, 28.5, 90, 3, 27, 91.5, 3, 25.5, 93, 3, 24, 94.5, 3, 24, 96, 3, 22.5, 97.5, 3, 22.5, 99, 3, 22.5, 100.5, 3, 22.5, 102, 3, 22.5, 103.5, 3, 24, 105, 3, 24, 106.5, 3, 25.5, 108, 3, 27, 108, 3, 28.5, 109.5, 3, 30, 109.5, 3, 31.5, -88.5, 3, 94.5, -88.5, 3, 103.5, -90, 3, 103.5, -90, 3, 105, -91.5, 3, 106.5, -93, 3, 108, -94.5, 3, 108, -96, 3, 109.5, -97.5, 3, 109.5, -99, 3, 109.5, -100.5, 3, 109.5, -102, 3, 109.5, -103.5, 3, 108, -105, 3, 108, -106.5, 3, 106.5, -108, 3, 105, -108, 3, 103.5, -109.5, 3, 102, -109.5, 3, 100.5, -109.5, 3, 99, -109.5, 3, 97.5, -109.5, 3, 96, -108, 3, 94.5, -108, 3, 93, -106.5, 3, 91.5, -105, 3, 90, -103.5, 3, 90, -102, 3, 88.5, -100.5, 3, 88.5, -99, 3, 88.5, -97.5, 3, 88.5, -96, 3, 88.5, -94.5, 3, 90, -93, 3, 90, -91.5, 3, 91.5, -90, 3, 93, -90, 3, 94.5)
-ground = ExtResource("3_wewsg")
+[node name="Ruin1" type="Node3D" parent="." unique_id=685101479]
 
-[node name="Trees" type="Node3D" parent="." unique_id=23764559]
-script = ExtResource("36_68oul")
+[node name="Arch" type="StaticBody3D" parent="Ruin1" unique_id=728478735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("34_68oul")
+shape = 2
+find = 12
+size = Vector3(6.6, 7, 1.5)
+
+[node name="Wall" type="StaticBody3D" parent="Ruin1" unique_id=1594233499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -3.6)
+script = ExtResource("34_68oul")
+shape = 3
+find = 6
+size = Vector3(5, 4, 1.2)
+
+[node name="Column1" type="StaticBody3D" parent="Ruin1" unique_id=33080496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 6.2, 1.5)
+
+[node name="Column2" type="StaticBody3D" parent="Ruin1" unique_id=1519294655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5.6, 1.5)
+
+[node name="Column3" type="StaticBody3D" parent="Ruin1" unique_id=1411463898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5, 1.5)
+
+[node name="Column4" type="StaticBody3D" parent="Ruin1" unique_id=1335621390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 6.2, 1.5)
+
+[node name="Ruin2" type="Node3D" parent="." unique_id=1229308464]
+
+[node name="Arch" type="StaticBody3D" parent="Ruin2" unique_id=834470415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("34_68oul")
+shape = 2
+find = 12
+size = Vector3(6.6, 7, 1.5)
+
+[node name="Wall" type="StaticBody3D" parent="Ruin2" unique_id=539108149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -3.6)
+script = ExtResource("34_68oul")
+shape = 3
+find = 6
+size = Vector3(5, 4, 1.2)
+
+[node name="Column1" type="StaticBody3D" parent="Ruin2" unique_id=962370232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5.6, 1.5)
+
+[node name="Column2" type="StaticBody3D" parent="Ruin2" unique_id=258375118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5, 1.5)
+
+[node name="Column3" type="StaticBody3D" parent="Ruin2" unique_id=1069345319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 6.2, 1.5)
+
+[node name="Ruin3" type="Node3D" parent="." unique_id=1121564649]
+
+[node name="Arch" type="StaticBody3D" parent="Ruin3" unique_id=1792686367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("34_68oul")
+shape = 2
+find = 12
+size = Vector3(6.6, 7, 1.5)
+
+[node name="Wall" type="StaticBody3D" parent="Ruin3" unique_id=1268796689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -3.6)
+script = ExtResource("34_68oul")
+shape = 3
+find = 6
+size = Vector3(5, 4, 1.2)
+
+[node name="Column1" type="StaticBody3D" parent="Ruin3" unique_id=928895850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5, 1.5)
+
+[node name="Column2" type="StaticBody3D" parent="Ruin3" unique_id=1708374935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 6.2, 1.5)
+
+[node name="Column3" type="StaticBody3D" parent="Ruin3" unique_id=309226259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5.6, 1.5)
+
+[node name="Column4" type="StaticBody3D" parent="Ruin3" unique_id=459629199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5, 1.5)
+
+[node name="Ruin4" type="Node3D" parent="." unique_id=499435694]
+
+[node name="Arch" type="StaticBody3D" parent="Ruin4" unique_id=45726307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("34_68oul")
+shape = 2
+find = 12
+size = Vector3(6.6, 7, 1.5)
+
+[node name="Wall" type="StaticBody3D" parent="Ruin4" unique_id=2126448055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0, -3.6)
+script = ExtResource("34_68oul")
+shape = 3
+find = 6
+size = Vector3(5, 4, 1.2)
+
+[node name="Column1" type="StaticBody3D" parent="Ruin4" unique_id=950545994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 6.2, 1.5)
+
+[node name="Column2" type="StaticBody3D" parent="Ruin4" unique_id=2120960842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5.6, 1.5)
+
+[node name="Column3" type="StaticBody3D" parent="Ruin4" unique_id=188164341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5, 1.5)
+
+[node name="Ruin5" type="Node3D" parent="." unique_id=410878935]
+
+[node name="Arch" type="StaticBody3D" parent="Ruin5" unique_id=1313063068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+script = ExtResource("34_68oul")
+shape = 2
+find = 12
+size = Vector3(6.6, 7, 1.5)
+
+[node name="Wall" type="StaticBody3D" parent="Ruin5" unique_id=741891985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, -3.6)
+script = ExtResource("34_68oul")
+shape = 3
+find = 6
+size = Vector3(5, 4, 1.2)
+
+[node name="Column1" type="StaticBody3D" parent="Ruin5" unique_id=1914843971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5.6, 1.5)
+
+[node name="Column2" type="StaticBody3D" parent="Ruin5" unique_id=1743397335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 1.6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5, 1.5)
+
+[node name="Column3" type="StaticBody3D" parent="Ruin5" unique_id=694753527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 6.2, 1.5)
+
+[node name="Column4" type="StaticBody3D" parent="Ruin5" unique_id=194687366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 6)
+script = ExtResource("35_wisec")
+size = Vector3(1.5, 5.6, 1.5)
+
+[node name="GreatRock1" type="StaticBody3D" parent="." unique_id=1429073060]
+transform = Transform3D(-0.92098993, 0, 0.38958633, 0, 1, 0, -0.38958633, 0, -0.92098993, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(4.929711, 4.691039, 4.2395515)
+break_force = 24.0
+
+[node name="GreatRock2" type="StaticBody3D" parent="." unique_id=2003039535]
+transform = Transform3D(-0.65541786, 0, -0.7552665, 0, 1, 0, 0.7552665, 0, -0.65541786, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(4.9615192, 4.240752, 4.2669067)
+break_force = 24.0
+
+[node name="GreatRock3" type="StaticBody3D" parent="." unique_id=468023378]
+transform = Transform3D(0.40940768, 0, 0.91235155, 0, 1, 0, -0.91235155, 0, 0.40940768, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(4.922856, 4.4555793, 4.233656)
+break_force = 24.0
+
+[node name="GreatRock4" type="StaticBody3D" parent="." unique_id=615230773]
+transform = Transform3D(0.50297153, 0, 0.864303, 0, 1, 0, -0.864303, 0, 0.50297153, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(4.265242, 3.9280112, 3.6681082)
+break_force = 24.0
+
+[node name="GreatRock5" type="StaticBody3D" parent="." unique_id=194238790]
+transform = Transform3D(-0.69967693, 0, 0.71445936, 0, 1, 0, -0.71445936, 0, -0.69967693, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(4.315688, 3.862166, 3.7114918)
+break_force = 24.0
+
+[node name="GreatRock6" type="StaticBody3D" parent="." unique_id=725570432]
+transform = Transform3D(-0.093372025, 0, -0.9956313, 0, 1, 0, 0.9956313, 0, -0.093372025, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(5.0419955, 3.830214, 4.3361163)
+break_force = 24.0
+
+[node name="GreatRock7" type="StaticBody3D" parent="." unique_id=2007984195]
+transform = Transform3D(0.28192553, 0, -0.9594363, 0, 1, 0, 0.9594363, 0, 0.28192553, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(5.158203, 4.55199, 4.4360547)
+break_force = 24.0
+
+[node name="GreatRock8" type="StaticBody3D" parent="." unique_id=894798402]
+transform = Transform3D(0.54766387, 0, 0.8366985, 0, 1, 0, -0.8366985, 0, 0.54766387, 0, 0, 0)
+script = ExtResource("34_68oul")
+find = 24
+size = Vector3(4.138357, 4.4793177, 3.5589871)
+break_force = 24.0
+
+[node name="Stone1" type="StaticBody3D" parent="." unique_id=690797950]
+transform = Transform3D(0.9862629, 0, 0.16518314, 0, 1, 0, -0.16518314, 0, 0.9862629, 0, 0, 0)
+script = ExtResource("34_68oul")
+shape = 1
+find = 60
+size = Vector3(2.2, 7.1394744, 2)
+break_force = 40.0
+
+[node name="Stone2" type="StaticBody3D" parent="." unique_id=1713377344]
+transform = Transform3D(0.7966884, 0, 0.6043903, 0, 1, 0, -0.6043903, 0, 0.7966884, 0, 0, 0)
+script = ExtResource("34_68oul")
+shape = 1
+find = 60
+size = Vector3(2.2, 8.161114, 2)
+break_force = 40.0
+
+[node name="Stone3" type="StaticBody3D" parent="." unique_id=2121732181]
+transform = Transform3D(-0.47591722, 0, 0.8794901, 0, 1, 0, -0.8794901, 0, -0.47591722, 0, 0, 0)
+script = ExtResource("34_68oul")
+shape = 1
+find = 60
+size = Vector3(2.2, 7.9410877, 2)
+break_force = 40.0
+
+[node name="Stone4" type="StaticBody3D" parent="." unique_id=524441046]
+transform = Transform3D(0.040954772, 0, 0.999161, 0, 1, 0, -0.999161, 0, 0.040954772, 0, 0, 0)
+script = ExtResource("34_68oul")
+shape = 1
+find = 60
+size = Vector3(2.2, 7.963763, 2)
+break_force = 40.0
+
+[node name="GuardianPillar1" type="StaticBody3D" parent="." unique_id=1738319717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.6, -80.5)
+script = ExtResource("34_68oul")
+shape = 1
+find = 8
+size = Vector3(3.2, 6.5, 3.2)
+break_force = 24.0
+
+[node name="GuardianPillar2" type="StaticBody3D" parent="." unique_id=810441104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.6, -80.5)
+script = ExtResource("34_68oul")
+shape = 1
+find = 8
+size = Vector3(3.2, 6.5, 3.2)
+break_force = 24.0
+
+[node name="GuardianPillar3" type="StaticBody3D" parent="." unique_id=1900189314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.6, -94)
+script = ExtResource("34_68oul")
+shape = 1
+find = 8
+size = Vector3(3.2, 6.5, 3.2)
+break_force = 24.0
+
+[node name="GuardianPillar4" type="StaticBody3D" parent="." unique_id=121785427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.6, -94)
+script = ExtResource("34_68oul")
+shape = 1
+find = 8
+size = Vector3(3.2, 6.5, 3.2)
+break_force = 24.0
+
+[node name="WeakWall1" type="StaticBody3D" parent="." unique_id=396682611]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, -90, 0.6390645, -94.5)
+script = ExtResource("36_mvac7")
+shape = 3
+find = 6
+size = Vector3(6.6, 4.4, 1.5)
+break_force = 24.0
+
+[node name="WeakWall2" type="StaticBody3D" parent="." unique_id=835007635]
+transform = Transform3D(1, 0, 6.123234e-17, 0, 1, 0, -6.123234e-17, 0, 1, 87, 0.8138129, -64.5)
+script = ExtResource("36_mvac7")
+shape = 3
+find = 6
+size = Vector3(6.6, 4.4, 1.5)
+break_force = 24.0
+
+[node name="WeakWall3" type="StaticBody3D" parent="." unique_id=754766260]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 109.5, 0.46312076, 33)
+script = ExtResource("36_mvac7")
+shape = 3
+find = 6
+size = Vector3(6.6, 4.4, 1.5)
+break_force = 24.0
+
+[node name="WeakWall4" type="StaticBody3D" parent="." unique_id=1576951126]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -109.5, 0.6737086, 99)
+script = ExtResource("36_mvac7")
+shape = 3
+find = 6
+size = Vector3(6.6, 4.4, 1.5)
+break_force = 24.0
+
+[node name="Props" type="Node3D" parent="." unique_id=538296194]
+script = ExtResource("37_sfd0c")
+places = PackedVector3Array(-8.166667, 1.6900883, 83, -8.833333, 1.7757761, 79, -9.166667, 1.7009219, 77, -9.5, 1.7907231, 75, -9.833333, 1.7741507, 73, 7.928571, 1.696734, 39, 7.785714, 1.5956442, 37, 7.642857, 1.6845852, 35, 7.5, 1.5900862, 33, 7.214286, 1.6749402, 29, 7.071429, 1.6603624, 27, -9.916667, 1.4973421, 39, -9.75, 1.5337179, 37, -9.583333, 1.4270401, 35, -9.416667, 1.4866109, 33, -9.25, 1.4681913, 31, -9.083333, 1.4593599, 29, 0, 0.1927415, -18.5, 2, 0.1452357, -18.833334, 4, 0.1774062, -19.166666, 6, 0.1055351, -19.5, 8, 0.1515992, -19.833334, -49.1, 0.17094032, 46.8, -47.3, 0.17009036, 46.4, -45.5, 0.2476774, 46, -43.7, 0.24928674, 45.6, -41.9, 0.16932096, 45.2, -51, 0.11509574, -26.3, -47, 0.07116871, -26.7, -45, 0.080852754, -26.9, 61, -0.29610568, 24.3, 63, -0.31553936, 24.9, 65, -0.33195594, 25.5, 67, -0.30162016, 26.1, 69, -0.3043649, 26.7, -47.8, -1.2927628, -59.1, -47.4, -1.3058969, -57.3, -47, -1.320077, -55.5, -46.6, -1.4182833, -53.7, -46.2, -1.310667, -51.9, 12.4, 1.1055379, -55.9, 13.2, 1.1324891, -57.7, 14, 1.152471, -59.5, 14.8, 1.1256696, -61.3, -30.666666, -2.284436, 66.77778, -32, -2.3089716, 68.333336, -33.333332, -2.3362606, 69.888885, -34.666668, -2.2695167, 71.44444, -36, -2.2856674, 73, -37.333332, -2.2438982, 74.55556, -40, -2.2594419, 77.666664, -41.333332, -2.269656, 79.22222, -86.1875, 1.6122379, 57, -86.3125, 1.5844219, 55, -86.4375, 1.6744584, 53, -86.5625, 1.6861328, 51, -86.6875, 1.582835, 49, -86.8125, 1.5743861, 47, -35, -3.2073848, 17, -37, -3.141677, 17, -39, -3.1804357, 17, -41, -3.1909733, 17, -45, -3.1134446, 17, 67, -0.17672668, 62.25, 69, -0.31313884, 62.75, 80.166664, 1.4744018, -29, 80.5, 1.3931758, -31, 80.833336, 1.3496207, -33, 81.166664, 1.4186302, -35, 81.5, 1.3874516, -37, 81.833336, 1.3490036, -39, 29, -0.1182033, -9.833333, 31, -0.140743, -9.5, 35, -0.20664692, -8.833333, 37, -0.16478713, -8.5, 39, -0.22810577, -8.166667, -85, 1.5287175, -27, -85, 1.5827572, -29, -85, 1.6354923, -31, -85, 1.635962, -33, -85, 1.5118363, -35, -85, 1.5150932, -37, -85, 1.6181016, -39, -85, 1.5534639, -41, -21, -3.0442412, -65.85714, -23, -3.0583363, -65.57143, -25, -2.9927168, -65.28571, -27, -2.9753544, -65, -29, -3.0067809, -64.71429, -31, -3.0678298, -64.42857, -33, -3.0576892, -64.14286, 40.8, -0.7083907, -52.4, 44, -0.6012488, -50, 45.6, -0.5963111, -48.8, 47.2, -0.6065321, -47.6, 65.39677, 5.5766644, -12, 64.09045, 6.2310534, -14.634295, 61.58869, 3.1361663, -13.762972, 59.798866, 2.9540603, -13.040537, 60.026413, 1.3339483, -11.026101, 61.52761, 1.1223335, -9.809376, 63.137836, 5.758973, -10.614636, -74.29921, 1.6340009, 28, -74.45483, 3.139681, 26.052834, -76.521324, 4.564956, 25.765457, -78.65535, 4.5525465, 26.744743, -78.251396, 0.7569444, 29.110989, -76.3756, 1.2940972, 29.741796, -74.30101, 0.5110271, 30.068594, -81.49685, 6.0159454, 90, -82.08479, 2.510461, 87.58654, -84.606094, 5.9415145, 87.40213, -86.10829, 1.8347514, 89.00336, -85.91315, 4.0919247, 90.94407, -84.356865, 5.3352327, 91.654884, -82.4741, 5.1354704, 91.85785, -77.67441, 6.1806073, -63, -79.73861, 5.730719, -64.589554, -81.71826, 3.615888, -66.07866, -83.747055, 6.1395164, -64.29861, -83.7397, 6.223361, -61.648052, -81.41874, 2.7650008, -61.058163, -79.08831, 3.0659614, -60.67244, 53.47928, 3.5803216, 81, 52.82813, 1.1835387, 78.696266, 50.56952, 5.849937, 79.15485, 49.329216, 2.4805682, 80.210175, 49.331985, 1.7213203, 81.82311, 50.5276, 3.1403298, 83.19069, 52.839417, 0.4358921, 83.23956, 93.74009, 3.0060053, -80, 92.3125, 4.0822506, -81.65396, 90.22755, 1.0842835, -83.31093, 88.91081, 6.192097, -80.98762, 88.50952, 2.426878, -78.77103, 90.57824, 1.392959, -78.044174, 92.27693, 2.3111024, -78.44528, -8.53393, 3.3107913, -10, -9.254494, 2.8900406, -12.199615, -11.5677, 2.9705238, -12.433313, -12.930818, 3.788081, -10.91275, -13.031049, 5.1045036, -8.9977455, -11.4417715, 2.774326, -7.951359, -8.931049, 0.15773213, -7.480968, -37.297497, 5.192636, -48, -38.991924, 5.0182714, -49.270336, -40.38475, 1.738582, -49.64914, -41.92312, 1.3629122, -48.90911, -41.468193, 0.39848036, -47.275497, -40.38179, 2.1392457, -46.229523, -38.242302, 5.8486686, -45.85993, 56.893925, 4.29731, -60, 55.04029, 3.5444312, -61.310932, 53.51955, 2.3800368, -62.05933, 52.17574, 4.1043086, -60.862377, 51.87951, 5.8115063, -58.95361, 53.63731, 2.7033253, -58.318085, 55.523674, 3.8412852, -58.144863, 13.68824, 4.2599783, 47, 13.7981615, 3.8730416, 44.73403, 11.265239, 1.2194718, 43.85062, 10.0935955, 3.4134953, 46.09879, 9.454549, 3.8671637, 48.256096, 11.463693, 2.8571646, 49.487034, 13.671094, 0.3371586, 49.034622, -11.485419, 0.42304647, 58, -12.176766, 2.345367, 55.70244, -14.54425, 0.42812988, 55.667202, -16.431509, 0.29766837, 56.85056, -16.52506, 2.6284344, 59.246033, -14.501197, 1.6715994, 60.32422, -12.387708, 0.47749352, 59.96303, -71.2711, 1.1937692, 78.95454, -72.63108, 6.1537604, 80.715935, -71.37881, 5.195561, 78.93124, -73.49144, 3.5270352, 79.32524, -73.9477, 3.3855844, 79.753914, 95.69754, 5.4208374, -16.709524, 93.18348, 5.8253417, -16.609121, 94.69235, 1.3713402, -16.761139, 92.52842, 1.148953, -14.943607, 92.182396, 0.15899388, -15.769374, -48.83951, 4.346953, -47.56783, -49.87294, 4.425161, -46.626762, -49.80678, 5.3866634, -46.42487, -48.012005, 0.3609089, -46.613285, -47.048054, 0.09703611, -48.991405, 69.79874, 3.2875597, -59.246307, 72.49157, 2.3920512, -58.97392, 71.51192, 2.7386985, -58.98654, 71.89591, 3.8013792, -56.27757, 70.507805, 0.9296788, -56.388786, 83.340195, 3.051706, -1.1429454, 84.70582, 1.0635628, -4.7915654, 85.42081, 2.3127415, -3.1874576, 83.84955, 3.9704359, -1.8225621, 86.84446, 4.787069, -4.387748, -13.729362, 2.3075917, -31.686619, -14.458585, 1.6966912, -34.547546, -16.166433, 0.34554175, -32.816372, -15.952001, 4.2884197, -31.151453, -16.695263, 0.74305874, -32.548992, -10.540807, 1.864583, 19.498339, -11.623576, 3.2148376, 21.328989, -9.310383, 0.4528903, 20.695774, -10.257572, 6.101898, 18.751432, -8.159186, 3.649862, 21.415272, -90.61206, 1.9956841, 14.315891, -91.85065, 5.71361, 17.63469, -91.94304, 6.0312204, 16.022272, -91.12466, 3.8892248, 16.13246, -89.149796, 3.0869288, 15.453827, -55.00947, -0.12355917, -70.551346, -53.145596, 0.008069187, -70.43255, -50.925423, -0.037411064, -70.85063, -49.27214, 0.02941461, -70.71759, -54.93203, -0.023461074, -67.9621, -53.07895, 0.038082317, -67.848015, -50.79577, -0.031369805, -68.38397, -49.077957, -0.10941911, -67.60938, -54.832005, 0.14746152, -65.75868, -53.34254, 0.14580517, -65.19187, 19.772902, 0.029169634, -32.459457, 21.912712, 0.025659293, -32.302517, 24.048231, 0.17627524, -32.204067, 25.893084, -0.09222116, -32.786503, 19.705029, 0.0132443905, -30.23841, 22.119324, 0.013718799, -29.89047, 24.067783, 0.18845572, -29.982368, 26.00174, 0.17614676, -30.118055, 19.5511, 0.156783, -27.370739, 22.287537, -0.0683417, -27.30122, -78.1906, 0.06010346, 35.45005, -75.924515, 0.0011306256, 35.61908, -73.76797, 0.039703608, 35.60655, -71.809906, 0.042899817, 35.82428, -78.437096, 0.0057891607, 37.63877, -75.89291, 0.11944778, 37.647034, -73.76333, -0.03637588, 37.92485, -72.27752, -0.15700291, 38.018913, -78.43239, -0.040355444, 40.245655, -75.752235, 0.14639877, 40.207855, 8.879916, 0.13002478, 63.41141, 11.178613, 0.11110009, 63.10824, 12.675832, 0.06775428, 63.306927, 15.39117, -0.11240834, 63.823322, 9.170364, 0.0103557855, 66.2575, 10.780997, 0.17390083, 66.176956, 13.215213, -0.14017881, 65.747505, 15.161134, -0.13468459, 66.30555, 8.471745, -0.19972152, 68.799255, 10.76424, 0.18192293, 68.1631)
+kinds = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+ground = ExtResource("3_5ce03")
+
+[node name="Rocks" type="StaticBody3D" parent="." unique_id=338535133]
+script = ExtResource("14_p2p4b")
+places = PackedVector3Array(6, 3, -64.5, -6, 3, -64.5, 22.5, 3, -88.5, 22.5, 3, -87, 22.5, 3, -85.5, 22.5, 3, -84, 22.5, 3, -82.5, 22.5, 3, -81, 21, 3, -79.5, 21, 3, -78, 19.5, 3, -76.5, 19.5, 3, -75, 18, 3, -73.5, 16.5, 3, -72, 15, 3, -70.5, 13.5, 3, -70.5, 13.5, 3, -69, 12, 3, -67.5, 10.5, 3, -67.5, 9, 3, -67.5, 7.5, 3, -66, 6, 3, -66, -6, 3, -66, -7.5, 3, -66, -9, 3, -66, -9, 3, -67.5, -10.5, 3, -67.5, -12, 3, -69, -13.5, 3, -69, -15, 3, -70.5, -16.5, 3, -72, -18, 3, -73.5, -19.5, 3, -75, -19.5, 3, -76.5, -21, 3, -78, -21, 3, -79.5, -22.5, 3, -81, -22.5, 3, -82.5, -22.5, 3, -84, -22.5, 3, -85.5, -22.5, 3, -87, -22.5, 3, -88.5, -22.5, 3, -90, -22.5, 3, -91.5, -22.5, 3, -93, -22.5, 3, -94.5, -21, 3, -96, -21, 3, -97.5, -21, 3, -99, -19.5, 3, -100.5, -19.5, 3, -102, -18, 3, -102, -16.5, 3, -103.5, -16.5, 3, -105, -15, 3, -105, -13.5, 3, -106.5, -12, 3, -108, -10.5, 3, -108, -9, 3, -109.5, -7.5, 3, -109.5, -6, 3, -111, -4.5, 3, -111, -3, 3, -111, -1.5, 3, -111, 0, 3, -111, 1.5, 3, -111, 3, 3, -111, 4.5, 3, -111, 6, 3, -109.5, 7.5, 3, -109.5, 9, 3, -109.5, 10.5, 3, -108, 12, 3, -108, 13.5, 3, -106.5, 15, 3, -105, 16.5, 3, -103.5, 18, 3, -103.5, 18, 3, -102, 19.5, 3, -100.5, 19.5, 3, -99, 21, 3, -97.5, 21, 3, -96, 22.5, 3, -96, 22.5, 3, -94.5, 22.5, 3, -93, 22.5, 3, -91.5, 22.5, 3, -90, -85.5, 3, -73.5, -94.5, 3, -73.5, -94.5, 3, -94.5, -85.5, 3, -94.5, -79.5, 3, -84, -79.5, 3, -82.5, -79.5, 3, -81, -81, 3, -79.5, -81, 3, -78, -82.5, 3, -76.5, -84, 3, -75, -85.5, 3, -75, -94.5, 3, -75, -96, 3, -75, -97.5, 3, -76.5, -99, 3, -78, -99, 3, -79.5, -100.5, 3, -81, -100.5, 3, -82.5, -100.5, 3, -84, -100.5, 3, -85.5, -100.5, 3, -87, -99, 3, -88.5, -99, 3, -90, -97.5, 3, -91.5, -96, 3, -93, -94.5, 3, -93, -85.5, 3, -93, -84, 3, -93, -82.5, 3, -91.5, -81, 3, -90, -81, 3, -88.5, -79.5, 3, -87, -79.5, 3, -85.5, 91.5, 3, -43.5, 82.5, 3, -43.5, 82.5, 3, -64.5, 91.5, 3, -64.5, 97.5, 3, -54, 97.5, 3, -52.5, 97.5, 3, -51, 96, 3, -49.5, 96, 3, -48, 94.5, 3, -46.5, 93, 3, -45, 91.5, 3, -45, 82.5, 3, -45, 81, 3, -45, 79.5, 3, -46.5, 78, 3, -48, 78, 3, -49.5, 76.5, 3, -51, 76.5, 3, -52.5, 76.5, 3, -54, 76.5, 3, -55.5, 76.5, 3, -57, 78, 3, -58.5, 78, 3, -60, 79.5, 3, -61.5, 81, 3, -63, 82.5, 3, -63, 91.5, 3, -63, 93, 3, -63, 94.5, 3, -61.5, 96, 3, -60, 96, 3, -58.5, 97.5, 3, -57, 97.5, 3, -55.5, 88.5, 3, 37.5, 88.5, 3, 28.5, 109.5, 3, 28.5, 109.5, 3, 37.5, 108, 3, 37.5, 108, 3, 39, 106.5, 3, 40.5, 105, 3, 42, 103.5, 3, 42, 102, 3, 43.5, 100.5, 3, 43.5, 99, 3, 43.5, 97.5, 3, 43.5, 96, 3, 43.5, 94.5, 3, 42, 93, 3, 42, 91.5, 3, 40.5, 90, 3, 39, 90, 3, 37.5, 90, 3, 28.5, 90, 3, 27, 91.5, 3, 25.5, 93, 3, 24, 94.5, 3, 24, 96, 3, 22.5, 97.5, 3, 22.5, 99, 3, 22.5, 100.5, 3, 22.5, 102, 3, 22.5, 103.5, 3, 24, 105, 3, 24, 106.5, 3, 25.5, 108, 3, 27, 108, 3, 28.5, -88.5, 3, 94.5, -88.5, 3, 103.5, -109.5, 3, 103.5, -109.5, 3, 94.5, -90, 3, 103.5, -90, 3, 105, -91.5, 3, 106.5, -93, 3, 108, -94.5, 3, 108, -96, 3, 109.5, -97.5, 3, 109.5, -99, 3, 109.5, -100.5, 3, 109.5, -102, 3, 109.5, -103.5, 3, 108, -105, 3, 108, -106.5, 3, 106.5, -108, 3, 105, -108, 3, 103.5, -108, 3, 94.5, -108, 3, 93, -106.5, 3, 91.5, -105, 3, 90, -103.5, 3, 90, -102, 3, 88.5, -100.5, 3, 88.5, -99, 3, 88.5, -97.5, 3, 88.5, -96, 3, 88.5, -94.5, 3, 90, -93, 3, 90, -91.5, 3, 91.5, -90, 3, 93, -90, 3, 94.5)
+ground = ExtResource("3_5ce03")
+
+[node name="Trees" type="Node3D" parent="." unique_id=982666660]
+script = ExtResource("38_bo36b")
 places = PackedVector3Array(-111.75, 0.9265308, -114.75, -108.75, 1.0594535, -113.25, -104.25, 1.1099811, -110.25, -98.25, 1.1206387, -111.75, -92.25, 0.8745272, -113.25, -87.75, 1.0150584, -111.75, -77.25, 0.8140394, -111.75, -71.25, 0.75078917, -113.25, -62.25, 0.8508401, -111.75, -56.25, 0.73318917, -111.75, -53.25, 1.0444157, -111.75, -41.25, 0.8050552, -113.25, -38.25, 1.0778368, -111.75, -32.25, 0.90533596, -111.75, -26.25, 0.83046734, -111.75, -21.75, 1.1436962, -113.25, -17.25, 1.2045358, -111.75, 6.75, 1.0615306, -114.75, 14.25, 1.0378588, -113.25, 15.75, 1.1267347, -113.25, 24.75, 1.1036638, -111.75, 26.25, 0.7585657, -111.75, 30.75, 1.238239, -113.25, 38.25, 0.74371445, -113.25, 42.75, 1.060766, -113.25, 47.25, 1.0301375, -113.25, 51.75, 0.99484956, -111.75, 60.75, 0.8359461, -111.75, 66.75, 1.0469141, -111.75, 77.25, 0.8552915, -113.25, 92.25, 0.76451176, -113.25, 98.25, 1.1452103, -113.25, 102.75, 0.87258613, -113.25, 105.75, 1.1341622, -113.25, 113.25, 0.8259789, -111.75, -102.75, 0.84596586, -108.75, -99.75, 0.83671546, -107.25, -93.75, 0.88217235, -107.25, -87.75, 0.84201354, -107.25, -81.75, 0.83037466, -108.75, -77.25, 1.2213998, -107.25, -72.75, 0.9544628, -107.25, -68.25, 0.91247797, -108.75, -63.75, 0.79516524, -107.25, -56.25, 1.0979149, -108.75, -51.75, 0.83240104, -108.75, -45.75, 0.78409237, -107.25, -44.25, 0.833025, -108.75, -23.25, 0.80099666, -105.75, 21.75, 1.022332, -107.25, 27.75, 0.9244658, -108.75, 36.75, 1.0027148, -108.75, 41.25, 1.182041, -105.75, 48.75, 1.1253014, -107.25, 53.25, 1.0853802, -105.75, 57.75, 1.2077247, -108.75, 63.75, 1.1591662, -107.25, 66.75, 1.2334839, -108.75, 72.75, 0.91458666, -108.75, 83.25, 0.8742909, -105.75, 87.75, 0.93942845, -105.75, 93.75, 0.95577455, -108.75, 98.25, 1.0343955, -108.75, 104.25, 0.7708514, -107.25, 108.75, 0.9346317, -107.25, 113.25, 0.9141283, -105.75, -111.75, 0.7334267, -104.25, -102.75, 1.0992353, -101.25, -96.75, 0.98620826, -102.75, -93.75, 0.88936824, -102.75, -89.25, 1.0179985, -101.25, -83.25, 0.9859786, -101.25, -78.75, 1.2137903, -101.25, -72.75, 0.8214847, -102.75, -66.75, 1.0563004, -102.75, -60.75, 0.77709484, -101.25, -59.25, 0.9406333, -104.25, -53.25, 1.001735, -101.25, -27.75, 0.9589813, -101.25, 23.25, 0.91137034, -102.75, 27.75, 0.74329615, -102.75, 33.75, 0.7680636, -101.25, 39.75, 1.0595518, -101.25, 47.25, 1.1173284, -101.25, 51.75, 0.8513019, -101.25, 78.75, 0.8118075, -101.25, 83.25, 0.84986484, -104.25, 87.75, 1.1635945, -101.25, 90.75, 1.147661, -101.25, 99.75, 0.9582046, -102.75, 102.75, 0.9136847, -104.25, 105.75, 1.1020124, -102.75, 113.25, 0.7667562, -101.25, -113.25, 0.79811496, -98.25, -107.25, 1.0974679, -96.75, -102.75, 1.0414474, -96.75, -96.75, 1.1562438, -98.25, -92.25, 0.8234887, -98.25, -86.25, 0.9651257, -98.25, -78.75, 0.9061606, -96.75, -72.75, 1.1590866, -99.75, -68.25, 0.81816614, -96.75, -63.75, 0.8031691, -98.25, -56.25, 0.8078149, -98.25, -53.25, 0.99347126, -96.75, -38.25, 0.7361945, -96.75, -30.75, 1.0267462, -96.75, -26.25, 0.79469615, -96.75, 26.25, 0.91962206, -95.25, 32.25, 1.0605478, -98.25, 36.75, 0.7278253, -96.75, 42.75, 1.1174145, -99.75, 47.25, 1.019231, -98.25, 53.25, 0.9046035, -98.25, 93.75, 0.8309416, -98.25, 98.25, 0.8590034, -98.25, 101.25, 0.78468704, -98.25, 107.25, 1.0141008, -96.75, 113.25, 1.0506191, -96.75, -111.75, 0.8932545, -93.75, -107.25, 1.0638913, -92.25, -102.75, 1.0039477, -93.75, -78.75, 0.9752869, -93.75, -72.75, 1.2476883, -93.75, -69.75, 1.0621979, -92.25, -63.75, 0.8673128, -92.25, -51.75, 1.0410576, -93.75, -47.25, 1.1640148, -92.25, -32.25, 0.96594226, -90.75, -26.25, 1.180998, -92.25, 26.25, 1.0432513, -93.75, 36.75, 0.9827682, -90.75, 42.75, 1.0009968, -92.25, 48.75, 0.73876715, -90.75, 98.25, 1.2093778, -90.75, 101.25, 0.91942984, -93.75, 108.75, 1.1317598, -92.25, 113.25, 1.2178786, -92.25, -74.25, 1.045378, -87.75, -66.75, 1.1152438, -86.25, -63.75, 1.1156623, -87.75, -56.25, 1.170811, -87.75, -53.25, 1.0729079, -87.75, -48.75, 1.0448847, -87.75, -44.25, 0.8435188, -89.25, -32.25, 0.7399236, -89.25, 29.25, 0.7812581, -86.25, 33.75, 1.1748167, -89.25, 36.75, 0.76264673, -86.25, 44.25, 1.0648129, -89.25, 71.25, 0.94642335, -87.75, 75.75, 0.930306, -87.75, 87.75, 1.0948958, -86.25, 92.25, 0.92716897, -87.75, 99.75, 0.9121791, -89.25, 104.25, 0.9282311, -86.25, 108.75, 1.1844218, -87.75, 111.75, 0.8601751, -87.75, -111.75, 1.1056055, -83.25, -108.75, 1.1487119, -84.75, -75.75, 1.1370732, -83.25, -71.25, 1.1260464, -80.25, -66.75, 1.1348915, -81.75, -62.25, 0.89031506, -84.75, -56.25, 1.0405087, -83.25, -54.75, 1.0306139, -83.25, -47.25, 0.7428206, -83.25, -35.25, 1.0635134, -83.25, -33.75, 0.7682569, -83.25, 32.25, 0.95615315, -81.75, 69.75, 0.854338, -81.75, 71.25, 0.81625605, -81.75, 83.25, 1.1905017, -83.25, 87.75, 1.1005532, -83.25, 93.75, 0.9784458, -83.25, 98.25, 0.9524409, -83.25, 102.75, 1.0844595, -81.75, 105.75, 1.0355927, -83.25, 113.25, 1.1389427, -83.25, -108.75, 0.82741565, -78.75, -74.25, 1.1329819, -77.25, -69.75, 0.76810753, -77.25, -59.25, 0.8953213, -77.25, -47.25, 0.90691024, -77.25, 57.75, 1.0608411, -77.25, 81.75, 1.2267344, -77.25, 93.75, 1.1865231, -77.25, 99.75, 0.87517846, -78.75, -111.75, 1.0986043, -72.75, -107.25, 1.2286234, -72.75, -98.25, 1.0083219, -72.75, -81.75, 0.7457988, -72.75, -75.75, 0.9748101, -72.75, -68.25, 1.0244094, -72.75, -60.75, 1.1512388, -72.75, -57.75, 0.95626664, -74.25, -51.75, 0.8021443, -72.75, -47.25, 0.79444194, -72.75, -36.75, 0.73114824, -72.75, -29.25, 0.82228714, -71.25, 51.75, 0.83213365, -72.75, 57.75, 1.220099, -71.25, 63.75, 1.1533163, -71.25, 78.75, 1.137136, -72.75, 83.25, 1.2124683, -72.75, 86.25, 0.8050379, -74.25, 90.75, 0.82761514, -72.75, 102.75, 0.7709462, -71.25, 113.25, 0.78944033, -71.25, -113.25, 0.99332386, -66.75, -107.25, 0.72836256, -68.25, -101.25, 1.1278591, -65.25, -98.25, 1.1007245, -68.25, -81.75, 1.2456639, -65.25, -78.75, 0.8642373, -66.75, -74.25, 0.89727354, -68.25, -68.25, 0.8446938, -66.75, -63.75, 1.0971215, -68.25, -51.75, 0.95372885, -68.25, -47.25, 0.94804966, -68.25, -33.75, 1.1665368, -66.75, -21.75, 1.2386739, -65.25, -15.75, 1.0327942, -66.75, 53.25, 0.7492604, -66.75, 62.25, 1.0346886, -68.25, 72.75, 1.0831816, -68.25, 77.25, 0.9417288, -68.25, 80.25, 0.9680433, -69.75, 93.75, 0.97132266, -66.75, 104.25, 1.0042021, -68.25, -111.75, 1.1365502, -63.75, -108.75, 0.9407951, -63.75, -102.75, 1.0489099, -62.25, -96.75, 0.9857792, -60.75, -81.75, 0.8946961, -60.75, -78.75, 0.8392768, -62.25, -68.25, 1.0308113, -63.75, -63.75, 0.86630744, -62.25, -51.75, 1.1407714, -63.75, 53.25, 0.73401874, -62.25, 56.25, 0.87796783, -60.75, 72.75, 0.9216672, -62.25, 102.75, 0.76753753, -60.75, 113.25, 1.008342, -63.75, -111.75, 0.86644304, -56.25, -105.75, 0.7370979, -57.75, -104.25, 1.0306901, -59.25, -98.25, 1.1667595, -59.25, -93.75, 0.9628227, -57.75, -77.25, 0.8387013, -57.75, -72.75, 1.0762538, -57.75, -15.75, 1.0984651, -56.25, 57.75, 0.72575814, -59.25, 68.25, 1.1313732, -57.75, 71.25, 1.145806, -56.25, 102.75, 0.9634758, -59.25, 107.25, 0.91118705, -57.75, 113.25, 0.7766187, -57.75, -111.75, 0.85444725, -51.75, -107.25, 1.2037101, -53.25, -104.25, 1.002811, -53.25, -96.75, 1.0390164, -51.75, -93.75, 0.9072992, -51.75, -89.25, 1.1101706, -53.25, -41.25, 0.91270626, -50.25, -32.25, 1.0821348, -53.25, -29.25, 0.99738485, -51.75, 18.75, 1.0397334, -53.25, 36.75, 0.9517627, -53.25, 41.25, 1.1951811, -53.25, 68.25, 0.9647258, -53.25, 108.75, 1.1896689, -53.25, 111.75, 1.2363667, -53.25, -111.75, 1.0705546, -45.75, -108.75, 1.1741905, -48.75, -39.75, 1.0358409, -48.75, -32.25, 0.8313158, -45.75, -26.25, 0.81784457, -47.25, 3.75, 0.72069436, -45.75, 45.75, 1.1567593, -47.25, 71.25, 1.1097382, -47.25, 101.25, 0.8762203, -47.25, 107.25, 0.9303198, -48.75, 113.25, 0.9967664, -45.75, -113.25, 1.2076287, -42.75, -71.25, 0.7900695, -42.75, -38.25, 0.9166615, -42.75, -32.25, 0.8072883, -42.75, 29.25, 0.9750473, -42.75, 44.25, 1.1287513, -41.25, 47.25, 0.80124444, -41.25, 51.75, 1.2197936, -41.25, 77.25, 0.80581224, -42.75, 96.75, 0.949912, -42.75, 101.25, 0.94659173, -44.25, 105.75, 0.91464925, -42.75, 113.25, 1.1441224, -41.25, -113.25, 0.9509375, -36.75, -83.25, 0.88363934, -36.75, -56.25, 0.8236543, -36.75, -32.25, 1.1047184, -38.25, 6.75, 1.2267692, -36.75, 18.75, 1.0413145, -36.75, 21.75, 0.88991517, -38.25, 29.25, 1.0291365, -35.25, 30.75, 0.9399071, -38.25, 45.75, 0.74928063, -36.75, 51.75, 0.9727757, -36.75, 59.25, 1.181779, -36.75, 63.75, 0.785948, -35.25, 90.75, 1.0945411, -36.75, 98.25, 0.93909395, -36.75, 102.75, 1.0763326, -35.25, 105.75, 1.1827302, -36.75, 113.25, 0.9917834, -38.25, -111.75, 0.8761864, -30.75, -93.75, 1.1817789, -32.25, -87.75, 0.9253471, -32.25, -83.25, 1.115414, -32.25, -57.75, 0.977923, -30.75, -36.75, 0.73711956, -33.75, -32.25, 1.2272341, -33.75, -18.75, 1.000282, -32.25, 21.75, 1.0540091, -32.25, 26.25, 1.1242061, -32.25, 32.25, 1.1868709, -30.75, 47.25, 0.98379225, -32.25, 54.75, 1.15654, -32.25, 56.25, 0.94859385, -32.25, 66.75, 0.93045676, -32.25, 93.75, 1.2224371, -30.75, 102.75, 0.97089773, -30.75, 107.25, 0.82282877, -30.75, 113.25, 0.9647222, -33.75, -113.25, 0.9012442, -27.75, -101.25, 1.1699604, -27.75, -98.25, 0.80248225, -27.75, -90.75, 1.0573077, -27.75, -87.75, 0.7976084, -26.25, -71.25, 0.8841903, -26.25, -68.25, 1.0715187, -27.75, -57.75, 0.9415007, -26.25, -38.25, 0.7235124, -27.75, -32.25, 1.1818714, -29.25, -21.75, 1.2114133, -26.25, -18.75, 0.9912679, -27.75, -12.75, 1.1074432, -29.25, -8.25, 1.0782645, -26.25, 23.25, 1.071414, -26.25, 27.75, 0.9915908, -27.75, 32.25, 0.83890665, -27.75, 50.25, 0.72329825, -26.25, 59.25, 0.83691597, -27.75, 63.75, 1.2351704, -29.25, 68.25, 0.8682232, -27.75, 72.75, 0.76074123, -27.75, 90.75, 1.2149845, -27.75, 96.75, 1.1340829, -26.25, 105.75, 0.92757016, -26.25, -111.75, 0.8403874, -23.25, -101.25, 1.1351388, -23.25, -98.25, 0.9927684, -24.75, -92.25, 1.0280564, -24.75, -89.25, 1.2177281, -21.75, -71.25, 0.8493055, -21.75, -41.25, 0.9402444, -21.75, -38.25, 1.0589992, -24.75, -15.75, 0.84164274, -23.25, -14.25, 0.7208972, -23.25, 29.25, 1.2218832, -20.25, 30.75, 0.77067304, -23.25, 38.25, 1.1457821, -23.25, 54.75, 1.0337194, -21.75, 59.25, 0.8727819, -23.25, 87.75, 0.73174626, -21.75, 92.25, 0.75410527, -21.75, 95.25, 1.042419, -23.25, 101.25, 1.2225075, -23.25, 113.25, 0.95581746, -23.25, -113.25, 0.76770157, -17.25, -102.75, 1.0918064, -18.75, -99.75, 1.2250273, -15.75, -93.75, 1.0824074, -17.25, -77.25, 0.96692336, -17.25, -72.75, 1.033286, -18.75, -66.75, 1.1313626, -18.75, 12.75, 0.886451, -17.25, 33.75, 1.0833919, -18.75, 35.25, 1.0225551, -17.25, 78.75, 0.7897186, -17.25, 81.75, 1.0640136, -17.25, 89.25, 0.975674, -18.75, 92.25, 1.2476047, -15.75, 98.25, 1.1387229, -15.75, 102.75, 1.1620667, -17.25, 111.75, 0.83611757, -17.25, -113.25, 1.1465815, -14.25, -107.25, 1.0140309, -12.75, -102.75, 0.76120514, -12.75, -95.25, 0.76836395, -12.75, -92.25, 0.8636458, -12.75, -81.75, 1.0862372, -12.75, -77.25, 1.2465684, -11.25, -72.75, 0.83414346, -12.75, -33.75, 1.1045256, -14.25, -27.75, 0.7978937, -11.25, 54.75, 1.1406002, -12.75, 57.75, 1.2273421, -14.25, 62.25, 1.010148, -11.25, 66.75, 0.72878, -11.25, 74.25, 1.1009388, -11.25, 78.75, 1.1465006, -12.75, 93.75, 1.0085258, -11.25, 96.75, 0.8712541, -12.75, 102.75, 1.1990169, -14.25, 107.25, 0.74418306, -12.75, -113.25, 0.8571018, -8.25, -107.25, 0.97272635, -8.25, -101.25, 0.72526807, -8.25, -96.75, 1.010008, -8.25, -92.25, 1.1984687, -8.25, -75.75, 1.2316188, -8.25, 26.25, 1.1419733, -8.25, 30.75, 1.1049039, -8.25, 62.25, 1.0937109, -8.25, 66.75, 1.0453438, -8.25, 72.75, 0.87219465, -6.75, 75.75, 0.84364897, -8.25, 98.25, 1.1109327, -6.75, 101.25, 1.2017137, -6.75, 108.75, 1.1253129, -8.25, -114.75, 0.91077995, -0.75, -99.75, 0.92262655, -3.75, 29.25, 1.1065702, -0.75, 30.75, 0.7716552, -2.25, 69.75, 0.83105236, -3.75, 74.25, 0.9185536, -2.25, 77.25, 0.8850229, -2.25, 87.75, 0.8133669, -3.75, 98.25, 0.9007437, -0.75, 32.25, 0.8890734, 3.75, 74.25, 1.2087684, 3.75, 75.75, 1.0176883, 2.25, 83.25, 0.9984087, 0.75, -98.25, 1.1647584, 12.75, -92.25, 1.1842017, 12.75, -65.25, 1.0837848, 11.25, -62.25, 0.765983, 12.75, -101.25, 0.76790446, 15.75, -98.25, 1.2309232, 18.75, -93.75, 1.0252217, 15.75, -87.75, 0.98520845, 18.75, -69.75, 0.744882, 18.75, -62.25, 1.1885877, 15.75, -36.75, 0.8423449, 17.25, 101.25, 0.9618984, 17.25, 107.25, 0.7326147, 17.25, 111.75, 0.77690566, 17.25, -111.75, 1.2327069, 21.75, -105.75, 0.88219845, 23.25, -101.25, 1.1154963, 21.75, -98.25, 1.2330827, 20.25, -90.75, 1.1220517, 21.75, -75.75, 1.0481787, 21.75, -72.75, 1.0804498, 21.75, -66.75, 1.1591249, 21.75, -35.25, 0.93188274, 21.75, -33.75, 0.7902494, 20.25, 113.25, 1.2385855, 21.75, -111.75, 0.9887763, 27.75, -105.75, 1.2100118, 27.75, -104.25, 0.94729614, 27.75, -96.75, 1.0237811, 29.25, -92.25, 1.0600581, 26.25, -78.75, 0.94634426, 27.75, -68.25, 1.1611211, 26.25, -33.75, 0.79049695, 26.25, 21.75, 0.75967216, 27.75, 41.25, 1.1289585, 27.75, 83.25, 1.2127986, 26.25, -111.75, 0.9865425, 32.25, -107.25, 0.78105164, 30.75, -101.25, 1.2007959, 33.75, -98.25, 1.2383345, 30.75, -77.25, 0.997213, 32.25, -38.25, 1.0300592, 33.75, -32.25, 0.76929283, 30.75, 20.25, 1.1091875, 32.25, 38.25, 1.0723292, 30.75, 71.25, 1.2268491, 32.25, -111.75, 0.7789238, 38.25, -107.25, 0.86250836, 36.75, -101.25, 1.1495829, 36.75, -98.25, 1.0779674, 38.25, -77.25, 0.8111341, 35.25, -38.25, 1.0261362, 36.75, -32.25, 1.2036943, 35.25, 6.75, 1.1809661, 38.25, 23.25, 0.94863355, 36.75, 29.25, 0.9860532, 38.25, 30.75, 1.1952828, 38.25, 35.25, 0.9570732, 36.75, 42.75, 1.00543, 38.25, 48.75, 1.1139024, 36.75, 74.25, 0.8611281, 36.75, 113.25, 1.1737151, 38.25, -113.25, 0.9113035, 42.75, -101.25, 1.1818184, 42.75, -98.25, 0.9443845, 41.25, -89.25, 0.9343006, 42.75, -75.75, 0.8630431, 42.75, -72.75, 1.1724885, 41.25, -38.25, 0.96333754, 44.25, -33.75, 1.2172177, 41.25, 8.25, 0.8009662, 41.25, 21.75, 1.1283653, 44.25, 33.75, 1.1730287, 42.75, 36.75, 0.92311853, 42.75, 44.25, 1.2180983, 42.75, 45.75, 0.92667776, 42.75, 65.25, 0.7872811, 44.25, 77.25, 0.75503874, 41.25, 113.25, 0.83967984, 42.75, -108.75, 1.0100724, 45.75, -102.75, 1.1954385, 47.25, -99.75, 1.1420233, 47.25, -77.25, 0.9091548, 45.75, -36.75, 1.0525321, 45.75, -30.75, 0.9568894, 48.75, -26.25, 1.1375484, 48.75, 20.25, 0.96499836, 48.75, 27.75, 0.7681903, 47.25, 33.75, 0.8684076, 45.75, 36.75, 0.79550517, 45.75, 42.75, 0.8248793, 45.75, 48.75, 1.120037, 45.75, 77.25, 1.1347622, 45.75, 98.25, 1.0340129, 47.25, 113.25, 0.94595754, 45.75, -113.25, 0.8695409, 51.75, -108.75, 0.96144843, 53.25, -101.25, 0.966861, 53.25, -96.75, 1.207305, 53.25, -32.25, 0.98520726, 54.75, -26.25, 0.8220164, 51.75, -24.75, 0.9381026, 53.25, 9.75, 0.77389956, 53.25, 21.75, 1.0723174, 53.25, 26.25, 0.7609441, 51.75, 32.25, 0.9484776, 50.25, 36.75, 1.2033612, 53.25, 42.75, 0.7278662, 53.25, 66.75, 0.7372925, 53.25, 83.25, 0.7869211, 54.75, 98.25, 1.2310395, 51.75, 101.25, 0.90589166, 51.75, 111.75, 0.8413443, 51.75, -113.25, 0.9640791, 57.75, -101.25, 1.0679786, 57.75, -96.75, 0.91876787, 56.25, -92.25, 1.1912658, 57.75, -86.25, 0.760065, 56.25, -63.75, 0.9058145, 59.25, -51.75, 0.89280605, 57.75, -30.75, 1.2447003, 56.25, -27.75, 1.0736364, 57.75, 8.25, 1.1911637, 59.25, 21.75, 0.85387087, 59.25, 29.25, 1.0034914, 59.25, 33.75, 0.8965577, 57.75, 36.75, 1.1394763, 59.25, 42.75, 0.84447366, 59.25, 68.25, 1.087968, 56.25, 71.25, 1.0100965, 57.75, 83.25, 0.87572247, 56.25, 101.25, 1.2083035, 57.75, 108.75, 0.8675794, 57.75, 113.25, 0.9540981, 56.25, -113.25, 0.8771454, 62.25, -107.25, 1.0490046, 63.75, -102.75, 1.0710937, 62.25, -92.25, 1.0186136, 60.75, -86.25, 1.1941295, 62.25, -63.75, 0.9429991, 63.75, -51.75, 1.037559, 63.75, 8.25, 0.7423818, 60.75, 29.25, 0.8456325, 60.75, 33.75, 0.9091897, 60.75, 41.25, 1.074013, 60.75, 74.25, 0.95516837, 62.25, 75.75, 1.1384748, 63.75, 102.75, 1.1622503, 63.75, 108.75, 0.72640157, 63.75, 113.25, 1.2260954, 60.75, -111.75, 0.9502094, 66.75, -102.75, 1.1391828, 66.75, -96.75, 1.0109396, 66.75, -90.75, 0.92866516, 68.25, -87.75, 0.79777193, 68.25, -81.75, 0.90681654, 68.25, -68.25, 1.2423081, 68.25, -57.75, 0.99109006, 68.25, -51.75, 1.0511278, 68.25, -48.75, 0.876005, 68.25, -26.25, 1.049498, 68.25, -15.75, 0.76368403, 65.25, -11.25, 1.0268078, 68.25, 8.25, 0.73780406, 66.75, 26.25, 0.9367846, 69.75, 33.75, 0.7427924, 66.75, 38.25, 0.9406116, 68.25, 107.25, 1.0968963, 68.25, 113.25, 0.7978556, 68.25, -102.75, 1.1049187, 71.25, -98.25, 1.1209505, 74.25, -92.25, 0.835185, 71.25, -83.25, 1.2136394, 71.25, -60.75, 1.0181473, 72.75, -59.25, 1.0637774, 74.25, -53.25, 0.9184461, 72.75, -26.25, 0.85632837, 72.75, -21.75, 1.0160568, 72.75, -17.25, 1.1716429, 72.75, -11.25, 0.88612247, 72.75, 8.25, 0.98725307, 72.75, 11.25, 0.86906266, 72.75, 23.25, 1.243037, 74.25, 26.25, 1.1271312, 72.75, 32.25, 0.7661983, 71.25, 56.25, 1.077838, 71.25, 60.75, 0.8349968, 72.75, 93.75, 0.74397284, 71.25, -113.25, 1.2160819, 75.75, -107.25, 1.246459, 75.75, -102.75, 0.91923285, 77.25, -96.75, 1.0198332, 78.75, -92.25, 0.778945, 75.75, -87.75, 0.7997148, 77.25, -21.75, 0.9343311, 78.75, -18.75, 1.1926732, 78.75, -14.25, 0.7584162, 77.25, 6.75, 1.172693, 78.75, 12.75, 0.9914269, 78.75, 21.75, 1.1212156, 75.75, 27.75, 0.7747317, 77.25, 53.25, 0.7925547, 77.25, 56.25, 1.1615297, 78.75, 63.75, 0.9475095, 75.75, 72.75, 0.88719064, 75.75, 78.75, 0.76163065, 77.25, 98.25, 0.9981519, 77.25, 104.25, 1.069616, 78.75, 105.75, 1.204314, 77.25, 111.75, 0.8975283, 78.75, -113.25, 1.1294739, 84.75, -107.25, 0.7664229, 83.25, -95.25, 1.230372, 81.75, -93.75, 0.88291824, 81.75, -89.25, 1.2153668, 83.25, -81.75, 0.8268083, 83.25, -74.25, 0.880039, 83.25, -53.25, 0.7269186, 83.25, -48.75, 1.1707326, 81.75, -42.75, 1.1599624, 80.25, -11.25, 1.1897331, 81.75, 12.75, 0.8223628, 81.75, 15.75, 0.8877999, 83.25, 48.75, 0.8856971, 83.25, 53.25, 1.2036926, 81.75, 56.25, 1.0576873, 83.25, 60.75, 0.8047086, 81.75, 65.25, 0.9779575, 81.75, 71.25, 1.073794, 83.25, 101.25, 1.0821192, 83.25, 108.75, 0.83730555, 83.25, 114.75, 1.0887899, 80.25, -92.25, 0.82724774, 86.25, -86.25, 1.0998267, 86.25, -77.25, 0.8670562, 87.75, -56.25, 0.7624243, 86.25, -53.25, 1.0828218, 87.75, -48.75, 0.950494, 86.25, -42.75, 1.0336628, 89.25, -38.25, 0.9415668, 89.25, -12.75, 0.95611143, 87.75, 14.25, 0.7843111, 86.25, 17.25, 0.9260092, 89.25, 47.25, 0.96488243, 87.75, 53.25, 0.9430524, 86.25, 57.75, 1.1279829, 87.75, 60.75, 1.0122275, 86.25, 96.75, 0.9580827, 89.25, 108.75, 0.9158854, 87.75, 113.25, 1.0297749, 87.75, -111.75, 0.8737608, 92.25, -86.25, 0.7615276, 92.25, -83.25, 1.1272829, 90.75, -62.25, 0.9559903, 93.75, -57.75, 0.940557, 90.75, -51.75, 0.8038042, 93.75, -48.75, 1.028368, 92.25, -41.25, 0.9200975, 90.75, -38.25, 1.1688251, 92.25, -30.75, 0.8393396, 93.75, -12.75, 1.081973, 92.25, 17.25, 1.0778627, 90.75, 90.75, 0.7873445, 93.75, 108.75, 0.97059906, 90.75, 113.25, 1.0526967, 92.25, -60.75, 0.9073868, 96.75, -59.25, 0.8440589, 96.75, -53.25, 1.0513558, 96.75, -45.75, 0.87246805, 96.75, -42.75, 0.84140044, 98.25, -39.75, 0.99025226, 98.25, -33.75, 1.015499, 96.75, -27.75, 0.7948551, 98.25, 24.75, 1.0657827, 98.25, 107.25, 0.7978154, 96.75, -81.75, 0.8410905, 101.25, -78.75, 1.1843488, 102.75, -71.25, 0.96736795, 102.75, -51.75, 0.9082558, 102.75, -48.75, 0.8566025, 104.25, -44.25, 1.1189011, 102.75, -36.75, 0.8100165, 102.75, -27.75, 1.0376933, 104.25, -21.75, 1.2369479, 102.75, -18.75, 0.84048015, 101.25, 14.25, 0.8392668, 102.75, 15.75, 1.1751255, 102.75, 23.25, 1.0346899, 102.75, 27.75, 1.1907609, 104.25, 104.25, 0.9697166, 102.75, 107.25, 0.9368292, 101.25, 111.75, 0.8815167, 104.25, -87.75, 0.9957866, 107.25, -77.25, 1.0668619, 105.75, -72.75, 1.1241829, 108.75, -65.25, 0.7469495, 107.25, -63.75, 0.9790066, 107.25, -56.25, 0.9822662, 108.75, -53.25, 0.93598723, 105.75, -38.25, 1.0325257, 108.75, -32.25, 1.0562499, 108.75, -26.25, 0.9805594, 107.25, -24.75, 1.2443743, 105.75, -18.75, 0.9972539, 108.75, -11.25, 0.81275314, 107.25, -9.75, 1.0635394, 108.75, 9.75, 0.8310027, 108.75, 12.75, 1.1006644, 105.75, 18.75, 1.0345314, 108.75, 26.25, 0.81676966, 108.75, 36.75, 0.9829084, 108.75, 44.25, 1.201976, 105.75, 45.75, 1.0765107, 107.25, 51.75, 1.1562281, 107.25, 57.75, 0.8609321, 108.75, 66.75, 1.0670891, 107.25, 77.25, 1.0802162, 107.25, 83.25, 0.8954427, 107.25, 93.75, 1.2345936, 107.25, 102.75, 0.90676606, 105.75, 107.25, 1.067794, 105.75, 111.75, 1.1357038, 108.75, -111.75, 0.8198258, 111.75, -108.75, 0.9265299, 110.25, -102.75, 1.0488143, 113.25, -93.75, 1.0868171, 111.75, -87.75, 0.7438388, 113.25, -80.25, 1.2044274, 113.25, -75.75, 1.1288294, 113.25, -72.75, 0.798956, 111.75, -60.75, 0.7539081, 114.75, -57.75, 1.0058072, 111.75, -47.25, 0.91183877, 113.25, -36.75, 1.2430174, 110.25, -33.75, 0.82049215, 113.25, -27.75, 1.1607028, 111.75, -17.25, 1.193378, 113.25, -12.75, 0.902327, 111.75, -6.75, 0.7736752, 113.25, -2.25, 1.2247897, 111.75, 2.25, 1.047878, 111.75, 6.75, 0.8700759, 111.75, 12.75, 0.8532085, 113.25, 17.25, 0.9465479, 113.25, 23.25, 0.86591864, 111.75, 27.75, 1.1128173, 111.75, 38.25, 1.0565128, 111.75, 42.75, 0.81164813, 111.75, 48.75, 0.80342424, 113.25, 53.25, 0.9903152, 111.75, 57.75, 0.8012011, 114.75, 68.25, 0.7928425, 111.75, 78.75, 0.9607831, 113.25, 83.25, 0.9964785, 111.75, 86.25, 1.0868714, 113.25, 90.75, 1.2252821, 111.75, 98.25, 1.0798662, 111.75, 102.75, 0.7284374, 113.25, 107.25, 1.0229294, 113.25, 113.25, 1.1112405, 111.75)
-ground = ExtResource("3_wewsg")
+ground = ExtResource("3_5ce03")
 
-[node name="Horde" parent="." unique_id=2067824948 groups=["horde"] instance=ExtResource("37_wisec")]
-script = ExtResource("38_mvac7")
-roster = ExtResource("39_sfd0c")
+[node name="Horde" parent="." unique_id=1038334969 groups=["horde"] instance=ExtResource("39_daph1")]
+script = ExtResource("40_e1t3s")
+roster = ExtResource("41_wlayn")
 flow_cells_per_tick = 1000
 flow_reach = 64
 straggler_range = 62.0
 
 [node name="NavGrid" parent="Horde" index="0"]
-script = ExtResource("40_bo36b")
+script = ExtResource("42_kodpr")
 origin = Vector3(-120, 0, -120)
 width = 160
 depth = 160
 step_height = 1.1
 world_mask = 33
-ground = ExtResource("3_wewsg")
+ground = ExtResource("3_5ce03")
 
 [node name="Renderer" parent="Horde" index="1"]
-script = ExtResource("41_daph1")
+script = ExtResource("43_cm4yq")
 
 [node name="Spawner" parent="Horde" index="2"]
-script = ExtResource("42_e1t3s")
+script = ExtResource("44_7undb")
 
 [node name="DeathBlasts" parent="Horde" index="3"]
-script = ExtResource("43_wlayn")
+script = ExtResource("45_5r5yc")
 
-[node name="Gore" type="Node3D" parent="." unique_id=1121664817 groups=["gore"] instance=ExtResource("44_kodpr")]
-script = ExtResource("45_cm4yq")
+[node name="Gore" type="Node3D" parent="." unique_id=1737939026 groups=["gore"] instance=ExtResource("46_gu7x1")]
+script = ExtResource("47_ka6rp")
 
-[node name="Army" type="Node3D" parent="." unique_id=230112264 groups=["army"] instance=ExtResource("46_7undb")]
-script = ExtResource("47_5r5yc")
-roster = ExtResource("48_gu7x1")
+[node name="Army" type="Node3D" parent="." unique_id=1456061563 groups=["army"] instance=ExtResource("48_3r1uh")]
+script = ExtResource("49_eibmm")
+roster = ExtResource("50_ln54v")
 
-[node name="XpOrbs" type="MultiMeshInstance3D" parent="." unique_id=192141633]
-script = ExtResource("49_ka6rp")
+[node name="XpOrbs" type="MultiMeshInstance3D" parent="." unique_id=718215697]
+script = ExtResource("51_scci2")
 
-[node name="Run" type="Node" parent="." unique_id=1583822262]
-script = ExtResource("50_3r1uh")
+[node name="Run" type="Node" parent="." unique_id=1537345239]
+script = ExtResource("52_3jb4n")
 floor_time = 780.0
 
-[node name="Pacing" type="Node" parent="Run" unique_id=1829313931]
-script = ExtResource("51_eibmm")
+[node name="Pacing" type="Node" parent="Run" unique_id=1437551846]
+script = ExtResource("53_io3bt")
 
-[node name="Parties" type="Node" parent="Run" unique_id=1134378779]
-script = ExtResource("52_ln54v")
-plans = Array[ExtResource("53_scci2")]([SubResource("Resource_8mwl0"), SubResource("Resource_r4o2g"), SubResource("Resource_682tj"), SubResource("Resource_gtkxl"), SubResource("Resource_md4ju"), SubResource("Resource_tsxet")])
+[node name="Parties" type="Node" parent="Run" unique_id=492138211]
+script = ExtResource("54_6p8km")
+plans = Array[ExtResource("55_6i5ee")]([SubResource("Resource_md4ju"), SubResource("Resource_tsxet"), SubResource("Resource_1gnx5"), SubResource("Resource_43siv"), SubResource("Resource_webua"), SubResource("Resource_foeoa")])
 entries = PackedVector3Array(-107, 0, 70, 108, 0, 50, -45, 0, 109, 62, 0, 110, -108, 0, -20, 108, 0, -20, -108, 0, -108, 108, 0, -70, -108, 0, 18, 80, 0, -110)
 way_down = Vector3(0, 0.6, -101)
 
-[node name="LurkerPacks" type="Node" parent="Run" unique_id=209424073]
-script = ExtResource("57_6i5ee")
+[node name="LurkerPacks" type="Node" parent="Run" unique_id=929108686]
+script = ExtResource("59_dxjgg")
 type_ids = PackedInt32Array(2)
 first_at = 200.0
 interval = 32.0
 pack_max = 9
 
-[node name="Elites" type="Node" parent="Run" unique_id=1261246118]
-script = ExtResource("57_6i5ee")
+[node name="Elites" type="Node" parent="Run" unique_id=1646939196]
+script = ExtResource("59_dxjgg")
 type_ids = PackedInt32Array(3)
 first_at = 340.0
 interval = 42.0
@@ -616,21 +918,21 @@ pack_max = 1
 growth_per_minute = 0.4
 behind_player = false
 
-[node name="Core" type="Node3D" parent="." unique_id=2112906692]
+[node name="Core" type="Node3D" parent="." unique_id=553049389]
 transform = Transform3D(0.9848077, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848077, 0, 15.100517, 98)
-script = ExtResource("58_5f5ti")
+script = ExtResource("60_jmnkl")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1813941234 groups=["player"] instance=ExtResource("59_cpplu")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1243383209 groups=["player"] instance=ExtResource("61_iwvyw")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.100517, 98)
 collision_layer = 2
 collision_mask = 33
-script = ExtResource("60_f7aux")
-ability_pool = ExtResource("61_dxjgg")
+script = ExtResource("62_h4ooa")
+ability_pool = ExtResource("63_xq6g0")
 
-[node name="Hud" type="CanvasLayer" parent="." unique_id=754198644 instance=ExtResource("62_jmnkl")]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1447945256 instance=ExtResource("64_8cice")]
 
-[node name="DebugHud" type="CanvasLayer" parent="." unique_id=1028378106 instance=ExtResource("63_iwvyw")]
+[node name="DebugHud" type="CanvasLayer" parent="." unique_id=549191705 instance=ExtResource("65_g1jb7")]
 layer = 20
-script = ExtResource("64_h4ooa")
+script = ExtResource("66_keu5i")
 
 [editable path="Horde"]

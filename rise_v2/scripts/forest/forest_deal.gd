@@ -43,7 +43,8 @@ func _ready() -> void:
 	plan = ForestDealer.deal(luck, spots)
 	_place_open()
 	_place_rooms()
-	_place_boulders()
+	_place_rocks()
+	_place_ruins()
 	_place_people()
 	_open_spots()
 	(_level.get_node("Weather") as ForestWeather).mood = load(_MOODS[plan.mood])
@@ -76,9 +77,25 @@ func _place_rooms() -> void:
 		(_level.get_node(plan.room_gates[room]) as Node3D).rotation.y = PI * 0.5 - angle
 
 
-func _place_boulders() -> void:
+func _place_rocks() -> void:
 	for n in plan.boulders.size():
 		_put("Boulder%d" % (n + 1), plan.boulders[n])
+	for n in ForestDealer.ROCKS:
+		_put("GreatRock%d" % (n + 1), plan.rocks[n])
+	for n in ForestDealer.STONES:
+		_put("Stone%d" % (n + 1), plan.rocks[ForestDealer.ROCKS + n])
+
+
+## Each arch frames the landmark. Its parts stand on the ground one by one.
+func _place_ruins() -> void:
+	var landmark: Vector3 = (_level.get_node("Landmark") as Node3D).position
+	for n in plan.ruins.size():
+		var ruin: Node3D = _level.get_node("Ruin%d" % (n + 1))
+		var way: Vector3 = landmark - plan.ruins[n]
+		ruin.position = plan.ruins[n].slide(Vector3.UP)
+		ruin.rotation.y = atan2(-way.x, -way.z)
+		for part: Node3D in ruin.get_children():
+			part.position.y = ground.get_height(ruin.transform * part.position)
 
 
 func _place_people() -> void:

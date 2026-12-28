@@ -10,6 +10,9 @@ extends StaticBody3D
 ## every chunk becomes a flying WallChunk, and the nav grid is told so the
 ## horde can walk through the gap.
 ##
+## The forest's rocks and ruins are BreakableRock and RuinColumn, which look
+## and break differently.
+##
 ## Attacks do not call this directly. They call Destruction.blast().
 
 signal broken
@@ -49,13 +52,17 @@ func _ready() -> void:
 	_material.set_shader_parameter("stain", 0.0)
 	_material.set_shader_parameter("follow_mesh", true)
 
+	_add_collider()
+	_build_chunk_meshes()
+
+
+func _add_collider() -> void:
 	var box: BoxShape3D = BoxShape3D.new()
 	box.size = size
 	_collider = CollisionShape3D.new()
 	_collider.shape = box
 	_collider.position = Vector3(0.0, size.y * 0.5, 0.0)
 	add_child(_collider)
-	_build_chunk_meshes()
 
 
 func is_broken() -> bool:
@@ -87,9 +94,7 @@ func _break_apart(origin: Vector3, force: float) -> void:
 	_is_broken = true
 	_collider.set_deferred("disabled", true)
 	collision_layer = 0
-	for mesh in _chunk_meshes:
-		WallChunk.launch(mesh, origin, force, chunk_damage)
-	_chunk_meshes.clear()
+	_throw_pieces(origin, force)
 
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
@@ -99,6 +104,12 @@ func _break_apart(origin: Vector3, force: float) -> void:
 	GameEvents.camera_shake_requested.emit(clampf(size.length() * 0.05, 0.05, 0.35))
 	Sfx.play(&"impact")
 	broken.emit()
+
+
+func _throw_pieces(origin: Vector3, force: float) -> void:
+	for mesh in _chunk_meshes:
+		WallChunk.launch(mesh, origin, force, chunk_damage)
+	_chunk_meshes.clear()
 
 
 func _get_world_bounds() -> AABB:

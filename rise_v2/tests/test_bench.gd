@@ -4,6 +4,8 @@ extends "res://tests/test_harness.gd"
 ## summons, and reports the frame rate.
 ##
 ## Run with: tests/run_bench.sh [enemy count] [fullscreen] [folder] [forest]
+## With "breaking" in place of "forest" a boulder rolls through the crowd and
+## trees fall next to the player all the time.
 ##
 ## The player runs in a wide circle with god mode on and slams every few
 ## seconds, so every system is busy: steering, climbing, all three death
@@ -29,7 +31,7 @@ var _screenshot_folder: String = ""
 
 
 func _get_scene_path() -> String:
-	if "forest" in OS.get_cmdline_user_args():
+	if "forest" in OS.get_cmdline_user_args() or "breaking" in OS.get_cmdline_user_args():
 		return "res://scenes/floors/forest.tscn"
 	return ARENA_SCENE
 
@@ -77,6 +79,8 @@ func _run_tests() -> void:
 	Input.action_press("move_forward")
 	_slam_on_a_timer()
 	_keep_army_full()
+	if "breaking" in arguments:
+		_break_the_forest()
 
 	# Screenshots stall a frame, so they are taken outside the measured time.
 	await get_tree().create_timer(WARM_UP_SECONDS - 1.0).timeout
@@ -94,6 +98,26 @@ func _slam_on_a_timer() -> void:
 	while true:
 		await get_tree().create_timer(SLAM_EVERY_SECONDS).timeout
 		player.skills.press(SkillSlots.Slot.PRIMARY)
+
+
+## Always one boulder on its way, and four trees falling each second.
+func _break_the_forest() -> void:
+	var trees: ForestTrees = ForestTrees.find(self)
+	var rolled: int = 0
+	while true:
+		if rolled % 3 == 0:
+			var boulder: RollingBoulder = RollingBoulder.new()
+			var side: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * 14.0
+			boulder.position = horde.nav.ground.put(player.global_position + side)
+			arena.add_child(boulder)
+			boulder.try_break(boulder.global_position + side.normalized() + Vector3.UP * 1.7, 2.0, 18.0)
+		rolled += 1
+		var near: PackedInt32Array = trees.get_near(player.global_position, 26.0)
+		for n in mini(4, near.size()):
+			trees.fell(near[n], Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU))
+		if _measuring and rolled % 5 == 0:
+			info("felled %d trees, %d falling" % [trees.fallen, trees.falling])
+		await get_tree().create_timer(1.0).timeout
 
 
 func _keep_army_full() -> void:

@@ -14,13 +14,16 @@ uniform vec3 crack_color : source_color = vec3(0.47, 0.52, 0.56);
 uniform float cracks : hint_range(0.0, 1.0) = 0.0;
 uniform float moss : hint_range(0.0, 1.0) = 1.0;
 
+// So that two rocks of the same shape do not have the same cracks.
+instance uniform vec3 chunk_offset = vec3(0.0);
+
 varying vec3 place;
 varying vec3 own_place;
 varying vec3 facing;
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	own_place = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	own_place = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)) + chunk_offset;
 	facing = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 

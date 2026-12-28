@@ -8,7 +8,7 @@ extends "res://tools/scene_builder.gd"
 ## Running it again replaces the scene. Where things can stand is in
 ## tools/forest_layout.gd, the hills are in tools/forest_hills.gd, the slide
 ## lines are in tools/forest_lines.gd, and who comes when is in
-## tools/forest_run.gd.
+## tools/forest_run.gd. What breaks is in tools/forest_breakables.gd.
 ##
 ## The hills, paths and trees are built here with a fixed seed. What stands
 ## on the spots is dealt out by ForestDeal when a run starts.
@@ -41,6 +41,9 @@ const _TREE_CHANCE: float = 0.86
 const _PATH_WIDTH: float = 3.2
 const _MAP_PIXELS: int = 480
 
+## tools/forest_breakables.gd. Loaded late, because what it builds needs the
+## autoloads, which do not exist yet when this script is read.
+var _breakables: GDScript
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _clearings: Array[Vector4] = []
 var _rocks: PackedVector3Array = PackedVector3Array()
@@ -56,6 +59,7 @@ func _initialize() -> void:
 func _build() -> void:
 	# Wait for startup to finish so autoloads exist when scenes are loaded.
 	await process_frame
+	_breakables = load("res://tools/forest_breakables.gd")
 	_dice.seed = 20261226
 	# Trees grow on the spots too. ForestDeal takes away those it needs.
 	_clearings = Layout.get_fixed_clearings()
@@ -81,6 +85,7 @@ func _build() -> void:
 	_add_open_places()
 	_add_tables()
 	_add_boulders()
+	_breakables.build(_root, _ground)
 	_add_rocks("Rocks", _rocks, true)
 	_add_trees()
 	_add_game()
@@ -94,6 +99,8 @@ func _add_deal() -> void:
 	spots.large_width = Layout.LARGE_WIDTH
 	spots.small = PackedVector3Array(Layout.SMALL_SPOTS)
 	spots.small_width = Layout.SMALL_WIDTH
+	spots.rocks = PackedVector3Array(_breakables.ROCK_SITES)
+	spots.rock_width = _breakables.ROCK_WIDTH
 	spots.boulders = PackedVector3Array(Layout.BOULDERS)
 	spots.entries = PackedVector3Array(Layout.ENTRIES)
 	spots.rooms = PackedVector3Array(Layout.ROOMS)
@@ -212,16 +219,9 @@ func _add_bridges() -> void:
 	_add_gate("FrozenRiver", "ice_crossing", Vector3(Layout.ICE_CROSSING, 0.0, RiverLine.get_middle(Layout.ICE_CROSSING)), "Slow Water", Schools.School.FROST)
 
 
-## The Warden, four stones it can break, and the way down.
+## The Warden and the way down. Its four stones are in forest_breakables.gd.
 func _add_grove() -> void:
 	_add_ring(Layout.GROVE, Layout.GROVE_RADIUS, [PI * 0.5], 9.0)
-	var index: int = 0
-	for corner: Vector2 in [Vector2(-9.0, 7.5), Vector2(9.0, 7.5), Vector2(-9.0, -6.0), Vector2(9.0, -6.0)]:
-		index += 1
-		var pillar: Node3D = _add_scene("GuardianPillar%d" % index, "res://scenes/props/breakable_wall.tscn", _ground.put(Layout.GROVE + Vector3(corner.x, 0.0, corner.y)))
-		pillar.set("size", Vector3(3.0, 5.0, 3.0))
-		pillar.set("chunks", Vector3i(3, 6, 3))
-		pillar.set("break_force", 24.0)
 	_add_scene("SealWarden", "res://scenes/enemies/seal_warden.tscn", _ground.put(Layout.GROVE))
 	_place(_add_scripted(Node3D.new(), "ExitSeal", "res://scripts/run/exit_seal.gd"), Layout.GROVE + Vector3(0.0, 0.0, -13.0))
 	var landmark: Node3D = _place(_add_scripted(Node3D.new(), "Landmark", "res://scripts/forest/forest_landmark.gd"), Layout.LANDMARK)
@@ -233,7 +233,9 @@ func _add_grove() -> void:
 ## by ForestDeal. Here they only get their walls.
 func _add_rooms() -> void:
 	for room in Layout.ROOMS.size():
-		_add_ring(Layout.ROOMS[room], Layout.ROOM_RADIUS, [Layout.ROOM_GATES[room] * PI * 0.5], 6.0)
+		var gate: float = Layout.ROOM_GATES[room] * PI * 0.5
+		# The second gap is for the weak wall at the back.
+		_add_ring(Layout.ROOMS[room], Layout.ROOM_RADIUS, [gate, gate + PI], 6.0)
 	_add_gate("CryptDoor", "seal_gate", Vector3.ZERO, "Crypt", _KEY_ONLY).set("color", Color(0.45, 0.85, 0.95))
 	_add_gate("Thorns", "thorn_gate", Vector3.ZERO, "Thorns", Schools.School.FIRE)
 	_add_gate("Boulder", "boulder_gate", Vector3.ZERO, "Boulder", Schools.School.FORCE)

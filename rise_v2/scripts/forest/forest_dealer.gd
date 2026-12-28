@@ -17,6 +17,9 @@ const ROOM_CONTENTS: Array[String] = ["CryptGrave", "SchoolAltar", "RoomChest1",
 const ROOM_GATES: Array[String] = ["CryptDoor", "Thorns", "Boulder", "BloodSeal"]
 const MOODS: int = 3
 const BOULDERS: int = 10
+const RUINS: int = 5
+const ROCKS: int = 8
+const STONES: int = 4
 const _ENTRIES: int = 6
 ## Close to the first path: this far from the line it runs along.
 const _NEAR_PATH: float = 34.0
@@ -37,6 +40,9 @@ static func deal(luck: int, spots: ForestSpots) -> ForestPlan:
 	dealer._plan.boulders.append(spots.boulders[0])
 	for n in dealer._shuffle_numbers(spots.boulders.size() - 1).slice(0, BOULDERS - 1):
 		dealer._plan.boulders.append(spots.boulders[n + 1])
+	for n in dealer._shuffle_numbers(spots.rocks.size()).slice(0, ROCKS + STONES):
+		dealer._plan.rocks.append(spots.rocks[n])
+		dealer._open(spots.rocks[n], spots.rock_width)
 	dealer._plan.mood = dealer._dice.randi_range(0, MOODS - 1)
 	return dealer._plan
 
@@ -57,6 +63,10 @@ func _deal_large(spots: ForestSpots) -> void:
 	_put(SHRINES[1], _take(free, is_across), spots.large_width)
 	for place: String in [SHRINES[2], "OpenGrave", "Forge"]:
 		_put(place, free.pop_back(), spots.large_width)
+	# Ruins stand on what is left.
+	for spot in free.slice(0, RUINS):
+		_plan.ruins.append(spot)
+		_open(spot, spots.large_width)
 
 
 func _deal_small(spots: ForestSpots) -> void:
@@ -69,6 +79,10 @@ func _deal_small(spots: ForestSpots) -> void:
 
 func _put(place: String, spot: Vector3, width: float) -> void:
 	_plan.places[place] = spot
+	_open(spot, width)
+
+
+func _open(spot: Vector3, width: float) -> void:
 	_plan.open_spots.append(Vector4(spot.x, 0.0, spot.z, width))
 
 

@@ -34,9 +34,9 @@ func _test_deals() -> void:
 		bad["shrine across the river"] += int(not shrines.any(ForestDealer.is_across))
 		bad["heart across the river"] += int(not ForestDealer.is_across(plan.places["HeartTree"]))
 		var used: Dictionary = {}
-		for spot: Vector3 in plan.places.values():
+		for spot: Vector3 in plan.places.values() + Array(plan.ruins) + Array(plan.rocks) + Array(plan.boulders):
 			used[spot] = true
-		bad["one place on each spot"] += int(used.size() != plan.places.size())
+		bad["one place on each spot"] += int(used.size() != plan.places.size() + ForestDealer.RUINS + ForestDealer.ROCKS + ForestDealer.STONES + ForestDealer.BOULDERS)
 		seen[str(plan.places) + str(plan.room_contents) + str(plan.room_gates)] = true
 	for rule: String in bad:
 		check("always: " + rule, bad[rule] == 0, "%d broken" % bad[rule])

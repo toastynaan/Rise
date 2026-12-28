@@ -13,6 +13,10 @@ var room_contents: Array[String] = []
 var room_gates: Array[String] = []
 ## Where the loose boulders stand. Boulder1 is the first.
 var boulders: PackedVector3Array = PackedVector3Array()
+## The large spots with a ruin on them, and where the great rocks and then
+## the standing stones are.
+var ruins: PackedVector3Array = PackedVector3Array()
+var rocks: PackedVector3Array = PackedVector3Array()
 ## Where parties of adventurers can come in this time.
 var entries: PackedVector3Array = PackedVector3Array()
 var mood: int = 0
