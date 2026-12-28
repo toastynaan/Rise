@@ -4,6 +4,7 @@ extends "res://tests/test_harness.gd"
 ## summons, and reports the frame rate.
 ##
 ## Run with: tests/run_bench.sh [enemy count] [fullscreen] [folder] [forest]
+## "floor3" in place of "forest" does the same on floor 3.
 ## With "breaking" in place of "forest" a boulder rolls through the crowd and
 ## trees fall next to the player all the time.
 ##
@@ -36,6 +37,11 @@ var _screenshot_folder: String = ""
 func _get_scene_path() -> String:
 	if "forest" in OS.get_cmdline_user_args() or "breaking" in OS.get_cmdline_user_args():
 		return "res://scenes/floors/forest.tscn"
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("floor"):
+			Ascent.depth = int(argument.trim_prefix("floor"))
+			WorldFloor.next_seed = 7
+			return Ascent.FLOORS[Ascent.depth - 1]
 	return ARENA_SCENE
 
 

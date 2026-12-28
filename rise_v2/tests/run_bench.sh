@@ -5,6 +5,7 @@
 #   tests/run_bench.sh 500 fullscreen        native fullscreen, the real target
 #   tests/run_bench.sh 500 window /some/dir  also saves two screenshots there
 #   tests/run_bench.sh 400 window "" forest  the same in the forest
+#   tests/run_bench.sh 400 window "" floor3  the same on floor 3
 #   tests/run_bench.sh 400 window "" breaking  the forest, while a boulder
 #                                            rolls and trees fall all the time
 # It takes about 25 seconds. Set GODOT to use a different Godot binary.
