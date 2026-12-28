@@ -158,6 +158,21 @@ func _test_early_press() -> void:
 	check("it is a jump off the ground", _moves.is_empty() and player.velocity.y > 0.0, "%.1f m up" % (player.global_position.y - FLOOR_Y))
 	_jumping.extra_jumps = 0
 
+	section("Between two ticks")
+	give(&"dash")
+	await _run_up(RUN_SPEED)
+	player.skills.press(SkillSlots.Slot.MOVEMENT)
+	await frames(2)
+	_jump()
+	await frames(14)
+	check("a press early in a dash counts after it", player.velocity.y > 0.0, "%.1f m up" % (player.global_position.y - FLOOR_Y))
+	await _run_up(14.0)
+	_jump()
+	await frames(30)
+	player.velocity.y = 10.0
+	await frames(2)
+	check("a bounce from outside lifts a player who coasts", player.velocity.y > 8.0, "%.1f m/s" % player.velocity.y)
+
 
 ## Lets the player fall past the head of an enemy and presses jump there. How
 ## high they go up from there, in meters. 0 if the press did nothing.

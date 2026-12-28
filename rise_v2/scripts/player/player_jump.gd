@@ -45,6 +45,13 @@ func request() -> void:
 	_buffer_left = _feel.buffer_time
 
 
+## Call while a skill carries the player. A press in that time is not lost, it
+## counts when the skill is over.
+func keep_waiting() -> void:
+	if _buffer_left > 0.0:
+		_buffer_left = _feel.buffer_time
+
+
 ## True while a press waits that is not a jump off the ground any more.
 func is_waiting() -> bool:
 	return _buffer_left > 0.0 and _coyote_left <= 0.0

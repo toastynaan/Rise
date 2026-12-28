@@ -19,6 +19,7 @@ func _run_tests() -> void:
 	await _test_arrival()
 	await _test_map()
 	await _test_river()
+	await _test_footing()
 	await _test_trees()
 	await _test_gates()
 	await _test_places()
@@ -83,8 +84,30 @@ func _test_river() -> void:
 	await frames(5)
 	check("the player is washed back and hurt", player.global_position.distance_to(bank) < 2.5 and health.get_current_health() < before,
 		"%s, %.0f health" % [player.global_position, health.get_current_health()])
+	health.heal(1000.0)
+	await place(bank)
+	await frames(30)
+	player.slide.press()
+	player.slide.carry(Vector3.FORWARD.rotated(Vector3.UP, 1.0) * 14.0)
+	await frames(90)
+	var lost: float = 1.0 - health.get_ratio()
+	check("sliding in costs no more than walking in", lost > 0.05 and lost < 0.15, "%.0f%% lost" % (lost * 100.0))
+	player.slide.release()
 	health.invulnerable = true
 	health.heal(1000.0)
+
+
+func _test_footing() -> void:
+	section("Out of the swarm's reach")
+	const ROCK: Vector3 = Vector3(87.5, 7.5, 38.5)
+	spawner.target_count = 1
+	await place(ROCK)
+	await frames(60)
+	check("a moment on a rock is fine", player.is_on_floor() and player.global_position.distance_to(ROCK) < 0.5)
+	await frames(120)
+	check("but nobody stays there", player.global_position.y < ROCK.y - 4.0, "%.1f m further down" % (ROCK.y - player.global_position.y))
+	spawner.target_count = 0
+	await clear_horde()
 
 
 func _test_trees() -> void:
@@ -234,7 +257,7 @@ func _test_adventurers() -> void:
 			least = minf(least, life.enemy.health.get_ratio())
 	check("they fight the swarm, and it hurts them", horde.get_count() < 14 and least < 1.0, "%d of 14 left, down to %.0f%% health" % [horde.get_count(), least * 100.0])
 	await clear_horde()
-	await place(leader.enemy.global_position + Vector3(12.0, 0.0, 0.0))
+	await _place_on_ground(leader.enemy.global_position + Vector3(12.0, 0.0, 0.0))
 	await frames(40)
 	check("they attack the player on sight", leader.is_hunting())
 	leader.enemy.health.set_ratio(0.2)

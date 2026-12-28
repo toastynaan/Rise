@@ -9,6 +9,7 @@ extends Node
 ##   ├── Landing (Node)     <- player_landing.gd, clean landings
 ##   ├── Corners (Node)     <- player_corners.gd, slipping past an edge
 ##   ├── AirMoves (Node)    <- air_moves.gd, kicks, head hops, extra jumps
+##   ├── Footing (Node)     <- player_footing.gd, no staying out of reach
 ##   ├── Bash (Node)        <- slide_bash.gd, what a slide hits and breaks
 ##   ├── SlideLook (Node)   <- slide_look.gd, the lean and the dust of a slide
 ##   ├── SchoolSlides (Node)<- slides/school_slides.gd, what schools do to a slide

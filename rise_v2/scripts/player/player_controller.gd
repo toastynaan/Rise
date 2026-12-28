@@ -64,6 +64,8 @@ var _push: Vector3 = Vector3.ZERO
 ## The part of the velocity that is the player's own, over the ground. The
 ## crowd's push is added on top each tick and is not remembered.
 var _run_velocity: Vector3 = Vector3.ZERO
+## The velocity this script left behind in the last tick.
+var _last_velocity: Vector3 = Vector3.ZERO
 
 # The parts other scripts are allowed to reach, for example `player.stats`.
 ## Every ability, passive and skill in the game. The player's nodes and
@@ -118,9 +120,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_take_over_changes()
 	_move_direction = _read_move_direction()
 	# Not while a skill still carries the player: it would swallow the jump.
 	var can_jump: bool = _mover != Mover.SKILL and not skills.blocks_jump()
+	if not can_jump:
+		_jump.keep_waiting()
 	_run_velocity = _air.step(_run_velocity, _move_direction, is_on_floor(), can_jump)
 	_move_direction = _air.hold_way(_move_direction, delta)
 	_ask_crowd()
@@ -129,7 +134,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_keep_speed(wanted, delta)
 	skills.after_move(is_on_floor())
+	_last_velocity = velocity
 	_turn(delta)
+
+
+## Others may set the velocity between two ticks. Zero means that they have
+## put the player down somewhere else, as the river does, so the speed of the
+## run and of the slide is gone too. Anything else is a new fall, such as a
+## bounce on a body.
+func _take_over_changes() -> void:
+	if velocity == _last_velocity:
+		return
+	if velocity == Vector3.ZERO:
+		_run_velocity = Vector3.ZERO
+		slide.cancel()
+	elif slide.is_coasting():
+		slide.carry(slide.get_flat_velocity())
 
 
 ## The swarm slows the player down and pushes them, unless a skill carries

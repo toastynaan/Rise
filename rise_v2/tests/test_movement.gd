@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	await _test_chain()
 	await _test_corners()
 	await _test_cards()
+	await _test_falling_out()
 
 
 func _test_jump() -> void:
@@ -215,3 +216,19 @@ func _add_body(at: Vector3, shape: Shape3D) -> StaticBody3D:
 	body.position = at
 	arena.add_child(body)
 	return body
+
+
+func _test_falling_out() -> void:
+	section("Out of the level")
+	await place(Vector3(0.0, 0.1, 3.0))
+	await frames(90)
+	var from: Vector3 = player.global_position
+	health.invulnerable = false
+	health.heal(1000.0)
+	player.global_position = from + Vector3.DOWN * 30.0
+	await frames(20)
+	var lost: float = 1.0 - health.get_ratio()
+	check("who falls out is back where they stood", player.global_position.distance_to(from) < 1.0, "%.1f m away" % player.global_position.distance_to(from))
+	check("and has lost some health", lost > 0.05 and lost < 0.15, "%.0f%%" % (lost * 100.0))
+	health.invulnerable = true
+	health.heal(1000.0)
