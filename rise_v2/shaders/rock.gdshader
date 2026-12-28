@@ -10,7 +10,7 @@ render_mode specular_disabled;
 uniform vec3 rock_color : source_color = vec3(0.25, 0.29, 0.36);
 uniform vec3 dark_color : source_color = vec3(0.10, 0.12, 0.17);
 uniform vec3 moss_color : source_color = vec3(0.11, 0.25, 0.25);
-uniform vec3 crack_color : source_color = vec3(0.72, 0.80, 0.84);
+uniform vec3 crack_color : source_color = vec3(0.47, 0.52, 0.56);
 uniform float cracks : hint_range(0.0, 1.0) = 0.0;
 uniform float moss : hint_range(0.0, 1.0) = 1.0;
 
@@ -60,7 +60,7 @@ void fragment() {
 		float gap = net(wall * 0.62 + (flat_noise(wall * 2.4) - 0.5) * 0.28);
 		// Whole areas stay free of cracks.
 		float here = step(1.0 - cracks * 0.72, flat_noise(wall * 0.5 + 3.0) + 0.3);
-		color = mix(color, crack_color, (1.0 - flat_step(0.045, gap)) * here);
+		color = mix(color, crack_color, (1.0 - flat_step(0.034, gap)) * here);
 	}
 	ALBEDO = color;
 	ROUGHNESS = 1.0;

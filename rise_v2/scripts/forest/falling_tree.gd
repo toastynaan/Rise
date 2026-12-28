@@ -1,7 +1,8 @@
 class_name FallingTree
 extends Node3D
 ## One tree on its way down. It tips over, slams into the floor, crushes the
-## swarm under it, lies there a while and sinks.
+## swarm under it and pushes the next tree over. After a while its crown sinks
+## and its log stays.
 ##
 ##   FallingTree.start(node, place, way)
 ##
@@ -12,14 +13,17 @@ signal finished
 ## How hard it tips. Higher is faster.
 const _PULL: float = 5.2
 const _FIRST_PUSH: float = 0.55
-## What it does to what it lands on: this share of an enemy's full health,
-## or this much, whichever is more.
+## The share of an enemy's full health it takes. See Crush.
 const _CRUSH_SHARE: float = 0.4
-const _CRUSH_LEAST: float = 60.0
-const _BOSS_DAMAGE: float = 120.0
 const _HALF_WIDTH: float = 1.5
 const _LIES_FOR: float = 5.0
 const _SINKS_FOR: float = 1.6
+## The most trees that fell each other in a row.
+const _MOST_IN_ROW: int = 4
+## The angle at which it hits the next tree, and how far beside it that one
+## may stand.
+const _HITS_AT: float = 0.8
+const _HIT_WIDTH: float = 1.7
 
 var _way: Vector3 = Vector3.FORWARD
 var _size: float = 1.0
@@ -30,13 +34,19 @@ var _lying: float = -1.0
 ## The angle at which it meets the ground. More than a right angle where the
 ## ground falls away.
 var _last_angle: float = PI * 0.5
+## 1 for a tree that was felled, 2 for the one it pushed over, and so on.
+var _row: int = 1
+var _has_pushed: bool = false
+var _trunk: MeshInstance3D
+var _crown: MeshInstance3D
 
 
-static func start(source: Node, place: Transform3D, way: Vector3) -> FallingTree:
+static func start(source: Node, place: Transform3D, way: Vector3, row: int = 1) -> FallingTree:
 	var tree: FallingTree = FallingTree.new()
 	tree._way = way.slide(Vector3.UP).normalized()
 	if tree._way == Vector3.ZERO:
 		tree._way = Vector3.FORWARD
+	tree._row = row
 	tree._size = place.basis.get_scale().y
 	tree._start = place.basis
 	tree.transform = place
@@ -46,8 +56,8 @@ static func start(source: Node, place: Transform3D, way: Vector3) -> FallingTree
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_add_part(TreeShapes.make_trunk(), ForestLook.get_bark())
-	_add_part(TreeShapes.make_crown(), ForestLook.get_leaves())
+	_trunk = _add_part(TreeShapes.make_trunk(), ForestLook.get_bark())
+	_crown = _add_part(TreeShapes.make_crown(), ForestLook.get_leaves())
 	Sfx.play(&"cleave", -8.0)
 	_find_last_angle()
 
@@ -58,6 +68,9 @@ func _process(delta: float) -> void:
 		return
 	_speed += _PULL * sin(_angle) * delta
 	_angle += _speed * delta
+	if _angle > _HITS_AT and not _has_pushed:
+		_has_pushed = true
+		_push_next()
 	if _angle >= _last_angle:
 		_angle = _last_angle
 		_lying = 0.0
@@ -77,7 +90,10 @@ func _find_last_angle() -> void:
 func _lie(delta: float) -> void:
 	_lying += delta
 	if _lying > _LIES_FOR:
-		position.y -= delta * 1.1
+		if _trunk.visible:
+			_trunk.visible = false
+			ForestRemains.lay_log(self, global_transform)
+		_crown.global_position.y -= delta * 1.1
 	if _lying > _LIES_FOR + _SINKS_FOR:
 		finished.emit()
 		queue_free()
@@ -94,35 +110,30 @@ func _land() -> void:
 
 
 func _crush(length: float) -> void:
-	var middle: Vector3 = global_position + _way * length * 0.5
-	var horde: HordeSim = HordeSim.find(self)
-	for index in horde.query_circle(middle, length * 0.5 + _HALF_WIDTH):
-		if not _is_under(horde.get_agent_position(index), length):
-			continue
-		horde.damage_agent(index, _make_hit(maxf(horde.agents.max_healths[index] * _CRUSH_SHARE, _CRUSH_LEAST)), _way)
-	for enemy in Hits.get_big_enemies(self):
-		if _is_under(enemy.global_position, length):
-			enemy.take_hit(_make_hit(_BOSS_DAMAGE), _way)
+	Crush.line(self, global_position + _way, global_position + basis.y.normalized() * length, _HALF_WIDTH, _CRUSH_SHARE, &"falling_tree")
 
 
-func _is_under(place: Vector3, length: float) -> bool:
-	var gap: Vector3 = (place - global_position).slide(Vector3.UP)
-	var along: float = gap.dot(_way)
-	return along > 1.0 and along < length and (gap - _way * along).length() < _HALF_WIDTH
+## The first tree it hits on its way down goes over too.
+func _push_next() -> void:
+	var trees: ForestTrees = ForestTrees.find(self)
+	if trees == null or _row >= _MOST_IN_ROW:
+		return
+	var length: float = TreeShapes.HEIGHT * _size * 0.85
+	var next: int = -1
+	var nearest: float = length
+	for index in trees.get_near(global_position + _way * length * 0.5, length * 0.5 + _HIT_WIDTH):
+		var gap: Vector3 = (trees.get_foot(index) - global_position).slide(Vector3.UP)
+		var along: float = gap.dot(_way)
+		if along > 1.0 and along < nearest and (gap - _way * along).length() < _HIT_WIDTH:
+			nearest = along
+			next = index
+	if next != -1:
+		trees.fell(next, _way, _row + 1)
 
 
-func _make_hit(damage: float) -> HitInfo:
-	var hit: HitInfo = HitInfo.new()
-	hit.kind = HitInfo.Kind.BLUNT
-	hit.damage = damage
-	hit.force = 4.0
-	hit.is_secondary = true
-	hit.source = &"falling_tree"
-	return hit
-
-
-func _add_part(mesh: ArrayMesh, material: Material) -> void:
+func _add_part(mesh: ArrayMesh, material: Material) -> MeshInstance3D:
 	var part: MeshInstance3D = MeshInstance3D.new()
 	part.mesh = mesh
 	part.material_override = material
 	add_child(part)
+	return part

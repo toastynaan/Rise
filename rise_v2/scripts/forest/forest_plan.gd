@@ -11,6 +11,8 @@ var open_spots: Array[Vector4] = []
 ## For each room: the name of what is in it, and the name of its gate.
 var room_contents: Array[String] = []
 var room_gates: Array[String] = []
+## Where the loose boulders stand. Boulder1 is the first.
+var boulders: PackedVector3Array = PackedVector3Array()
 ## Where parties of adventurers can come in this time.
 var entries: PackedVector3Array = PackedVector3Array()
 var mood: int = 0

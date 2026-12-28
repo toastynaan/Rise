@@ -80,6 +80,7 @@ func _build() -> void:
 	_add_rooms()
 	_add_open_places()
 	_add_tables()
+	_add_boulders()
 	_add_rocks("Rocks", _rocks, true)
 	_add_trees()
 	_add_game()
@@ -93,6 +94,7 @@ func _add_deal() -> void:
 	spots.large_width = Layout.LARGE_WIDTH
 	spots.small = PackedVector3Array(Layout.SMALL_SPOTS)
 	spots.small_width = Layout.SMALL_WIDTH
+	spots.boulders = PackedVector3Array(Layout.BOULDERS)
 	spots.entries = PackedVector3Array(Layout.ENTRIES)
 	spots.rooms = PackedVector3Array(Layout.ROOMS)
 	spots.room_gates = PackedInt32Array(Layout.ROOM_GATES)
@@ -264,6 +266,13 @@ func _add_tables() -> void:
 	(_root.get_node("GreatChest") as Node3D).position.y += Layout.TABLE_SIZE.y
 
 
+## ForestDeal puts them on their spots.
+func _add_boulders() -> void:
+	(_add_scripted(Node3D.new(), "Remains", "res://scripts/forest/forest_remains.gd")).set("ground", _ground)
+	for n in ForestDealer.BOULDERS:
+		_place(_add_scripted(StaticBody3D.new(), "Boulder%d" % (n + 1), "res://scripts/forest/rolling_boulder.gd"), Vector3.ZERO)
+
+
 func _add_trees() -> void:
 	var places: PackedVector3Array = PackedVector3Array()
 	var count: int = int(HALF * 2.0 / _TREE_GAP)
@@ -312,6 +321,9 @@ func _is_free(place: Vector3) -> bool:
 		return false
 	for clearing in _clearings:
 		if _get_gap(place, clearing) < clearing.w:
+			return false
+	for boulder in Layout.BOULDERS:
+		if place.distance_to(boulder) < Layout.BOULDER_WIDTH:
 			return false
 	return not _is_on_line(place)
 

@@ -43,6 +43,7 @@ func _ready() -> void:
 	plan = ForestDealer.deal(luck, spots)
 	_place_open()
 	_place_rooms()
+	_place_boulders()
 	_place_people()
 	_open_spots()
 	(_level.get_node("Weather") as ForestWeather).mood = load(_MOODS[plan.mood])
@@ -73,6 +74,11 @@ func _place_rooms() -> void:
 		_put(plan.room_gates[room], middle + out * spots.room_radius)
 		# The front of a gate is its +Z side. It looks out of the room.
 		(_level.get_node(plan.room_gates[room]) as Node3D).rotation.y = PI * 0.5 - angle
+
+
+func _place_boulders() -> void:
+	for n in plan.boulders.size():
+		_put("Boulder%d" % (n + 1), plan.boulders[n])
 
 
 func _place_people() -> void:

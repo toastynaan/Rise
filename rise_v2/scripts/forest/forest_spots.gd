@@ -8,6 +8,8 @@ extends Resource
 @export var large_width: float = 10.0
 @export var small: PackedVector3Array = PackedVector3Array()
 @export var small_width: float = 4.5
+## Where loose boulders can stand. The first one always has a boulder.
+@export var boulders: PackedVector3Array = PackedVector3Array()
 @export var entries: PackedVector3Array = PackedVector3Array()
 ## The rooms of rock, and which way the gate of each faces, in quarter
 ## turns: 0 is east and 1 is south.

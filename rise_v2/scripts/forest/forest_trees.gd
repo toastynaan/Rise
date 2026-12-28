@@ -101,8 +101,9 @@ func get_near(place: Vector3, reach: float) -> PackedInt32Array:
 	return found
 
 
-## Fells one tree toward `way`.
-func fell(index: int, way: Vector3) -> void:
+## Fells one tree toward `way`. `row` counts the trees that pushed each other
+## over before it, this one included.
+func fell(index: int, way: Vector3, row: int = 1) -> void:
 	if _bodies[index] == null:
 		return
 	_bodies[index].queue_free()
@@ -121,7 +122,7 @@ func fell(index: int, way: Vector3) -> void:
 		DustClouds.puff(self, place.origin + Vector3.UP * 3.0, 2.0, Color(0.12, 0.2, 0.12))
 		return
 	falling += 1
-	FallingTree.start(self, place, way).finished.connect(func() -> void: falling -= 1)
+	FallingTree.start(self, place, way, row).finished.connect(func() -> void: falling -= 1)
 
 
 func get_foot(index: int) -> Vector3:

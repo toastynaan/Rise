@@ -7,6 +7,7 @@ extends RefCounted
 ## - One shrine and one chest are close to the first path.
 ## - One shrine is on the other side of the river.
 ## - The Heart Tree is always across the river.
+## - The first boulder is always beside the start of the first path.
 ## - Three parties bring a key, any key opens any gate, and the crypt has a
 ##   weak wall at its back. So the long chain can always be finished.
 
@@ -15,6 +16,7 @@ const CHESTS: Array[String] = ["Chest1", "Chest2", "Chest3", "Chest4"]
 const ROOM_CONTENTS: Array[String] = ["CryptGrave", "SchoolAltar", "RoomChest1", "RoomChest2"]
 const ROOM_GATES: Array[String] = ["CryptDoor", "Thorns", "Boulder", "BloodSeal"]
 const MOODS: int = 3
+const BOULDERS: int = 10
 const _ENTRIES: int = 6
 ## Close to the first path: this far from the line it runs along.
 const _NEAR_PATH: float = 34.0
@@ -32,6 +34,9 @@ static func deal(luck: int, spots: ForestSpots) -> ForestPlan:
 	dealer._plan.room_gates = dealer._shuffle(ROOM_GATES)
 	for n in dealer._shuffle_numbers(spots.entries.size()).slice(0, _ENTRIES):
 		dealer._plan.entries.append(spots.entries[n])
+	dealer._plan.boulders.append(spots.boulders[0])
+	for n in dealer._shuffle_numbers(spots.boulders.size() - 1).slice(0, BOULDERS - 1):
+		dealer._plan.boulders.append(spots.boulders[n + 1])
 	dealer._plan.mood = dealer._dice.randi_range(0, MOODS - 1)
 	return dealer._plan
 

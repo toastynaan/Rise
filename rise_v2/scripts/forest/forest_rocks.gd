@@ -7,8 +7,6 @@ extends StaticBody3D
 ## width. With `is_solid` each one also blocks the way, as a box of whole
 ## grid cells. Filled by tools/build_forest.gd.
 
-const _SIDES: int = 9
-const _RINGS: int = 6
 const _HEIGHT_SHARE: float = 1.7
 ## The box is a little smaller than the rock you see.
 const _BOX_HEIGHT: float = 7.0
@@ -28,7 +26,7 @@ func _ready() -> void:
 func _draw() -> void:
 	var batch: MultiMesh = MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = _make_rock()
+	batch.mesh = RockShapes.get_lump()
 	batch.instance_count = places.size()
 	for n in places.size():
 		var width: float = places[n].y * 1.45
@@ -48,27 +46,3 @@ func _add_box(place: Vector3) -> void:
 	collider.shape = box
 	collider.position = ground.put(place) + Vector3.UP * _BOX_HEIGHT * 0.5
 	add_child(collider)
-
-
-## A lump about one unit wide, with flat faces.
-func _make_rock() -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)
-	for ring in _RINGS:
-		for side in _SIDES:
-			var a: Vector3 = _get_point(ring, side)
-			var b: Vector3 = _get_point(ring, side + 1)
-			var c: Vector3 = _get_point(ring + 1, side + 1)
-			var d: Vector3 = _get_point(ring + 1, side)
-			for point: Vector3 in [a, b, c, a, c, d]:
-				tool.add_vertex(point)
-	tool.generate_normals()
-	return tool.commit()
-
-
-func _get_point(ring: int, side: int) -> Vector3:
-	var down: float = PI * float(ring) / _RINGS
-	var around: float = TAU * float(side % _SIDES) / _SIDES
-	var bulge: float = 0.5 * (0.84 + 0.16 * sin(around * 3.0 + ring * 1.7) + 0.08 * sin(around * 5.0 - ring * 2.9))
-	return Vector3(sin(down) * cos(around), cos(down), sin(down) * sin(around)) * bulge

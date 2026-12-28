@@ -46,6 +46,15 @@ const ROOM_RADIUS: float = 10.5
 const TABLE_SIZE: Vector3 = Vector3(7.0, 2.2, 7.0)
 const _TABLE_WAYS: Array[Vector3] = [Vector3(0.985, 0, 0.17), Vector3(0.998, 0, 0.06), Vector3(0.94, 0, -0.34)]
 
+## Loose boulders: on hilltops and beside the starts of the slide lines. The
+## first one always stands there, the others are dealt.
+const BOULDERS: Array[Vector3] = [
+	Vector3(7.5, 0, 84),
+	Vector3(-17, 0, 84), Vector3(-46, 0, 42), Vector3(20, 0, 85), Vector3(41, 0, 88), Vector3(-1, 0, -37),
+	Vector3(-20, 0, -38), Vector3(66, 0, -80), Vector3(-100, 0, -33), Vector3(-88, 0, 48), Vector3(57, 0, 55),
+	Vector3(36, 0, -38), Vector3(-58, 0, -92), Vector3(92, 0, 84)]
+const BOULDER_WIDTH: float = 4.0
+
 ## Where the river can be crossed, along x. Middles of grid cells.
 const BRIDGES: Array[float] = [-84.75, 90.75]
 const TREE_CROSSING: float = -23.25
