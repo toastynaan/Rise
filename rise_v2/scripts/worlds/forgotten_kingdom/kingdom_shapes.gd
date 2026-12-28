@@ -17,11 +17,11 @@ static var _made: Dictionary = {}
 
 ## A piece of a wall. `side` hangs ivy on its left (-1) or right end (1), or
 ## none (0).
-static func get_wall(kind: Wall, size: Vector3, side: int) -> ArrayMesh:
-	return _get_made("wall %d %s %d" % [kind, size, side], func() -> ArrayMesh:
+static func get_wall(kind: Wall, size: Vector3, side: int, stone: Material) -> ArrayMesh:
+	return _get_made("wall %d %s %d %d" % [kind, size, side, stone.get_instance_id()], func() -> ArrayMesh:
 		var blocks: MeshBlocks = MeshBlocks.new()
 		_lay_wall(blocks, kind, size)
-		var mesh: ArrayMesh = _join([[blocks.make(), KingdomLook.get_stone()]])
+		var mesh: ArrayMesh = _join([[blocks.make(), stone]])
 		if side != 0:
 			_add_ivy(mesh, size, side)
 		return mesh)

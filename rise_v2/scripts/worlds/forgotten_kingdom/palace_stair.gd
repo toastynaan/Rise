@@ -18,6 +18,7 @@ static func build(world: WorldFloor) -> void:
 	palace.sun_way = Basis.from_euler(Vector3(deg_to_rad(-world.mood.sun_height), deg_to_rad(world.mood.sun_turn), 0.0)).z
 	palace.position = Vector3(0.0, KingdomLand.COURT, _FRONT)
 	world.add(palace, "Palace")
+	_add_banners(world)
 	_add_steps(world)
 	_add_sides(world)
 	_add_light(world)
@@ -25,6 +26,23 @@ static func build(world: WorldFloor) -> void:
 	for n in _PILLARS:
 		var out: Vector2 = Vector2.from_angle(TAU * (n + 0.5) / _PILLARS) * _PILLAR_RING
 		TopplingTower.raise_column(world, world.guardian_at + out, 8.0, 1.7)
+
+
+## The king's colours still hang beside the gate, torn at their ends.
+static func _add_banners(world: WorldFloor) -> void:
+	var cloth: MeshBlocks = MeshBlocks.new()
+	var gold: MeshBlocks = MeshBlocks.new()
+	for side: float in [-1.0, 1.0]:
+		for strip in 4:
+			var long: float = 10.5 - 1.9 * ((strip * 5 + int(side) + 1) % 3)
+			cloth.add_box(Vector3(side * 18.4 + (strip - 1.5) * 0.95, 16.6 - long * 0.5, 0.12 * (strip % 2)), Vector3(0.95, long, 0.14))
+		gold.add_box(Vector3(side * 18.4, 16.7, 0.1), Vector3(4.6, 0.32, 0.4))
+		gold.add_box(Vector3(side * 18.4, 13.0, 0.16), Vector3(1.5, 0.5, 0.2))
+		for point in 3:
+			gold.add_box(Vector3(side * 18.4 + (point - 1) * 0.6, 13.6, 0.16), Vector3(0.32, 1.0, 0.2))
+	var place: Vector3 = Vector3(0.0, KingdomLand.COURT, _FRONT - 1.75)
+	world.add_mesh(cloth.make(), ForestLook.get_flat(KingdomLook.CLOTH[0].darkened(0.22)), place, Vector3.ZERO, false)
+	world.add_mesh(gold.make(), ForestLook.get_flat(KingdomLook.CLOTH[2]), place, Vector3.ZERO, false)
 
 
 static func _add_steps(world: WorldFloor) -> void:

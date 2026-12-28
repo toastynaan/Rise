@@ -19,8 +19,12 @@ const THICK: float = 1.2
 const _FOOT: float = 0.4
 const _ROOF_PART: int = 2
 
-## Force that breaks what is built from now on.
+## Force that breaks what is built from now on, and its stone. Cracks in a wall
+## mean that it can break, so what holds has KingdomLook.get_firm_stone().
 var force: float = 14.0
+var stone: Material = KingdomLook.get_stone()
+## The share of walls with ivy.
+var ivy: float = 0.28
 
 var _world: WorldFloor
 var _spot: WorldPiece.Spot
@@ -39,9 +43,9 @@ func add_wall(x: float, z: float, turn: int, kind: KingdomShapes.Wall, height: f
 	else:
 		size.y += _FOOT
 	var side: int = 0
-	if _spot.dice.randf() < 0.28:
+	if _spot.dice.randf() < ivy:
 		side = 1 - 2 * _spot.dice.randi_range(0, 1)
-	var piece: KingdomWall = add_part(KingdomShapes.get_wall(kind, size, side), size, x, z, turn * PI * 0.5, above)
+	var piece: KingdomWall = add_part(KingdomShapes.get_wall(kind, size, side, stone), size, x, z, turn * PI * 0.5, above)
 	return piece
 
 

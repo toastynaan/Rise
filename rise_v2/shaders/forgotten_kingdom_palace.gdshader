@@ -49,7 +49,7 @@ void fragment() {
 	vec2 aside = (own_place.xz - light_at.xz) / vec2(11.0, 20.0);
 	float glow = 1.0 - (own_place.y - light_at.y) / light_reach - dot(aside, aside);
 	glow *= smoothstep(-0.5, 0.2, dot(facing, normalize(light_at - own_place)));
-	glow = clamp(glow + (flat_noise(wall * 0.45) - 0.5) * 0.10, 0.0, 1.0);
+	glow = clamp(glow + (flat_noise(wall * 0.45) - 0.5) * 0.05, 0.0, 1.0);
 	color += cold_color * pow(floor(glow * 9.0) / 9.0, 1.7) * 1.5;
 	color = mix(color, mist_color, clamp((away - 40.0) / 260.0, 0.0, 1.0) * most_haze);
 	ALBEDO = mix(color, doom_color * (0.4 + dot(color, vec3(0.4))), doom);

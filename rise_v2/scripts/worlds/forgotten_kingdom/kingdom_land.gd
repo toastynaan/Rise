@@ -130,4 +130,6 @@ static func paint(land: WorldShape) -> void:
 	for n in ROAD.size() - 1:
 		land.paint_line(WorldShape.PATH, Vector2(ROAD[n].x, ROAD[n].z), Vector2(ROAD[n + 1].x, ROAD[n + 1].z), 2.2, 4.6)
 	land.paint_disc(WorldShape.WORN, Vector2(0.0, -70.0), COURT_RADIUS - 5.0, COURT_RADIUS + 1.0)
+	# The cold of the caves has cracked the last steps.
+	land.paint_line(WorldShape.VEIN, Vector2(0.0, -106.0), Vector2(0.0, -113.0), 3.0, 7.0)
 	land.paint_line(WorldShape.WORN, Vector2(0.0, -88.0), Vector2(0.0, -112.0), 9.0, 12.0)

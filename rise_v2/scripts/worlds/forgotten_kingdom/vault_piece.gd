@@ -30,6 +30,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 	mason.force = 22.0
 	if kind == Kind.LOCKED:
 		mason.force = 40.0
+		mason.stone = KingdomLook.get_firm_stone()
 	var walls: Array[KingdomWall] = []
 	var weak: int = spot.dice.randi_range(0, 1)
 	for n in 2:
@@ -55,8 +56,11 @@ func build(world: WorldFloor, spot: Spot) -> void:
 
 func _add_weak_wall(mason: KingdomMason, x: float) -> KingdomWall:
 	mason.force = 9.0
+	# Nothing may hang over the sign.
+	mason.ivy = 0.0
 	var wall: KingdomWall = mason.add_wall(x, -4.5, 0, KingdomShapes.Wall.PLAIN)
 	mason.force = 22.0
+	mason.ivy = 0.28
 	# The seams are added when the wall enters the tree, which is later.
 	wall.hides = true
 	return wall
@@ -70,7 +74,7 @@ func _add_roof(mason: KingdomMason, walls: Array[KingdomWall]) -> void:
 		blocks.add_box(Vector3(0.0, 0.35, 0.0), Vector3(size.x, 0.7, size.z))
 		blocks.add_box(Vector3(-side * 0.5, 0.95, 0.0), Vector3(size.x - 1.2, 0.6, size.z - 2.0))
 		var mesh: ArrayMesh = blocks.make()
-		mesh.surface_set_material(0, KingdomLook.get_stone())
+		mesh.surface_set_material(0, mason.stone)
 		var slab: KingdomWall = mason.add_part(mesh, size, side * 2.6, 0.0, 0.0, KingdomMason.LOW - 0.05)
 		slab.collision_layer = 0
 		for wall in walls:
