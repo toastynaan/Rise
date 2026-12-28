@@ -7,6 +7,9 @@
 #   seed   which world (any)   views  only these, separated by commas. The names
 #          are in the world's get_views()
 #   at=x:z:yaw:pitch           one picture from any place, in degrees
+#   near=SoulLantern           one picture 7 m south of the first thing of that
+#          class. away=12 stands further off
+#   kill=10  kills the nearest enemies just before the picture
 #   crowd=80  with enemies     blast=8  breaks everything within 8 m first
 #   breach=1  while the floor collapses   hud=1  with the interface
 #   hide   nodes to leave out, such as Hazard,Ground

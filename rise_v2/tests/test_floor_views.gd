@@ -44,10 +44,40 @@ func _run_tests() -> void:
 	if _options.has("at"):
 		var numbers: PackedStringArray = String(_options["at"]).split(":")
 		views = {"at_%s" % _options["at"].replace(":", "_"): [Vector2(float(numbers[0]), float(numbers[1])), float(numbers[2]), float(numbers[3])]}
+	if _options.has("near"):
+		views = {"near_%s" % _options["near"]: _stand_near(_options["near"])}
 	var wanted: PackedStringArray = String(_options.get("views", "")).split(",", false)
 	for view: String in views:
 		if wanted.is_empty() or view in wanted:
 			await _take(view, views[view])
+
+
+## South of the first thing whose script has this class_name, looking at it.
+func _stand_near(kind: String) -> Array:
+	for node in arena.find_children("*", "Node3D", true, false):
+		var script: Script = node.get_script()
+		if script != null and script.get_global_name() == kind:
+			var at: Vector3 = (node as Node3D).global_position
+			return [Vector2(at.x, at.z + float(_options.get("away", "7"))), 0.0, -14.0]
+	info("no %s in this world" % kind)
+	return [Vector2.ZERO, 0.0, 0.0]
+
+
+## Kills this many of the nearest enemies, to see what follows.
+func _kill(count: int) -> void:
+	for n in count:
+		var nearest: int = -1
+		var gap: float = INF
+		for index in horde.agents.count:
+			var way: float = horde.agents.positions[index].distance_to(player.global_position)
+			if way < gap and horde.agents.healths[index] > 0.0:
+				gap = way
+				nearest = index
+		if nearest == -1:
+			return
+		var hit: HitInfo = HitInfo.new()
+		hit.damage = horde.agents.max_healths[nearest] * 2.0
+		horde.damage_agent(nearest, hit, Vector3.FORWARD)
 
 
 func _take(view: String, where: Array) -> void:
@@ -61,6 +91,8 @@ func _take(view: String, where: Array) -> void:
 		await get_tree().create_timer(4.0).timeout
 	if _options.has("blast"):
 		Destruction.blast(get_tree(), at + Vector3.UP, float(_options["blast"]), 30.0)
+	if _options.has("kill"):
+		_kill(int(_options["kill"]))
 	await get_tree().create_timer(_SETTLE).timeout
 	for n in _DRAWS:
 		await get_tree().process_frame
