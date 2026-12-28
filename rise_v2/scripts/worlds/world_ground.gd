@@ -23,11 +23,17 @@ var ground: GroundHeights
 var is_floating: bool = false
 ## For the sides of pits and floating land. Null takes the mood's rock.
 var side_material: Material
+## A ground shader of the world's own. It gets the same colours and the same
+## map as world_ground. Null takes that one.
+var ground_shader: Shader
 
 
 func _ready() -> void:
 	_add_shape()
 	var material: ShaderMaterial = WorldLook.get_ground()
+	if ground_shader != null:
+		material = material.duplicate()
+		material.shader = ground_shader
 	material.set_shader_parameter("paths", shape.make_map())
 	material.set_shader_parameter("map_size", WorldShape.SIZE)
 	@warning_ignore("integer_division")

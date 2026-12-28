@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CryptMood" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/worlds/eternal_crypt/crypt_mood.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/eternal_crypt_sky.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "The Long Vigil"
+sky = ExtResource("2")
+high_color = Color(0.05, 0.044, 0.042, 1)
+mist_color = Color(0.275, 0.305, 0.325, 1)
+far_color = Color(0.165, 0.158, 0.162, 1)
+warm_color = Color(1, 0.46, 0.17, 1)
+mist_begins = 24.0
+mist_ends = 235.0
+ridge_color = Color(0.07, 0.062, 0.06, 1)
+ridge_height = 0.42
+ridge_sharpness = 0.85
+clouds = 0.32
+cloud_color = Color(0.29, 0.28, 0.28, 1)
+sun_color = Color(0.86, 0.91, 1, 1)
+sun_energy = 2.0
+sun_height = 40.0
+sun_turn = -128.0
+ambient_color = Color(0.56, 0.55, 0.58, 1)
+ambient_energy = 0.7
+body_day = 0.1
+glow = 0.6
+saturation = 1.08
+ground_color = Color(0.13, 0.12, 0.118, 1)
+patch_color = Color(0.168, 0.155, 0.15, 1)
+pool_color = Color(0.4, 0.41, 0.43, 1)
+pool_share = 0.3
+path_color = Color(0.275, 0.265, 0.262, 1)
+worn_color = Color(0.55, 0.32, 0.12, 1)
+steep_color = Color(0.1, 0.1, 0.1, 1)
+vein_color = Color(1, 0.42, 0.13, 1)
+vein_shine = 2.2
+paving = 0.8
+rock_color = Color(0.47, 0.48, 0.48, 1)
+rock_dark = Color(0.14, 0.14, 0.15, 1)
+moss_color = Color(0.22, 0.25, 0.24, 1)
+moss = 0.35
+crack_color = Color(0.06, 0.055, 0.06, 1)
+doom_haze = Color(0.36, 0.1, 0.05, 1)
+doom_sun = Color(1, 0.52, 0.28, 1)
+doom_ambient = Color(0.5, 0.32, 0.3, 1)
+mist_low = Color(0.3, 0.42, 0.36, 1)
+mist_pale = Color(0.5, 0.68, 0.56, 1)
+mist_strength = 0.4
+shaft_color = Color(0.74, 0.82, 1, 1)
+shaft_strength = 0.1
+soul_water = Color(0.08, 0.36, 0.19, 1)
+soul_gleam = Color(0.56, 1, 0.62, 1)
