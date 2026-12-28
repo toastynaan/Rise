@@ -36,6 +36,9 @@ var is_ignored: bool = false
 var ignored_by: Dictionary = {}
 
 var _push: Vector3 = Vector3.ZERO
+## Set by pull(), for one tick.
+var _pull: Vector3 = Vector3.ZERO
+var _next_pull: Vector3 = Vector3.ZERO
 var _speed_factor: float = 1.0
 
 @onready var _stats: PlayerStats = $"../Stats"
@@ -46,6 +49,8 @@ var _speed_factor: float = 1.0
 ## Call once per physics tick with the player's position.
 func update(position: Vector3) -> void:
 	_push = Vector3.ZERO
+	_pull = _next_pull
+	_next_pull = Vector3.ZERO
 	_speed_factor = 1.0
 	var horde: HordeSim = HordeSim.find(self)
 	if horde == null or is_ignored or not ignored_by.is_empty():
@@ -74,9 +79,15 @@ func update(position: Vector3) -> void:
 	_speed_factor = maxf(1.0 - slow_per_enemy * touching * _stats.get_crowd_share(), min_speed_factor)
 
 
+## Drags the player along in the next tick, in m/s. For a dying star, and for
+## bosses that draw everything in. Call it every tick for as long as it lasts.
+func pull(velocity: Vector3) -> void:
+	_next_pull += velocity
+
+
 ## Extra velocity from the crowd, in m/s.
 func get_push() -> Vector3:
-	return _push
+	return _push + _pull
 
 
 ## 1 when free. Lower when enemies are in the way.

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/rune_colossus.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.36, 0.33, 0.25), Vector3(0.60, 0.57, 0.58), Vector3(0.14, 0, 0), Vector3(0.11, 0.92, 0), Vector3(0.11, 0.92, 0), Vector3(0.09, 0.46, 0), Vector3(0.09, 0.46, 0)])
+carried_by = 4
+arm_swing = 0.45
+arm_lift = 0.15
+arm_spread = 0.12
+elbow_bend = 0.3
+leg_swing = 0.55
+knee_bend = 0.7
+hop = 0.03
+sway = 0.03
+nod = 0.06
+flop = 0.25
+strike_lift = 2.7
+strike_both = 1.0
+strike_lean = 0.4
+flinch = 0.1
+toughness = 0.5
+flight = 0.7
+blood = Color(0.72, 0.71, 0.8, 1)

@@ -65,8 +65,8 @@ func _connect_to_horde() -> void:
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
 		horde.agent_killed.connect(_on_agent_killed)
-		for type in horde.enemy_types:
-			gibs.prepare(BodyKind.of(type))
+		for type_id in FloorCast.current().get_type_ids():
+			gibs.prepare(BodyKind.of(horde.enemy_types[type_id]))
 
 
 ## Shows a death that was held back, for example of a body that flew on.
@@ -86,13 +86,13 @@ func _on_agent_killed(death: DeathInfo) -> void:
 	if not death.thrown:
 		death.velocity *= kind.flight
 	var chest: Vector3 = death.position + Vector3.UP * 1.1 * death.body_scale
-	bursts.fire(chest, death.velocity, death.body_scale)
-	splats.add(death.position, randf_range(0.8, 1.4) * death.body_scale)
+	bursts.fire(chest, death.velocity, death.body_scale, kind.blood)
+	splats.add(death.position, randf_range(0.8, 1.4) * death.body_scale, kind.blood)
 	Sfx.play(&"kill", -8.0)
-	_spray_wall(chest, death.velocity, death.body_scale)
+	_spray_wall(chest, death.velocity, death.body_scale, kind.blood)
 	if is_burst:
-		bursts.fire(chest, Vector3.UP * 2.0, death.body_scale * 1.6)
-		splats.add(death.position + _random_offset(0.7), randf_range(1.4, 2.2) * death.body_scale)
+		bursts.fire(chest, Vector3.UP * 2.0, death.body_scale * 1.6, kind.blood)
+		splats.add(death.position + _random_offset(0.7), randf_range(1.4, 2.2) * death.body_scale, kind.blood)
 
 	_drop_carried(death, kind)
 	if death.pins and WallPins.try_pin(self, ragdolls, death):
@@ -103,12 +103,13 @@ func _on_agent_killed(death: DeathInfo) -> void:
 		cheap_deaths += 1
 	else:
 		minimal_deaths += 1
-		splats.add(death.position + _random_offset(0.8), randf_range(0.6, 1.2) * death.body_scale)
+		splats.add(death.position + _random_offset(0.8), randf_range(0.6, 1.2) * death.body_scale, kind.blood)
 
 
 ## Throws one limb off a body that is still alive.
 func show_lost_limb(limb: DeathInfo, part: int) -> void:
-	bursts.fire(limb.position + Vector3.UP * limb.body_scale, limb.velocity, limb.body_scale * 0.7)
+	var kind: BodyKind = BodyKind.of(limb.type)
+	bursts.fire(limb.position + Vector3.UP * limb.body_scale, limb.velocity, limb.body_scale * 0.7, kind.blood)
 	if not gibs.has_room(1):
 		return
 	var piece: GibSim.Piece = GibSim.Piece.ARM
@@ -117,7 +118,6 @@ func show_lost_limb(limb: DeathInfo, part: int) -> void:
 	elif part == MannequinSpec.Part.HEAD:
 		piece = GibSim.Piece.HEAD
 	gibs.add(piece, limb, limb.velocity)
-	var kind: BodyKind = BodyKind.of(limb.type)
 	if part == kind.carried_by:
 		_drop_carried(limb, kind)
 
@@ -194,7 +194,7 @@ func _drop_carried(death: DeathInfo, kind: BodyKind) -> void:
 
 
 ## Puts blood on a wall within reach of the spray.
-func _spray_wall(from: Vector3, direction: Vector3, size: float) -> void:
+func _spray_wall(from: Vector3, direction: Vector3, size: float, blood: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 	var flat: Vector3 = Vector3(direction.x, 0.0, direction.z)
 	if flat.length_squared() < 0.01 or not _is_near_camera(from):
 		return
@@ -202,7 +202,7 @@ func _spray_wall(from: Vector3, direction: Vector3, size: float) -> void:
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + reach, 1)
 	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	if not result.is_empty() and absf(result["normal"].y) < 0.3:
-		splats.add_on_wall(result["position"], result["normal"], randf_range(1.0, 2.0) * size)
+		splats.add_on_wall(result["position"], result["normal"], randf_range(1.0, 2.0) * size, blood)
 
 
 func _is_near_camera(position: Vector3) -> bool:
@@ -212,22 +212,22 @@ func _is_near_camera(position: Vector3) -> bool:
 	return camera.global_position.distance_to(position) <= full_range
 
 
-func _on_piece_landed(position: Vector3, body_scale: float) -> void:
-	splats.add(position - Vector3.UP * 0.2 * body_scale, randf_range(0.4, 0.8) * body_scale)
+func _on_piece_landed(position: Vector3, body_scale: float, blood: Color) -> void:
+	splats.add(position - Vector3.UP * 0.2 * body_scale, randf_range(0.4, 0.8) * body_scale, blood)
 
 
 ## Blood runs out of a body that has come to rest.
-func leave_pool(position: Vector3, body_scale: float) -> void:
+func leave_pool(position: Vector3, body_scale: float, blood: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 	var nav: NavGrid = HordeSim.find(self).nav
 	if nav.is_walkable_at(position):
-		splats.add_pool(Vector3(position.x, nav.height_at(position), position.z), randf_range(1.6, 2.6) * body_scale)
+		splats.add_pool(Vector3(position.x, nav.height_at(position), position.z), randf_range(1.6, 2.6) * body_scale, blood)
 
 
 ## Lets a drop fall on the floor below `position`.
-func drip(position: Vector3, body_scale: float) -> void:
+func drip(position: Vector3, body_scale: float, blood: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 	var nav: NavGrid = HordeSim.find(self).nav
 	if nav.is_walkable_at(position):
-		splats.add(Vector3(position.x, nav.height_at(position), position.z), randf_range(0.2, 0.45) * body_scale)
+		splats.add(Vector3(position.x, nav.height_at(position), position.z), randf_range(0.2, 0.45) * body_scale, blood)
 
 
 func _random_offset(spread: float) -> Vector3:

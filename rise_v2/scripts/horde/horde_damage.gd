@@ -6,6 +6,7 @@ extends RefCounted
 ## HordeSim.damage_agent() or Hits, which end up here.
 ##
 ## Rules applied here:
+##   Shield    A blow on the front of a shield goes into it. See HordeShields.
 ##   Stagger   An enemy that is being knocked back takes extra cut damage.
 ##   Repeats   A cut may land a second time. See HitInfo.strikes_twice.
 ##   Armor     A cut on the open side of a heavy enemy hits harder.
@@ -76,6 +77,8 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 	if health <= 0.0:
 		return
 	var type: EnemyType = _sim.enemy_types[agents.type_ids[index]]
+	if agents.shields[index] > 0.0 and _sim.shields.stop(index, hit_info, direction):
+		return
 	_sim.status.rift.hit_way = direction
 	var damage: float = hit_info.damage * _sim.status.react(index, hit_info)
 	damage *= _sim.hit_bonus.get_scale(agents.positions[index], health / agents.max_healths[index])

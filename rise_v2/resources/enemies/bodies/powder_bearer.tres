@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/powder_bearer.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.31, 0.18, 0.34), Vector3(0.52, 1.09, 0.60), Vector3(0.11, 0, 0), Vector3(0.08, 0.70, 0), Vector3(0.08, 0.70, 0), Vector3(0.07, 0.61, 0), Vector3(0.07, 0.61, 0)])
+carried_by = 4
+arm_swing = 0.4
+arm_lift = 0.2
+arm_spread = 0.35
+elbow_bend = 0.4
+leg_swing = 0.5
+knee_bend = 0.4
+hop = 0.05
+sway = 0.1
+nod = 0.05
+flop = 0.08
+strike_lift = 2.2
+strike_both = 0.0
+strike_lean = 0.3
+flinch = 0.3
+toughness = 0.3
+flight = 1.4

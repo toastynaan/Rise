@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FloorCast" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/floor_cast.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/first_risen.tscn" id="3"]
+
+[sub_resource type="Resource" id="s_star_zealot"]
+script = ExtResource("2")
+type_id = 30
+from_time = 0.0
+start_share = 0.8
+end_share = 0.56
+
+[sub_resource type="Resource" id="s_ash_orc"]
+script = ExtResource("2")
+type_id = 24
+from_time = 0.0
+start_share = 0.12
+end_share = 0.03
+
+[sub_resource type="Resource" id="s_astromancer"]
+script = ExtResource("2")
+type_id = 34
+from_time = 45.0
+start_share = 0.0
+end_share = 0.06
+
+[sub_resource type="Resource" id="s_mirror_squire"]
+script = ExtResource("2")
+type_id = 35
+from_time = 90.0
+start_share = 0.0
+end_share = 0.08
+
+[sub_resource type="Resource" id="s_rune_colossus"]
+script = ExtResource("2")
+type_id = 31
+from_time = 150.0
+start_share = 0.0
+end_share = 0.12
+
+[sub_resource type="Resource" id="s_blade_wraith"]
+script = ExtResource("2")
+type_id = 32
+from_time = 240.0
+start_share = 0.0
+end_share = 0.12
+
+[resource]
+script = ExtResource("1")
+spawns = Array[ExtResource("2")]([SubResource("s_star_zealot"), SubResource("s_ash_orc"), SubResource("s_astromancer"), SubResource("s_mirror_squire"), SubResource("s_rune_colossus"), SubResource("s_blade_wraith")])
+pack_type = 32
+elite_type = 33
+guardian = ExtResource("3")
+called_type = 30

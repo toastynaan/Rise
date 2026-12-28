@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/gallows_cutthroat.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.22, 0.18, 0.18), Vector3(0.30, 0.49, 0.35), Vector3(0.12, 0, 0), Vector3(0.06, 0.66, 0), Vector3(0.06, 0.63, 0), Vector3(0.05, 0.70, 0), Vector3(0.05, 0.70, 0)])
+carried_by = 4
+arm_swing = 1.0
+arm_lift = 0.3
+arm_spread = 0.15
+arm_flail = 0.15
+elbow_bend = 1.1
+leg_swing = 1.15
+knee_bend = 1.5
+hop = 0.12
+sway = 0.03
+nod = 0.05
+flop = 0.12
+strike_lift = 2.4
+strike_both = 1.0
+strike_lean = 0.6
+flinch = 0.5
+toughness = 0.6
+flight = 1.2

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FloorCast" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/floor_cast.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/seal_warden.tscn" id="3"]
+
+[sub_resource type="Resource" id="s_crawler"]
+script = ExtResource("2")
+type_id = 0
+from_time = 0.0
+start_share = 1.0
+end_share = 0.62
+
+[sub_resource type="Resource" id="s_goblin_slinger"]
+script = ExtResource("2")
+type_id = 12
+from_time = 120.0
+start_share = 0.0
+end_share = 0.07
+
+[sub_resource type="Resource" id="s_brute"]
+script = ExtResource("2")
+type_id = 1
+from_time = 150.0
+start_share = 0.0
+end_share = 0.12
+
+[sub_resource type="Resource" id="s_goblin_doorman"]
+script = ExtResource("2")
+type_id = 13
+from_time = 240.0
+start_share = 0.0
+end_share = 0.06
+
+[sub_resource type="Resource" id="s_lurker"]
+script = ExtResource("2")
+type_id = 2
+from_time = 420.0
+start_share = 0.0
+end_share = 0.08
+
+[sub_resource type="Resource" id="s_ghoul"]
+script = ExtResource("2")
+type_id = 4
+from_time = 480.0
+start_share = 0.0
+end_share = 0.08
+
+[resource]
+script = ExtResource("1")
+spawns = Array[ExtResource("2")]([SubResource("s_crawler"), SubResource("s_goblin_slinger"), SubResource("s_brute"), SubResource("s_goblin_doorman"), SubResource("s_lurker"), SubResource("s_ghoul")])
+pack_type = 2
+elite_type = 3
+guardian = ExtResource("3")
+called_type = 0

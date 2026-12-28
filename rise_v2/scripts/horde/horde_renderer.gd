@@ -11,6 +11,10 @@ extends MultiMeshInstance3D
 ## frame and places each body between its last two simulated positions, so
 ## movement stays smooth at any frame rate.
 ##
+## Making a batch takes a few milliseconds. Those of the floor's own enemies
+## are made at the start, see FloorCast. Any other is made when the first of
+## its kind appears.
+##
 ## Per enemy it sends a transform, a tint and four numbers. The body shader
 ## does the rest. See shaders/body.gdshaderinc.
 ##
@@ -58,6 +62,7 @@ var _buffers: Array[PackedFloat32Array] = []
 ## Bodies written in each batch, in this frame.
 var _written: PackedInt32Array = PackedInt32Array()
 var _batch_of_type: PackedInt32Array = PackedInt32Array()
+var _types: Array[EnemyType] = []
 var _time: float = 0.0
 var _scales: PackedFloat32Array = PackedFloat32Array()
 var _tints: Array[Color] = []
@@ -70,15 +75,14 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 	_add_batch(self, BodyKind.plain())
-	var types: Array[EnemyType] = []
-	types.assign(_sim.get("enemy_types"))
-	for type in types:
-		_batch_of_type.append(_find_batch(BodyKind.of(type)))
+	_types.assign(_sim.get("enemy_types"))
+	for type in _types:
+		_batch_of_type.append(-1)
 		_scales.append(type.body_scale)
 		# MultiMesh colours are not converted for display the way material
 		# colours are, so convert them here.
 		_tints.append(type.tint.srgb_to_linear())
-	_written.resize(_batches.size())
+	_prepare()
 	for color in Status.COLORS:
 		_status_tints.append(color.srgb_to_linear())
 
@@ -107,12 +111,15 @@ func _process(delta: float) -> void:
 	var wounds: PackedInt32Array = agents.wounds
 	var max_healths: PackedFloat32Array = agents.max_healths
 	var serials: PackedInt32Array = agents.serials
+	var casts: PackedFloat32Array = agents.casts
 	var fraction: float = Engine.get_physics_interpolation_fraction()
 
 	for i in count:
 		var position: Vector3 = previous[i].lerp(positions[i], fraction)
 		var type_id: int = type_ids[i]
 		var batch: int = _batch_of_type[type_id]
+		if batch == -1:
+			batch = _find_batch(type_id)
 		var buffer: PackedFloat32Array = _buffers[batch]
 		var offset: int = _written[batch] * _STRIDE
 		_written[batch] += 1
@@ -145,8 +152,8 @@ func _process(delta: float) -> void:
 			position.z -= cos_yaw * lean * 0.9
 			if agents.body_flags[i] & HordeSteering.IN_AIR:
 				phase = _time * _KICK_SPEED + i
-		var strike: float = 0.0
-		if absf(player.x - position.x) < _STRIKE_RANGE and absf(player.z - position.z) < _STRIKE_RANGE:
+		var strike: float = casts[i]
+		if strike == 0.0 and absf(player.x - position.x) < _STRIKE_RANGE and absf(player.z - position.z) < _STRIKE_RANGE:
 			strike = get_strike(i, position, player)
 		buffer[offset] = cos_yaw
 		buffer[offset + 1] = sin_yaw * lean
@@ -198,16 +205,25 @@ func _get_player_position() -> Vector3:
 	return player.get_global_transform_interpolated().origin
 
 
-## The batch that draws this kind of body. Makes it if there is none yet.
-func _find_batch(kind: BodyKind) -> int:
-	var found: int = _kinds.find(kind)
-	if found != -1:
-		return found
-	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	instance.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	add_child(instance)
-	_add_batch(instance, kind)
-	return _kinds.size() - 1
+func _prepare() -> void:
+	if _sim is HordeSim:
+		for type_id in FloorCast.current().get_type_ids():
+			_find_batch(type_id)
+		return
+	for type_id in _types.size():
+		_find_batch(type_id)
+
+
+## The batch that draws this type. Makes it if there is none yet.
+func _find_batch(type_id: int) -> int:
+	var kind: BodyKind = BodyKind.of(_types[type_id])
+	if kind not in _kinds:
+		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		instance.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		add_child(instance)
+		_add_batch(instance, kind)
+	_batch_of_type[type_id] = _kinds.find(kind)
+	return _batch_of_type[type_id]
 
 
 func _add_batch(instance: MultiMeshInstance3D, kind: BodyKind) -> void:
@@ -228,6 +244,7 @@ func _add_batch(instance: MultiMeshInstance3D, kind: BodyKind) -> void:
 	_kinds.append(kind)
 	_batches.append(batch)
 	_buffers.append(buffer)
+	_written.append(0)
 
 
 ## The colour of the first status in Status.SHOW_ORDER that `flags` holds.

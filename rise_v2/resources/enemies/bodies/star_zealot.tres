@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/star_zealot.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.24, 0.43, 0.25), Vector3(0.32, 0.37, 0.23), Vector3(0.20, 0, 0), Vector3(0.08, 0.61, 0), Vector3(0.08, 0.61, 0), Vector3(0.09, 0.77, 0), Vector3(0.09, 0.77, 0)])
+carried_by = 4
+arm_swing = 0.18
+arm_lift = 0.35
+arm_spread = 0.25
+arm_flail = 0.1
+elbow_bend = 0.5
+leg_swing = 0.22
+knee_bend = 0.0
+hop = 0.09
+sway = 0.05
+nod = 0.06
+flop = 0.14
+strike_lift = 2.4
+strike_both = 0.2
+strike_lean = 0.4
+flinch = 0.4
+toughness = 0.4
+blood = Color(0.62, 0.85, 1.0, 1)

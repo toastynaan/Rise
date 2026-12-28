@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/furnace_brute.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.37, 0.28, 0.56), Vector3(0.57, 0.98, 0.60), Vector3(0.10, 0, 0), Vector3(0.13, 1.15, 0), Vector3(0.13, 1.15, 0), Vector3(0.09, 0.62, 0), Vector3(0.09, 0.62, 0)])
+carried_by = 4
+arm_swing = 0.45
+arm_lift = 0.15
+arm_spread = 0.12
+elbow_bend = 0.45
+leg_swing = 0.55
+knee_bend = 0.7
+hop = 0.05
+sway = 0.1
+nod = 0.06
+flop = 0.05
+strike_lift = 2.7
+strike_both = 0.8
+strike_lean = 0.4
+flinch = 0.15
+toughness = 1.4
+flight = 0.5

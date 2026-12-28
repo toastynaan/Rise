@@ -109,6 +109,8 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 	var flashes: PackedFloat32Array = agents.flash_times
 	var lost_times: PackedFloat32Array = agents.lost_times
 	var wander_yaws: PackedFloat32Array = agents.wander_yaws
+	var paces: PackedFloat32Array = agents.paces
+	var locks: PackedInt32Array = agents.locks
 	var push_x: PackedFloat32Array = separation.push_x
 	var push_z: PackedFloat32Array = separation.push_z
 	var heights: PackedFloat32Array = _nav.heights
@@ -144,9 +146,10 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 		var height_gap: float = absf(player.y - y)
 		var dir_x: float = 0.0
 		var dir_z: float = 0.0
-		var go_direct: bool = distance_squared < direct_range_squared and height_gap < _PLAYER_HEIGHT_REACH
+		var is_locked: bool = locks[i] == 1
+		var go_direct: bool = distance_squared < direct_range_squared and height_gap < _PLAYER_HEIGHT_REACH and not is_locked
 		if not go_direct:
-			if (i + _tick) % _FLOW_REFRESH_TICKS == 0 and agents.lured_ends[i] <= now:
+			if not is_locked and (i + _tick) % _FLOW_REFRESH_TICKS == 0 and agents.lured_ends[i] <= now:
 				var flow_direction: Vector2 = flow.direction_from(cell)
 				flow_x[i] = flow_direction.x
 				flow_z[i] = flow_direction.y
@@ -166,7 +169,7 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 		# 2. Touching the player.
 		var in_air: bool = body_flags[i] & IN_AIR != 0
 		var slow: float = slows[i] * move_scales[i]
-		var speed: float = speeds[i] * pace * slow
+		var speed: float = speeds[i] * pace * slow * paces[i]
 		if is_lost:
 			speed *= LostEnemies.PACE
 		var move_x: float = push_x[i] * separation_strength
@@ -301,7 +304,7 @@ func step(agents: HordeAgents, flow: FlowField, separation: HordeSeparation, pla
 			y = minf(y + rise_speed * delta, support)
 		elif y > support:
 			y = maxf(y - fall_speed * delta, support)
-		if speed > 0.0:
+		if speed > 0.0 or (paces[i] == 0.0 and slow > 0.0):
 			yaws[i] = lerp_angle(yaws[i], atan2(-dir_x, -dir_z), turn_weight)
 			phases[i] += speed * delta * _WALK_STRIDE
 		if flashes[i] > 0.0:

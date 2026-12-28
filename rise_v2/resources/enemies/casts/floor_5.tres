@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FloorCast" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/floor_cast.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ashen_wyrm.tscn" id="3"]
+
+[sub_resource type="Resource" id="s_ash_orc"]
+script = ExtResource("2")
+type_id = 24
+from_time = 0.0
+start_share = 0.8
+end_share = 0.6
+
+[sub_resource type="Resource" id="s_bonewalker"]
+script = ExtResource("2")
+type_id = 18
+from_time = 0.0
+start_share = 0.14
+end_share = 0.03
+
+[sub_resource type="Resource" id="s_ember_shaman"]
+script = ExtResource("2")
+type_id = 28
+from_time = 45.0
+start_share = 0.0
+end_share = 0.06
+
+[sub_resource type="Resource" id="s_orc_shieldwall"]
+script = ExtResource("2")
+type_id = 29
+from_time = 90.0
+start_share = 0.0
+end_share = 0.08
+
+[sub_resource type="Resource" id="s_furnace_brute"]
+script = ExtResource("2")
+type_id = 25
+from_time = 150.0
+start_share = 0.0
+end_share = 0.12
+
+[sub_resource type="Resource" id="s_cinder_hound"]
+script = ExtResource("2")
+type_id = 26
+from_time = 300.0
+start_share = 0.0
+end_share = 0.1
+
+[resource]
+script = ExtResource("1")
+spawns = Array[ExtResource("2")]([SubResource("s_ash_orc"), SubResource("s_bonewalker"), SubResource("s_ember_shaman"), SubResource("s_orc_shieldwall"), SubResource("s_furnace_brute"), SubResource("s_cinder_hound")])
+pack_type = 26
+elite_type = 27
+guardian = ExtResource("3")
+called_type = 24

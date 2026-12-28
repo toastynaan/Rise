@@ -9,6 +9,8 @@ extends MultiMeshInstance3D
 
 const SPLAT_SHADER: Shader = preload("res://shaders/blood_splat.gdshader")
 
+## Clear means the red of blood. Stone, wax and stars leave other colours.
+const _BLOOD: Color = Color(0.0, 0.0, 0.0, 0.0)
 ## Seconds a pool under a body takes to spread.
 const _POOL_TIME: float = 2.5
 
@@ -56,30 +58,38 @@ func get_count() -> int:
 
 
 ## Adds a splat. `position` is a point on the floor. `size` is in meters.
-func add(position: Vector3, size: float) -> void:
+func add(position: Vector3, size: float, color: Color = _BLOOD) -> void:
 	var slot: int = _added % capacity
 	_added += 1
 	# A tiny random lift stops overlapping splats from flickering.
 	var lifted: Vector3 = position + Vector3.UP * randf_range(0.02, 0.05)
 	var basis: Basis = GroundTilt.get_basis(self, position) * Basis(Vector3.UP, randf() * TAU).scaled(Vector3(size, 1.0, size))
 	multimesh.set_instance_transform(slot, Transform3D(basis, lifted))
-	multimesh.set_instance_custom_data(slot, Color(randf(), 0.0, 0.0, 0.0))
+	multimesh.set_instance_custom_data(slot, _describe(color))
 	multimesh.visible_instance_count = get_count()
 
 
 ## Adds a splat to a wall. `normal` points away from the wall.
-func add_on_wall(position: Vector3, normal: Vector3, size: float) -> void:
+func add_on_wall(position: Vector3, normal: Vector3, size: float, color: Color = _BLOOD) -> void:
 	var slot: int = _added % capacity
 	_added += 1
 	var side: Vector3 = normal.cross(Vector3.UP).normalized()
 	var basis: Basis = Basis(side * size, normal, side.cross(normal) * size * 1.3)
 	multimesh.set_instance_transform(slot, Transform3D(basis, position + normal * randf_range(0.02, 0.05)))
-	multimesh.set_instance_custom_data(slot, Color(randf(), 0.0, 0.0, 0.0))
+	multimesh.set_instance_custom_data(slot, _describe(color))
 	multimesh.visible_instance_count = get_count()
 
 
 ## Adds a splat that spreads slowly, for blood running out of a body.
-func add_pool(position: Vector3, size: float) -> void:
+func add_pool(position: Vector3, size: float, color: Color = _BLOOD) -> void:
 	var slot: int = _added % capacity
-	add(position, size)
+	add(position, size, color)
 	_pools.append([slot, multimesh.get_instance_transform(slot), 0.0])
+
+
+## What the shader gets: a random number, and a colour if it is not blood.
+func _describe(color: Color) -> Color:
+	if color.a <= 0.0:
+		return Color(randf(), 0.0, 0.0, 0.0)
+	var paint: Color = color.srgb_to_linear()
+	return Color(randf(), paint.r, paint.g, paint.b)

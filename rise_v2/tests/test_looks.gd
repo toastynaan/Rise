@@ -5,8 +5,8 @@ extends Node
 ## Options, each as name=value:
 ##   enemies  their files in resources/enemies/, separated by commas (crawler)
 ##   sheet    turn: from all sides. poses: the walk, the blow and a hit.
-##            states: burning, frozen and the rest. outlines: all of them in
-##            black on mist, at their real sizes
+##            states: burning, frozen and the rest. lineup: all of them side
+##            by side at their real sizes. outlines: the same in black on mist
 ##   out      the folder for the picture
 
 const _FOREST: String = "res://scenes/floors/forest.tscn"
@@ -56,10 +56,10 @@ func _ready() -> void:
 ## Puts the bodies in a row. Returns how wide the row is.
 func _fill_stage(types: Array[EnemyType]) -> float:
 	var x: float = 0.0
-	if _options["sheet"] == "outlines":
+	if _options["sheet"] in ["outlines", "lineup"]:
 		for type in types:
 			x += 0.9 * type.body_scale
-			_add_body(type, x, 25.0, 1.5, 0.0, 0.0, 0, 0.0)
+			_add_body(type, x, 25.0, 0.7, 0.0, 0.0, 0, 0.0)
 			x += 0.9 * type.body_scale
 		return x
 	var type: EnemyType = types[0]
