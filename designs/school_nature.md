@@ -1,5 +1,7 @@
 # NATURE — Growth
 
+> **Not built, and older than the build system.** This is a draft of 22 December 2026 that the designer has not reviewed. Before building it, bring it up to today: grades for each move, plain passives, and classes that change moves. `../GAME.md` says how builds work now.
+
 **Status:** draft for the designer to review. Nothing here is built. The five ability names come from the roster. Everything else is new (N). All numbers are starting values.
 
 **Fantasy:** the dungeon is dead stone. You make it grow, and what grows is hungry.
@@ -256,7 +258,7 @@ Everything in this section is new (N), except the name and image of Eternal Wint
 | Hand-fired skill: **Close the Wood** | The plants sink and rise again in a ring 6 m wide where the player aims. For four seconds no normal enemy inside can leave, up to 40. With fewer than three plants, vines grow to make up three |
 
 **Class line:** Mazekeeper → Lord of the Hollow Wood → The Wood Without End.
-**Portals:** Hollow Trees keep every portal rule in `void.md`. The deepwood and the Pitcher Plant are not portals, and shots do not pass through them.
+**Portals:** Hollow Trees keep every rule in `scripts/void/portals.gd`. The deepwood and the Pitcher Plant are not portals, and shots do not pass through them.
 
 ### Reincarnation · Nature + Soul
 
@@ -303,4 +305,14 @@ Everything in this section is new (N), except the name and image of Eternal Wint
 
 ### The other seven
 
-Blightfire (Fire) is in `fire.md`, Plague (Blood) in `blood.md`, and the Fusions with Necromancy, Blade, Force, Ki and Aegis are in `necromancy.md`, `blade.md`, `force.md`, `ki.md` and `aegis.md`.
+Their full designs are in git: `git show b7853ee:Rise_Prototype_Spec/schools/<old file>`.
+
+| Pair | Fusion | In one sentence | Old file |
+|---|---|---|---|
+| Fire + Nature | **Blightfire** | Burn the forest and it grows back thicker. | `fire.md` |
+| Blood + Nature | **Plague** | The sick infect the healthy. | `blood.md` |
+| Necromancy + Nature | **Gravebloom** | The garden grows on the backs of the dead and walks with you. | `necromancy.md` |
+| Blade + Nature | **Grim Orchard** | What you cut off takes root. | `blade.md` |
+| Force + Nature | **Maneater** | The garden opens its mouths, and Force throws the food. | `force.md` |
+| Ki + Nature | **Poison Hand** | Poison climbs the body. A punch shuts off whatever it has reached. | `ki.md` |
+| Aegis + Nature | **Briarheart** | Strike the gardener and the whole garden strikes back. | `aegis.md` |

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Rise"
-config/description="Third-person horde-survival roguelite. See ../Rise_Prototype_Spec for the build spec."
+config/description="Third-person horde-survival roguelite. See ../GAME.md for where the game stands."
 run/main_scene="res://scenes/floors/forest.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 

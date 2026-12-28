@@ -1,7 +1,7 @@
 class_name AbilityGrades
 extends RefCounted
 ## How well an ability uses the player's damage, attack speed and damage
-## over time. The design is in Rise_Prototype_Spec/11_BUILD_SYSTEM.md.
+## over time.
 ##
 ## A grade is a letter. A uses 150% of a bonus, B all of it and C half of
 ## it. A dash means the ability has no use for it.

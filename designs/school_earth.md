@@ -1,5 +1,7 @@
 # EARTH — Creation
 
+> **Not built, and older than the build system.** This is a draft of 22 December 2026 that the designer has not reviewed. Before building it, bring it up to today: grades for each move, plain passives, and classes that change moves. `../GAME.md` says how builds work now.
+
 **Fantasy:** the dungeon is made of stone, and stone does what you tell it.
 
 **State: Encrusted.** Every Earth hit leaves a crust of rock on the enemy for six seconds. It does not slow the enemy or make it take more damage. **When an Encrusted enemy dies, it turns to stone where it stands.** The statue keeps its last pose. An enemy killed by a cut still comes apart, and only the lower half turns to stone. (N)
@@ -287,4 +289,16 @@ All five below are new (N), except the abilities being transformed, which keep t
 **Class line:** Tombwright → Lord of the Necropolis → The City Below.
 **Limits:** a tomb counts as one piece of loose stone, and a full floor never pushes it out. Tombs and crypts nudge enemies aside and never block them. A boss or heavy enemy breaks a tomb by walking over it. The passing dead count toward the 50 bodies, and none come out while there is no room. The dead arms in the street are not bodies.
 
-Earth's other Fusions: Magma is in `fire.md`, Bloodstone in `blood.md`, and those with Blade, Force, Ki, Aegis and Nature are in the files of those schools.
+### The other Fusions with Earth
+
+Their full designs are in git: `git show b7853ee:Rise_Prototype_Spec/schools/<old file>`.
+
+| Pair | Fusion | In one sentence | Old file |
+|---|---|---|---|
+| Fire + Earth | **Magma** | Stone melts to lava. Lava cools to stone. | `fire.md` |
+| Blood + Earth | **Bloodstone** | Red crystal grows where enemies die. | `blood.md` |
+| Blade + Earth | **Swordstone** | There is a sword in every stone. | `blade.md` |
+| Force + Earth | **Seismic** | The floor cracks where bodies land, then caves in under the crowd. | `force.md` |
+| Ki + Earth | **Piledriver** | Fists hammer the crowd into the floor like nails. | `ki.md` |
+| Aegis + Earth | **Monolith** | Stone climbs onto the player, plate by plate. | `aegis.md` |
+| Nature + Earth | **Rootstone** | The garden grows on rocks, and the rocks roll. | `nature.md` |

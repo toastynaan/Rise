@@ -1,7 +1,6 @@
 class_name StatFormulas
 extends RefCounted
-## The formulas behind the numbers of a build, all in one place. The
-## design is in Rise_Prototype_Spec/11_BUILD_SYSTEM.md.
+## The formulas behind the numbers of a build, all in one place.
 ##
 ## One rule holds for all of them: bonuses of the same kind add up, and
 ## different kinds multiply each other. PlayerStats does the adding, so a

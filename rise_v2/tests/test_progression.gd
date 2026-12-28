@@ -47,7 +47,7 @@ func _test_experience() -> void:
 		or player.skills.get_skill(SkillSlots.Slot.MOVEMENT) != null)
 
 
-## The worked examples in 11_BUILD_SYSTEM.md, section 3.
+## Worked examples of how bonuses and grades add up.
 func _test_formulas() -> void:
 	section("Formulas")
 	check("+50% at grade B turns 10 into 15", is_equal_approx(10.0 * StatFormulas.get_scale(0.5), 15.0))

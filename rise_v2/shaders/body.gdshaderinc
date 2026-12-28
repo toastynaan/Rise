@@ -316,7 +316,7 @@ void fragment() {
 }
 
 #ifdef INK
-// Shadow is one dark, sharp shape. See rule 7 in 14_ART_STYLE.md.
+// Shadow is one dark, sharp shape. See rule 7 of the art style in GAME.md.
 void light() {
 	float facing = dot(NORMAL, LIGHT);
 	float reach = ATTENUATION;

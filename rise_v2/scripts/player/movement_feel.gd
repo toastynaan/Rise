@@ -4,7 +4,7 @@ extends Resource
 ##
 ## Open resources/player/movement_feel.tres in the inspector and change the
 ## numbers there. The scripts in scripts/player/ read them through
-## MovementFeel.get_feel(). The design is in Rise_Spec_V2/17_MOVEMENT.md.
+## MovementFeel.get_feel().
 ##
 ## The first groups are the plain body: running, jumping, sliding. "Tech" is
 ## what takes skill and always fades back to running speed. "Growth" holds

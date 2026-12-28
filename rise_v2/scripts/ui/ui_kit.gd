@@ -9,7 +9,7 @@ extends RefCounted
 ## _input only for a key the engine's own focus navigation would take
 ## first (Tab and the arrow keys). StatusWindow does that for Tab.
 
-## The look follows Rise_Spec_V2/14_ART_STYLE.md: big flat shapes with
+## The look follows "The art style" in GAME.md: big flat shapes with
 ## cut corners, ink shadows, no outlines, light with hard edges.
 
 const TEXT: Color = Color("ece6d6")
