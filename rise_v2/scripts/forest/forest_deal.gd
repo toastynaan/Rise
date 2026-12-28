@@ -1,0 +1,108 @@
+class_name ForestDeal
+extends Node
+## Makes the forest of this run: rolls a seed, lets ForestDealer deal the
+## places over the spots, and puts everything where it belongs.
+##
+## Add to the floor as its first Node, named "Deal". It works before any
+## other node starts, so the trees, the ground and the swarm's map only ever
+## see the finished forest. The trees, the paths and the hills are built
+## ahead of time and stay. That is why a new forest costs no loading time.
+##
+## The seed is printed at the start. To get the same forest again, start the
+## game with "-- seed=1234", or set ForestDeal.next_seed before the floor
+## loads.
+
+const GROUP: String = "forest_deal"
+const _MOODS: Array[String] = [
+	"res://resources/forest/moods/teal_mist.tres",
+	"res://resources/forest/moods/violet_dusk.tres",
+	"res://resources/forest/moods/pale_moon.tres"]
+const _MOST_LUCK: int = 999999
+
+## The seed of the next forest, or -1 for any.
+static var next_seed: int = -1
+
+@export var spots: ForestSpots
+@export var ground: GroundHeights
+
+var luck: int = 0
+var plan: ForestPlan
+
+var _level: Node
+
+
+static func find(node: Node) -> ForestDeal:
+	return node.get_tree().get_first_node_in_group(GROUP) as ForestDeal
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_level = get_parent()
+	luck = _pick_luck()
+	print("Forest seed: ", luck)
+	plan = ForestDealer.deal(luck, spots)
+	_place_open()
+	_place_rooms()
+	_place_people()
+	_open_spots()
+	(_level.get_node("Weather") as ForestWeather).mood = load(_MOODS[plan.mood])
+
+
+func _pick_luck() -> int:
+	var luck_now: int = next_seed
+	next_seed = -1
+	if luck_now >= 0:
+		return luck_now
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("seed="):
+			return int(argument.trim_prefix("seed="))
+	return randi_range(0, _MOST_LUCK)
+
+
+func _place_open() -> void:
+	for place: String in plan.places:
+		_put(place, plan.places[place])
+
+
+func _place_rooms() -> void:
+	for room in spots.rooms.size():
+		var middle: Vector3 = spots.rooms[room]
+		var angle: float = spots.room_gates[room] * PI * 0.5
+		var out: Vector3 = Vector3(cos(angle), 0.0, sin(angle))
+		_put(plan.room_contents[room], middle)
+		_put(plan.room_gates[room], middle + out * spots.room_radius)
+		# The front of a gate is its +Z side. It looks out of the room.
+		(_level.get_node(plan.room_gates[room]) as Node3D).rotation.y = PI * 0.5 - angle
+
+
+func _place_people() -> void:
+	(_level.get_node("Run/Parties") as AdventurerParties).entries = plan.entries
+
+
+## Trees grow on the spots that hold nothing, and the ground is worn on the
+## others.
+func _open_spots() -> void:
+	(_level.get_node("Trees") as ForestTrees).open_spots = plan.open_spots
+	var ground_node: ForestGround = _level.get_node("Ground")
+	var air: ForestAir = _level.get_node("Air")
+	var worn: ImageTexture = _wear(ground_node.paths.get_image())
+	ground_node.paths = worn
+	air.paths = worn
+
+
+func _wear(image: Image) -> ImageTexture:
+	var scale: float = image.get_width() / ForestGround.SIZE
+	for spot in plan.open_spots:
+		var middle: Vector2 = (Vector2(spot.x, spot.z) + Vector2.ONE * ForestGround.SIZE * 0.5) * scale
+		var reach: int = ceili(spot.w * scale)
+		for x in range(maxi(int(middle.x) - reach, 0), mini(int(middle.x) + reach, image.get_width() - 1) + 1):
+			for y in range(maxi(int(middle.y) - reach, 0), mini(int(middle.y) + reach, image.get_height() - 1) + 1):
+				var share: float = Vector2(x + 0.5, y + 0.5).distance_to(middle) / reach
+				var color: Color = image.get_pixel(x, y)
+				color.g = maxf(color.g, 1.0 - smoothstep(0.45, 0.95, share))
+				image.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(image)
+
+
+func _put(node_name: String, place: Vector3) -> void:
+	(_level.get_node(node_name) as Node3D).position = ground.put(place)

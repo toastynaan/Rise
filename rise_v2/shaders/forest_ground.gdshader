@@ -37,16 +37,16 @@ void fragment() {
 	vec3 color = mix(earth_color, moss_color, flat_step(0.52, wide));
 	color = mix(color, moss_color * 1.35, flat_step(0.78, wide));
 
-	// Steep ground is worn bare in long strips that run down it.
-	vec2 down = normalize(up.xz + vec2(0.0001));
-	float strip = flat_noise(vec2(dot(at, vec2(-down.y, down.x)) * 0.9, dot(at, down) * 0.10));
-	float steep = max(length(up.xz) * 2.6, worn.b * 0.75);
-	color = mix(color, worn_color * 0.72, flat_step(0.62, steep + (strip - 0.5) * 0.7));
-	color = mix(color, worn_color, flat_step(0.98, steep + (strip - 0.5) * 0.9));
+	// Steep ground is worn bare in places. A slide line is always worn, with
+	// a pale track down its middle that points along it.
+	float bare = length(up.xz) * 1.5 + (flat_noise(at * 0.23 + 11.0) - 0.5) * 0.5 + ragged * 0.18;
+	color = mix(color, worn_color * 0.66, flat_step(0.66, bare));
+	color = mix(color, worn_color * 0.72, flat_step(0.42, worn.b + ragged * 0.3));
+	color = mix(color, worn_color, flat_step(0.90, worn.b + ragged * 0.22));
 
 	float path = max(worn.r, worn.g * 0.56) + ragged * 0.42;
-	color = mix(color, path_color * 0.78, flat_step(0.40, path) * (1.0 - worn.b * 0.8));
-	color = mix(color, path_color, flat_step(0.66, path) * (1.0 - worn.b * 0.8));
+	color = mix(color, path_color * 0.78, flat_step(0.40, path) * (1.0 - flat_step(0.42, worn.b + ragged * 0.3)));
+	color = mix(color, path_color, flat_step(0.66, path) * (1.0 - flat_step(0.42, worn.b + ragged * 0.3)));
 
 	// Wet mud along the water.
 	float wet = gap - RIVER_HALF_WIDTH + ragged * 2.0;

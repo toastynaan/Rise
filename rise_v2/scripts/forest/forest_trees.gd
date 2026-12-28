@@ -36,6 +36,8 @@ const _GONE: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3
 
 @export var places: PackedVector3Array = PackedVector3Array()
 @export var ground: GroundHeights
+## No tree stands here in this run, as x, y, z and width. Set by ForestDeal.
+@export var open_spots: Array[Vector4] = []
 
 var falling: int = 0
 var fallen: int = 0
@@ -58,6 +60,7 @@ static func find(node: Node) -> ForestTrees:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_clear_spots()
 	_shape.radius = _TRUNK_RADIUS
 	_shape.height = TreeShapes.HEIGHT
 	_bodies.resize(places.size())
@@ -123,6 +126,17 @@ func fell(index: int, way: Vector3) -> void:
 
 func get_foot(index: int) -> Vector3:
 	return ground.put(places[index])
+
+
+func _clear_spots() -> void:
+	var kept: PackedVector3Array = PackedVector3Array()
+	for place in places:
+		var is_open: bool = false
+		for spot in open_spots:
+			is_open = is_open or Vector2(place.x - spot.x, place.z - spot.z).length() < spot.w
+		if not is_open:
+			kept.append(place)
+	places = kept
 
 
 func _connect() -> void:

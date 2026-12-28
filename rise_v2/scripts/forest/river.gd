@@ -81,6 +81,8 @@ func _wash_back() -> void:
 	DustClouds.puff(self, _player.global_position + Vector3.UP, 1.6, Color(0.5, 0.62, 0.66))
 	_player.global_position = _dry_place + Vector3.UP * 0.2
 	_player.velocity = Vector3.ZERO
+	# Or a fast slide would carry them straight back in.
+	_player.slide.cancel()
 	_player.reset_physics_interpolation()
 	_player.health.take_damage(_player.health.max_health * _HARM_SHARE)
 	GameEvents.camera_shake_requested.emit(0.3)
