@@ -47,8 +47,7 @@ func _add_shape() -> void:
 
 
 func _add_ground() -> void:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = preload("res://shaders/forest_ground.gdshader")
+	var material: ShaderMaterial = ForestLook.get_ground()
 	material.set_shader_parameter("paths", paths)
 	material.set_shader_parameter("map_size", SIZE)
 	for x in _PIECES:
@@ -104,7 +103,11 @@ func _add_bed() -> void:
 
 
 func _get_bank(x: float, side: float, height: float) -> Vector3:
-	return Vector3(x, height, RiverLine.get_middle(x) + side * RiverLine.HALF_WIDTH)
+	var place: Vector3 = Vector3(x, height, RiverLine.get_middle(x) + side * RiverLine.HALF_WIDTH)
+	# The top of the bank meets the land, which rises at the places to leap.
+	if absf(side) > 0.99:
+		place.y += ground.get_height(place)
+	return place
 
 
 func _add_mesh(mesh: Mesh) -> void:

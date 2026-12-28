@@ -23,6 +23,7 @@ const LAYER: int = 32
 const BREAK_FORCE: float = 9.0
 ## The most trees falling or lying at once. Past it a tree just bursts.
 const MOST_FALLING: int = 14
+const _GLADE_SHARE: int = 6
 const _PATCH: float = 40.0
 const _SEEN_FROM: float = 105.0
 const _TRUNK_RADIUS: float = 0.55
@@ -36,6 +37,10 @@ const _GONE: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3
 
 @export var places: PackedVector3Array = PackedVector3Array()
 @export var ground: GroundHeights
+## No tree stands here in this run, as x, y, z and width. Set by ForestDeal.
+@export var open_spots: Array[Vector4] = []
+## Only one tree in _GLADE_SHARE stands here.
+@export var glades: Array[Vector4] = []
 
 var falling: int = 0
 var fallen: int = 0
@@ -58,6 +63,7 @@ static func find(node: Node) -> ForestTrees:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_clear_spots()
 	_shape.radius = _TRUNK_RADIUS
 	_shape.height = TreeShapes.HEIGHT
 	_bodies.resize(places.size())
@@ -98,8 +104,9 @@ func get_near(place: Vector3, reach: float) -> PackedInt32Array:
 	return found
 
 
-## Fells one tree toward `way`.
-func fell(index: int, way: Vector3) -> void:
+## Fells one tree toward `way`. `row` counts the trees that pushed each other
+## over before it, this one included.
+func fell(index: int, way: Vector3, row: int = 1) -> void:
 	if _bodies[index] == null:
 		return
 	_bodies[index].queue_free()
@@ -118,11 +125,29 @@ func fell(index: int, way: Vector3) -> void:
 		DustClouds.puff(self, place.origin + Vector3.UP * 3.0, 2.0, Color(0.12, 0.2, 0.12))
 		return
 	falling += 1
-	FallingTree.start(self, place, way).finished.connect(func() -> void: falling -= 1)
+	FallingTree.start(self, place, way, row).finished.connect(func() -> void: falling -= 1)
 
 
 func get_foot(index: int) -> Vector3:
 	return ground.put(places[index])
+
+
+func _clear_spots() -> void:
+	var kept: PackedVector3Array = PackedVector3Array()
+	for n in places.size():
+		var is_open: bool = _is_in(places[n], open_spots)
+		if n % _GLADE_SHARE != 0:
+			is_open = is_open or _is_in(places[n], glades)
+		if not is_open:
+			kept.append(places[n])
+	places = kept
+
+
+func _is_in(place: Vector3, spots: Array[Vector4]) -> bool:
+	for spot in spots:
+		if Vector2(place.x - spot.x, place.z - spot.z).length() < spot.w:
+			return true
+	return false
 
 
 func _connect() -> void:

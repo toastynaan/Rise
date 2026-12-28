@@ -5,35 +5,51 @@ extends "res://tools/scene_builder.gd"
 ## Run from the project folder:
 ##   godot --headless -s tools/build_forest.gd
 ##
-## Running it again replaces the scene. Where things stand is in
-## tools/forest_layout.gd, the hills are in tools/forest_hills.gd, and who
-## comes when is in tools/forest_run.gd.
-## The trees are scattered with a fixed seed, so the forest is always the
-## same one.
+## Running it again replaces the scene. Where things can stand is in
+## tools/forest_layout.gd, the hills are in tools/forest_hills.gd, the slide
+## lines are in tools/forest_lines.gd, and who comes when is in
+## tools/forest_run.gd. What breaks is in tools/forest_breakables.gd.
+##
+## The hills, paths and trees are built here with a fixed seed. What stands
+## on the spots is dealt out by ForestDeal when a run starts.
 
 const Layout: GDScript = preload("res://tools/forest_layout.gd")
+const Lines: GDScript = preload("res://tools/forest_lines.gd")
 const Hills: GDScript = preload("res://tools/forest_hills.gd")
+const Views: GDScript = preload("res://tools/forest_views.gd")
 const RunBuilder: GDScript = preload("res://tools/forest_run.gd")
 
 const OUTPUT_PATH: String = "res://scenes/floors/forest.tscn"
 const PATHS_FILE: String = "res://resources/forest/paths.res"
+const SPOTS_FILE: String = "res://resources/forest/spots.tres"
 const HILLS_FILE: String = "res://resources/forest/hills.res"
+const FIRST_MOOD: String = "res://resources/forest/moods/teal_mist.tres"
 ## A gate that only a key opens. The same as WorldGate.KEY_ONLY, which cannot
 ## be named here: autoloads do not exist yet when this script is read.
 const _KEY_ONLY: int = -1
 const CELL: float = 1.5
+## Places are warm: light is where to go. They differ in outline, not in hue.
+const _SHRINE: Color = Color(1.0, 0.80, 0.42)
+const _GRAVE: Color = Color(1.0, 0.70, 0.46)
+const _ALTAR: Color = Color(1.0, 0.86, 0.62)
+const _FORGE: Color = Color(1.0, 0.46, 0.16)
+const _HEART: Color = Color(1.0, 0.56, 0.36)
 const HALF: float = 120.0
 const _CELLS: int = 160
 ## One tree stands somewhere in each square of this size, or none does.
 const _TREE_GAP: float = 5.0
-const _TREE_CHANCE: float = 0.62
+const _TREE_CHANCE: float = 0.86
 const _PATH_WIDTH: float = 3.2
 const _MAP_PIXELS: int = 480
 
+## tools/forest_breakables.gd. Loaded late, because what it builds needs the
+## autoloads, which do not exist yet when this script is read.
+var _breakables: GDScript
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _clearings: Array[Vector4] = []
 var _rocks: PackedVector3Array = PackedVector3Array()
-var _map: Node
+## The slide lines, as places every half meter.
+var _tracks: Array[PackedVector3Array] = []
 var _ground: GroundHeights
 
 
@@ -44,15 +60,20 @@ func _initialize() -> void:
 func _build() -> void:
 	# Wait for startup to finish so autoloads exist when scenes are loaded.
 	await process_frame
+	_breakables = load("res://tools/forest_breakables.gd")
 	_dice.seed = 20261226
-	_clearings = Layout.get_clearings()
+	# Trees grow on the spots too. ForestDeal takes away those it needs.
+	_clearings = Layout.get_fixed_clearings()
+	for line: Dictionary in Lines.LINES:
+		_tracks.append(Lines.get_track(line))
 	_ground = Hills.shape()
 	ResourceSaver.save(_ground, HILLS_FILE)
 	_ground.take_over_path(HILLS_FILE)
 	_root = Node3D.new()
 	_root.name = "Forest"
 	_make_materials(Color(0.24, 0.25, 0.26), Color(0.2, 0.2, 0.2), Color(0.28, 0.28, 0.29))
-	_map = _add_scripted(Node.new(), "WorldMap", "res://scripts/places/world_map.gd")
+	_add_deal()
+	_add_scripted(Node.new(), "WorldMap", "res://scripts/places/world_map.gd")
 	_add_scripted(Node.new(), "WorldPaths", "res://scripts/adventurers/world_paths.gd")
 	_add_scripted(Node.new(), "SlideTip", "res://scripts/world/slide_tip.gd")
 
@@ -63,10 +84,34 @@ func _build() -> void:
 	_add_grove()
 	_add_rooms()
 	_add_open_places()
+	_add_tables()
+	_add_boulders()
+	_breakables.build(_root, _ground)
 	_add_rocks("Rocks", _rocks, true)
 	_add_trees()
 	_add_game()
 	_save(OUTPUT_PATH)
+
+
+## The first node, so that it works before all others. See ForestDeal.
+func _add_deal() -> void:
+	var spots: ForestSpots = ForestSpots.new()
+	spots.large = PackedVector3Array(Layout.LARGE_SPOTS)
+	spots.large_width = Layout.LARGE_WIDTH
+	spots.small = PackedVector3Array(Layout.SMALL_SPOTS)
+	spots.small_width = Layout.SMALL_WIDTH
+	spots.rocks = PackedVector3Array(_breakables.ROCK_SITES)
+	spots.rock_width = _breakables.ROCK_WIDTH
+	spots.boulders = PackedVector3Array(Layout.BOULDERS)
+	spots.entries = PackedVector3Array(Layout.ENTRIES)
+	spots.rooms = PackedVector3Array(Layout.ROOMS)
+	spots.room_gates = PackedInt32Array(Layout.ROOM_GATES)
+	spots.room_radius = Layout.ROOM_RADIUS
+	ResourceSaver.save(spots, SPOTS_FILE)
+	spots.take_over_path(SPOTS_FILE)
+	var deal: Node = _add_scripted(Node.new(), "Deal", "res://scripts/forest/forest_deal.gd")
+	deal.set("spots", spots)
+	deal.set("ground", _ground)
 
 
 func _add_game() -> void:
@@ -86,25 +131,20 @@ func _add_game() -> void:
 	_add_scene("Army", "res://scenes/army/army.tscn", Vector3.ZERO)
 	_add_scripted(MultiMeshInstance3D.new(), "XpOrbs", "res://scripts/progression/xp_orbs.gd")
 	RunBuilder.build(_root, Layout.ENTRIES, _ground.put(Layout.GROVE + Vector3(0.0, 0.0, -13.0)))
-	_place(_add_scripted(Node3D.new(), "Core", "res://scripts/run/arrival_circle.gd"), Layout.ARRIVAL)
+	# Turned so that no stone of the circle stands in the first view.
+	_place(_add_scripted(Node3D.new(), "Core", "res://scripts/run/arrival_circle.gd"), Layout.ARRIVAL).rotation.y = deg_to_rad(-10.0)
 	_add_scene("Player", "res://scenes/player/player.tscn", _ground.put(Layout.ARRIVAL))
 	_add_scene("Hud", "res://scenes/ui/hud.tscn", Vector3.ZERO)
 	_add_scene("DebugHud", "res://scenes/ui/debug_hud.tscn", Vector3.ZERO)
 
 
-## Moonlight through mist.
+## The light and the mist. Their colours come from a ForestMood, which
+## ForestWeather puts on when the floor starts.
 func _add_air() -> void:
 	_add_mood("res://scripts/run/breach_mood.gd")
-	var world: WorldEnvironment = _root.get_node("WorldEnvironment")
-	world.environment.background_color = Color(0.10, 0.19, 0.215)
-	world.environment.ambient_light_color = Color(0.50, 0.64, 0.68)
-	world.environment.ambient_light_energy = 1.35
-	world.environment.fog_light_color = Color(0.125, 0.225, 0.245)
-	world.environment.fog_density = 0.012
-	var moon: DirectionalLight3D = _root.get_node("Moon")
-	moon.light_color = Color(0.70, 0.86, 1.0)
-	moon.light_energy = 2.6
-	moon.directional_shadow_max_distance = 60.0
+	var weather: Node = _add_scripted(Node.new(), "Weather", "res://scripts/forest/forest_weather.gd")
+	weather.set("mood", load(FIRST_MOOD))
+	weather.set("way_down", _ground.put(Layout.LANDMARK))
 
 
 func _add_land() -> void:
@@ -118,22 +158,39 @@ func _add_land() -> void:
 	air.set("ground", _ground)
 
 
-## Red is path and green is trodden ground around a place.
+## Red is path, green is trodden ground around a place and blue is a slide
+## line. Each is drawn only where it reaches, which keeps the tool quick.
 func _draw_paths() -> ImageTexture:
-	var image: Image = Image.create(_MAP_PIXELS, _MAP_PIXELS, false, Image.FORMAT_RG8)
-	for y in _MAP_PIXELS:
-		for x in _MAP_PIXELS:
-			var place: Vector3 = Vector3(x + 0.5, 0.0, y + 0.5) * (HALF * 2.0 / _MAP_PIXELS) - Vector3(HALF, 0.0, HALF)
-			var path: float = 1.0 - smoothstep(0.8, _PATH_WIDTH, _get_path_gap(place))
-			var bare: float = 0.0
-			for clearing in _clearings:
-				if clearing.w >= 9.0:
-					bare = maxf(bare, 1.0 - smoothstep(0.35, 0.9, _get_gap(place, clearing) / clearing.w))
-			image.set_pixel(x, y, Color(path, bare, 0.0))
-	var texture: ImageTexture = ImageTexture.create_from_image(image)
+	var pixels: PackedByteArray = PackedByteArray()
+	pixels.resize(_MAP_PIXELS * _MAP_PIXELS * 3)
+	for path: Array in Layout.PATHS:
+		for n in path.size() - 1:
+			_draw_stroke(pixels, 0, path[n], path[n + 1], 0.8, _PATH_WIDTH)
+	for clearing in _clearings:
+		if clearing.w >= 9.0:
+			var middle: Vector3 = Vector3(clearing.x, 0.0, clearing.z)
+			_draw_stroke(pixels, 1, middle, middle, clearing.w * 0.35, clearing.w * 0.9)
+	for track in _tracks:
+		for n in range(0, track.size() - 4, 4):
+			_draw_stroke(pixels, 2, track[n].slide(Vector3.UP), track[n + 4].slide(Vector3.UP), 1.6, 4.4)
+	var texture: ImageTexture = ImageTexture.create_from_image(Image.create_from_data(_MAP_PIXELS, _MAP_PIXELS, false, Image.FORMAT_RGB8, pixels))
 	ResourceSaver.save(texture, PATHS_FILE)
 	texture.take_over_path(PATHS_FILE)
 	return texture
+
+
+## Draws a line from `from` to `to` into one of the three colours. It is full
+## up to `inner` meters from the line and gone at `outer`.
+func _draw_stroke(pixels: PackedByteArray, channel: int, from: Vector3, to: Vector3, inner: float, outer: float) -> void:
+	var scale: float = _MAP_PIXELS / (HALF * 2.0)
+	var low: Vector3 = (from.min(to) + Vector3.ONE * (HALF - outer)) * scale
+	var high: Vector3 = (from.max(to) + Vector3.ONE * (HALF + outer)) * scale
+	for y in range(maxi(int(low.z), 0), mini(int(high.z), _MAP_PIXELS - 1) + 1):
+		for x in range(maxi(int(low.x), 0), mini(int(high.x), _MAP_PIXELS - 1) + 1):
+			var place: Vector3 = Vector3(x + 0.5, 0.0, y + 0.5) / scale - Vector3(HALF, 0.0, HALF)
+			var gap: float = place.distance_to(Geometry3D.get_closest_point_to_segment(place, from, to))
+			var at: int = (y * _MAP_PIXELS + x) * 3 + channel
+			pixels[at] = maxi(pixels[at], roundi(255.0 * (1.0 - smoothstep(inner, outer, gap))))
 
 
 ## Cliffs all around. The boxes stop everyone and the rocks are for the eye.
@@ -163,53 +220,66 @@ func _add_bridges() -> void:
 	_add_gate("FrozenRiver", "ice_crossing", Vector3(Layout.ICE_CROSSING, 0.0, RiverLine.get_middle(Layout.ICE_CROSSING)), "Slow Water", Schools.School.FROST)
 
 
-## The Warden, four stones it can break, and the way down.
+## The Warden and the way down. Its four stones are in forest_breakables.gd.
 func _add_grove() -> void:
 	_add_ring(Layout.GROVE, Layout.GROVE_RADIUS, [PI * 0.5], 9.0)
-	var index: int = 0
-	for corner: Vector2 in [Vector2(-9.0, 7.5), Vector2(9.0, 7.5), Vector2(-9.0, -6.0), Vector2(9.0, -6.0)]:
-		index += 1
-		var pillar: Node3D = _add_scene("GuardianPillar%d" % index, "res://scenes/props/breakable_wall.tscn", _ground.put(Layout.GROVE + Vector3(corner.x, 0.0, corner.y)))
-		pillar.set("size", Vector3(3.0, 5.0, 3.0))
-		pillar.set("chunks", Vector3i(3, 6, 3))
-		pillar.set("break_force", 24.0)
 	_add_scene("SealWarden", "res://scenes/enemies/seal_warden.tscn", _ground.put(Layout.GROVE))
 	_place(_add_scripted(Node3D.new(), "ExitSeal", "res://scripts/run/exit_seal.gd"), Layout.GROVE + Vector3(0.0, 0.0, -13.0))
-	_add_glow("GroveLight", _ground.put(Layout.GROVE) + Vector3.UP * 7.0, Color(1.0, 0.55, 0.3))
+	var landmark: Node3D = _place(_add_scripted(Node3D.new(), "Landmark", "res://scripts/forest/forest_landmark.gd"), Layout.LANDMARK)
+	landmark.set("way_down", _ground.put(Layout.GROVE + Vector3(0.0, 0.0, -13.0)))
+	_add_glow("GroveLight", _ground.put(Layout.GROVE) + Vector3.UP * 7.0, Color(1.0, 0.60, 0.34))
 
 
-## The four rooms of rock, each behind something a school opens.
+## The four rooms of rock. What is in each, and what shuts it, is dealt out
+## by ForestDeal. Here they only get their walls.
 func _add_rooms() -> void:
-	var south: Vector3 = Vector3(0.0, 0.0, Layout.ROOM_RADIUS)
-	_add_ring(Layout.CRYPT, Layout.ROOM_RADIUS, [PI * 0.5], 6.0)
-	var crypt: Node = _add_gate("CryptDoor", "seal_gate", Layout.CRYPT + south, "Crypt", _KEY_ONLY)
-	crypt.set("color", Color(0.45, 0.85, 0.95))
-	_add_place("CryptGrave", "master_grave", Layout.CRYPT, "Master's Grave", Color(0.5, 0.9, 1.0)).set("strength", 1.6)
-
-	_add_ring(Layout.THORN_GLADE, Layout.ROOM_RADIUS, [PI * 0.5], 6.0)
-	_add_gate("Thorns", "thorn_gate", Layout.THORN_GLADE + south, "Thorns", Schools.School.FIRE)
-	_add_place("SchoolAltar", "school_altar", Layout.THORN_GLADE, "School Altar", Color(0.75, 0.5, 1.0))
-
-	_add_ring(Layout.BOULDER_CAVE, Layout.ROOM_RADIUS, [PI], 6.0)
-	var boulder: Node3D = _add_gate("Boulder", "boulder_gate", Layout.BOULDER_CAVE + Vector3(-Layout.ROOM_RADIUS, 0.0, 0.0), "Boulder", Schools.School.FORCE)
-	boulder.rotation.y = PI * 0.5
-	_add_chest("BoulderChest", Layout.BOULDER_CAVE)
-
-	_add_ring(Layout.BLOOD_CAVE, Layout.ROOM_RADIUS, [0.0], 6.0)
-	var seal: Node3D = _add_gate("BloodSeal", "seal_gate", Layout.BLOOD_CAVE + Vector3(Layout.ROOM_RADIUS, 0.0, 0.0), "Blood Seal", Schools.School.BLOOD)
-	seal.rotation.y = PI * 0.5
-	_add_chest("BloodChest", Layout.BLOOD_CAVE)
+	for room in Layout.ROOMS.size():
+		var gate: float = Layout.ROOM_GATES[room] * PI * 0.5
+		# The second gap is for the weak wall at the back.
+		_add_ring(Layout.ROOMS[room], Layout.ROOM_RADIUS, [gate, gate + PI], 6.0)
+	_add_gate("CryptDoor", "seal_gate", Vector3.ZERO, "Crypt", _KEY_ONLY).set("color", Color(0.45, 0.85, 0.95))
+	_add_gate("Thorns", "thorn_gate", Vector3.ZERO, "Thorns", Schools.School.FIRE)
+	_add_gate("Boulder", "boulder_gate", Vector3.ZERO, "Boulder", Schools.School.FORCE)
+	_add_gate("BloodSeal", "seal_gate", Vector3.ZERO, "Blood Seal", Schools.School.BLOOD)
+	_add_place("CryptGrave", "master_grave", Vector3.ZERO, "Master's Grave", _GRAVE).set("strength", 1.6)
+	_add_place("SchoolAltar", "school_altar", Vector3.ZERO, "School Altar", _ALTAR)
+	_add_chest("RoomChest1", Vector3.ZERO)
+	_add_chest("RoomChest2", Vector3.ZERO)
 
 
+## The places in the open. ForestDeal puts them on their spots.
 func _add_open_places() -> void:
-	for n in Layout.SHRINES.size():
-		_add_place("Shrine%d" % (n + 1), "shrine", Layout.SHRINES[n], "Shrine", Color(1.0, 0.78, 0.36))
-	_add_place("OpenGrave", "master_grave", Layout.OPEN_GRAVE, "Master's Grave", Color(0.5, 0.9, 1.0))
-	_add_place("Forge", "forge", Layout.FORGE, "Forge", Color(1.0, 0.42, 0.12))
-	var heart: Node = _add_place("HeartTree", "heart_tree", Layout.HEART_TREE, "Heart Tree", Color(1.0, 0.25, 0.38))
+	for n in 3:
+		_add_place("Shrine%d" % (n + 1), "shrine", Vector3.ZERO, "Shrine", _SHRINE)
+	_add_place("OpenGrave", "master_grave", Vector3.ZERO, "Master's Grave", _GRAVE)
+	_add_place("Forge", "forge", Vector3.ZERO, "Forge", _FORGE)
+	var heart: Node = _add_place("HeartTree", "heart_tree", Vector3.ZERO, "Heart Tree", _HEART)
 	heart.set("wakes_with", _root.get_node("CryptGrave"))
-	for n in Layout.CHESTS.size():
-		_add_chest("Chest%d" % (n + 1), Layout.CHESTS[n])
+	for n in 4:
+		_add_chest("Chest%d" % (n + 1), Vector3.ZERO)
+		_place(_add_scripted(Node3D.new(), "Chest%dArch" % (n + 1), "res://scripts/places/chest_arch.gd"), Vector3.ZERO)
+
+
+## The best spot on the map, for one great chest.
+func _add_tables() -> void:
+	var tables: Array[Vector3] = Layout.get_tables()
+	for n in tables.size():
+		var table: Node3D = _place(_add_scripted(StaticBody3D.new(), "Table%d" % (n + 1), "res://scripts/forest/rock_table.gd"), tables[n])
+		table.set("size", Layout.TABLE_SIZE)
+	_add_chest("GreatChest", tables[-1])
+	(_root.get_node("GreatChest") as Node3D).position.y += Layout.TABLE_SIZE.y
+	var arch: Node3D = _place(_add_scripted(Node3D.new(), "GreatChestArch", "res://scripts/places/chest_arch.gd"), tables[-1])
+	arch.position.y += Layout.TABLE_SIZE.y
+	arch.set("is_great", true)
+	# Seen face on by whoever comes over the tables.
+	arch.rotation.y = atan2(tables[-2].x - tables[-1].x, tables[-2].z - tables[-1].z)
+
+
+## ForestDeal puts them on their spots.
+func _add_boulders() -> void:
+	(_add_scripted(Node3D.new(), "Remains", "res://scripts/forest/forest_remains.gd")).set("ground", _ground)
+	for n in ForestDealer.BOULDERS:
+		_place(_add_scripted(StaticBody3D.new(), "Boulder%d" % (n + 1), "res://scripts/forest/rolling_boulder.gd"), Vector3.ZERO)
 
 
 func _add_trees() -> void:
@@ -224,6 +294,7 @@ func _add_trees() -> void:
 			var place: Vector3 = Vector3((floorf(x / CELL) + 0.5) * CELL, 0.0, (floorf(z / CELL) + 0.5) * CELL)
 			if _dice.randf() < _TREE_CHANCE and _is_free(place):
 				places.append(Vector3(place.x, size, place.z))
+	places = Views.open(places, _ground)
 	var trees: Node = _add_scripted(Node3D.new(), "Trees", "res://scripts/forest/forest_trees.gd")
 	trees.set("places", places)
 	trees.set("ground", _ground)
@@ -231,29 +302,54 @@ func _add_trees() -> void:
 	_report_ground()
 
 
+## Says how steep the ground is. More than 40 degrees is hard to walk up, so
+## each such place is listed, for tools/forest_layout.gd to be changed.
 func _report_ground() -> void:
 	var highest: float = 0.0
-	var steepest: float = 1.0
-	var sloped: int = 0
-	for x in range(-117, 118, 3):
-		for z in range(-117, 118, 3):
-			var normal: Vector3 = _ground.get_normal(Vector3(x, 0.0, z))
-			highest = maxf(highest, _ground.get_height(Vector3(x, 0.0, z)))
-			steepest = minf(steepest, normal.y)
-			if normal.y < 0.985:
-				sloped += 1
-	print("Ground: up to %.1f m high, at most %.0f degrees, %d%% steeper than 10 degrees" % [highest, rad_to_deg(acos(steepest)), sloped * 100 / 6241])
+	var steepest: float = 0.0
+	var too_steep: Dictionary = {}
+	for x in range(-117, 118, 2):
+		for z in range(-117, 118, 2):
+			var place: Vector3 = Vector3(x, 0.0, z)
+			if RiverLine.is_in(place, 1.0):
+				continue
+			var slope: float = rad_to_deg(acos(_ground.get_normal(place).y))
+			highest = maxf(highest, _ground.get_height(place))
+			steepest = maxf(steepest, slope)
+			if slope > 40.0:
+				var near: Vector3 = (place / 10.0).round() * 10.0
+				too_steep[near] = maxi(too_steep.get(near, 0), roundi(slope))
+	print("Ground: up to %.1f m high, at most %.0f degrees" % [highest, steepest])
+	if not too_steep.is_empty():
+		print("Steeper than 40 degrees near: ", too_steep)
 
 
 func _is_free(place: Vector3) -> bool:
 	if absf(place.x) > HALF - 5.0 or absf(place.z) > HALF - 5.0 or RiverLine.is_in(place, 2.5):
 		return false
-	if _get_path_gap(place) < _PATH_WIDTH:
+	if _get_path_gap(place) < _PATH_WIDTH or Layout.hides_landmark(place):
 		return false
 	for clearing in _clearings:
 		if _get_gap(place, clearing) < clearing.w:
 			return false
-	return true
+	for boulder in Layout.BOULDERS:
+		if place.distance_to(boulder) < Layout.BOULDER_WIDTH:
+			return false
+	return not _is_on_line(place)
+
+
+## On a slide line, or where it runs out.
+func _is_on_line(place: Vector3) -> bool:
+	for track in _tracks:
+		for n in range(0, track.size(), 3):
+			if Vector2(place.x - track[n].x, place.z - track[n].z).length() < Lines.FREE:
+				return true
+	for line: Dictionary in Lines.LINES:
+		var end: Vector3 = line["points"][-1].slide(Vector3.UP)
+		var out: Vector3 = end + Lines.get_last_way(line) * Lines.RUN_OUT
+		if place.distance_to(Geometry3D.get_closest_point_to_segment(place, end, out)) < Lines.FREE:
+			return true
+	return false
 
 
 func _get_gap(place: Vector3, clearing: Vector4) -> float:

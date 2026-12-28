@@ -156,4 +156,51 @@ Worlds 2 and 3. The caves in doc 14 are the proposal for world 2. The forest has
 
 ## Notes
 
-Empty. The level design chat writes here what it decided, what it simplified, and what it needs from others.
+Written by the level design chat on 28 December 2026. All six steps are built, on the branch `level-design`. The designer said "run this till the end", so the chat did not wait at the three stop points. The pictures for each are in `Rise_Spec_V2/pictures_15`. **Whether the hill is fun and a boulder is worth it is still for the designer to say.**
+
+### What is there now
+- **Look:** flat light in hard steps, coloured mist, dark trees. Three moods: teal mist, violet dusk, pale moon.
+- **Landmark:** a broken ring of stone with a gold seal, behind the way down. The build tool measures from how much of the paths it is seen (98% now) and leaves out the trees that hide it.
+- **Eight slide lines,** two of them over the river, and three rock tables that lead to the great chest. `tests/test_slide_lines.gd` rides every line. None falls under 9 m/s.
+- **Breaking:** 10 boulders, 5 ruins, 8 great rocks, 4 standing stones, 252 small things, a weak wall at the back of each room.
+- **Shuffle:** places, ruins, rocks, boulders, rooms, gates, entries, glades and mood. `tests/test_forest_deal.gd` checks 3000 forests for fairness and that every spot can be reached.
+
+### Decided
+- **Hills, paths and trees are built ahead. The rest is dealt out in the first moment of a run,** before any other node starts. So a new forest costs no loading time, and the swarm's map only ever sees the finished forest.
+- **The seed** is printed as "Forest seed: N". `-- seed=N` gives the same forest again. Three runs in a row never share a mood.
+- **Jump distances are in one place:** `GAPS` in `tools/forest_lines.gd` (run 5, slide 9, hill 12). Change them, run the build tool, then the slide line test.
+- **Any slide sets a boulder rolling,** not only one at 13 m/s. On the level hilltop a slide has only 8 m/s, and the player hit the first boulder like a wall.
+- **A boulder bends toward a crowd** a little. Without that it often rolled past.
+- **A boulder in the river stays** as a stone to jump across on. A boulder also breaks the weak walls from outside.
+- **Ruins stand on the large spots that hold no place,** turned so that the arch frames the landmark.
+- **Small things have no collider.** They break at a touch and never slow a run.
+- **The rocks around the rooms have no cracks,** although they break at 40. Cracks should mean "you can break this", and for most of a run you cannot.
+- **All places are warm coloured.** They differ in outline, not in hue: crown, sword, horns, chimney, broad tree, arch.
+- **The grove is a bowl,** not a set of ledges. The Warden cannot climb ledges.
+
+### Simplified
+- The hills, the river, the paths and the small things are the same in every run.
+- The swarm walks through fences and mushrooms. Only the player, thrown enemies and blasts break them.
+- Logs and rubble are flat and have no collider.
+- With three moods and no repeats, the moods come in a fixed order after the second run.
+- The great chest holds what every chest holds.
+- A few slopes beside the lines are up to 48 degrees. The build tool lists them.
+- The paler ring stones of the arrival circle are in `scripts/run/`, so they are as they were.
+
+### Needed from other chats
+- **Movement:** after a change, set `GAPS` and run `tests/run_all.sh slide_lines`. If jumps get longer, the lines can get longer too.
+- **UI:** show the forest seed in the pause menu. All place colours on the small map are warm now, so the map needs a sign for each place instead of a colour. Mark ruins or boulders only if the map stays calm.
+- **Trophies:** Mason's Hammer adds chunks to everything that is a `BreakableWall`. That now includes the ruins and rocks. Nobody has tried that together.
+- **A later progression chat:** what the great chest holds, and which attacks reach force 40.
+- **Sound:** a boulder has no rolling sound, only the impact.
+
+### Checked
+- `forest`, `slide`, `run`, `gore`, `forest_breaks`, `forest_deal`, `slide_lines`, `sword_dominion`, `progression` and `bodies` pass.
+- 400 enemies: 123 fps on average, slowest 1% at 80. With a boulder rolling and trees falling all the time (`tests/run_bench.sh 400 window "" breaking`): 98 on average, slowest 1% at 74. Another chat was running tests at the same time.
+- New tests: `slide_lines`, `forest_deal`, `forest_breaks`. `test_forest.gd` now uses a fixed seed.
+
+### Try it
+Start the forest and look north, at the gold seal.
+1. **Boulder:** it stands to the right of the path, just past the arrival circle. Let a crowd come up the hill, then slide into it (hold C) or hit it hard.
+2. **First Run:** slide straight north from the circle. Jump at each lip, and at the last one over the river. Jumping late is better than early.
+3. **Giant's Steps:** from the circle go east along the south edge to (38, 97), then slide east. Jump at the lip, then from table to table to the great chest.

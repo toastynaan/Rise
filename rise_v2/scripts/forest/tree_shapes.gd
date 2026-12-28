@@ -11,10 +11,10 @@ const _SIDES: int = 7
 const _TOP_RADIUS: float = 0.08
 const _STUMP_HEIGHT: float = 0.45
 ## The crown starts this far up and is made of this many skirts.
-const _CROWN_FROM: float = 0.3
-const _SKIRTS: int = 5
+const _CROWN_FROM: float = 0.40
+const _SKIRTS: int = 6
 const _SKIRT_POINTS: int = 14
-const _WIDEST: float = 2.7
+const _WIDEST: float = 2.35
 
 
 static func make_trunk() -> ArrayMesh:
@@ -32,9 +32,10 @@ static func make_crown() -> ArrayMesh:
 	tool.set_smooth_group(-1)
 	for skirt in _SKIRTS:
 		var share: float = float(skirt) / _SKIRTS
-		var low: float = HEIGHT * lerpf(_CROWN_FROM, 0.92, share)
-		var width: float = _WIDEST * lerpf(1.0, 0.22, share)
-		_add_skirt(tool, low, low + HEIGHT * 0.24, width, skirt)
+		var low: float = HEIGHT * lerpf(_CROWN_FROM, 0.94, share)
+		# Not every row of branches is narrower than the one below.
+		var width: float = _WIDEST * lerpf(1.0, 0.2, share) * (0.88 + 0.16 * sin(skirt * 2.6))
+		_add_skirt(tool, low, low + HEIGHT * 0.2, width, skirt)
 	tool.generate_normals()
 	return tool.commit()
 
@@ -48,14 +49,16 @@ static func _add_skirt(tool: SurfaceTool, low: float, high: float, width: float,
 		_add_triangle(tool, Vector3(0.0, low + 0.5, 0.0), first, second)
 
 
-## Every second point hangs lower and further out, like a branch.
+## Every second point hangs lower and further out, like a branch. Some
+## branches are long and some have broken off, so that the outline is ragged.
 static func _get_skirt_point(n: int, low: float, width: float, turn: int) -> Vector3:
 	var angle: float = TAU * float(n % _SKIRT_POINTS) / _SKIRT_POINTS + turn * 0.7
-	var reach: float = width * 0.62
-	var height: float = low + 0.35
+	var reach: float = width * 0.5
+	var height: float = low + 0.5
 	if n % 2 == 0:
-		reach = width * (0.86 + 0.14 * sin(n * 2.3 + turn))
-		height = low - 0.45
+		var length: float = 0.5 + 0.5 * sin((n % _SKIRT_POINTS) * 2.3 + turn * 1.9)
+		reach = width * lerpf(0.72, 1.12, length)
+		height = low - lerpf(0.25, 0.8, length)
 	return Vector3(cos(angle) * reach, height, sin(angle) * reach)
 
 

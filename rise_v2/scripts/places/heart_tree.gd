@@ -1,7 +1,13 @@
 class_name HeartTree
 extends WorldPlace
-## The oldest tree of the forest. It sleeps until the ghost in the crypt is
+## The oldest tree of the forest, pale and broad, with coral leaves. It sleeps until the ghost in the crypt is
 ## beaten. Awake, it gives the player a seventh move slot.
+
+const _WOOD: Color = Color(0.62, 0.64, 0.66)
+const _LEAVES: Color = Color(0.72, 0.31, 0.22)
+## How much the leaves shine.
+const _ASLEEP: float = 0.22
+const _AWAKE: float = 0.9
 
 ## The grave whose ghost wakes it.
 @export var wakes_with: MasterGrave
@@ -10,6 +16,7 @@ var is_awake: bool = false
 
 var _heart: MeshInstance3D
 var _light: OmniLight3D
+var _leaves: StandardMaterial3D
 
 
 func _on_near(_delta: float) -> void:
@@ -27,18 +34,15 @@ func _process(_delta: float) -> void:
 
 func _build() -> void:
 	near_radius = 4.5
-	var size: Vector3 = Vector3(5.0, 2.1, 5.0)
-	add_part(TreeShapes.make_trunk(), Vector3.ZERO, ForestLook.get_bark()).scale = size
-	var crown: MeshInstance3D = add_part(TreeShapes.make_crown(), Vector3.UP * 6.0, ForestLook.get_leaves())
-	crown.scale = Vector3(3.2, 1.9, 3.2)
-	for n in 6:
-		var angle: float = TAU * n / 6.0
-		var root: Vector3 = Vector3(cos(angle), 0.0, sin(angle))
-		add_part(TreeShapes.make_trunk(), root * 1.6 + Vector3.UP * 0.7, ForestLook.get_bark(), Vector3(1.75, -angle + PI * 0.5, 0.0)).scale = Vector3(1.3, 0.3, 1.3)
+	add_part(PlaceShapes.make_broad_tree(), Vector3.ZERO, ForestLook.get_flat(_WOOD))
+	_leaves = ForestLook.make_glow(_LEAVES, _ASLEEP)
+	for tip in PlaceShapes.get_branch_tips():
+		var cloud: MeshInstance3D = add_part(RockShapes.get_lump(0.9), tip + Vector3.UP * 0.5, _leaves, Vector3(0.0, tip.x, 0.0))
+		cloud.scale = Vector3(5.2, 1.9, 5.2) * (0.8 + 0.3 * absf(sin(tip.x * 3.0)))
 	var heart: SphereMesh = SphereMesh.new()
 	heart.radius = 0.55
 	heart.height = 1.3
-	_heart = add_part(heart, Vector3(0.0, 2.0, 1.95), ForestLook.make_glow(color, 2.5))
+	_heart = add_part(heart, Vector3(0.1, 2.4, 1.35), ForestLook.make_glow(color, 2.5))
 	_heart.visible = false
 	_light = add_light(2.4, 14.0, 0.0)
 	beam.set_strength(0.0)
@@ -50,6 +54,7 @@ func _wake() -> void:
 	is_awake = true
 	is_found = true
 	_heart.visible = true
+	_leaves.emission_energy_multiplier = _AWAKE
 	_light.light_energy = 3.0
 	beam.set_strength(1.0)
 	GameEvents.announced.emit("THE HEART TREE WAKES")

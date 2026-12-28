@@ -1,10 +1,12 @@
 class_name MasterGrave
 extends WorldPlace
 ## The grave of a fighter who died on the way down. Touch it and the ghost
-## stands up. Beat it, and it teaches you: one move evolves for free.
+## stands up. Beat it, and it teaches you: one move evolves for free. Their
+## giant sword still stands in the ground.
 
 const _GHOST: PackedScene = preload("res://scenes/enemies/knight.tscn")
 const _TINT: Color = Color(0.45, 0.85, 0.95)
+const _STEEL: Color = Color(0.42, 0.47, 0.54)
 
 ## Multiplies the ghost's health.
 @export var strength: float = 1.0
@@ -36,12 +38,8 @@ func _on_beaten(_enemy: BigEnemy) -> void:
 
 func _build() -> void:
 	near_radius = 2.4
-	add_stone(Vector3(2.0, 0.35, 3.4), Vector3(0.0, 0.1, 0.4))
-	add_stone(Vector3(1.5, 2.2, 0.35), Vector3(0.0, 1.0, -1.5), Vector3(-0.09, 0.0, 0.04))
-	var sword: BoxMesh = BoxMesh.new()
-	sword.size = Vector3(0.09, 1.7, 0.03)
-	add_part(sword, Vector3(0.0, 0.9, 0.6), ForestLook.make_glow(color, 1.4), Vector3(0.12, 0.3, 0.0))
-	var guard: BoxMesh = BoxMesh.new()
-	guard.size = Vector3(0.5, 0.07, 0.07)
-	add_part(guard, Vector3(0.0, 1.4, 0.66), ForestLook.make_glow(color, 1.4), Vector3(0.12, 0.3, 0.0))
-	add_light(1.8)
+	add_stone(Vector3(2.4, 0.4, 3.8), Vector3(0.0, 0.1, 0.6))
+	var tilt: Vector3 = Vector3(-0.10, 0.25, 0.24)
+	add_part(PlaceShapes.make_sword(), Vector3(-0.6, 0.0, -2.2), ForestLook.get_flat(_STEEL), tilt)
+	add_part(PlaceShapes.make_sword_line(), Vector3(-0.6, 0.0, -2.2), ForestLook.make_glow(color, 1.6), tilt)
+	add_light(3.0, 13.0, 2.6)

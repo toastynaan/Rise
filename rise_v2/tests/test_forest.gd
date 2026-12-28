@@ -10,6 +10,7 @@ var map: WorldMap
 
 
 func _get_scene_path() -> String:
+	ForestDeal.next_seed = 1
 	return LEVEL
 
 
@@ -90,7 +91,7 @@ func _test_river() -> void:
 func _test_trees() -> void:
 	section("Trees")
 	var trees: ForestTrees = arena.get_node("Trees")
-	var index: int = trees.get_near(Vector3(-20.0, 0.0, 88.0), 30.0)[0]
+	var index: int = _find_free_tree(trees)
 	var foot: Vector3 = trees.get_foot(index)
 	check("a tree is solid", not horde.nav.is_walkable_at(foot))
 	Destruction.blast(get_tree(), foot + Vector3(0.0, 0.0, 1.0), 1.0, 5.0)
@@ -109,20 +110,29 @@ func _test_trees() -> void:
 	await clear_horde()
 
 
+## A tree with open ground north and south of it.
+func _find_free_tree(trees: ForestTrees) -> int:
+	for index in trees.get_near(Vector3(0.0, 0.0, 60.0), 90.0):
+		var foot: Vector3 = trees.get_foot(index)
+		if horde.nav.has_clear_line(foot + Vector3(0.0, 0.0, -8.0), foot + Vector3(0.0, 0.0, -3.0)) and horde.nav.is_walkable_at(foot + Vector3(0.0, 0.0, 12.0)):
+			return index
+	return 0
+
+
 func _test_gates() -> void:
 	section("Gates")
 	remove_abilities()
 	var seal: WorldGate = arena.get_node("BloodSeal")
-	await _place_on_ground(seal.global_position + Vector3(9.0, 0.0, 0.0))
+	await _place_on_ground(_get_place_by(seal, 9.0))
 	await frames(60)
-	await place(seal.global_position + Vector3(-5.0, 0.3, 4.5))
+	await place(_get_place_by(seal, -5.0, 4.5))
 	await frames(30)
 	check("a player inside a shut room is noticed", horde.is_player_shut_in())
 	check("the swarm still has places to come from", horde.find_spot().is_finite())
 	await frames(150)
 	check("the gate gives way, and the swarm has a way in", seal.is_open and not horde.is_player_shut_in() and horde.nav.is_walkable_at(seal.global_position))
 	var thorns: WorldGate = arena.get_node("Thorns")
-	await place(thorns.global_position + Vector3(0.0, 0.0, 3.0))
+	await place(_get_place_by(thorns, 3.0))
 	await frames(120)
 	check("thorns stay shut without Fire or a key", not thorns.is_open and map.get_hint().contains("Fire"), map.get_hint())
 	give(&"fireball")
@@ -130,16 +140,15 @@ func _test_gates() -> void:
 	await frames(120)
 	check("Fire burns them away", thorns.is_open and horde.nav.is_walkable_at(thorns.global_position))
 	# An open gate that the path map still takes for shut.
-	var cell: int = horde.nav.cell_at(seal.global_position)
 	for n in range(-3, 4):
-		horde.nav.walkable[cell + n * horde.nav.width] = 0
+		horde.nav.walkable[horde.nav.cell_at(_get_place_by(seal, 0.0, n * horde.nav.cell_size))] = 0
 	horde.nav.changed.emit()
-	await place(seal.global_position + Vector3(-5.0, 0.3, 4.5))
+	await place(_get_place_by(seal, -5.0, 4.5))
 	await frames(200)
 	check("a wrong path map puts itself right", horde.nav.is_walkable_at(seal.global_position) and not horde.is_player_shut_in())
 	var boulder: WorldGate = arena.get_node("Boulder")
 	map.add_key()
-	await place(boulder.global_position + Vector3(-3.6, 0.0, 0.0))
+	await place(_get_place_by(boulder, 3.6))
 	await frames(120)
 	check("a key opens any other gate, once", boulder.is_open and map.keys == 0)
 	for crossing_name: String in ["GreatTree", "FrozenRiver"]:
@@ -147,6 +156,11 @@ func _test_gates() -> void:
 		crossing.open()
 		await get_tree().create_timer(2.2).timeout
 		check("%s becomes a way over the river" % crossing_name, horde.nav.has_clear_line(crossing.global_position + Vector3(0, 0, 7), crossing.global_position + Vector3(0, 0, -7)))
+
+
+## A place `out` meters in front of a gate and `side` meters along it.
+func _get_place_by(gate: Node3D, out: float, side: float = 0.0) -> Vector3:
+	return gate.global_position + gate.global_basis.z * out + gate.global_basis.x * side + Vector3.UP * 0.3
 
 
 ## The ground is hilly. A place below it counts as fallen in the river.
