@@ -1,4 +1,4 @@
-class_name SpirePiece
+class_name DepthsSpirePiece
 extends WorldPiece
 ## A spire of 24 m that falls when its foot is broken, and flattens everything
 ## in a line. It stands where it can reach a lower terrace.

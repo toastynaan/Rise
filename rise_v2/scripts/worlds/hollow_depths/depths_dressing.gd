@@ -34,7 +34,7 @@ static func _add_loose_things(world: WorldFloor, cavern: DepthsShape) -> void:
 		BurstCrystal.stand(world, at, world.dice.randf() * TAU, world.dice.randf_range(0.7, 1.1))
 		world.claim(at, 2.0)
 	for at in world.scatter(14, 20.0, 2.0, is_inside):
-		HangingStone.hang(world, at, world.dice.randf_range(9.0, 13.0), 13.0, world.dice.randf_range(1.6, 2.4), 56.0)
+		DepthsHangingStone.hang(world, at, world.dice.randf_range(9.0, 13.0), 13.0, world.dice.randf_range(1.6, 2.4), 56.0)
 	for at in world.scatter(130, 6.0, 0.8, is_inside):
 		_put_group(world, props, at)
 

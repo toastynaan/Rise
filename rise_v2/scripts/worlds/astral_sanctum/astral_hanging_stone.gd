@@ -1,4 +1,4 @@
-class_name HangingStone
+class_name AstralHangingStone
 extends Node3D
 ## A great stone that floats over the ground. Hit it, or anything under it,
 ## and it lets go: it crushes who stands below and bursts. It never hurts the

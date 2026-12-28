@@ -1,4 +1,4 @@
-class_name GatewayRing
+class_name AstralGateway
 extends Node3D
 ## A standing ring of stone with a sky inside it. The player came through the
 ## large one, and through small ones the rivals come.

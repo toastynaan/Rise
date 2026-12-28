@@ -28,7 +28,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 		if places.size() < _STONES and _is_apart(places, at):
 			places.append(at)
 			var tip: float = spot.dice.randf_range(7.0, 11.0)
-			HangingStone.hang(world, spot.out(at.x, at.y), tip, _ROOF - tip + 1.0, spot.dice.randf_range(1.0, 1.8))
+			DepthsHangingStone.hang(world, spot.out(at.x, at.y), tip, _ROOF - tip + 1.0, spot.dice.randf_range(1.0, 1.8))
 	DepthsProps.of(world).strew(DepthsProps.Kind.STUB, spot.at, 3.0, radius, 14, spot.dice, 0.9, 2.4)
 	DepthsProps.of(world).strew(DepthsProps.Kind.SHARD, spot.at, 6.0, radius, 8, spot.dice)
 

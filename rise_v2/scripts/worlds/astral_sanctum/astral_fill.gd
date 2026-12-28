@@ -50,9 +50,9 @@ func _add_sky() -> void:
 
 ## Behind the arrival stands the back of the ring the player came through.
 func _add_gateways() -> void:
-	_world.put(_world.add(GatewayRing.new(), "Gateway"), _world.arrival + Vector2(0.0, 13.5))
+	_world.put(_world.add(AstralGateway.new(), "Gateway"), _world.arrival + Vector2(0.0, 13.5))
 	for entry in _world.entries:
-		var gate: GatewayRing = GatewayRing.new()
+		var gate: AstralGateway = AstralGateway.new()
 		gate.radius = 2.9
 		gate.glow_color = Color(0.55, 0.62, 1.0)
 		gate.deep_color = Color(0.16, 0.10, 0.36)
@@ -113,10 +113,10 @@ func _add_prize() -> void:
 
 func _scatter() -> void:
 	for at in _world.scatter(_STONES, 20.0, 3.0):
-		var stone: HangingStone = HangingStone.new()
+		var stone: AstralHangingStone = AstralHangingStone.new()
 		stone.size = _world.dice.randf_range(3.6, 5.6)
 		stone.height = _world.dice.randf_range(6.5, 9.5)
-		_world.put(_world.add(stone, "HangingStone"), at)
+		_world.put(_world.add(stone, "AstralHangingStone"), at)
 		_world.claim(at, 2.0)
 	for at in _world.scatter(_COLUMNS, 9.0, 1.6):
 		AstralProps.add_column(_world, at, _world.dice.randf_range(4.0, 7.5), 1.3)

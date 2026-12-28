@@ -1,9 +1,9 @@
-class_name VaultPiece
+class_name DepthsVaultPiece
 extends WorldPiece
 ## A hollow in the rock full of crystals, with a gate in its mouth. What opens
 ## the gate, the plan decides. Inside lies the best this terrace has.
 ##
-##   VaultPiece.new("seal_gate", "Sealed Hollow", WorldGate.KEY_ONLY)
+##   DepthsVaultPiece.new("seal_gate", "Sealed Hollow", WorldGate.KEY_ONLY)
 
 var _gate: String
 var _title: String

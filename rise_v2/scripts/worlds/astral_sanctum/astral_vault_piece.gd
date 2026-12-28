@@ -1,4 +1,4 @@
-class_name VaultPiece
+class_name AstralVaultPiece
 extends WorldPiece
 ## A court with high walls that only the strongest builds can break, and one
 ## gate. What is inside is worth it. While gravity is low, a good jump goes

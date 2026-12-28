@@ -1,10 +1,10 @@
-class_name TemplePiece
+class_name AstralTemplePiece
 extends WorldPiece
 ## A small round temple. Its columns still stand, its dome hangs above them in
 ## pieces and comes down when they fall. In the middle is a place that gives
 ## something: which one is up to the plan.
 ##
-##   stand(TemplePiece.new("shrine", "Shrine of the Pole Star", color), at)
+##   stand(AstralTemplePiece.new("shrine", "Shrine of the Pole Star", color), at)
 
 const _COLUMNS: int = 8
 const _OUT: float = 7.4

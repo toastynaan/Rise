@@ -138,15 +138,15 @@ func _deal_pieces() -> void:
 	_mesa = _dealer.deal(SpringMesaPiece.new(), DepthsShape.LOW)
 	_dealer.deal(CrystalFieldPiece.new(), DepthsShape.LOW)
 	_dealer.deal(CrystalFieldPiece.new(), DepthsShape.MIDDLE)
-	_dealer.deal(VaultPiece.new("seal_gate", "Sealed Hollow", WorldGate.KEY_ONLY), DepthsShape.MIDDLE)
-	_dealer.deal(VaultPiece.new("boulder_gate", "Shut Hollow", Schools.School.FORCE), DepthsShape.LOW)
+	_dealer.deal(DepthsVaultPiece.new("seal_gate", "Sealed Hollow", WorldGate.KEY_ONLY), DepthsShape.MIDDLE)
+	_dealer.deal(DepthsVaultPiece.new("boulder_gate", "Shut Hollow", Schools.School.FORCE), DepthsShape.LOW)
 	_dealer.deal(PlacePiece.new("master_grave", "Grave of the Delver", Color(0.55, 0.90, 1.0)), DepthsShape.MIDDLE)
 	_dealer.deal(PlacePiece.new("school_altar", "Altar in the Dark", Color(0.72, 0.62, 1.0)), DepthsShape.LOW)
 	_dealer.deal(PlacePiece.new("shrine", "Shrine of the Drip", Color(1.0, 0.80, 0.42)), DepthsShape.MIDDLE)
 	_dealer.deal(PlacePiece.new("shrine", "Shrine of the Echo", Color(1.0, 0.80, 0.42)), DepthsShape.LOW)
 	_dealer.deal(CampPiece.new(false), DepthsShape.MIDDLE)
 	for n in 5:
-		_dealer.deal(SpirePiece.new(), [DepthsShape.LOW, DepthsShape.MIDDLE][n % 2])
+		_dealer.deal(DepthsSpirePiece.new(), [DepthsShape.LOW, DepthsShape.MIDDLE][n % 2])
 	for n in 5:
 		_dealer.deal(PillarPiece.new(dice.randf_range(3.0, 5.0)), [DepthsShape.MIDDLE, DepthsShape.LOW][n % 2])
 

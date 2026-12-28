@@ -32,15 +32,15 @@ func deal() -> void:
 	var for_hub: WorldPiece = large.pop_back()
 	if dice.randf() < 0.6:
 		for_hub = SkyStairPiece.new()
-	large.append(VaultPiece.new("Vault of the Lost Star"))
-	large.append(VaultPiece.new("%s Seal" % Schools.name_of(school), school))
+	large.append(AstralVaultPiece.new("Vault of the Lost Star"))
+	large.append(AstralVaultPiece.new("%s Seal" % Schools.name_of(school), school))
 	large = _world.shuffled(large)
 	var small: Array = _world.shuffled([
-		TemplePiece.new("shrine", "Shrine of the Pole Star", Color(1.0, 0.82, 0.46)), TemplePiece.new("shrine", "Shrine of the Evening", Color(1.0, 0.82, 0.46)),
-		TemplePiece.new("master_grave", "Grave of the Astronomer", Color(0.62, 0.80, 1.0)), TemplePiece.new("forge", "Forge of the Fallen Star", Color(1.0, 0.56, 0.28)),
-		TemplePiece.new("school_altar", "Altar of Many Skies", Color(0.80, 0.62, 1.0)), ConstellationPiece.new()])
+		AstralTemplePiece.new("shrine", "Shrine of the Pole Star", Color(1.0, 0.82, 0.46)), AstralTemplePiece.new("shrine", "Shrine of the Evening", Color(1.0, 0.82, 0.46)),
+		AstralTemplePiece.new("master_grave", "Grave of the Astronomer", Color(0.62, 0.80, 1.0)), AstralTemplePiece.new("forge", "Forge of the Fallen Star", Color(1.0, 0.56, 0.28)),
+		AstralTemplePiece.new("school_altar", "Altar of Many Skies", Color(0.80, 0.62, 1.0)), ConstellationPiece.new()])
 	_place(for_hub, _chart.isles[&"hub"])
-	_place(TemplePiece.new("shrine", "Shrine of the Dawn", Color(1.0, 0.82, 0.46)), _chart.isles[&"hub"])
+	_place(AstralTemplePiece.new("shrine", "Shrine of the Dawn", Color(1.0, 0.82, 0.46)), _chart.isles[&"hub"])
 	for n in _FLANKS.size():
 		_place(large[n], _chart.isles[_FLANKS[n]])
 		_place(small[n], _chart.isles[_FLANKS[n]])

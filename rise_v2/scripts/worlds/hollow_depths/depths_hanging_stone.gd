@@ -1,4 +1,4 @@
-class_name HangingStone
+class_name DepthsHangingStone
 extends Node3D
 ## A stone that hangs from the roof. A blast under it shakes it loose: a circle
 ## on the ground shows where it will land, and then it comes down, crushes the
@@ -8,8 +8,8 @@ extends Node3D
 ## Its origin is on the ground below its tip. With a `root` it hangs from the
 ## roof of the cavern itself: the root stays when the stone falls.
 ##
-##   HangingStone.hang(world, at, 9.0, 8.0)
-##   HangingStone.hang(world, at, 11.0, 12.0, 2.2, 50.0)
+##   DepthsHangingStone.hang(world, at, 9.0, 8.0)
+##   DepthsHangingStone.hang(world, at, 11.0, 12.0, 2.2, 50.0)
 
 ## Every blast is enough, but not a touch.
 const FORCE: float = 5.0
@@ -32,13 +32,13 @@ var _speed: float = 0.0
 var _stone: MeshInstance3D
 
 
-static func hang(world: WorldFloor, at: Vector2, wanted_tip: float, wanted_length: float, wanted_width: float = 1.6, wanted_root: float = 0.0) -> HangingStone:
-	var stone: HangingStone = HangingStone.new()
+static func hang(world: WorldFloor, at: Vector2, wanted_tip: float, wanted_length: float, wanted_width: float = 1.6, wanted_root: float = 0.0) -> DepthsHangingStone:
+	var stone: DepthsHangingStone = DepthsHangingStone.new()
 	stone.tip = wanted_tip
 	stone.length = snappedf(wanted_length, 1.0)
 	stone.width = snappedf(wanted_width, 0.2)
 	stone.root = wanted_root
-	return world.put(world.add(stone, "HangingStone"), at, at.x) as HangingStone
+	return world.put(world.add(stone, "DepthsHangingStone"), at, at.x) as DepthsHangingStone
 
 
 func _ready() -> void:

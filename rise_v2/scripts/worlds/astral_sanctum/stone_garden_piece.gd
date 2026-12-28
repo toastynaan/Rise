@@ -22,10 +22,10 @@ func build(world: WorldFloor, spot: Spot) -> void:
 	for n in _STONES:
 		var angle: float = TAU * (n + spot.dice.randf_range(-0.2, 0.2)) / _STONES
 		var at: Vector2 = spot.out(cos(angle) * 6.6, sin(angle) * 6.6)
-		var stone: HangingStone = HangingStone.new()
+		var stone: AstralHangingStone = AstralHangingStone.new()
 		stone.size = spot.dice.randf_range(4.2, 6.2)
 		stone.height = spot.dice.randf_range(7.5, 11.0)
-		world.put(world.add(stone, "HangingStone"), at)
+		world.put(world.add(stone, "AstralHangingStone"), at)
 		lamps.append(at)
 		for side in 2:
 			crystals.append(at + Vector2.from_angle(spot.dice.randf() * TAU) * spot.dice.randf_range(1.8, 3.6))
@@ -37,6 +37,6 @@ func build(world: WorldFloor, spot: Spot) -> void:
 
 static func _let_go(world: Node, place: Vector3) -> void:
 	for node in world.get_tree().get_nodes_in_group(BreakableWall.WALL_GROUP):
-		var stone: HangingStone = node as HangingStone
+		var stone: AstralHangingStone = node as AstralHangingStone
 		if stone != null and (stone.global_position - place).slide(Vector3.UP).length() < 1.0:
 			stone.drop()

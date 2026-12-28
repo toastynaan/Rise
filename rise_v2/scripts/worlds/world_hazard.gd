@@ -11,6 +11,13 @@ extends Node3D
 
 enum Kind { WATER, LAVA, VOID }
 
+const GROUP: StringName = &"world_hazard"
+## How each kind looks on the small map. The void is left out of it.
+const _MAP_COLORS: Dictionary[Kind, Color] = {
+	Kind.WATER: Color(0.27, 0.62, 0.74),
+	Kind.LAVA: Color(1.0, 0.50, 0.16),
+	Kind.VOID: Color(0.0, 0.0, 0.0, 0.0),
+}
 const _NOTE_EVERY: float = 0.25
 ## Ground this close to a pit is not a safe place to come back to: a player who
 ## still holds forward would fall again at once.
@@ -42,8 +49,13 @@ var _bounces: int = 0
 var _node: MeshInstance3D
 
 
+static func find(node: Node) -> WorldHazard:
+	return node.get_tree().get_first_node_in_group(GROUP) as WorldHazard
+
+
 func _init() -> void:
 	material.shader = _LIQUID
+	add_to_group(GROUP)
 
 
 func _ready() -> void:
@@ -59,6 +71,10 @@ func _physics_process(delta: float) -> void:
 		_node.position.y = surface
 	_drown_swarm()
 	_check_player(delta)
+
+
+func get_map_color() -> Color:
+	return _MAP_COLORS[kind]
 
 
 func _connect() -> void:

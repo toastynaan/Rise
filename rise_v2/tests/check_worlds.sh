@@ -7,6 +7,13 @@
 # many run at once (6).
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 cd "$(dirname "$0")/.." || exit 1
+# Two scripts with one class_name: one of them breaks, but only after the next
+# import, so a check would still pass.
+twice="$(grep -rhoE "^class_name [A-Za-z0-9_]+" scripts --include='*.gd' | sort | uniq -d)"
+if [ -n "$twice" ]; then
+	echo "  FAIL  used by two scripts: $twice"
+	exit 1
+fi
 floors="${1:-2 3 4 5 6}"
 [ "$#" -gt 0 ] && shift
 seeds="${*:-7 4321}"

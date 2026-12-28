@@ -74,3 +74,9 @@ func _read_terrain() -> void:
 	_terrain.scale = Vector2.ONE * nav.cell_size
 	_material.set_shader_parameter("walkable", texture)
 	_material.set_shader_parameter("water", ImageTexture.create_from_image(water))
+	var heights: Image = Image.create_from_data(nav.width, nav.depth, false, Image.FORMAT_RF, nav.heights.to_byte_array())
+	_material.set_shader_parameter("heights", ImageTexture.create_from_image(heights))
+	_material.set_shader_parameter("water_below", nav.origin.y + nav.min_walkable_height)
+	var hazard: WorldHazard = WorldHazard.find(self)
+	if hazard != null:
+		_material.set_shader_parameter("water_color", hazard.get_map_color())
