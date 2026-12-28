@@ -4,7 +4,8 @@ extends Node
 ## aside, trees and weak walls break. Each one costs speed.
 ##
 ## Its blows grow with the player's level and hit damage, so that a slide is
-## worth something on every floor.
+## worth something on every floor. SchoolSlides may change each blow, and what
+## it costs.
 ##
 ## Add to player_tech.tscn as a child of Tech, named "Bash". PlayerSlide calls
 ## it. The speeds it takes and the damage are in MovementFeel.
@@ -30,6 +31,7 @@ var _feel: MovementFeel = MovementFeel.get_feel()
 @onready var _player: PlayerController = $"../.." as PlayerController
 @onready var _slide: PlayerSlide = _player.get_node("Slide")
 @onready var _crowd: PlayerCrowdPush = _player.get_node("CrowdPush")
+@onready var _schools: SchoolSlides = $"../SchoolSlides"
 
 
 ## While this is on, the crowd neither pushes nor slows the player.
@@ -59,10 +61,10 @@ func hit_crowd() -> void:
 		return
 	var way: Vector3 = _slide.get_flat_velocity().normalized()
 	var place: Vector3 = _player.global_position
-	var hit: HitInfo = _make_hit(_slide.get_speed())
+	var speed: float = _slide.get_speed()
 	# A wide slide touches more of them. Each one then costs less, or a
 	# Snowball would only be a brake.
-	var cost: float = 1.0 / _get_width()
+	var cost: float = _schools.get_enemy_cost() / _get_width()
 	for index in horde.query_circle(place + way * 0.6, get_reach()):
 		var gap: Vector3 = horde.get_agent_position(index) - place
 		if absf(gap.y) > _HEIGHT_REACH:
@@ -71,6 +73,8 @@ func hit_crowd() -> void:
 			_slide.keep(pow(_KEEP_HEAVY, cost))
 		else:
 			_slide.keep(pow(_KEEP_LIGHT, cost))
+		var hit: HitInfo = _make_hit(speed)
+		_schools.change_blow(hit, index)
 		horde.damage_agent(index, hit, (gap.slide(Vector3.UP).normalized() + way * 0.8).normalized())
 
 
@@ -92,7 +96,7 @@ func _get_width() -> float:
 	return minf(StatFormulas.get_length_scale(snowball), _feel.widest_bash)
 
 
-## The blow for each enemy, at this speed in m/s.
+## The blow for one enemy, at this speed in m/s.
 func _make_hit(speed: float) -> HitInfo:
 	var level: int = _player.experience.level
 	var damage: float = _feel.bash_damage + _feel.bash_damage_per_level * level + _feel.bash_damage_growth * level * level

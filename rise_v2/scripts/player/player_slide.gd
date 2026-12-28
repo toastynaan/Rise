@@ -3,8 +3,8 @@ extends Node
 ## Sliding, and the speed it leaves behind.
 ##
 ## Add as a child of Player, named "Slide". It expects the siblings "Walk"
-## and "Jump", and the SlideBash at Tech/Bash. The numbers are in
-## MovementFeel, and what changes the speed is in SlideVelocity.
+## and "Jump", and from Tech the Bash and the SchoolSlides. The numbers are
+## in MovementFeel, and what changes the speed is in SlideVelocity.
 ##
 ## Hold the slide key to drop into a slide. It has no speed of its own, only
 ## what the ground gives: downhill it speeds up, uphill and on the flat it
@@ -35,8 +35,8 @@ var is_held: bool = false
 var is_sliding: bool = false
 ## True once the player has slid. See SlideTip.
 var has_slid: bool = false
-## Times the speed a slide loses to the ground and the air. Growth and ice
-## make it lower.
+## Times the speed a slide loses to the ground and the air. Growth makes it
+## lower. What the player's schools do comes on top. See SchoolSlides.
 var loss_share: float = 1.0
 
 var _velocity: SlideVelocity = SlideVelocity.new()
@@ -49,12 +49,14 @@ var _speed_before: float = 0.0
 ## skill can still take the tick over.
 var _has_dashed_in: bool = false
 var _has_hopped: bool = false
+var _has_jumped_out: bool = false
 var _feel: MovementFeel = MovementFeel.get_feel()
 
 @onready var _player: PlayerController = get_parent() as PlayerController
 @onready var _walk: PlayerWalk = $"../Walk"
 @onready var _jump: PlayerJump = $"../Jump"
 @onready var _bash: SlideBash = $"../Tech/Bash"
+@onready var _schools: SchoolSlides = $"../Tech/SchoolSlides"
 
 
 func press() -> void:
@@ -73,6 +75,7 @@ func is_active(current: Vector3, on_floor: bool, delta: float) -> bool:
 	_push_wait = maxf(_push_wait - delta, 0.0)
 	_has_dashed_in = false
 	_has_hopped = false
+	_has_jumped_out = false
 	var is_carried: bool = _player.skills.is_skill_moving()
 	if _is_aside and not is_carried:
 		_come_back(current, on_floor, delta)
@@ -98,7 +101,7 @@ func get_next_velocity(steering: Vector3, on_floor: bool, can_jump: bool, delta:
 	if not on_floor:
 		_velocity.fly(delta)
 	elif is_sliding:
-		_velocity.slide_on(normal, loss_share, delta)
+		_velocity.slide_on(normal, loss_share * _schools.get_loss_share(), delta)
 	else:
 		_velocity.slow_down(_feel.foot_loss * delta, _walk.run_speed)
 	_velocity.steer(steering, _walk.run_speed, delta)
@@ -108,6 +111,7 @@ func get_next_velocity(steering: Vector3, on_floor: bool, can_jump: bool, delta:
 	_velocity.value.y = _jump.get_next_vertical_speed(rise, on_floor, can_jump, delta, maxf(rise, 0.0))
 	if _jump.has_just_jumped:
 		_has_hopped = get_speed() > _walk.run_speed
+		_has_jumped_out = is_sliding
 		return _velocity.value
 	if not on_floor:
 		return _velocity.value
@@ -124,6 +128,9 @@ func after_move(flat: Vector3, is_square: bool) -> void:
 		_velocity.value.y = minf(_velocity.value.y, 0.0)
 	if is_sliding and _player.is_on_floor():
 		_bash.hit_crowd()
+		_schools.slide(get_physics_process_delta_time())
+	if _has_jumped_out:
+		_schools.jump_out()
 	if _has_dashed_in:
 		_report(PlayerTech.Move.DASH_SLIDE)
 	elif _has_hopped:

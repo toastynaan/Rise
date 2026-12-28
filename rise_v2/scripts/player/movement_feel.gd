@@ -131,6 +131,29 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 ## The share of its speed loss a slide always keeps.
 @export var least_slide_loss: float = 0.4
 
+@export_group("School slides")
+## With this many cards in a school the slide gains what that school does.
+@export var school_slide_cards: int = 3
+## Frost: the share of its speed loss that a slide keeps while it glides on
+## ice. What the run has added (Growth) is multiplied with it.
+@export_range(0.0, 1.0) var ice_loss: float = 0.1
+## The slide still glides for this long after the ice, in seconds. It joins
+## single patches into a road.
+@export var ice_carry: float = 1.0
+## Gliding helps less and less, and not at all after this long without a
+## pause, in seconds. It is what ends a slide on ice that never ends.
+@export var ice_wears_off: float = 6.0
+## The line of ice behind a slide: how wide it is, in meters.
+@export var ice_line_width: float = 2.0
+## How long the line lasts before it melts, in seconds.
+@export var ice_line_time: float = 3.6
+## The most sheets that lie in the line, one for every 1.2 m. All ice of a
+## level shares 90. The line only takes what the abilities leave.
+@export var ice_line_sheets: int = 20
+## The own line counts as ice only after this long, in seconds. It keeps a
+## slide from gliding on the ice it lays in the same moment.
+@export var ice_moment: float = 0.4
+
 @export_group("Cards")
 ## Level-up cards wait for a slide or a jump to end, this long at most, in
 ## seconds.

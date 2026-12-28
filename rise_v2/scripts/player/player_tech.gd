@@ -11,6 +11,7 @@ extends Node
 ##   ├── AirMoves (Node)    <- air_moves.gd, kicks, head hops, extra jumps
 ##   ├── Bash (Node)        <- slide_bash.gd, what a slide hits and breaks
 ##   ├── SlideLook (Node)   <- slide_look.gd, the lean and the dust of a slide
+##   ├── SchoolSlides (Node)<- slides/school_slides.gd, what schools do to a slide
 ##   ├── Signs (Node)       <- move_signs.gd, the sound and sign of each move
 ##   └── Hum (Node)         <- move_hum.gd, the scrape of a slide and the wind
 ##
