@@ -17,6 +17,7 @@ const _RIM_HEIGHT: float = 0.16
 
 var chart: IslandChart
 var rim_material: Material
+var floor_material: ShaderMaterial
 
 ## 1 for the points of the grid on an island.
 var _on_isle: PackedByteArray = PackedByteArray()
@@ -33,6 +34,7 @@ func _ready() -> void:
 			_on_isle[n] = 1
 	_find_edges()
 	_smooth_outline()
+	floor_material.set_shader_parameter("paths", shape.make_map())
 	super()
 	_add_rim()
 
@@ -51,6 +53,11 @@ func _get_point(x: int, z: int) -> Vector3:
 		return super(x, z)
 	var place: Vector2 = _outline[n]
 	return Vector3(place.x, shape.get_height(place), place.y)
+
+
+## Drawn with this world's own floor of moss and marble.
+func _add_piece(from_x: int, from_z: int, _material: Material) -> void:
+	super(from_x, from_z, floor_material)
 
 
 func _find_edges() -> void:

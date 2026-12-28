@@ -3,12 +3,17 @@ extends WorldFloor
 ## Floor 6, the last one: islands that hang in the night, and the core inside
 ## an immense broken ring.
 ##
-## This is the plan. It deals the islands (IslandChart), then the pieces over
-## them. The pieces are the *_piece.gd files beside this one.
+## This is the plan. IslandChart says where the islands are and what joins
+## them. IslandDeal puts the pieces on them (the *_piece.gd files). What lies
+## around the pieces is added here and in AstralFill.
+##
+## What moves the rules of the world while one plays is RuleShifts.
 
 const _MOODS: Array[String] = ["violet_hour", "drowned_stars"]
+const _ARENA: float = 20.0
 
 var chart: IslandChart
+var deal: IslandDeal
 
 
 func _plan() -> void:
@@ -18,14 +23,45 @@ func _plan() -> void:
 	chart = IslandChart.new(dice)
 	arrival = chart.isles[&"arrival"].at
 	guardian_at = Vector2(0.0, -62.0)
-	way_down = Vector2(0.0, -92.0)
+	way_down = Vector2(0.0, -93.0)
 	chart.shape_land(shape)
+	shape.roll(0.9, 24.0, luck)
 	shape.level(arrival, 7.0, 5.0)
-	shape.level(guardian_at, 24.0, 8.0, chart.isles[&"goal"].height)
+	shape.level(guardian_at, _ARENA + 2.0, 8.0, chart.isles[&"goal"].height)
 	shape.level(way_down, 9.0, 6.0, chart.isles[&"goal"].height)
+	claim(arrival, 9.0)
+	claim(guardian_at, _ARENA + 1.0)
+	claim(way_down, 8.0)
+	claim(chart.isles[&"prize"].at, 5.0)
+	_add_entries()
+	deal = IslandDeal.new(self, chart)
+	deal.deal()
+	_lay_paths()
+
+
+## Rivals come through small gateways at the outer ends of the flanks.
+func _add_entries() -> void:
 	for isle_name: StringName in [&"high_far", &"high_end", &"low_far", &"low_end"]:
 		var isle: IslandChart.Isle = chart.isles[isle_name]
-		entries.append(isle.at + Vector2(signf(isle.at.x), 0.0) * (isle.radius - 6.0))
+		var at: Vector2 = isle.at + Vector2(signf(isle.at.x), 0.0).rotated(dice.randf_range(-0.3, 0.3)) * (isle.radius - 5.0)
+		entries.append(at)
+		claim(at, 3.5)
+
+
+## Marble leads from the middle of every island to its bridges. The way to the
+## goal is the widest, and floors of marble lie at both of its ends.
+func _lay_paths() -> void:
+	for bridge in chart.bridges:
+		for n in bridge.points.size() - 1:
+			shape.paint_line(WorldShape.PATH, IslandChart.flat(bridge.points[n]), IslandChart.flat(bridge.points[n + 1]), 1.5, 3.0)
+	for isle: IslandChart.Isle in chart.isles.values():
+		for way in isle.ways:
+			shape.paint_line(WorldShape.PATH, isle.at, isle.at + way * isle.radius * 0.6, 1.5, 3.0)
+			claim_line(isle.at, isle.at + way * isle.radius, 2.4)
+	shape.paint_line(WorldShape.PATH, arrival + Vector2(0.0, 12.0), guardian_at, 2.6, 4.2)
+	shape.paint_disc(WorldShape.WORN, arrival, 6.0, 9.0)
+	shape.paint_disc(WorldShape.WORN, guardian_at, _ARENA - 4.0, _ARENA + 2.0)
+	shape.paint_disc(WorldShape.WORN, way_down, 6.0, 10.0)
 
 
 func _finish_shape() -> void:
@@ -42,35 +78,35 @@ func set_ground(land: WorldGround) -> void:
 	isles.is_floating = true
 	isles.side_material = AstralLook.get_island_rock()
 	isles.rim_material = AstralLook.get_marble(0.0, 1.0)
+	isles.floor_material = AstralLook.make_floor(mood)
 	isles.chart = chart
 
 
 func _fill() -> void:
-	var bridges: SkyBridges = SkyBridges.new()
-	bridges.chart = chart
-	bridges.shape = shape
-	bridges.marble = AstralLook.get_marble()
-	bridges.gold = AstralLook.get_gold()
-	add(bridges, "SkyBridges")
-	var far: FarIsles = FarIsles.new()
-	far.dice = dice
-	far.mood = mood
-	add(far, "FarIsles")
 	var edge: VoidEdge = VoidEdge.new()
 	edge.shape = shape
 	add(edge, "VoidEdge")
 	add(RuleShifts.new(), "RuleShifts")
-	put(add(GatewayRing.new(), "Gateway"), arrival + Vector2(0.0, 13.0))
+	AstralFill.new(self).fill()
+
+
+func _add_goal() -> void:
+	super()
 	put(add(CoreOrrery.new(), "CoreOrrery"), way_down)
-	add(WorldMotes.make(AstralLook.CYAN, 50, Vector3(0.0, 0.35, 0.0), 0.05, 1.6), "Motes")
 
 
 func get_views() -> Dictionary:
+	var hub: IslandChart.Isle = chart.isles[&"hub"]
 	var high: IslandChart.Isle = chart.isles[&"high_near"]
+	var low: IslandChart.Isle = chart.isles[&"low_far"]
+	var prize: IslandChart.Isle = chart.isles[&"prize"]
 	return {
 		"arrival": [arrival, 0.0, -10.0],
-		"back": [arrival, 180.0, -4.0],
-		"hub": [chart.isles[&"hub"].at + Vector2(0.0, 12.0), 0.0, -8.0],
-		"flank": [high.at, 180.0 + 150.0 * chart.side, -12.0],
-		"bridge": [Vector2(0.0, 8.0), 8.0, -14.0],
-		"goal": [guardian_at + Vector2(0.0, 28.0), 0.0, 6.0]}
+		"gateway": [arrival + Vector2(4.0, -2.0), 170.0, -2.0],
+		"hub": [hub.at + Vector2(0.0, 8.0), 0.0, -10.0],
+		"play": [hub.at + Vector2(-3.0, 4.0), 60.0 * chart.side, -20.0],
+		"comet": [high.at + Vector2(9.0 * chart.side, -7.0), -28.0 * chart.side, -14.0],
+		"high_flank": [high.at + Vector2(0.0, 12.0), 12.0 * chart.side, -14.0],
+		"low_flank": [low.at + Vector2(10.0 * chart.side, 10.0), 40.0 * chart.side, -10.0],
+		"prize": [prize.at + Vector2(0.0, 5.0), -30.0 * chart.side, -6.0],
+		"goal": [guardian_at + Vector2(0.0, 27.0), 0.0, 4.0]}

@@ -21,27 +21,29 @@ vec2 get_star(vec2 cell) {
 	return cell + 0.18 + 0.64 * vec2(flat_hash(cell), flat_hash(cell + 31.7));
 }
 
-float get_line(vec2 at, vec2 a, vec2 b, float width) {
+float get_line(vec2 at, vec2 a, vec2 b, float width, float pixel) {
 	vec2 way = b - a;
 	float along = clamp(dot(at - a, way) / dot(way, way), 0.0, 1.0);
-	return 1.0 - flat_step(width, length(at - a - way * along));
+	return 1.0 - smoothstep(width, width + pixel, length(at - a - way * along));
 }
 
 void fragment() {
 	vec2 at = place.xz * 0.34;
 	vec2 cell = floor(at);
+	// Its own pixel size: the numbers below jump from cell to cell.
+	float pixel = max(fwidth(at.x), fwidth(at.y)) + 0.0001;
 	float lines = 0.0;
 	float dots = 0.0;
 	for (int x = -1; x <= 1; x++) {
 		for (int y = -1; y <= 1; y++) {
 			vec2 own = cell + vec2(float(x), float(y));
 			vec2 star = get_star(own);
-			dots = max(dots, 1.0 - flat_step(0.045 + 0.04 * flat_hash(own + 3.0), length(at - star)));
+			dots = max(dots, get_line(at, star, star + 0.0001, 0.045 + 0.04 * flat_hash(own + 3.0), pixel));
 			// Each star reaches for one neighbour, or for none.
 			float pick = flat_hash(own + 11.0);
 			vec2 next = own + (pick < 0.5 ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
 			if (pick > 0.15) {
-				lines = max(lines, get_line(at, star, get_star(next), 0.012));
+				lines = max(lines, get_line(at, star, get_star(next), 0.012, pixel));
 			}
 		}
 	}

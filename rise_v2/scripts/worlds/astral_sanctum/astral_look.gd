@@ -56,9 +56,27 @@ static func get_glow(color: Color, energy: float = 1.4) -> StandardMaterial3D:
 	return _made[key]
 
 
+## Leather and pages.
+static func get_books() -> ShaderMaterial:
+	return WorldLook.make_stone(Color(0.52, 0.30, 0.42))
+
+
+static func get_leaf() -> ShaderMaterial:
+	return WorldLook.make_stone(Color(0.34, 0.40, 0.66))
+
+
 static func get_crystal() -> ShaderMaterial:
 	if not _made.has("crystal"):
 		var crystal: ShaderMaterial = ShaderMaterial.new()
 		crystal.shader = preload("res://shaders/astral_crystal.gdshader")
 		_made["crystal"] = crystal
 	return _made["crystal"]
+
+
+## The floor of the islands, in the colours of the mood.
+static func make_floor(mood: WorldMood) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = preload("res://shaders/astral_ground.gdshader")
+	for parameter: String in ["ground_color", "patch_color", "pool_color", "pool_share", "path_color", "worn_color", "steep_color", "vein_color", "vein_shine"]:
+		material.set_shader_parameter(parameter, mood.get(parameter))
+	return material

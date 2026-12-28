@@ -16,6 +16,8 @@ class Isle:
 	var radius: float
 	var height: float
 	var luck: Vector3
+	## The directions in which ways leave it.
+	var ways: Array[Vector2] = []
 
 	func _init(place: Vector2, size: float, high: float, dice: RandomNumberGenerator) -> void:
 		at = place
@@ -93,7 +95,7 @@ func _init(dice: RandomNumberGenerator) -> void:
 		isles[row[0]] = Isle.new(Vector2(row[1] * side, row[2]) + stray, row[3] * dice.randf_range(0.94, 1.06), row[4], dice)
 	for row in _BRIDGES:
 		_join(isles[row[0]], isles[row[1]], row[2], dice)
-	# The third way out of the hub's side of the sky is another one each run.
+	# One more way across the sky, another one each run.
 	var start: StringName = [&"hub", &"middle"][dice.randi_range(0, 1)]
 	_join(isles[start], isles[&"low_far"], 3.4, dice)
 	_add_comet()
@@ -164,6 +166,8 @@ func _join(from: Isle, to: Isle, half_width: float, dice: RandomNumberGenerator)
 	if dice.randf() < 0.4:
 		bridge.look = Look.STAIRS
 	bridges.append(bridge)
+	from.ways.append(way)
+	to.ways.append(-way)
 
 
 func _add_comet() -> void:
@@ -175,3 +179,5 @@ func _add_comet() -> void:
 	comet.add_gap(1, 0.5, 6.0)
 	comet.add_gap(3, 0.1, 9.0)
 	bridges.append(comet)
+	start.ways.append((flat(comet.points[1]) - start.at).normalized())
+	end.ways.append((flat(comet.points[3]) - end.at).normalized())

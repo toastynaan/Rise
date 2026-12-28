@@ -32,8 +32,8 @@ uniform float trails = 0.0;
 uniform float meteors = 0.0;
 
 // The moon: the tangent of its half width, and how high it hangs.
-const float MOON_SIZE = 0.285;
-const float MOON_HEIGHT = 0.37;
+const float MOON_SIZE = 0.25;
+const float MOON_HEIGHT = 0.36;
 
 float hash(vec3 p) {
 	p = fract(p * 0.1031);
@@ -173,7 +173,7 @@ vec4 get_moon(vec3 way) {
 		float seas = noise(vec3(q * 2.3, 1.0)) * 0.6 + noise(vec3(q * 5.1, 9.0)) * 0.3 + noise(vec3(q * 11.0, 5.0)) * 0.1;
 		vec3 ground = mix(vec3(0.70, 0.68, 0.86), vec3(0.50, 0.46, 0.74), smoothstep(0.50, 0.52, seas));
 		ground = mix(ground, vec3(0.86, 0.82, 0.92), smoothstep(0.35, 0.33, seas));
-		vec3 shade = mix(high_color * 1.5, cloud_color, 0.30);
+		vec3 shade = mix(high_color * 1.2, far_color, 0.55);
 		vec3 color = mix(shade, mix(shade, ground, 0.55), smoothstep(-0.12, -0.10, lit));
 		color = mix(color, ground, smoothstep(0.10, 0.12, lit));
 		// The light inside, along the edges where it broke.
@@ -231,7 +231,7 @@ void sky() {
 	float toward = dot(flat_way, to_exit);
 	vec3 haze = mix(far_color, mist_color, smoothstep(-0.9, 0.5, toward));
 	float warmth = smoothstep(0.80, 1.0, toward) * smoothstep(0.34, 0.0, abs(way.y - 0.03));
-	vec3 low = mix(haze, warm_color, warmth * 0.42);
+	vec3 low = mix(haze, haze * 0.75 + warm_color * vec3(0.62, 0.36, 0.42), warmth);
 	// Bright around the horizon, dark overhead and in the depth below.
 	vec3 color = mix(low, high_color, smoothstep(0.0, 0.62, way.y));
 	color = mix(color, mix(high_color * 0.8, far_color, 0.35), smoothstep(0.0, -0.70, way.y));
@@ -254,7 +254,7 @@ void sky() {
 			float curtain = noise(vec3(across * 26.0 + fold * 5.0, way.y * 0.8 - TIME * 0.5, 3.0));
 			color += shift_color * pow(curtain, 2.6) * 0.95 * lift * smoothstep(-0.35, 0.10, way.y) * smoothstep(0.85, 0.15, way.y) * (0.4 + 0.6 * fold);
 		}
-		vec3 dots = get_stars(way, 150.0, 0.10) * 0.65 + get_stars(way, 80.0, 0.055) + get_bright_stars(way);
+		vec3 dots = get_stars(way, 210.0, 0.085) * 0.55 + get_stars(way, 118.0, 0.030) + get_bright_stars(way);
 		color += dots * stars * (1.0 - trails) * (1.0 - 0.35 * nebula.a);
 		if (trails > 0.0) {
 			color += get_trails(way, to_exit) * trails;

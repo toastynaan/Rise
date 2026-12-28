@@ -21,6 +21,8 @@ const _NO_RISE: float = -1000.0
 
 var target: Vector3 = Vector3.ZERO
 var color: Color = AstralLook.CYAN
+## Seconds in the air. 0 takes as long as the distance needs.
+var flight: float = 0.0
 
 var _player: PlayerController
 var _is_flying: bool = false
@@ -68,6 +70,8 @@ func _launch() -> void:
 	_age = 0.0
 	var way: Vector3 = target - _player.global_position
 	_seconds = clampf(way.slide(Vector3.UP).length() / _PACE, _LEAST, _MOST)
+	if flight > 0.0:
+		_seconds = flight
 	var gravity: float = MovementFeel.get_feel().gravity
 	_player.launch(Vector3.UP * (way.y / _seconds + gravity * _seconds * 0.5))
 	BlastRing.spawn(Level.of(self), global_position, 5.0, color)
