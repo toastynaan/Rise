@@ -22,6 +22,8 @@ const GROUP: String = "big_enemies"
 const _STOP_GUARD: int = 3
 
 @export var display_name: String = "Adventurer"
+## Under the name of a boss. Empty for everyone else.
+@export var title: String = ""
 ## How wide the enemy is for attacks, in meters.
 @export var radius: float = 0.8
 ## Size of the body compared to a Crawler.
@@ -33,6 +35,8 @@ const _STOP_GUARD: int = 3
 @export var personal_space: float = 1.2
 ## Closer than this the enemy walks straight at the player.
 @export var direct_range: float = 9.0
+## How fast it turns while it walks, in degrees per second. 0 is at once.
+@export var turn_speed: float = 0.0
 
 var status: BossStatus = BossStatus.new()
 ## The sides that have lost their armor, one bit per ArmorSides.Side.
@@ -188,13 +192,28 @@ func face(direction: Vector3) -> void:
 		_body.rotation.y = atan2(-direction.x, -direction.z)
 
 
+## The same, no faster than its `turn_speed`. `share` slows it further.
+func turn(direction: Vector3, delta: float, share: float = 1.0) -> void:
+	if turn_speed <= 0.0:
+		face(direction)
+	elif direction.length_squared() > 0.0001:
+		var goal: float = atan2(-direction.x, -direction.z)
+		_body.rotation.y = rotate_toward(_body.rotation.y, goal, deg_to_rad(turn_speed) * share * delta)
+
+
+## The body on joints that a boss has, or null.
+func get_rig() -> BossRig:
+	return _body as BossRig
+
+
 ## The flat direction to walk in to reach the player. Straight at them
 ## when close, otherwise along the swarm's flow field, which knows the way
 ## around walls.
 func get_path_direction(player_position: Vector3) -> Vector3:
 	var direct: Vector3 = player_position - global_position
 	direct.y = 0.0
-	if direct.length() > direct_range:
+	var gap: float = direct.length()
+	if gap > direct_range or title != "" and get_room(direct.normalized(), gap) < gap:
 		var horde: HordeSim = HordeSim.find(self)
 		if horde != null:
 			var flow: Vector3 = horde.get_flow_direction(global_position)
@@ -208,13 +227,13 @@ func get_path_direction(player_position: Vector3) -> Vector3:
 func walk_toward(player_position: Vector3, speed: float, delta: float) -> void:
 	var direction: Vector3 = get_path_direction(player_position)
 	if get_flat_distance_to(player_position) <= radius + personal_space:
-		face(direction)
+		turn(direction, delta)
 		hold(delta)
 		return
 	var pace: float = speed * status.get_speed_scale() * EnemyAttacks.tempo
 	velocity.x = direction.x * pace
 	velocity.z = direction.z * pace
-	face(direction)
+	turn(direction, delta)
 	move(delta)
 
 
@@ -231,8 +250,26 @@ func get_flat_distance_to(position: Vector3) -> float:
 	return offset.length()
 
 
-## Falls, moves by the current velocity and slides along walls.
+## How far it can go along a flat line before water or a pit, in meters. At
+## most `length`.
+func get_room(way: Vector3, length: float) -> float:
+	var nav: NavGrid = HordeSim.find(self).nav
+	if nav.is_water_at(global_position):
+		return length
+	var gone: float = 0.0
+	while gone < length:
+		if nav.is_water_at(global_position + way * (gone + radius)):
+			return maxf(gone - 1.0, 0.0)
+		gone += 1.0
+	return length
+
+
+## Falls, moves by the current velocity and slides along walls. The boss of a
+## floor stops at the edge of a pit, whatever it is doing.
 func move(delta: float) -> void:
+	if title != "" and get_room(velocity.slide(Vector3.UP).normalized(), 1.0) < 1.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	move_and_slide()
@@ -240,7 +277,9 @@ func move(delta: float) -> void:
 
 func _on_died() -> void:
 	var gore: DeathDirector = DeathDirector.find(self)
-	if gore != null:
+	if get_rig() != null:
+		BossFall.begin(self, get_rig())
+	elif gore != null:
 		var death: DeathInfo = DeathInfo.new()
 		death.position = global_position
 		death.yaw = _body.rotation.y

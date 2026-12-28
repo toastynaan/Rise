@@ -4,11 +4,17 @@ extends RefCounted
 ##
 ## The horde draws every enemy of a kind with a single batched mesh, so the
 ## seven parts are merged into one. Each vertex remembers which part it
-## belongs to (stored in UV2.x) and how loosely it hangs (UV2.y). The body
-## shader uses that to swing the arms, the legs and the ears.
+## belongs to (stored in UV2.x), how loosely it hangs and how much it glows
+## (both in UV2.y). The body shader uses that to swing the arms, the legs and
+## the ears, and to light the eyes.
 ##
 ## Used by HordeRenderer (whole body), GibSim (whole body and pieces),
 ## Ragdoll (single parts) and MannequinDisplay (bosses).
+
+## What a held thing and a shield are called in UV2.x. See body.gdshaderinc.
+const _HELD: int = 7
+const _SHIELD: int = 8
+const _GLOW_STEPS: float = 15.0
 
 ## Meshes built so far. Building one takes about 11 ms, too long in a fight.
 static var _built: Dictionary = {}
@@ -29,7 +35,12 @@ static func build(parts: Array[int], origin: Vector3 = Vector3.ZERO, kind: BodyK
 		for part in parts:
 			merger.add(kind.get_surface(part), part, kind.get_center(part) - origin)
 		if with_carried and kind.has_carried():
-			merger.add(kind.get_carried_surface(), kind.carried_by, kind.get_carried_center() - origin)
+			var holder: int = kind.carried_by
+			if holder == MannequinSpec.Part.ARM_RIGHT:
+				holder = _HELD
+			merger.add(kind.get_carried_surface(), holder, kind.get_carried_center() - origin)
+		if with_carried and kind.has_shield():
+			merger.add(kind.get_shield_surface(), _SHIELD, kind.get_shield_center() - origin)
 		_built[key] = merger.finish()
 	return _built[key]
 
@@ -57,7 +68,7 @@ class Merger:
 		var vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
 		var looseness: PackedVector2Array = PackedVector2Array()
 		# Only a painted body has colours. Its first UV says how loosely a
-		# point hangs. On the mannequin that UV means nothing.
+		# point hangs and how much it glows. On the mannequin it means nothing.
 		if source[Mesh.ARRAY_COLOR] != null:
 			_colors.append_array(source[Mesh.ARRAY_COLOR])
 			looseness = source[Mesh.ARRAY_TEX_UV]
@@ -65,7 +76,9 @@ class Merger:
 			_vertices.append(vertices[index] + offset)
 			var loose: float = 0.0
 			if not looseness.is_empty():
-				loose = looseness[index].x
+				# Blender counts the second number from below, Godot from above.
+				var glow: float = clampf(1.0 - looseness[index].y, 0.0, 1.0)
+				loose = clampf(looseness[index].x, 0.0, 0.98) + roundf(glow * _GLOW_STEPS)
 			_part_ids.append(Vector2(float(part), loose))
 		_normals.append_array(source[Mesh.ARRAY_NORMAL])
 		for index: int in source[Mesh.ARRAY_INDEX]:

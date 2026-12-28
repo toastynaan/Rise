@@ -20,7 +20,12 @@ const _BOSSES: Dictionary = {
 	"Knight": "res://scenes/enemies/knight.tscn",
 	"Archer": "res://scenes/enemies/archer.tscn",
 	"Mage": "res://scenes/enemies/mage.tscn",
-	"Seal Warden": "res://scenes/enemies/seal_warden.tscn",
+	"1 Aldren": "res://scenes/enemies/seal_warden.tscn",
+	"2 Halvard": "res://scenes/enemies/throne_king.tscn",
+	"3 Ghorrad": "res://scenes/enemies/vein_eater.tscn",
+	"4 Veyra": "res://scenes/enemies/bell_saint.tscn",
+	"5 Vharoth": "res://scenes/enemies/ashen_wyrm.tscn",
+	"6 First Risen": "res://scenes/enemies/first_risen.tscn",
 }
 
 var _player: PlayerController
@@ -258,6 +263,9 @@ func _fill_extras() -> void:
 	var counts: HFlowContainer = _flow()
 	for count: int in [0, 50, 150, 300, 500]:
 		counts.add_child(_button(str(count), _set_crowd.bind(count), 60.0))
+	var floors: HFlowContainer = _flow()
+	for depth in range(1, 7):
+		floors.add_child(_button("Floor %d" % depth, _set_floor.bind(depth), 90.0))
 	var spawns: HFlowContainer = _flow()
 	for boss: String in _BOSSES:
 		spawns.add_child(_button(boss, _spawn_boss.bind(_BOSSES[boss]), 130.0))
@@ -334,6 +342,20 @@ func _toggle_god() -> void:
 func _set_crowd(count: int) -> void:
 	_horde.get_node("Spawner").target_count = count
 	_refresh()
+
+
+## The mixed crowd of one floor, as it is late in the raid. The old one falls.
+func _set_floor(depth: int) -> void:
+	Ascent.depth = depth
+	var spawner: Node = _horde.get_node("Spawner")
+	spawner.mix.resize(_horde.enemy_types.size())
+	FloorCast.current().fill_mix(spawner.mix, 600.0, 600.0)
+	var hit: HitInfo = HitInfo.new()
+	hit.damage = 1000000.0
+	_horde.damage_circle(_player.global_position, 500.0, hit)
+	if spawner.target_count == 0:
+		spawner.target_count = 50
+	_close()
 
 
 func _spawn_boss(path: String) -> void:

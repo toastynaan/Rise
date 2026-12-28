@@ -13,6 +13,10 @@ Rules for every body:
 - Every shape is closed. The faces inside a joint are "meat": they show when
   the body is cut there.
 - Few, flat faces. Keep it under about 1000 triangles: 400 are drawn at once.
+- `glow` on a shape makes it shine: eyes, candles, lava. One bright detail for
+  each body, and never in the danger colour.
+- Two parts are extra: "carried" is held in the right hand, "shield" is worn in
+  front and can be broken off.
 """
 import math
 import os
@@ -26,6 +30,7 @@ GAME_FOLDER = os.path.normpath(os.path.join(HERE, "../../assets/characters/enemi
 
 PARTS = ["pelvis", "chest", "head", "arm_left", "arm_right", "leg_left", "leg_right"]
 CARRIED = "carried"
+SHIELD = "shield"
 SEAMS = ["seam_waist", "seam_neck", "seam_shoulder_left", "seam_shoulder_right", "seam_hip_left", "seam_hip_right"]
 
 MEAT = "5E0B10"
@@ -148,10 +153,11 @@ class Body:
     def seam(self, name, place):
         self.seams[name] = Vector(place)
 
-    def add(self, part, shape, color, flop=0.0, mirror=False):
+    def add(self, part, shape, color, flop=0.0, mirror=False, glow=0.0):
         """`color` is a hex colour or a function of (band, middle of the face).
         `flop` from 0 to 1 is how loosely a point hangs, or a function of it.
-        `mirror` puts the shape on the other side."""
+        `mirror` puts the shape on the other side. `glow` from 0 to 1 is how
+        much it shines by itself."""
         mesh = self.meshes[part]
         paint, loose = mesh.loops.layers.float_color["paint"], mesh.loops.layers.uv["flop"]
         points, faces = shape
@@ -164,16 +170,16 @@ class Body:
             code = color(band, face.calc_center_median()) if callable(color) else color
             for loop in face.loops:
                 loop[paint] = linear(code)
-                loop[loose].uv = (flop(loop.vert.co) if callable(flop) else flop, 0.0)
+                loop[loose].uv = (flop(loop.vert.co) if callable(flop) else flop, glow)
             made.append(face)
         bmesh.ops.recalc_face_normals(mesh, faces=made)
 
-    def add_pair(self, part, shape, color, flop=0.0):
+    def add_pair(self, part, shape, color, flop=0.0, glow=0.0):
         """The same shape on both sides of one part."""
-        self.add(part, shape, color, flop)
-        self.add(part, shape, color, flop, mirror=True)
+        self.add(part, shape, color, flop, glow=glow)
+        self.add(part, shape, color, flop, mirror=True, glow=glow)
 
-    def save(self):
+    def save(self, keep_blend=True):
         for group in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.cameras, bpy.data.lights):
             for one in list(group):
                 group.remove(one)
@@ -208,6 +214,7 @@ class Body:
             export_animations=False, export_skins=False, export_morph=False)
         with open(path, "rb") as file:
             assert b"COLOR_0" in file.read(), "the paint did not reach the .glb"
-        bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, self.name + ".blend"), check_existing=False)
+        if keep_blend:
+            bpy.context.preferences.filepaths.save_version = 0
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, self.name + ".blend"), check_existing=False)
         print(f"{self.name}: {total} triangles, saved {path}")

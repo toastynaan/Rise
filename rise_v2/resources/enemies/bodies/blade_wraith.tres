@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/blade_wraith.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.22, 0.18, 0.15), Vector3(0.39, 0.61, 0.43), Vector3(0.11, 0, 0), Vector3(0.07, 1.08, 0), Vector3(0.07, 1.08, 0), Vector3(0.09, 0.77, 0), Vector3(0.09, 0.77, 0)])
+carried_by = 4
+arm_swing = 0.18
+arm_lift = 0.5
+arm_spread = 0.45
+arm_flail = 0.1
+elbow_bend = 0.5
+leg_swing = 0.22
+knee_bend = 0.0
+hop = 0.09
+sway = 0.05
+nod = 0.06
+flop = 0.14
+strike_lift = 2.6
+strike_both = 1.0
+strike_lean = 0.4
+flinch = 0.4
+toughness = 0.4
+flight = 1.1
+blood = Color(0.62, 0.85, 1.0, 1)

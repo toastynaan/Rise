@@ -3,7 +3,8 @@ extends RefCounted
 ## Builds the "Run" node of a world: the clock, the pacing, the packs and the
 ## parties of rivals. The forest has its own in tools/forest_run.gd.
 ##
-## Change this file to tune who arrives when on the floors below the forest.
+## Change this file to tune when packs and rivals arrive on the floors below
+## the forest. Who they are is in the floor's FloorCast.
 ## Times are shares of the floor's clock, so a shorter floor keeps the shape.
 
 const _KNIGHT: String = "res://scenes/enemies/knight.tscn"
@@ -18,8 +19,8 @@ static func make(world: WorldFloor) -> RunDirector:
 	pacing.name = "Pacing"
 	run.add_child(pacing)
 	run.add_child(_make_parties(world))
-	run.add_child(_make_pack("LurkerPacks", 2, world.floor_time * 0.18, 30.0, Vector2i(6, 10), true))
-	run.add_child(_make_pack("Elites", 3, world.floor_time * 0.35, 38.0, Vector2i(1, 2), false))
+	run.add_child(_make_pack("LurkerPacks", world.floor_time * 0.18, 30.0, Vector2i(6, 10), true))
+	run.add_child(_make_pack("Elites", world.floor_time * 0.35, 38.0, Vector2i(1, 2), false))
 	return run
 
 
@@ -51,11 +52,10 @@ static func _make_plan(enters_at: float, members: Array[String], strength: float
 	return plan
 
 
-static func _make_pack(pack_name: String, type_id: int, first_at: float, interval: float, size: Vector2i, is_behind: bool) -> Node:
+static func _make_pack(pack_name: String, first_at: float, interval: float, size: Vector2i, is_behind: bool) -> Node:
 	var pack: Node = Node.new()
 	pack.set_script(preload("res://scripts/run/pack_spawns.gd"))
 	pack.name = pack_name
-	pack.set("type_ids", PackedInt32Array([type_id]))
 	pack.set("first_at", first_at)
 	pack.set("interval", interval)
 	pack.set("pack_min", size.x)

@@ -15,6 +15,8 @@ var damage: float = 20.0
 var enemy_damage: float = 0.0
 ## The boss who cast it, if any.
 var striker: BigEnemy
+## Called with the place when it goes off: spikes, fire, whatever is left.
+var on_burst: Callable
 
 var _time_left: float = 1.0
 
@@ -49,5 +51,7 @@ func _explode() -> void:
 		hit.source = &"volatile_blast"
 		Hits.circle(self, global_position, radius, hit)
 	BlastRing.spawn(Level.of(self), global_position, radius)
+	if on_burst.is_valid():
+		on_burst.call(global_position)
 	GameEvents.camera_shake_requested.emit(0.3)
 	Sfx.play(&"blast", -8.0)

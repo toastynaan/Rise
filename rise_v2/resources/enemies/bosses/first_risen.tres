@@ -1,0 +1,239 @@
+[gd_resource type="Resource" script_class="BossLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bosses/boss_look.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/bosses/first_risen.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+poses = {
+&"idle": {
+&"chest": Vector3(-4.0, -8.0, 0.0),
+&"head": Vector3(-4.0, 8.0, 0.0),
+&"arm_right": Vector3(12.0, 0.0, 14.0),
+&"fore_right": Vector3(16.0, 0.0, 0.0),
+&"weapon": Vector3(-46.0, 0.0, 0.0),
+&"arm_left": Vector3(-8.0, 0.0, -16.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0)
+},
+&"idle_2": {
+&"chest": Vector3(-4.0, -8.0, 0.0),
+&"head": Vector3(-4.0, 8.0, 0.0),
+&"arm_right": Vector3(18.0, 0.0, 34.0),
+&"fore_right": Vector3(16.0, 0.0, 0.0),
+&"weapon": Vector3(-30.0, 0.0, 0.0),
+&"arm_left": Vector3(24.0, 0.0, -44.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-16.0, 0.0, 3.0),
+&"leg_left": Vector3(4.0, 0.0, -3.0),
+&"shin_left": Vector3(-30.0, 0.0, 0.0),
+&"shin_right": Vector3(-22.0, 0.0, 0.0),
+&"move": Vector3(0.0, 0.16, 0.0)
+},
+&"asleep": {
+&"chest": Vector3(-10.0, 0.0, 0.0),
+&"head": Vector3(-20.0, 0.0, 0.0),
+&"arm_right": Vector3(46.0, 0.0, -8.0),
+&"fore_right": Vector3(36.0, 0.0, 0.0),
+&"weapon": Vector3(-162.0, 0.0, 0.0),
+&"arm_left": Vector3(46.0, 0.0, 8.0),
+&"fore_left": Vector3(36.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0)
+},
+&"roar": {
+&"chest": Vector3(10.0, 0.0, 0.0),
+&"head": Vector3(14.0, 0.0, 0.0),
+&"arm_right": Vector3(158.0, 0.0, 24.0),
+&"fore_right": Vector3(4.0, 0.0, 0.0),
+&"weapon": Vector3(-66.0, 0.0, 0.0),
+&"arm_left": Vector3(10.0, 0.0, -60.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0)
+},
+&"sweep_raise": {
+&"chest": Vector3(-4.0, -54.0, 0.0),
+&"head": Vector3(0.0, 44.0, 0.0),
+&"arm_right": Vector3(0.0, -38.0, 82.0),
+&"fore_right": Vector3(12.0, 0.0, 0.0),
+&"weapon": Vector3(0.0, -74.0, 0.0),
+&"arm_left": Vector3(40.0, 0.0, -16.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-22.0, 0.0, 6.0),
+&"leg_left": Vector3(20.0, 0.0, -6.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0),
+&"shin_right": Vector3(-12.0, 0.0, 0.0)
+},
+&"sweep_hit": {
+&"chest": Vector3(-16.0, 56.0, 0.0),
+&"head": Vector3(4.0, -42.0, 0.0),
+&"arm_right": Vector3(0.0, 80.0, 78.0),
+&"fore_right": Vector3(4.0, 0.0, 0.0),
+&"weapon": Vector3(0.0, -60.0, 0.0),
+&"arm_left": Vector3(-24.0, 0.0, -34.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(28.0, 0.0, 6.0),
+&"leg_left": Vector3(-24.0, 0.0, -6.0),
+&"shin_left": Vector3(-18.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.12, -0.12)
+},
+&"back_raise": {
+&"chest": Vector3(-8.0, 58.0, 0.0),
+&"head": Vector3(4.0, -46.0, 0.0),
+&"arm_right": Vector3(0.0, 98.0, 76.0),
+&"fore_right": Vector3(12.0, 0.0, 0.0),
+&"weapon": Vector3(0.0, -40.0, 0.0),
+&"arm_left": Vector3(-8.0, 0.0, -16.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0)
+},
+&"back_hit": {
+&"chest": Vector3(-12.0, -46.0, 0.0),
+&"head": Vector3(4.0, 38.0, 0.0),
+&"arm_right": Vector3(0.0, -30.0, 80.0),
+&"fore_right": Vector3(4.0, 0.0, 0.0),
+&"weapon": Vector3(0.0, -86.0, 0.0),
+&"arm_left": Vector3(-8.0, 0.0, -16.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-20.0, 0.0, 6.0),
+&"leg_left": Vector3(26.0, 0.0, -6.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.1, -0.1)
+},
+&"fell_raise": {
+&"chest": Vector3(14.0, 0.0, 0.0),
+&"head": Vector3(-4.0, 8.0, 0.0),
+&"arm_right": Vector3(170.0, 0.0, 8.0),
+&"fore_right": Vector3(30.0, 0.0, 0.0),
+&"weapon": Vector3(8.0, 0.0, 0.0),
+&"arm_left": Vector3(160.0, 0.0, -6.0),
+&"fore_left": Vector3(38.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0)
+},
+&"fell_hit": {
+&"chest": Vector3(-46.0, 0.0, 0.0),
+&"head": Vector3(24.0, 0.0, 0.0),
+&"arm_right": Vector3(78.0, 0.0, -4.0),
+&"fore_right": Vector3(4.0, 0.0, 0.0),
+&"weapon": Vector3(-66.0, 0.0, 0.0),
+&"arm_left": Vector3(64.0, 0.0, 4.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(44.0, 0.0, 6.0),
+&"leg_left": Vector3(-24.0, 0.0, -4.0),
+&"shin_left": Vector3(-20.0, 0.0, 0.0),
+&"shin_right": Vector3(-56.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.18, -0.12)
+},
+&"lance_raise": {
+&"chest": Vector3(-10.0, -58.0, 0.0),
+&"head": Vector3(4.0, 52.0, 0.0),
+&"arm_right": Vector3(-44.0, 0.0, 24.0),
+&"fore_right": Vector3(104.0, 0.0, 0.0),
+&"weapon": Vector3(-50.0, 0.0, 0.0),
+&"arm_left": Vector3(74.0, -20.0, -10.0),
+&"fore_left": Vector3(10.0, 0.0, 0.0),
+&"leg_right": Vector3(-26.0, 0.0, 6.0),
+&"leg_left": Vector3(28.0, 0.0, -6.0),
+&"shin_left": Vector3(-30.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.12, 0.1)
+},
+&"lance_hit": {
+&"chest": Vector3(-26.0, 34.0, 0.0),
+&"head": Vector3(14.0, -24.0, 0.0),
+&"arm_right": Vector3(92.0, 0.0, 4.0),
+&"fore_right": Vector3(2.0, 0.0, 0.0),
+&"weapon": Vector3(-68.0, 0.0, 0.0),
+&"arm_left": Vector3(-50.0, 0.0, -20.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(46.0, 0.0, 6.0),
+&"leg_left": Vector3(-36.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0),
+&"shin_right": Vector3(-40.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.16, -0.2)
+},
+&"turn_hit": {
+&"chest": Vector3(-12.0, 56.0, 0.0),
+&"head": Vector3(-4.0, 8.0, 0.0),
+&"arm_right": Vector3(0.0, 78.0, 82.0),
+&"fore_right": Vector3(4.0, 0.0, 0.0),
+&"weapon": Vector3(0.0, -66.0, 0.0),
+&"arm_left": Vector3(0.0, 0.0, -60.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0),
+&"pelvis": Vector3(0.0, 170.0, 0.0)
+},
+&"call": {
+&"chest": Vector3(8.0, 0.0, 0.0),
+&"head": Vector3(14.0, 0.0, 0.0),
+&"arm_right": Vector3(12.0, 0.0, 14.0),
+&"fore_right": Vector3(16.0, 0.0, 0.0),
+&"weapon": Vector3(-46.0, 0.0, 0.0),
+&"arm_left": Vector3(154.0, 0.0, -14.0),
+&"fore_left": Vector3(10.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0)
+},
+&"open": {
+&"chest": Vector3(14.0, 0.0, 0.0),
+&"head": Vector3(18.0, 0.0, 0.0),
+&"arm_right": Vector3(16.0, 0.0, 76.0),
+&"fore_right": Vector3(16.0, 0.0, 0.0),
+&"weapon": Vector3(0.0, -60.0, 0.0),
+&"arm_left": Vector3(16.0, 0.0, -76.0),
+&"fore_left": Vector3(16.0, 0.0, 0.0),
+&"leg_right": Vector3(-8.0, 0.0, 4.0),
+&"leg_left": Vector3(8.0, 0.0, -4.0),
+&"shin_left": Vector3(-6.0, 0.0, 0.0),
+&"move": Vector3(0.0, 0.1, 0.0)
+},
+&"stagger": {
+&"chest": Vector3(-32.0, 0.0, 6.0),
+&"head": Vector3(-22.0, 0.0, 8.0),
+&"arm_right": Vector3(40.0, 0.0, 6.0),
+&"fore_right": Vector3(16.0, 0.0, 0.0),
+&"weapon": Vector3(-112.0, 0.0, 0.0),
+&"arm_left": Vector3(40.0, 0.0, -10.0),
+&"fore_left": Vector3(30.0, 0.0, 0.0),
+&"leg_right": Vector3(2.0, 0.0, 6.0),
+&"leg_left": Vector3(78.0, 0.0, -6.0),
+&"shin_left": Vector3(-82.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.4, 0.0),
+&"shin_right": Vector3(-84.0, 0.0, 0.0)
+},
+&"dead": {
+&"chest": Vector3(-30.0, 0.0, 0.0),
+&"head": Vector3(-34.0, 0.0, 0.0),
+&"arm_right": Vector3(24.0, 0.0, 14.0),
+&"fore_right": Vector3(6.0, 0.0, 0.0),
+&"weapon": Vector3(-46.0, 0.0, 0.0),
+&"arm_left": Vector3(24.0, 0.0, -14.0),
+&"fore_left": Vector3(6.0, 0.0, 0.0),
+&"leg_right": Vector3(6.0, 0.0, 5.0),
+&"leg_left": Vector3(6.0, 0.0, -5.0),
+&"shin_left": Vector3(-92.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.44, 0.0),
+&"shin_right": Vector3(-92.0, 0.0, 0.0)
+}
+}
+loose = {&"cape": 0.55, &"train": 0.7}
+spins = {&"halo": 18.0, &"halo_2": -34.0}
+hidden = Array[StringName]([&"spirit_right", &"spirit_left"])
+glow = 1.5
+second_glow = 2.6
+stride_angle = 22.0
+stride_length = 1.7
+arm_angle = 6.0
+blood = Color(0.62, 0.85, 1.0, 1)

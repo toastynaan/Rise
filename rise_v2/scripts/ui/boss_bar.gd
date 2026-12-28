@@ -4,9 +4,12 @@ extends Control
 ## Attach to a full-screen Control in the HUD, named "BossBar". A boss
 ## announces itself with GameEvents.boss_awakened. Up to three living
 ## bosses are shown, newest first, so a party of adventurers gets a bar
-## each.
+## each. One with a title is one of the six: its bar is wide, and its name
+## comes up in the middle of the screen. See BossCard.
 
 const _MAX_ROWS: int = 3
+const _SMALL: Vector2 = Vector2(440.0, 13.0)
+const _WIDE: Vector2 = Vector2(760.0, 17.0)
 
 var _bosses: Array[BigEnemy] = []
 var _names: Array[Label] = []
@@ -29,10 +32,17 @@ func _process(_delta: float) -> void:
 			var boss: BigEnemy = _bosses[_bosses.size() - 1 - row]
 			_names[row].text = boss.display_name
 			_bars[row].value = boss.health.get_ratio()
+			_bars[row].custom_minimum_size = _SMALL
+			if boss.title != "":
+				_bars[row].custom_minimum_size = _WIDE
 
 
 func _on_boss_awakened(enemy: BigEnemy) -> void:
+	if enemy in _bosses:
+		return
 	_bosses.append(enemy)
+	if enemy.title != "":
+		BossCard.show_name(self, enemy)
 
 
 func _build() -> void:
@@ -48,7 +58,7 @@ func _build() -> void:
 		boss_name.visible = false
 		_column.add_child(boss_name)
 		_names.append(boss_name)
-		var bar: HudBar = HudBar.new(UiKit.DANGER, Vector2(440.0, 13.0))
+		var bar: HudBar = HudBar.new(UiKit.DANGER, _SMALL)
 		bar.has_trail = true
 		bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		bar.visible = false

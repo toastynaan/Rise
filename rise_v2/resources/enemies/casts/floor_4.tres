@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FloorCast" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/floor_cast.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bell_saint.tscn" id="3"]
+
+[sub_resource type="Resource" id="s_bonewalker"]
+script = ExtResource("2")
+type_id = 18
+from_time = 0.0
+start_share = 0.85
+end_share = 0.64
+
+[sub_resource type="Resource" id="s_revenant"]
+script = ExtResource("2")
+type_id = 8
+from_time = 0.0
+start_share = 0.12
+end_share = 0.03
+
+[sub_resource type="Resource" id="s_bone_caller"]
+script = ExtResource("2")
+type_id = 22
+from_time = 60.0
+start_share = 0.01
+end_share = 0.025
+
+[sub_resource type="Resource" id="s_coffin_guard"]
+script = ExtResource("2")
+type_id = 23
+from_time = 90.0
+start_share = 0.0
+end_share = 0.08
+
+[sub_resource type="Resource" id="s_grave_knight"]
+script = ExtResource("2")
+type_id = 19
+from_time = 150.0
+start_share = 0.0
+end_share = 0.11
+
+[sub_resource type="Resource" id="s_grave_ghoul"]
+script = ExtResource("2")
+type_id = 20
+from_time = 300.0
+start_share = 0.0
+end_share = 0.1
+
+[resource]
+script = ExtResource("1")
+spawns = Array[ExtResource("2")]([SubResource("s_bonewalker"), SubResource("s_revenant"), SubResource("s_bone_caller"), SubResource("s_coffin_guard"), SubResource("s_grave_knight"), SubResource("s_grave_ghoul")])
+pack_type = 20
+elite_type = 21
+guardian = ExtResource("3")
+called_type = 18

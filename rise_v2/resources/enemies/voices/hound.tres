@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyVoice" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_voice.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chatter = Array[StringName]([&"wolf_growl"])
+chatter_gap = 2.4
+crowd_gap = 0.3
+chatter_volume = -13.0
+yelps = Array[StringName]([&"wolf_yelp"])
+squeals = Array[StringName]([&"wolf_yelp"])
+pitch = 0.72
+arrival = &"wolf_howl"

@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		_park()
 		return
 	if _is_cut and age - delta < _POOL_AGE and age >= _POOL_AGE and _gore != null:
-		_gore.leave_pool(_bodies[MannequinSpec.Part.PELVIS].global_position, _body_scale)
+		_gore.leave_pool(_bodies[MannequinSpec.Part.PELVIS].global_position, _body_scale, _kind.blood)
 	if _is_cut and age < _TRAIL_TIME:
 		_leave_trail(delta)
 	if time_left < fade_time:
@@ -181,7 +181,7 @@ func _leave_trail(delta: float) -> void:
 		_gore = DeathDirector.find(self)
 	var part: RigidBody3D = _bodies[randi() % _bodies.size()]
 	if _gore != null and not part.freeze and part.linear_velocity.length() > 1.0:
-		_gore.drip(part.global_position, _body_scale)
+		_gore.drip(part.global_position, _body_scale, _kind.blood)
 
 
 ## Parts above a cut fly off. Parts below it mostly drop.

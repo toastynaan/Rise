@@ -22,8 +22,10 @@
 //                    for the cracks in that ice, see IceRules, and two for
 //                    the Soul school: 1 Marked, 2 turning grey, 3 Fading,
 //                    see MarkRules)
-// Each vertex stores its body part in UV2.x (see MannequinSpec.Part) and how
-// loosely it hangs in UV2.y.
+// Each vertex stores its body part in UV2.x (see MannequinSpec.Part). 7 is a
+// thing held in the right hand, and 8 is a shield. UV2.y is how loosely it
+// hangs, from 0 to 1, plus 0 to 15 for how much it glows. A shield that is
+// broken has bit 7 of the missing limbs.
 // Where the joints are, on the right side. The left one is its mirror image.
 uniform vec3 neck = vec3(0.0, 1.52, 0.0);
 uniform vec3 shoulder = vec3(0.31, 1.45, 0.0);
@@ -46,6 +48,9 @@ uniform float strike_lift = 0.0;
 uniform float strike_both = 0.0;
 uniform float strike_lean = 0.0;
 uniform float flinch = 0.0;
+uniform bool has_shield = false;
+// How bright eyes, candles and lava are. A boss changes it as it fights.
+uniform float glow_strength = 1.5;
 // The middle of the piece, measured from the feet. Pieces are built around
 // their own middle. See MannequinMesh.
 uniform vec3 piece_origin = vec3(0.0);
@@ -79,6 +84,7 @@ varying float flash;
 varying float is_head;
 varying float blood;
 varying vec3 rest;
+varying float glow;
 varying flat int missing;
 varying flat float seed;
 varying flat float burnt;
@@ -121,7 +127,8 @@ void spread_at(vec3 joint, float angle, inout vec3 point, inout vec3 normal) {
 // Moves one point of the body: the walk, the blow and the flinch. `alive` is 0
 // for the dead, who keep the shape they were made in. `looseness` is UV2.y and
 // `hit` the flash.
-void move_body(int part, float looseness, float phase, float alive, float strike, float hit, inout vec3 point, inout vec3 normal) {
+// `held` is 1 for a thing in the hand, which turns with the whole forearm.
+void move_body(int part, float held, float looseness, float phase, float alive, float strike, float hit, inout vec3 point, inout vec3 normal) {
 	float raise = smoothstep(0.0, 0.5, strike) * (1.0 - smoothstep(0.5, 0.64, strike));
 	float slash = smoothstep(0.5, 0.64, strike) * (1.0 - smoothstep(0.72, 1.0, strike));
 	float side = (part == 3 || part == 5) ? -1.0 : 1.0;
@@ -133,7 +140,7 @@ void move_body(int part, float looseness, float phase, float alive, float strike
 		float share = part == 4 ? 1.0 : strike_both;
 		float angle = arm_lift - side * sin(phase) * arm_swing;
 		angle = mix(mix(angle, strike_lift, raise * share), 0.5, slash * share);
-		float bend = elbow_bend * (1.0 - 0.7 * slash * share) * smoothstep(0.06, -0.06, point.y - elbow.y);
+		float bend = elbow_bend * (1.0 - 0.7 * slash * share) * max(held, smoothstep(0.06, -0.06, point.y - elbow.y));
 		swing_at(elbow * mirror, alive * bend, point, normal);
 		swing_at(shoulder * mirror, alive * angle, point, normal);
 		float out_angle = arm_spread + arm_flail * (0.5 + 0.5 * sin(phase * 2.0 + side * 1.3));
@@ -168,7 +175,18 @@ vec3 get_way_out(int part, vec3 point) {
 }
 
 void vertex() {
-	int part = int(UV2.x + 0.5);
+#ifdef RIG
+	// BossRig turns the joints of a boss. A joint only brings its glow.
+	int code = 1;
+	int part = 1;
+	glow = 1.0 - UV.y;
+#else
+	int code = int(UV2.x + 0.5);
+	int part = code;
+	if (code == 7) { part = 4; }
+	if (code == 8) { part = 1; }
+	glow = floor(UV2.y) / 15.0;
+#endif
 	flash = INSTANCE_CUSTOM.z;
 	blood = COLOR.a;
 	missing = int(round(INSTANCE_CUSTOM.w));
@@ -189,7 +207,9 @@ void vertex() {
 	is_head = float(part == 2);
 	rest = VERTEX + piece_origin;
 
-	move_body(part, UV2.y, INSTANCE_CUSTOM.x, mod(INSTANCE_CUSTOM.y, 2.0), strike, flash, VERTEX, NORMAL);
+#ifndef RIG
+	move_body(part, float(code == 7), fract(UV2.y), INSTANCE_CUSTOM.x, mod(INSTANCE_CUSTOM.y, 2.0), strike, flash, VERTEX, NORMAL);
+#endif
 	// Thick ice makes the body lumpy.
 	vec3 swell = NORMAL;
 #ifdef INK
@@ -198,7 +218,7 @@ void vertex() {
 #endif
 	VERTEX += swell * smoothstep(0.6, 1.0, iced) * (0.012 + 0.05 * hash(floor(rest * 7.0) + seed));
 	// A missing limb is folded into a single point, so nothing is drawn.
-	if ((missing & (1 << part)) != 0) {
+	if ((missing & (1 << part)) != 0 || (code == 8 && (missing & 128) != 0)) {
 		VERTEX = vec3(0.0, 1.1, 0.0) - piece_origin;
 	}
 }
@@ -213,7 +233,7 @@ float stump(int part, vec3 seam) {
 // How much of this point lies on an armor side that has been cut open.
 float opening() {
 	int sides = (missing >> 7) & 15;
-	if (sides == 0 || rest.y < 0.72 || rest.y > 1.54) {
+	if (has_shield || sides == 0 || rest.y < 0.72 || rest.y > 1.54) {
 		return 0.0;
 	}
 	float bare = 0.0;
@@ -259,6 +279,12 @@ void fragment() {
 	AO = mix(NIGHT_SHADE, 1.0, body_day);
 #endif
 	EMISSION = opening_color * bare * 0.3 + flash_color * flash * 0.3 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
+
+	// Eyes, candles and lava shine by themselves, a little unsteadily.
+	if (glow > 0.0) {
+		float flicker = 0.88 + 0.12 * sin(TIME * 6.0 + seed * 5.0 + rest.y * 3.0);
+		EMISSION += COLOR.rgb * glow * glow_strength * flicker * (1.0 - wound);
+	}
 
 	// A burning body turns to coal from the outside in. Embers glow in the
 	// cracks.

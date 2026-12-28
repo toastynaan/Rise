@@ -76,6 +76,28 @@ static func hit_line(source: Node, from: Vector3, direction: Vector3, length: fl
 	return true
 
 
+## Hurts the player and every summon in a slice of a circle: a swing of a
+## sword, a breath. `half_angle` is in radians to each side of `direction`.
+static func hit_arc(source: Node, center: Vector3, direction: Vector3, radius: float, half_angle: float, damage: float, height_reach: float = HEIGHT_REACH) -> bool:
+	damage *= damage_scale * _get_state_scale(source)
+	if WrongTurnRift.swallows(source, _get_striker(source), Style.CLEAVE):
+		return false
+	var army: ArmySim = ArmySim.find(source)
+	if army != null and RiftCell.find_around(source, center) == null:
+		army.hurt_matching(func(position: Vector3, size: float) -> bool:
+			return _is_in_arc(position, center, direction, radius + size, half_angle), damage, _get_striker(source))
+	var player: PlayerController = PlayerController.find(source)
+	if player == null or RiftCell.blocks(source, center, player.global_position):
+		return false
+	var place: Vector3 = player.global_position
+	if absf(place.y - center.y) >= height_reach or not _is_in_arc(place, center, direction, radius, half_angle):
+		if _is_in_arc(place, center, direction, radius + _NEAR_MISS, half_angle + 0.3):
+			_note_miss(source)
+		return false
+	strike_player(source, player, damage, Style.CLEAVE)
+	return true
+
+
 ## One blow that reaches the player. All bosses strike through here, so that a
 ## blow that misses is heard of. See HordeStrikes.missed.
 static func strike_player(source: Node, player: PlayerController, damage: float, kind: Style = Style.TOUCH) -> void:
@@ -110,6 +132,11 @@ static func hurt_army_ring(source: Node, center: Vector3, inner: float, outer: f
 static func is_in_circle(position: Vector3, center: Vector3, radius: float, height_reach: float = HEIGHT_REACH) -> bool:
 	var offset: Vector3 = position - center
 	return absf(offset.y) < height_reach and Vector2(offset.x, offset.z).length() <= radius
+
+
+static func _is_in_arc(position: Vector3, center: Vector3, direction: Vector3, radius: float, half_angle: float) -> bool:
+	var offset: Vector3 = (position - center).slide(Vector3.UP)
+	return offset.length() <= radius and (offset.length() < 0.5 or absf(offset.angle_to(direction)) <= half_angle)
 
 
 static func _is_on_line(position: Vector3, from: Vector3, direction: Vector3, length: float, half_width: float) -> bool:

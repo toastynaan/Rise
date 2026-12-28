@@ -8,6 +8,7 @@
 #   tests/run_bench.sh 400 window "" floor3  the same on floor 3
 #   tests/run_bench.sh 400 window "" breaking  the forest, while a boulder
 #                                            rolls and trees fall all the time
+#   tests/run_bench.sh 400 window "" cast=4  the mixed crowd of floor 4
 # It takes about 25 seconds. Set GODOT to use a different Godot binary.
 
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"

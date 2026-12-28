@@ -1,18 +1,24 @@
-[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyType" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/bodies/powder_bearer.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/voices/hollow_low.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
-display_name = "Blight"
+display_name = "Powder Bearer"
 max_health = 1600.0
 speed = 3.5
 radius = 0.64
-body_scale = 1.85
+body_scale = 1.6
+body = ExtResource("2")
+voice = ExtResource("3")
 contact_damage = 22.0
 knockback_scale = 0.35
-tint = Color(1.0, 0.36, 0.1, 1)
+tint = Color(1, 1, 1, 1)
 xp_value = 60
 is_heavy = true
 death_blast_radius = 5.0
 death_blast_damage = 30.0
+remains = 2
+blast_force = 60.0

@@ -71,6 +71,13 @@ static func get_gap(voice: EnemyVoice, near: int) -> float:
 	return lerpf(voice.chatter_gap, voice.crowd_gap, sqrt(crowd))
 
 
+## A pack of this type arrives at a place. The player hears from where.
+func announce(type_id: int, place: Vector3) -> void:
+	var voice: EnemyVoice = _sim.enemy_types[type_id].voice
+	if voice != null and voice.arrival != &"":
+		_play(voice.arrival, place, voice.arrival_volume, voice)
+
+
 ## An enemy was hurt and lives.
 func yelp(index: int) -> void:
 	if _yelp_wait > 0.0:

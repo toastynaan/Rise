@@ -1,15 +1,20 @@
-[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyType" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/bodies/oathless_footman.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/voices/hollow.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
-display_name = "Ghoul"
+display_name = "Oathless Footman"
 max_health = 110.0
 speed = 4.5
 radius = 0.36
 body_scale = 1.08
+body = ExtResource("2")
+voice = ExtResource("3")
 contact_damage = 9.0
 knockback_scale = 0.9
-tint = Color(0.42, 0.34, 0.52, 1)
+tint = Color(1, 1, 1, 1)
 xp_value = 3
+is_heavy = false

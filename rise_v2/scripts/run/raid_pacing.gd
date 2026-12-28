@@ -6,8 +6,8 @@ extends Node
 ## Add as a child of the RunDirector, named "Pacing".
 ##
 ## The numbers for the raid are in the floor's FloorPlan (Ascent.plan):
-## how many enemies, how fast they arrive, which types make up the swarm
-## and how much they grow by the minute. A banner tells the player when
+## how many enemies, how fast they arrive and how much they grow by the
+## minute. Which types make up the swarm is in the FloorCast. A banner tells the player when
 ## the growing starts.
 ##
 ## The numbers here are for after the clock runs out. Every limit comes off,
@@ -24,6 +24,7 @@ extends Node
 var _horde: HordeSim
 var _spawner: HordeSpawner
 var _plan: FloorPlan
+var _cast: FloorCast
 var _has_announced_growth: bool = false
 
 @onready var _run: RunDirector = get_parent() as RunDirector
@@ -31,6 +32,7 @@ var _has_announced_growth: bool = false
 
 func _ready() -> void:
 	_plan = Ascent.plan
+	_cast = FloorCast.current()
 	EnemyAttacks.damage_scale = _plan.boss_damage
 	_connect.call_deferred()
 
@@ -52,7 +54,7 @@ func _pace_raid() -> void:
 	var clock_progress: float = clampf(_run.elapsed / _run.floor_time, 0.0, 1.0)
 	_spawner.target_count = roundi(lerpf(_plan.start_count, _plan.peak_count, pow(count_progress, _plan.ramp_curve)))
 	_spawner.spawn_rate = lerpf(_plan.start_rate, _plan.peak_rate, clock_progress)
-	_plan.fill_mix(_spawner.mix, _run.elapsed, _run.floor_time)
+	_cast.fill_mix(_spawner.mix, _run.elapsed, _run.floor_time)
 	_horde.health_scale = _plan.get_health_scale(_run.elapsed)
 	_horde.damage_scale = _plan.get_damage_scale(_run.elapsed)
 	_horde.speed_scale = _plan.get_speed_scale(_run.elapsed)
@@ -66,7 +68,7 @@ func _pace_breach() -> void:
 	var surges: float = 1.0 + floorf(breach_elapsed / surge_interval)
 	_spawner.target_count = mini(breach_count, _horde.max_agents)
 	_spawner.spawn_rate = breach_rate
-	_plan.fill_mix(_spawner.mix, _run.floor_time, _run.floor_time)
+	_cast.fill_mix(_spawner.mix, _run.floor_time, _run.floor_time)
 	_horde.speed_scale = _plan.get_speed_scale(_run.floor_time) * (1.0 + surge_speed * surges)
 	_horde.damage_scale = _plan.get_damage_scale(_run.floor_time) * (1.0 + surge_damage * surges)
 	_horde.health_scale = _plan.get_health_scale(_run.floor_time) * (1.0 + surge_health * surges)

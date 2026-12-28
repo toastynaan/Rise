@@ -124,6 +124,16 @@ var impact_radii: PackedFloat32Array = PackedFloat32Array()
 var throw_marks: PackedInt32Array = PackedInt32Array()
 ## Enemies on their back: how many others have tripped over them.
 var trips: PackedInt32Array = PackedInt32Array()
+## Tricks. See HordeTricks, which owns these. What it is doing, seconds until
+## the next step, what its walking speed is multiplied by, 1 while it keeps
+## its direction, and how far its arm is, from 0 to 1.
+var trick_steps: PackedInt32Array = PackedInt32Array()
+var trick_waits: PackedFloat32Array = PackedFloat32Array()
+var paces: PackedFloat32Array = PackedFloat32Array()
+var locks: PackedInt32Array = PackedInt32Array()
+var casts: PackedFloat32Array = PackedFloat32Array()
+## The health left in its shield. See HordeShields.
+var shields: PackedFloat32Array = PackedFloat32Array()
 
 var _next_serial: int = 1
 var _index_by_serial: Dictionary = {}
@@ -188,6 +198,12 @@ func _init(max_agents: int) -> void:
 	impact_radii.resize(capacity)
 	throw_marks.resize(capacity)
 	trips.resize(capacity)
+	trick_steps.resize(capacity)
+	trick_waits.resize(capacity)
+	paces.resize(capacity)
+	locks.resize(capacity)
+	casts.resize(capacity)
+	shields.resize(capacity)
 
 
 func is_full() -> bool:
@@ -265,6 +281,12 @@ func add(position: Vector3, type_id: int, type: EnemyType) -> int:
 	impact_radii[index] = 0.0
 	throw_marks[index] = 0
 	trips[index] = 0
+	trick_steps[index] = 0
+	trick_waits[index] = randf_range(0.3, 1.0) * type.trick_gap
+	paces[index] = 1.0
+	locks[index] = 0
+	casts[index] = 0.0
+	shields[index] = type.shield_health
 	for kind in Status.COUNT:
 		status_times[index * Status.COUNT + kind] = 0.0
 		status_powers[index * Status.COUNT + kind] = 0.0
@@ -332,6 +354,12 @@ func remove(index: int) -> void:
 		impact_radii[index] = impact_radii[last]
 		throw_marks[index] = throw_marks[last]
 		trips[index] = trips[last]
+		trick_steps[index] = trick_steps[last]
+		trick_waits[index] = trick_waits[last]
+		paces[index] = paces[last]
+		locks[index] = locks[last]
+		casts[index] = casts[last]
+		shields[index] = shields[last]
 		for kind in Status.COUNT:
 			status_times[index * Status.COUNT + kind] = status_times[last * Status.COUNT + kind]
 			status_powers[index * Status.COUNT + kind] = status_powers[last * Status.COUNT + kind]

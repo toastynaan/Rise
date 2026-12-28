@@ -1,15 +1,24 @@
-[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyType" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/bodies/briar_wolf.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/voices/wolf.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
-display_name = "Lurker"
+display_name = "Briar Wolf"
 max_health = 25.0
 speed = 7.0
-radius = 0.3
-body_scale = 0.85
+radius = 0.35
+body_scale = 0.95
+body = ExtResource("2")
+voice = ExtResource("3")
 contact_damage = 10.0
 knockback_scale = 1.2
-tint = Color(0.2, 0.42, 0.38, 1)
+tint = Color(1, 1, 1, 1)
 xp_value = 2
+is_heavy = false
+trick = 1
+trick_range = 6.5
+trick_gap = 3.2
+trick_windup = 0.38

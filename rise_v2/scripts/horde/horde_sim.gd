@@ -62,6 +62,9 @@ var wounds: Wounds
 var lost: LostEnemies
 ## Blows with a wind-up, whose turn it is to strike, and blows that miss.
 var strikes: HordeStrikes
+## Leaps, throws, spells and whatever else some types do. And their shields.
+var tricks: HordeTricks
+var shields: HordeShields
 ## What the swarm says.
 var voices: HordeVoices
 ## How fast time passes for the swarm. 1 is normal.
@@ -95,6 +98,8 @@ func _ready() -> void:
 	bodies = HordeBodies.new(self)
 	lost = LostEnemies.new(self)
 	strikes = HordeStrikes.new(self)
+	tricks = HordeTricks.new(self)
+	shields = HordeShields.new(self)
 	_stragglers = HordeStragglers.new(self)
 	voices = HordeVoices.new()
 	voices.name = "Voices"
@@ -119,6 +124,7 @@ func _physics_process(delta: float) -> void:
 	bodies.step(delta * tempo)
 	_stragglers.step(player_position, delta)
 	strikes.hold()
+	tricks.step(player_position, delta * tempo)
 	_separation.step(agents, _grid)
 	blockers.step(agents, _grid, nav, _separation, player_position)
 	_steering.speed_scale = speed_scale
@@ -148,6 +154,7 @@ func spawn(type_id: int, position: Vector3) -> bool:
 		return false
 	agents.healths[index] *= health_scale
 	agents.max_healths[index] = agents.healths[index]
+	agents.shields[index] *= health_scale
 	return true
 
 

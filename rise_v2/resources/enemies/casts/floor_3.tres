@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="FloorCast" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/floor_cast.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/vein_eater.tscn" id="3"]
+
+[sub_resource type="Resource" id="s_revenant"]
+script = ExtResource("2")
+type_id = 8
+from_time = 0.0
+start_share = 0.8
+end_share = 0.62
+
+[sub_resource type="Resource" id="s_ghoul"]
+script = ExtResource("2")
+type_id = 4
+from_time = 0.0
+start_share = 0.16
+end_share = 0.04
+
+[sub_resource type="Resource" id="s_kobold_geomancer"]
+script = ExtResource("2")
+type_id = 16
+from_time = 45.0
+start_share = 0.0
+end_share = 0.06
+
+[sub_resource type="Resource" id="s_kobold_carter"]
+script = ExtResource("2")
+type_id = 17
+from_time = 90.0
+start_share = 0.0
+end_share = 0.07
+
+[sub_resource type="Resource" id="s_juggernaut"]
+script = ExtResource("2")
+type_id = 9
+from_time = 150.0
+start_share = 0.0
+end_share = 0.11
+
+[sub_resource type="Resource" id="s_ravager"]
+script = ExtResource("2")
+type_id = 5
+from_time = 0.0
+start_share = 0.03
+end_share = 0.02
+
+[sub_resource type="Resource" id="s_reaver"]
+script = ExtResource("2")
+type_id = 10
+from_time = 360.0
+start_share = 0.0
+end_share = 0.08
+
+[resource]
+script = ExtResource("1")
+spawns = Array[ExtResource("2")]([SubResource("s_revenant"), SubResource("s_ghoul"), SubResource("s_kobold_geomancer"), SubResource("s_kobold_carter"), SubResource("s_juggernaut"), SubResource("s_ravager"), SubResource("s_reaver")])
+pack_type = 10
+pack_drops = true
+elite_type = 11
+guardian = ExtResource("3")
+called_type = 8

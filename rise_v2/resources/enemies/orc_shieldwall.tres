@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/bodies/orc_shieldwall.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/voices/orc_low.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Orc Shieldwall"
+max_health = 3400.0
+speed = 3.4
+radius = 0.5
+body_scale = 1.18
+body = ExtResource("2")
+voice = ExtResource("3")
+contact_damage = 38.0
+knockback_scale = 0.4
+tint = Color(1, 1, 1, 1)
+xp_value = 80
+is_heavy = false
+shield_health = 8500.0
+bare_pace = 1.6

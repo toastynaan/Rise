@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/crossbowman.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.32, 0.41, 0.30), Vector3(0.31, 0.42, 0.24), Vector3(0.15, 0, 0), Vector3(0.06, 0.54, 0), Vector3(0.06, 0.54, 0), Vector3(0.06, 0.72, 0), Vector3(0.06, 0.72, 0)])
+carried_by = 4
+arm_swing = 0.12
+arm_lift = 0.35
+arm_spread = 0.1
+elbow_bend = 0.25
+leg_swing = 0.7
+knee_bend = 0.5
+hop = 0.03
+sway = 0.03
+nod = 0.04
+flop = 0.09
+strike_lift = 0.75
+strike_both = 1.0
+strike_lean = 0.15
+flinch = 0.4
+toughness = 0.6

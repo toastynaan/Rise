@@ -19,6 +19,9 @@ extends Resource
 @export var yelps: Array[StringName] = []
 @export var squeals: Array[StringName] = []
 @export var hurt_volume: float = -9.0
+## When a pack of them arrives: a howl, a hiss from above.
+@export var arrival: StringName = &""
+@export var arrival_volume: float = 4.0
 ## 1 is the pitch of the file. Each sound is a little higher or lower.
 @export var pitch: float = 1.0
 @export var pitch_spread: float = 0.16

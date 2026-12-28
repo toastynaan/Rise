@@ -3,7 +3,7 @@ extends Node3D
 ## A shape on the ground that warns where an attack will land: the danger
 ## colour for an enemy's attack, another one for the player's own.
 ##
-## Made in code with Telegraph.circle() or Telegraph.line(). A darker
+## Made in code with Telegraph.circle(), Telegraph.line() or Telegraph.arc(). A darker
 ## inner shape grows to fill the outline. When it is full the attack
 ## lands, and the telegraph frees itself.
 ##
@@ -77,3 +77,34 @@ func _add_layer(shape: Mesh, color: Color) -> MeshInstance3D:
 	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(layer)
 	return layer
+
+
+## Warns of a swing: a slice of a circle, `half_angle` radians to each side.
+static func arc(level: Node, center: Vector3, direction: Vector3, radius: float, half_angle: float, seconds: float) -> Telegraph:
+	var points: PackedVector3Array = PackedVector3Array()
+	var rim: MeshBlocks = MeshBlocks.new()
+	var steps: int = maxi(ceili(half_angle * 12.0), 4)
+	for n in steps:
+		var from: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, lerpf(-half_angle, half_angle, float(n) / steps)) * radius
+		var to: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, lerpf(-half_angle, half_angle, float(n + 1) / steps)) * radius
+		points.append_array([Vector3.ZERO, from, to])
+		_add_rim(rim, from, to)
+		if n == 0:
+			_add_rim(rim, Vector3.ZERO, from)
+		if n == steps - 1:
+			_add_rim(rim, Vector3.ZERO, to)
+	var normals: PackedVector3Array = PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(Vector3.UP)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var slice: ArrayMesh = ArrayMesh.new()
+	slice.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return _spawn(level, center, slice, rim.make(), atan2(-direction.x, -direction.z), seconds, Vector3(0.05, 1.0, 0.05), _COLOR)
+
+
+## One straight piece of a rim.
+static func _add_rim(rim: MeshBlocks, from: Vector3, to: Vector3) -> void:
+	rim.add_box((from + to) * 0.5, Vector3(_RIM_WIDTH, 0.03, from.distance_to(to) + _RIM_WIDTH), Basis.looking_at(to - from, Vector3.UP))

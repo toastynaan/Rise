@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/bodies/dying_star.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/voices/choir_low.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Dying Star"
+max_health = 85000.0
+speed = 3.4
+radius = 0.58
+body_scale = 1.6
+body = ExtResource("2")
+voice = ExtResource("3")
+contact_damage = 80.0
+knockback_scale = 0.3
+tint = Color(1, 1, 1, 1)
+xp_value = 1800
+is_heavy = true
+death_blast_radius = 5.4
+death_blast_damage = 34.0
+remains = 4

@@ -19,6 +19,7 @@ extends Resource
 const _PART_NAMES: Array[String] = ["pelvis", "chest", "head", "arm_left", "arm_right", "leg_left", "leg_right"]
 const _SEAM_NAMES: Array[String] = ["seam_waist", "seam_neck", "seam_shoulder_left", "seam_shoulder_right", "seam_hip_left", "seam_hip_right"]
 const _CARRIED_NAME: String = "carried"
+const _SHIELD_NAME: String = "shield"
 const _MOVES: Array[StringName] = [
 	&"arm_swing", &"arm_lift", &"arm_spread", &"arm_flail", &"elbow_bend", &"leg_swing", &"knee_bend",
 	&"hop", &"sway", &"nod", &"flop", &"strike_lift", &"strike_both", &"strike_lean", &"flinch",
@@ -66,12 +67,17 @@ static var _plain: BodyKind
 @export var toughness: float = 1.0
 ## How far the dead fly. 1 is normal.
 @export var flight: float = 1.0
+## What it bleeds: stone dust, embers, starlight. Clear is red blood.
+@export var blood: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 var _centers: Array[Vector3] = []
 var _anchors: Array[Vector3] = []
 ## The mesh arrays of each part. The carried thing comes last, if any.
 var _surfaces: Array[Array] = []
 var _carried_center: Vector3 = Vector3.ZERO
+## The mesh arrays of the shield it holds in front of itself. Empty if none.
+var _shield: Array = []
+var _shield_center: Vector3 = Vector3.ZERO
 
 
 ## The body of an enemy type. The mannequin for a boss, a summon (null) or a
@@ -125,6 +131,21 @@ func get_carried_surface() -> Array:
 	return _surfaces[MannequinSpec.PART_COUNT]
 
 
+func has_shield() -> bool:
+	_read()
+	return not _shield.is_empty()
+
+
+func get_shield_surface() -> Array:
+	_read()
+	return _shield
+
+
+func get_shield_center() -> Vector3:
+	_read()
+	return _shield_center
+
+
 ## A collision shape for one part, for a body of the given scale.
 func make_shape(part: int, body_scale: float) -> Shape3D:
 	return MannequinSpec.make_shape(MannequinSpec.PART_SHAPES[part], hit_sizes[part] * body_scale)
@@ -140,6 +161,9 @@ func make_material() -> ShaderMaterial:
 	material.shader = _INK_SHADER
 	for move in _MOVES:
 		material.set_shader_parameter(move, get(move))
+	material.set_shader_parameter("has_shield", has_shield())
+	if blood.a > 0.0:
+		material.set_shader_parameter("blood_color", blood)
 	material.set_shader_parameter("neck", _anchors[MannequinSpec.Seam.NECK])
 	material.set_shader_parameter("shoulder", _anchors[MannequinSpec.Seam.SHOULDER_RIGHT])
 	material.set_shader_parameter("hip", _anchors[MannequinSpec.Seam.HIP_RIGHT])
@@ -173,4 +197,8 @@ func _read() -> void:
 	if carried != null:
 		_carried_center = carried.position
 		_surfaces.append(carried.mesh.surface_get_arrays(0))
+	var shield: MeshInstance3D = scene.find_child(_SHIELD_NAME, true, false) as MeshInstance3D
+	if shield != null:
+		_shield_center = shield.position
+		_shield = shield.mesh.surface_get_arrays(0)
 	scene.free()

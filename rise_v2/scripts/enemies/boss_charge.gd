@@ -40,11 +40,13 @@ func begin(target: Vector3) -> void:
 	_direction.y = 0.0
 	_direction = _direction.normalized()
 	var wait: float = windup + _enemy.claim_delay()
+	# The rush ends before a pit, and so does its mark.
+	var length: float = _enemy.get_room(_direction, speed * duration)
 	_windup_left = wait
-	_time_left = duration
+	_time_left = length / speed
 	_has_hit_player = false
 	_enemy.face(_direction)
-	Telegraph.line(Level.of(_enemy), _enemy.global_position, _direction, speed * duration, width, wait)
+	Telegraph.line(Level.of(_enemy), _enemy.global_position, _direction, length, width, wait)
 
 
 func tick(player: PlayerController, delta: float) -> Result:

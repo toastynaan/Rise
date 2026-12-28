@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/astromancer.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.50, 0.76, 0.51), Vector3(0.45, 0.90, 0.30), Vector3(0.24, 0, 0), Vector3(0.08, 0.60, 0), Vector3(0.08, 0.60, 0), Vector3(0.05, 0.76, 0), Vector3(0.05, 0.76, 0)])
+carried_by = 4
+arm_swing = 0.12
+arm_lift = 0.12
+arm_spread = 0.1
+elbow_bend = 0.1
+leg_swing = 0.45
+knee_bend = 0.5
+hop = 0.03
+sway = 0.03
+nod = 0.04
+flop = 0.09
+strike_lift = 1.0
+strike_both = 0.8
+strike_lean = 0.15
+flinch = 0.4
+toughness = 0.6
+blood = Color(0.62, 0.85, 1.0, 1)

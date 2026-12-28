@@ -14,9 +14,9 @@ extends Node3D
 ## Each kind of body has its own batches, made by prepare() when the level
 ## starts. The pieces have the shapes of whoever died. See BodyKind.
 
-signal piece_landed(position: Vector3, body_scale: float)
+signal piece_landed(position: Vector3, body_scale: float, blood: Color)
 ## A flying piece let a drop fall.
-signal piece_dripped(position: Vector3, body_scale: float)
+signal piece_dripped(position: Vector3, body_scale: float, blood: Color)
 
 ## CARRIED is what the body held in its hand or wore.
 enum Piece { WHOLE, UPPER, LOWER, ARM, LEG, HEAD, CARRIED }
@@ -171,7 +171,7 @@ func _update_piece(i: int, delta: float) -> bool:
 		_drips[i] -= delta
 		if _drips[i] <= 0.0:
 			_drips[i] = 0.12
-			piece_dripped.emit(position, _scales[i])
+			piece_dripped.emit(position, _scales[i], _get_blood(i))
 	# A piece that meets a wall drops down it.
 	if _nav != null and not _nav.is_walkable_at(position) and _nav.is_walkable_at(_positions[i]):
 		velocity = Vector3(-velocity.x * 0.2, velocity.y, -velocity.z * 0.2)
@@ -180,7 +180,7 @@ func _update_piece(i: int, delta: float) -> bool:
 	var floor_height: float = _get_floor_height(position) + _REST_HEIGHT * _scales[i]
 	if position.y <= floor_height and velocity.y < 0.0:
 		position.y = floor_height
-		piece_landed.emit(position, _scales[i])
+		piece_landed.emit(position, _scales[i], _get_blood(i))
 		if rest_age < 0.0 and velocity.y < -4.0:
 			# First landing: bounce.
 			velocity = Vector3(velocity.x * 0.5, -velocity.y * bounce, velocity.z * 0.5)
@@ -193,6 +193,11 @@ func _update_piece(i: int, delta: float) -> bool:
 	_velocities[i] = velocity
 	_positions[i] = position
 	return true
+
+
+@warning_ignore("integer_division")
+func _get_blood(i: int) -> Color:
+	return _bodies[_slots[i] / _PIECE_COUNT].blood
 
 
 func _write_piece(i: int) -> void:

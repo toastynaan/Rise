@@ -1,18 +1,24 @@
-[gd_resource type="Resource" script_class="EnemyType" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EnemyType" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/bodies/shardhusk.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/enemies/voices/crystal.tres" id="3"]
 
 [resource]
 script = ExtResource("1")
-display_name = "Pyre"
+display_name = "Shardhusk"
 max_health = 4500.0
 speed = 3.6
-radius = 0.68
-body_scale = 2.0
+radius = 0.6
+body_scale = 1.6
+body = ExtResource("2")
+voice = ExtResource("3")
 contact_damage = 30.0
 knockback_scale = 0.3
-tint = Color(1.0, 0.2, 0.12, 1)
+tint = Color(1, 1, 1, 1)
 xp_value = 140
 is_heavy = true
-death_blast_radius = 5.5
+trick_look = &"crystal"
+death_blast_radius = 5.0
 death_blast_damage = 30.0
+remains = 1

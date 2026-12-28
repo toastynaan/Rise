@@ -1,62 +1,59 @@
-# Enemies: the design
+# Enemies and bosses
 
-The list was proposed on 28 December 2026. **Built so far: the Goblin.** Everything else here is still to build, and every number is a starting value. The principles and the art style are in `../GAME.md`.
+All six floors have their own swarm and their own boss since 28 December 2026. **Bots have tested them. The designer has not judged them yet,** and every number is a starting value. The rivals (Knight, Archer, Mage) are still placeholder dummies.
 
 **The feeling:** "I know what that is, I know what it wants, and it is a joy to break."
 
-## The list
+## The swarm
 
-| Role | What it makes the player do | 1. Forest | 2. Caves | 3. Crypt |
-|---|---|---|---|---|
-| Swarm | Plow through it | **Goblin (built)** | Orc Raider | Skeleton |
-| Heavy | Go around it | Moss Troll | Ogre | Grave Knight |
-| Fast pack | Turn and fight | Stagling | Pale Runner | Ghoul |
-| Exploder | Pick where it dies | Sporecap | Powder Orc | Candlehead |
-| Shield (new) | Hit it fast or from behind | Goblin Doorman | Orc Shieldwall | Coffin Guard |
-| Shooter (new) | Keep moving | Goblin Slinger | Crystal Spitter | Bone Archer |
+Every floor has the same six roles, so a player always knows how to read a crowd. What each role does changes from floor to floor.
 
-The first four rows replace today's types one for one, in the order of the roster: type 1 Brute becomes the Moss Troll, and so on up to type 11 Pyre, which becomes the Candlehead. **Keep the type ids and file names,** because many tests use them. The new roles go at the end of the roster.
+| Role | What it makes the player do | 1. Verdant Wilds | 2. Forgotten Kingdom | 3. Hollow Depths | 4. Eternal Crypt | 5. Ember Realm | 6. Astral Sanctum |
+|---|---|---|---|---|---|---|---|
+| Swarm | Plow through it | Goblin | Oathless Footman | Kobold Digger | Bonewalker | Ash Orc | Star Zealot |
+| Heavy | Go around it | Moss Troll | Stone Sentinel | Crystalback | Grave Knight | Furnace Brute | Rune Colossus |
+| Fast pack | Turn and fight | Briar Wolf | Gallows Cutthroat | Cave Weaver | Grave Ghoul | Cinder Hound | Blade Wraith |
+| Exploder | Pick where it dies | Sporecap | Powder Bearer | Shardhusk | Candlehead | Slagbelly | Dying Star |
+| Shield | Hit it from behind, or hard | Goblin Doorman | Pavise Guard | Kobold Carter | Coffin Guard | Orc Shieldwall | Mirror Squire |
+| Shooter | Keep moving | Goblin Slinger | Crossbowman | Kobold Geomancer | Bone Caller | Ember Shaman | Astromancer |
 
-Watch the name Ghoul. Today it is type 4, which becomes the Orc Raider. The Ghoul of this list is type 10.
+A few enemies of the floor above still turn up, so that the player sees how far they have come.
 
-## The forest
+### What each floor adds
 
-| Enemy | Outline | How it moves | How it dies | Sound |
-|---|---|---|---|---|
-| **Moss Troll** | A walking hill, long arms, mushrooms on its back | Heavy, swaying steps | Topples. Mushrooms and moss fly off | A deep step, a groan |
-| **Stagling** | Thin runner in a deer skull with antlers | Low and fast, in a pack | Tumbles on at full speed. The skull rolls away | Antlers knocking, before it is seen |
-| **Sporecap** | Swollen body under a wide mushroom cap | Waddles, swells as it is hurt | Glows, then bursts into spores | A rising hiss |
-| **Goblin Doorman** | A house door with two feet and two ears | Slow, door first | The door breaks, then the goblin runs at you with nothing | Knocking on wood |
-| **Goblin Slinger** | A goblin with a long sling whirling above its head | Stops at a distance and throws | Like a goblin | The whirl of the sling |
+1. **Verdant Wilds.** Stones thrown where you stand. Wolves that crouch and then leap in a line.
+2. **Forgotten Kingdom.** Crossbow bolts along a line that is marked first. Walls of shields with archers behind them.
+3. **Hollow Depths.** The ground attacks: crystal comes up under you. Weavers drop from above.
+4. **Eternal Crypt.** The Bone Caller stands back and raises more dead until you reach it.
+5. **Ember Realm.** Fire that stays. A Slagbelly leaves a pool of lava, a Shaman leaves burning ground.
+6. **Astral Sanctum.** Wraiths vanish and stand beside you. A Dying Star pulls you in before it bursts.
 
-**Stagling.** Packs come from behind with no warning today. The pack should be heard from its direction about 1.5 seconds before it arrives, so that a death feels fair.
+### The rules of the tricks
 
-**Sporecap.** Its blast hurts other enemies four times as much as the player. Show that: the crowd around it should fly.
+- Every one is marked on the ground before it hurts, and shown by the body.
+- However many shooters there are, at most four stones and two bolts are on their way at once.
+- **A shield is a real thing.** It takes what lands on its front. It has its own health, then it breaks, and its owner runs at you faster. Hits from the side, from behind and from above go past it.
 
-**Goblin Doorman.** The door is a real thing, not a number to guess.
-- It stops hits that land on its front, and covers the goblins behind it from shots.
-- It has its own health, about 60. Then it breaks into chunks, as weak walls do.
-- A slide at 10 m/s or more knocks it away at once.
-- Hits from the side, from behind, from above and on the ground around it go past the door.
-- Health 20 without the door, speed 2.6 m/s. From minute 4, up to 5% of the swarm.
-- `ArmorSides.side_of()` already works out which side a hit lands on.
+## The bosses
 
-**Goblin Slinger.** It punishes standing still, never moving.
-- It stops about 14 m away and lobs a stone that takes a second to land, where the player stood when it was thrown. A mark on the ground shows the place.
-- Damage 8. No more than three stones in the air at once, however many Slingers there are.
-- Health 10, speed 4 m/s. From minute 3, up to 6% of the swarm.
+They are read like a Souls boss: a raised arm, a mark, the blow, and then a moment that is yours. Each has five or six moves and a second half that starts at 50% health. What is low can be jumped. What is wide can be walked out of.
 
-## The Seal Warden
+| Floor | Boss | The fight | Second half |
+|---|---|---|---|
+| 1 | **Aldren, the Rootbound.** A stone knight whose arm has become a root | The teacher. Slow swings, a ring to jump, a charge that a wall stops | Antlers break out of his helmet. Three swings, and roots come up under you |
+| 2 | **Halvard, King Beneath the Throne.** He crawls with his throne chained to his back | Low, quick and mean. Bolts of his dead guard cross the hall | The chains break. He stands up, and the throne is a hammer |
+| 3 | **Ghorrad, the Vein Eater.** A beast that eats crystal | An animal. Claws, a stampede, and it dives below you | The crystal bursts out of its back and rains down. It dives twice |
+| 4 | **Saint Veyra.** A tall saint who carries a bell on a chain | Listen: each toll is a ring to jump, never in the same rhythm | Her candles burn green. She draws you in, and then she tolls |
+| 5 | **Vharoth, the Ashen Wyrm** | It owns the ground. What it breathes on keeps burning | It burns through its own skin, flies twice, and the sky falls |
+| 6 | **The First Risen.** He got up as you did, and took the core | An honest swordsman: three cuts, a step behind you, a long thrust | He remembers. He fights with a move of each of the other five |
 
-Its three attacks (slam, charge, call), their timing and its health stay as they are.
+Someone who learned the first five fights knows the last one.
 
-- **Look:** an old stone knight, overgrown with roots, with the seal burning in its chest. It is the one warm light in the grove.
-- **Damage shows.** Stone breaks off as its health falls. At half health, when it is enraged today, the chest cracks open and the light grows.
-- **Each attack can be read from its body** before the mark on the ground is read.
-- **Its call** brings Goblins.
-- **Its death is the reward of the floor.** It falls in pieces, slowly enough to enjoy, and the light goes from its chest to the way down. What the player gains is still open.
+The moves are described at the top of each boss's script in `../rise_v2/scripts/enemies/bosses/`.
 
-## The rivals
+**Still open:** what the player gains when a boss falls. See `../GAME.md`, "What is a floor for?".
+
+## The rivals: still to build
 
 Knight, Archer and Mage are fights with personality and loot. There is no race against them.
 
@@ -68,22 +65,17 @@ Knight, Archer and Mage are fights with personality and loot. There is no race a
 ## Rules for every body
 
 1. **Outline first.** In black on mist, at the distance the player sees it, each one can still be named.
-2. **It comes apart.** Slicing, ragdolls and lost limbs use seven parts (pelvis, chest, head, two arms, two legs) and six joints. New bodies keep them, in their own sizes. Things they carry fly off as extra pieces.
-3. **It shows its state.** Burning, frozen, bleeding, shocked and marked stay readable on every body (`shaders/mannequin.gdshader`).
-4. **Flesh bleeds red. Stone chips. Mushrooms puff.**
+2. **It comes apart.** Slicing, ragdolls and lost limbs use seven parts (pelvis, chest, head, two arms, two legs) and six joints. Things they carry fly off as extra pieces. Bosses have more joints and fall apart into those.
+3. **It shows its state.** Burning, frozen, bleeding, shocked and marked stay readable on every body.
+4. **It bleeds what it is made of.** Flesh is red. Stone, bone, crystal, embers and stars have their own colour.
 5. **Dull and dark, with one bright detail.** The hero and danger come first.
 6. **Small movements.** Each has its own walk, a wind-up before it hurts, and a reaction to being hit.
 
-How to make a body is in `../rise_v2/README.md`, under "Adding things".
+How to make a body or a boss is in `../rise_v2/README.md`, under "Adding things".
 
-## Order
+## To judge in play
 
-1. ~~The Goblin.~~ Done.
-2. Moss Troll, Stagling, Sporecap.
-3. Doorman and Slinger.
-4. Orc Raider, because the forest already mixes in a few of type 4 from 2:30.
-5. The Seal Warden.
-6. Knight, Archer and Mage.
-7. The rest of floors 2 and 3.
-
-**Done when** the designer can name all six forest enemies from their black outlines, each makes the player do what the list says, and 400 mixed enemies in the forest still run at 60 frames a second.
+- Can you name all six roles on a floor you have not seen before?
+- Are the shields a decision, or only a delay?
+- Is each boss hard for the right reason? The numbers to change are on its `AI` node.
+- Is the First Risen's second half a reward for having learned the others?

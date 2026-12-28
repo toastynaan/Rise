@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/grave_ghoul.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.18, 0.26, 0.27), Vector3(0.28, 0.30, 0.54), Vector3(0.11, 0, 0), Vector3(0.07, 0.83, 0), Vector3(0.07, 0.83, 0), Vector3(0.05, 0.59, 0), Vector3(0.05, 0.59, 0)])
+carried_by = 4
+arm_swing = 1.0
+arm_lift = 0.0
+arm_spread = 0.0
+elbow_bend = 0.3
+leg_swing = 1.1
+knee_bend = 0.5
+hop = 0.16
+sway = 0.015
+nod = 0.1
+flop = 0.08
+strike_lift = 2.2
+strike_both = 1.0
+strike_lean = 0.5
+flinch = 0.2
+toughness = 0.6
+flight = 1.2

@@ -23,7 +23,9 @@ func _ready() -> void:
 	drop.radial_segments = 6
 	drop.rings = 3
 	var drop_material: StandardMaterial3D = StandardMaterial3D.new()
-	drop_material.albedo_color = blood_color
+	# Each burst brings its own colour.
+	drop_material.vertex_color_use_as_albedo = true
+	drop_material.vertex_color_is_srgb = true
 	drop_material.roughness = 0.3
 	drop.material = drop_material
 
@@ -32,12 +34,16 @@ func _ready() -> void:
 
 
 ## Sprays blood from `position` along `direction`. `size` scales the burst.
-func fire(position: Vector3, direction: Vector3, size: float) -> void:
+## `color` is for what does not bleed red. Clear is blood.
+func fire(position: Vector3, direction: Vector3, size: float, color: Color = Color(0.0, 0.0, 0.0, 0.0)) -> void:
 	var emitter: GPUParticles3D = _emitters[_next]
 	_next = (_next + 1) % emitter_count
 	var process: ParticleProcessMaterial = emitter.process_material as ParticleProcessMaterial
 	var aim: Vector3 = direction.normalized() + Vector3.UP * 0.6
 	process.direction = aim.normalized()
+	process.color = blood_color
+	if color.a > 0.0:
+		process.color = color
 	process.scale_min = 0.02 * size
 	process.scale_max = 0.065 * size
 	emitter.global_position = position

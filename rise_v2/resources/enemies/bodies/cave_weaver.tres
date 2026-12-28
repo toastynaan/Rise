@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BodyKind" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/cave_weaver.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+hit_sizes = Array[Vector3]([Vector3(0.55, 0.54, 0.60), Vector3(0.30, 0.22, 0.32), Vector3(0.14, 0, 0), Vector3(0.13, 0.93, 0), Vector3(0.13, 0.93, 0), Vector3(0.13, 0.93, 0), Vector3(0.13, 0.93, 0)])
+carried_by = 4
+arm_swing = 0.35
+arm_lift = 0.0
+arm_spread = 0.0
+elbow_bend = 0.0
+leg_swing = 0.35
+knee_bend = 0.0
+hop = 0.05
+sway = 0.015
+nod = 0.1
+flop = 0.0
+strike_lift = 0.8
+strike_both = 1.0
+strike_lean = 0.25
+flinch = 0.2
+arm_flail = 0.18
+toughness = 0.5
+blood = Color(0.55, 0.68, 0.2, 1)
