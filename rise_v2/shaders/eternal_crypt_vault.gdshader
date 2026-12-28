@@ -48,16 +48,19 @@ void fragment() {
 	vec3 color = mix(dark_color, door_color, tone);
 	vec2 at = own.xy;
 	float hurt = 1.0 - smoothstep(reach * 0.25, reach, length((at - heart.xy) * vec2(1.25, 1.0)));
-	vec2 big = get_cell(at * 0.115 + (flat_noise(at * 0.35) - 0.5) * 0.35);
+	vec2 big = get_cell(at * 0.088 + (flat_noise(at * 0.35) - 0.5) * 0.35);
 	vec2 small = get_cell(at * 0.33 + 7.0 + (flat_noise(at * 0.8) - 0.5) * 0.3);
-	float wide = hurt * 0.17;
+	float wide = hurt * 0.20 * (0.5 + flat_noise(at * 0.12 + 3.0));
 	float crack = 1.0 - flat_step(wide, big.x);
-	crack = max(crack, (1.0 - flat_step(hurt * 0.10 - 0.02, small.x)) * step(0.35, hurt));
+	// Small cracks only run from the great ones, and a few pieces are gone.
+	crack = max(crack, (1.0 - flat_step(0.055, small.x)) * step(big.x, 0.30) * step(0.35, hurt));
+	crack = max(crack, step(0.80, big.y) * step(0.72, hurt));
 	float hot = (1.0 - flat_step(wide * 0.45, big.x)) * step(0.2, hurt);
 	float away = length(VERTEX);
-	float power = mix(1.7, 9.0, smoothstep(35.0, 190.0, away)) * (0.88 + 0.12 * sin(TIME * 1.7 + at.y * 0.2));
+	float power = mix(1.15, 13.0, smoothstep(45.0, 190.0, away)) * (0.88 + 0.12 * sin(TIME * 1.7 + at.y * 0.2));
 	// The stones next to a crack are lit by it.
 	float near_fire = (1.0 - smoothstep(0.0, 0.42, big.x)) * hurt;
+	hot = max(hot, step(0.80, big.y) * step(0.72, hurt) * step(0.28, big.x));
 	ALBEDO = mix(color, fire_color, crack);
 	EMISSION = mix(fire_color, hot_color, hot) * crack * power + fire_color * near_fire * (1.0 - crack) * 0.30 + color * 0.05;
 	ROUGHNESS = 1.0;

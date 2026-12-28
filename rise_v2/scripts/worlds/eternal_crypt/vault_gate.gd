@@ -8,6 +8,7 @@ const _Z: float = -112.0
 const _WIDTH: float = 34.0
 const _HEIGHT: float = 58.0
 const _FRONT: Shader = preload("res://shaders/eternal_crypt_vault.gdshader")
+const _HALO: Shader = preload("res://shaders/eternal_crypt_halo.gdshader")
 const _KING_SCALE: float = 3.3
 
 
@@ -17,8 +18,10 @@ static func build(crypt: EternalCrypt) -> void:
 	var front: ShaderMaterial = ShaderMaterial.new()
 	front.shader = _FRONT
 	front.set_shader_parameter("fire_color", CryptLook.FIRE)
-	front.set_shader_parameter("heart", Vector3(1.5, 15.0, 0.0))
+	front.set_shader_parameter("heart", Vector3(1.0, 25.0, 0.0))
+	front.set_shader_parameter("reach", 34.0)
 	crypt.add_mesh(_get_door(), front, foot, Vector3.ZERO, false)
+	_add_halo(crypt, foot)
 	crypt.add_blocker(Vector2(0.0, _Z), Vector3(_WIDTH + 26.0, 40.0, 5.0))
 	for side: float in [-1.0, 1.0]:
 		var king: MeshInstance3D = crypt.add_mesh(KingShapes.get_king(), CryptLook.get_stone(), foot + Vector3(side * 25.0, 2.0, 6.0), Vector3(0.0, PI, 0.0), false)
@@ -29,6 +32,17 @@ static func build(crypt: EternalCrypt) -> void:
 		crypt.props.add_candles(Vector2(side * 16.5, -102.0), 1.5)
 	crypt.add_light(foot + Vector3(0.0, 7.0, 8.0), CryptLook.FIRE, 5.0, 26.0)
 	_crack_floor(crypt)
+
+
+## A glow in the air behind the frame, so that its outline is dark against it
+## from the other end of the city.
+static func _add_halo(crypt: EternalCrypt, foot: Vector3) -> void:
+	var pane: QuadMesh = QuadMesh.new()
+	pane.size = Vector2(150.0, 130.0)
+	var glow: ShaderMaterial = ShaderMaterial.new()
+	glow.shader = _HALO
+	glow.set_shader_parameter("fire_color", CryptLook.FIRE)
+	crypt.add_mesh(pane, glow, foot + Vector3(0.0, 34.0, -3.2), Vector3.ZERO, false)
 
 
 ## The fire shines through the floor of the court too.

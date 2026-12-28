@@ -39,7 +39,7 @@ func add(kind: Kind, at: Vector2, yaw: float = 0.0, dice: RandomNumberGenerator 
 func add_candles(at: Vector2, scale: float = 1.0, above: float = 0.0) -> void:
 	var turn: Basis = Basis(Vector3.UP, at.x * 3.1 + at.y) * Basis.from_scale(Vector3.ONE * scale)
 	_candles.append(Transform3D(turn, _world.on_ground(at) + Vector3.UP * above))
-	_world.shape.paint_disc(WorldShape.WORN, at, 0.9 * scale, 2.6 * scale)
+	_world.shape.paint_disc(WorldShape.WORN, at, 0.7 * scale, 2.3 * scale)
 
 
 ## Makes the fields. Call once, after all pieces have been built.

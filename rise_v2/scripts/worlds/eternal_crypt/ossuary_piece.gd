@@ -4,7 +4,7 @@ extends CryptPiece
 ## the other, through heaps that burst. The ribs of something huge stand over
 ## it, or a ring of skull pillars.
 
-const _DEPTH: float = 2.4
+const _DEPTH: float = 2.3
 const _FLOOR: float = 3.0
 const _SLOPE: float = 7.6
 const _RIB_HEIGHT: float = 8.5
@@ -16,7 +16,7 @@ func _init() -> void:
 
 
 func shape_ground(shape: WorldShape, spot: Spot) -> void:
-	var rim: float = maxf(shape.get_height(spot.at), _DEPTH + 0.3)
+	var rim: float = maxf(shape.get_height(spot.at), CryptLand.LOWEST + _DEPTH)
 	shape.level(spot.at, radius * 0.86, radius * 0.4, rim)
 	shape.level(spot.at, _FLOOR, _SLOPE, rim - _DEPTH)
 

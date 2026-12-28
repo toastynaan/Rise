@@ -24,9 +24,9 @@ static func build(crypt: EternalCrypt) -> void:
 			walls.append(Transform3D(turn * Basis.from_scale(Vector3(1.0, tall, 1.0)), turn * Vector3(along, 0.0, -_FACE - 1.8)))
 			for row in _ROWS:
 				for niche: float in [-1.0, 1.0]:
-					if crypt.dice.randf() < 0.42:
-						lights.append(Transform3D(turn * Basis.from_scale(Vector3.ONE * 2.2), turn * Vector3(along + niche * 3.2, (5.4 + row * 12.4) * tall, -_FACE - 0.2)))
-	var wall: MultiMeshInstance3D = crypt.add_batch(_get_panel(), CryptLook.get_stone(), walls, false)
+					if crypt.dice.randf() < 0.36:
+						lights.append(Transform3D(turn * Basis.from_scale(Vector3.ONE * 1.7), turn * Vector3(along + niche * 3.2, (5.4 + row * 12.4) * tall, -_FACE - 0.2)))
+	var wall: MultiMeshInstance3D = crypt.add_batch(_get_panel(), CryptLook.get_wall(), walls, false)
 	wall.name = "CityWalls"
 	crypt.add_batch(_get_backs(), CryptLook.get_dark(), walls, false)
 	crypt.add_batch(CryptShapes.get_flames(), CryptLook.get_flame(), lights, false)
@@ -40,7 +40,7 @@ static func _add_piers(crypt: EternalCrypt) -> void:
 			var at: Vector2 = Vector2(pier.x * side, pier.y)
 			places.append(Transform3D(Basis.IDENTITY, crypt.on_ground(at)))
 			crypt.add_blocker(at, Vector3(6.4, 40.0, 6.4))
-	crypt.add_batch(_get_pier(), CryptLook.get_stone(), places, false)
+	crypt.add_batch(_get_pier(), CryptLook.get_wall(), places, false)
 
 
 ## The front of a wall: two buttresses, and three rows of two pointed niches.

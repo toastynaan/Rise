@@ -41,7 +41,7 @@ static func get_wall(size: Vector3) -> ArrayMesh:
 						blocks.add_lump(Vector3((n * 2 + 1.0) / across * size.x - size.x * 0.5, y, side * size.z * 0.34), Vector3(size.x / across * 1.9, size.y / rows * 0.95, size.z * 0.42))
 				else:
 					for n in across:
-						blocks.add_lump(Vector3((n + 0.5) / across * size.x - size.x * 0.5, y, side * size.z * 0.36), Vector3(size.x / across * 0.82, size.y / rows * 0.82, size.z * 0.34)))
+						add_skull(blocks, Vector3((n + 0.5) / across * size.x - size.x * 0.5, y, side * size.z * 0.34), Basis(Vector3.UP, PI * 0.5 * (side + 1.0)) * Basis.from_scale(Vector3.ONE * size.x / across * 1.35)))
 
 
 ## A pillar with a ring of skulls every meter and a great skull on top.

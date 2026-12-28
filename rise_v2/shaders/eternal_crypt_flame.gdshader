@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled;
 
 uniform vec3 flame_color : source_color = vec3(1.0, 0.70, 0.30);
-uniform float shine = 2.4;
+uniform float shine = 1.75;
 
 varying float glimmer;
 
@@ -19,5 +19,5 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = mix(flame_color, vec3(1.0, 0.97, 0.88), 0.25) * shine * glimmer;
+	ALBEDO = mix(flame_color, vec3(1.0, 0.95, 0.70), 0.18) * shine * glimmer;
 }

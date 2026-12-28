@@ -5,10 +5,16 @@ extends RefCounted
 ## vault door, a canal of souls across the middle with an island, and two
 ## roads that leave the plateau at its flanks.
 ##
+## Nothing but the canal may lie below LOWEST, or the player would drown on dry
+## land: the canal's surface is one height for the whole world.
+##
 ## `side` is 1 or -1: the flank with the broken causeway, the hard slide line.
 ## The other flank has the wide ramp that everyone can walk. EternalCrypt calls
 ## shape_land() before the pieces and shape_cliffs() after them.
 
+const LOWEST: float = 2.3
+## The surface of the canal.
+const SOULS: float = 1.6
 const PLATEAU: float = 17.0
 const PLATEAU_EDGE: float = 81.0
 const PLATEAU_HALF: float = 24.0
@@ -20,22 +26,22 @@ const MOAT: float = 15.0
 const AVENUE_HALF: float = 13.0
 const TREASURY: Vector2 = Vector2(97.0, 57.0)
 const TREASURY_RADIUS: float = 10.0
-const TREASURY_HEIGHT: float = 6.2
+const TREASURY_HEIGHT: float = 7.4
 const CAUSEWAY_HALF: float = 3.2
 const RAMP_HALF: float = 5.0
 const COURT_Z: float = -76.0
-const COURT_HEIGHT: float = 1.0
+const COURT_HEIGHT: float = 2.4
 ## The causeway from the plateau to the treasury, on the +x flank. The gaps
 ## come after the lips: 5, 9 and 12 m, the jumps of a run and of two slides.
 const CAUSEWAY: Array[Vector3] = [
 	Vector3(23.0, 17.0, 96.0), Vector3(36.6, 12.4, 92.7), Vector3(39.5, 12.9, 92.0),
-	Vector3(44.4, 11.9, 90.8), Vector3(56.0, 9.0, 88.0), Vector3(58.9, 9.5, 87.2),
-	Vector3(67.6, 8.4, 85.1), Vector3(74.5, 7.6, 82.8), Vector3(81.0, 6.4, 76.0), Vector3(83.0, 6.8, 73.8),
-	Vector3(91.0, 6.2, 65.0)]
+	Vector3(44.4, 11.9, 90.8), Vector3(56.0, 9.4, 88.0), Vector3(58.9, 9.9, 87.2),
+	Vector3(67.6, 9.0, 85.1), Vector3(74.5, 8.5, 82.8), Vector3(81.0, 7.6, 76.0), Vector3(83.0, 8.0, 73.8),
+	Vector3(91.0, 7.4, 65.0)]
 const _GAPS_AFTER: Array[int] = [2, 5, 9]
 ## The wide ramp on the other flank, as if it were on the +x flank too.
 const RAMP: Array[Vector3] = [
-	Vector3(23.0, 17.0, 96.0), Vector3(38.0, 11.6, 89.0), Vector3(42.0, 11.8, 86.0), Vector3(50.0, 7.6, 74.0), Vector3(50.0, 3.6, 56.0), Vector3(50.0, 3.4, 44.0)]
+	Vector3(23.0, 17.0, 96.0), Vector3(38.0, 11.6, 89.0), Vector3(42.0, 11.8, 86.0), Vector3(50.0, 7.8, 74.0), Vector3(50.0, 4.3, 56.0), Vector3(50.0, 4.2, 44.0)]
 const _CANAL_HALF: float = 1.6
 
 var side: float = 1.0
@@ -51,7 +57,7 @@ func shape_land(shape: WorldShape, dice: RandomNumberGenerator) -> void:
 	shape.fill(func(at: Vector2) -> float:
 		var out: float = smoothstep(AVENUE_HALF + 2.0, AVENUE_HALF + 9.0, absf(at.x))
 		var flank: float = _get_flank(at.y) + steps.get_noise_2d(at.x, at.y) * 0.9
-		return maxf(lerpf(get_avenue_height(at.y), flank, out), 0.4))
+		return maxf(lerpf(get_avenue_height(at.y), flank, out), LOWEST))
 	shape.smooth(5)
 	shape.limit_grade(0.5)
 	shape.dig_line(PackedVector2Array([Vector2(-125.0, CANAL_Z), Vector2(125.0, CANAL_Z)]), _CANAL_HALF)
@@ -72,8 +78,8 @@ func shape_cliffs(shape: WorldShape) -> void:
 	for n in RAMP.size() - 1:
 		shape.ramp(to_side(RAMP[n], -side), to_side(RAMP[n + 1], -side), RAMP_HALF, 5.0)
 	for part in get_causeway_parts():
-		shape.ramp(part[0], part[1], CAUSEWAY_HALF, 1.4)
-	shape.level(get_treasury(), TREASURY_RADIUS, 1.4, TREASURY_HEIGHT)
+		shape.ramp(part[0], part[1], CAUSEWAY_HALF + 1.2, 1.4)
+	shape.level(get_treasury(), TREASURY_RADIUS + 1.0, 1.4, TREASURY_HEIGHT)
 	var gate: Vector2 = get_treasury_foot()
 	shape.ramp(Vector3(get_treasury().x - side * 7.0, TREASURY_HEIGHT, get_treasury().y - 8.0), Vector3(gate.x, get_flank_height(gate), gate.y), 3.2, 1.4)
 
@@ -101,7 +107,7 @@ func get_flank_height(at: Vector2) -> float:
 
 
 func get_avenue_height(z: float) -> float:
-	var upper: float = lerpf(3.0, 6.5, smoothstep(5.0, 21.0, z))
+	var upper: float = lerpf(3.8, 7.2, smoothstep(5.0, 21.0, z))
 	return lerpf(COURT_HEIGHT, upper, smoothstep(-46.0, -31.0, z))
 
 
@@ -110,5 +116,5 @@ func to_side(place: Vector3, flank: float) -> Vector3:
 
 
 func _get_flank(z: float) -> float:
-	var south: float = lerpf(3.2, 3.9, smoothstep(0.0, 40.0, z))
-	return lerpf(1.8, south, smoothstep(-60.0, -24.0, z))
+	var south: float = lerpf(3.8, 4.3, smoothstep(0.0, 40.0, z))
+	return lerpf(3.0, south, smoothstep(-60.0, -24.0, z))

@@ -18,9 +18,11 @@ const BONE_DUST: Color = Color(0.66, 0.62, 0.52)
 
 const _STONE: Color = Color(0.50, 0.51, 0.52)
 const _PALE: Color = Color(0.60, 0.60, 0.57)
+## The city walls are darker and plainer, so that they stay behind.
+const _WALL: Color = Color(0.33, 0.335, 0.34)
 const _DARK: Color = Color(0.21, 0.205, 0.215)
 const _BONE: Color = Color(0.72, 0.67, 0.54)
-const _BRONZE: Color = Color(0.40, 0.31, 0.18)
+const _BRONZE: Color = Color(0.36, 0.25, 0.14)
 const _IRON: Color = Color(0.13, 0.125, 0.14)
 const _WAX: Color = Color(0.86, 0.76, 0.56)
 const _SOIL: Color = Color(0.17, 0.145, 0.125)
@@ -41,12 +43,16 @@ static func get_weak_stone() -> ShaderMaterial:
 
 ## Smooth carved stone, for statues, graves and sarcophagi. It can break.
 static func get_carved() -> ShaderMaterial:
-	return WorldLook.make_stone(_PALE, 0.45, 0.0, 0.35)
+	return WorldLook.make_stone(_PALE, 0.36, 0.0, 0.35)
 
 
 ## For roofs and ribs that could stand between the camera and the player.
 static func get_roof() -> ShaderMaterial:
 	return WorldLook.make_stone(_DARK.lightened(0.10), 0.55, 0.6, 0.3, true)
+
+
+static func get_wall() -> ShaderMaterial:
+	return WorldLook.make_stone(_WALL, 0.0, 0.3, 0.0)
 
 
 static func get_dark() -> ShaderMaterial:
@@ -58,7 +64,7 @@ static func get_bone() -> ShaderMaterial:
 
 
 static func get_bronze() -> ShaderMaterial:
-	return WorldLook.make_stone(_BRONZE, 0.0, 0.0, 0.5)
+	return WorldLook.make_stone(_BRONZE, 0.0, 0.0, 0.18)
 
 
 static func get_iron() -> ShaderMaterial:

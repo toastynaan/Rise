@@ -36,7 +36,7 @@ static func build(crypt: EternalCrypt) -> void:
 
 static func _make_glow() -> Mesh:
 	var pane: QuadMesh = QuadMesh.new()
-	pane.size = Vector2(_WIDTH, _HEIGHT * 1.9)
+	pane.size = Vector2(_WIDTH * 0.42, _HEIGHT * 1.7)
 	pane.flip_faces = true
 	return pane
 

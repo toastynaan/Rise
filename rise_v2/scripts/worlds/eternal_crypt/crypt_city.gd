@@ -6,7 +6,7 @@ extends RefCounted
 ## between the plots. The walls around the city are in CryptWalls.
 
 const _CANDLE_GAP: float = 9.5
-const _SHAFTS: int = 7
+const _SHAFTS: int = 4
 
 
 static func build(crypt: EternalCrypt) -> void:
@@ -88,14 +88,14 @@ static func _add_causeway(crypt: EternalCrypt) -> void:
 	for part in crypt.land.get_causeway_parts():
 		var from: Vector3 = part[0]
 		var to: Vector3 = part[1]
-		var out: Vector3 = (to - from).cross(Vector3.UP).normalized() * (CryptLand.CAUSEWAY_HALF + 0.75)
+		var out: Vector3 = (to - from).cross(Vector3.UP).normalized() * (CryptLand.CAUSEWAY_HALF + 1.4)
 		for side: float in [-1.0, 1.0]:
-			crypt.stones.add_face(from + out * side, to + out * side, 14.0, 1.6)
+			crypt.stones.add_face(from + out * side, to + out * side, 14.0, 2.6)
 		# The broken ends, where the bridge has fallen.
 		for end: Vector3 in [from, to]:
-			crypt.stones.add_face(end - out * 0.98, end + out * 0.98, 13.0, 1.3)
+			crypt.stones.add_face(end - out * 1.2, end + out * 1.2, 13.0, 1.6)
 		var middle: Vector3 = (from + to) * 0.5
-		crypt.props.add_candles(Vector2(middle.x + out.x * 0.8, middle.z + out.z * 0.8), 1.2)
+		crypt.props.add_candles(Vector2(middle.x + out.x * 0.7, middle.z + out.z * 0.7), 1.2)
 		crypt.shape.paint_line(WorldShape.PATH, Vector2(from.x, from.z), Vector2(to.x, to.z), 2.6, 3.6)
 
 
@@ -105,12 +105,12 @@ static func _add_treasury(crypt: EternalCrypt) -> void:
 	var side: float = crypt.land.side
 	var high: float = CryptLand.TREASURY_HEIGHT
 	for n in 18:
-		var a: Vector2 = at + Vector2.from_angle(TAU * n / 18.0) * (CryptLand.TREASURY_RADIUS + 0.8)
-		var b: Vector2 = at + Vector2.from_angle(TAU * (n + 1) / 18.0) * (CryptLand.TREASURY_RADIUS + 0.8)
+		var a: Vector2 = at + Vector2.from_angle(TAU * n / 18.0) * (CryptLand.TREASURY_RADIUS + 1.2)
+		var b: Vector2 = at + Vector2.from_angle(TAU * (n + 1) / 18.0) * (CryptLand.TREASURY_RADIUS + 1.2)
 		var middle: Vector2 = (a + b) * 0.5
 		# Open to the causeway, and to the ramp.
 		if crypt.shape.get_height(at + (middle - at) * 1.16) < high - 1.0:
-			crypt.stones.add_face(Vector3(a.x, high, a.y), Vector3(b.x, high, b.y), 9.0, 1.7)
+			crypt.stones.add_face(Vector3(a.x, high, a.y), Vector3(b.x, high, b.y), 9.0, 2.4)
 	var arch: ChestArch = ChestArch.new()
 	arch.is_great = true
 	crypt.put(crypt.add(arch, "GreatArch"), at, side * PI * 0.25)
@@ -143,13 +143,15 @@ static func _light_ways(crypt: EternalCrypt) -> void:
 	for n in CryptLand.RAMP.size():
 		var place: Vector3 = crypt.land.to_side(CryptLand.RAMP[n], -crypt.land.side)
 		crypt.props.add_candles(Vector2(place.x - crypt.land.side * 5.0, place.z + 2.0), 1.2)
-	for at: Vector2 in [Vector2(0.0, -10.5), Vector2(0.0, 32.0), Vector2(0.0, -76.0)]:
-		CryptLight.add_shaft(crypt, at, 5.0)
+	# None on the avenue: the vault door must be seen from the arrival.
+	for side: float in [-1.0, 1.0]:
+		CryptLight.add_shaft(crypt, Vector2(side * 30.0, 14.0), 3.6)
 	for at in crypt.scatter(_SHAFTS, 44.0, 0.1):
-		CryptLight.add_shaft(crypt, at, crypt.dice.randf_range(3.0, 5.5))
+		if absf(at.x) > 26.0:
+			CryptLight.add_shaft(crypt, at, crypt.dice.randf_range(2.6, 4.4))
 
 
-## What lies about between the plots, and the balls of stone on the stair.
+## What lies about between the plots, and the balls of stone above the slopes.
 static func _strew(crypt: EternalCrypt) -> void:
 	var kinds: Array[CryptProps.Kind] = [CryptProps.Kind.STONE, CryptProps.Kind.CROSS, CryptProps.Kind.NEEDLE, CryptProps.Kind.URN, CryptProps.Kind.BONES, CryptProps.Kind.SKULLS]
 	for at in crypt.scatter(190, 5.0, 0.9):
@@ -157,8 +159,8 @@ static func _strew(crypt: EternalCrypt) -> void:
 	for at in crypt.scatter(12, 26.0, 2.2):
 		crypt.add_sarcophagus(at, crypt.dice.randi_range(0, 3) * PI * 0.5)
 	for side: float in [-1.0, 1.0]:
-		crypt.add_boulder(Vector2(side * 6.0, 84.5))
-		crypt.add_boulder(Vector2(side * 14.5, 6.0))
+		crypt.add_boulder(Vector2(side * 8.4, 23.5))
+		crypt.add_boulder(Vector2(side * 18.5, 99.0))
 	for n in 10:
 		var out: Vector2 = Vector2.from_angle(TAU * (n + 0.5) / 10.0) * 21.0
 		if absf(out.x) > 7.5:

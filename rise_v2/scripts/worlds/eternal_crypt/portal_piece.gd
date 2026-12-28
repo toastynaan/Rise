@@ -3,12 +3,12 @@ extends CryptPiece
 ## A great pointed gate over a road. Everyone runs through. When one of its
 ## posts is shot away, the whole top comes down on whoever is below.
 
-const _WIDTH: float = 13.0
-const _HEIGHT: float = 15.0
+const _WIDTH: float = 5.4
+const _HEIGHT: float = 11.5
 
 
 func _init() -> void:
-	radius = 9.0
+	radius = 5.0
 	purpose = Purpose.LANDMARK
 
 
@@ -17,7 +17,7 @@ func shape_ground(_shape: WorldShape, _spot: Spot) -> void:
 
 
 func build_here(crypt: EternalCrypt, spot: Spot) -> void:
-	crypt.add_portal(spot.at, _WIDTH, _HEIGHT * spot.dice.randf_range(0.92, 1.1), spot.yaw, 2.6, 2.6)
+	crypt.add_portal(spot.at, _WIDTH, _HEIGHT * spot.dice.randf_range(0.92, 1.1), spot.yaw, 1.8, 2.0)
 	for side: float in [-1.0, 1.0]:
 		crypt.props.add_candles(spot.out(side * (_WIDTH * 0.5 - 0.6), -2.2), 1.2)
 

@@ -17,6 +17,7 @@ extends WorldFloor
 const _MOODS: Array[CryptMood] = [
 	preload("res://resources/worlds/eternal_crypt/mist_hour.tres"),
 	preload("res://resources/worlds/eternal_crypt/candle_vigil.tres")]
+const _GROUND: Shader = preload("res://shaders/eternal_crypt_ground.gdshader")
 ## Plots for pieces on the flank with the causeway: x, z and how wide the
 ## piece may be. x counts away from the avenue.
 const _PLOTS_HARD: Array[Vector3] = [
@@ -29,6 +30,8 @@ const _PLOTS_NORTH: Array[Vector3] = [
 	Vector3(43, -102, 11), Vector3(74, -98, 13), Vector3(104, -98, 11)]
 const _KING_ROWS: Array[float] = [41.0, 27.0, 13.0, -36.0, -49.0]
 const _KING_X: float = 11.0
+## Lanes from the avenue to the walls.
+const _LANES: Array[float] = [44.0, 2.0, -24.0, -54.0, -84.0]
 ## Bridges over the canal, on each side.
 const _BRIDGES: Array[float] = [33.0, 72.0, 104.0]
 
@@ -77,10 +80,10 @@ func _claim_ways() -> void:
 	var lane: Vector2 = Vector2(-land.side * 50.0, 44.0)
 	claim_line(lane, Vector2(lane.x, -24.0), 3.5)
 	shape.paint_line(WorldShape.PATH, lane, Vector2(lane.x, -24.0), 1.4, 3.4)
-	shape.paint_line(WorldShape.PATH, Vector2(0.0, 100.0), Vector2(0.0, -100.0), 4.6, 6.6)
+	shape.paint_line(WorldShape.PATH, Vector2(0.0, 108.0), Vector2(0.0, -104.0), 5.0, 6.4)
 	shape.paint_disc(WorldShape.PATH, Vector2(0.0, CryptLand.CANAL_Z), 8.0, 10.0)
 	shape.paint_disc(WorldShape.PATH, guardian_at, 15.0, 18.0)
-	for z: float in [44.0, 2.0, -24.0, -54.0, -84.0]:
+	for z: float in _LANES:
 		shape.paint_line(WorldShape.PATH, Vector2(-112.0, z), Vector2(112.0, z), 0.9, 2.8)
 
 
@@ -100,8 +103,11 @@ func _line_avenue() -> void:
 			stand(KingPiece.new(), Vector2(flank * _KING_X, z), flank * PI * 0.5)
 	for flank: float in [-1.0, 1.0]:
 		stand(KingPiece.new().crown(), Vector2(flank * 6.6, CryptLand.CANAL_Z), flank * PI * 0.5)
-	stand(PortalPiece.new(), Vector2(0.0, 20.0))
-	stand(PortalPiece.new(), Vector2(0.0, -56.0))
+	# Gates to the quarters on both sides. None stands on the avenue itself, or
+	# it would hide the vault door from the arrival.
+	for z: float in [44.0, -24.0]:
+		for flank: float in [-1.0, 1.0]:
+			stand(PortalPiece.new(), Vector2(flank * 19.0, z), flank * PI * 0.5)
 
 
 func _deal_plots() -> void:
@@ -138,7 +144,7 @@ func _add_goal() -> void:
 
 
 func set_hazard(filling: WorldHazard) -> void:
-	filling.surface = 1.7
+	filling.surface = CryptLand.SOULS
 	filling.splash_color = CryptLook.SOUL.darkened(0.2)
 	filling.material.set_shader_parameter("deep_color", crypt_mood.soul_water.darkened(0.55))
 	filling.material.set_shader_parameter("shallow_color", crypt_mood.soul_water)
@@ -148,6 +154,7 @@ func set_hazard(filling: WorldHazard) -> void:
 
 func set_ground(land_node: WorldGround) -> void:
 	land_node.side_material = CryptLook.get_dark()
+	land_node.ground_shader = _GROUND
 
 
 func get_views() -> Dictionary:

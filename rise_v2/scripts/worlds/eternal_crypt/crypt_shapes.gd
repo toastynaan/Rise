@@ -144,10 +144,11 @@ static func get_flames() -> ArrayMesh:
 	return get_made("flames", func(blocks: TombBlocks) -> void:
 		for candle in _get_candles():
 			var foot: Vector3 = Vector3(candle.x, candle.y + 0.03, candle.z)
-			blocks.add_drum(foot, 0.03, 0.085, 0.10, 5)
-			blocks.add_spike(foot + Vector3.UP * 0.10, 0.085, 0.24, 5))
+			blocks.add_drum(foot, 0.02, 0.058, 0.09, 5)
+			blocks.add_spike(foot + Vector3.UP * 0.09, 0.058, 0.27, 5))
 
 
 ## x and z, with the height as y and how thick it is as w.
 static func _get_candles() -> Array[Vector4]:
-	return [Vector4(0.0, 0.85, 0.0, 0.11), Vector4(0.25, 0.55, 0.10, 0.10), Vector4(-0.22, 0.62, 0.14, 0.09), Vector4(0.06, 0.40, -0.26, 0.10), Vector4(-0.26, 0.30, -0.16, 0.09)]
+	return [Vector4(0.0, 0.78, 0.0, 0.085), Vector4(0.25, 0.50, 0.10, 0.075), Vector4(-0.20, 0.60, 0.14, 0.07), Vector4(0.08, 0.36, -0.26, 0.08), Vector4(-0.26, 0.27, -0.14, 0.07),
+		Vector4(0.40, 0.26, -0.16, 0.07), Vector4(-0.02, 0.42, 0.34, 0.075), Vector4(-0.44, 0.20, 0.10, 0.065)]

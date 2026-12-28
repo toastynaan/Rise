@@ -24,7 +24,7 @@ void vertex() {
 }
 
 float soft_edge(float edge, float value) {
-	return smoothstep(edge - 0.02, edge + 0.05, value);
+	return smoothstep(edge - 0.05, edge + 0.10, value);
 }
 
 void fragment() {
@@ -32,13 +32,13 @@ void fragment() {
 	float slow = flat_noise(at * 0.055) * 0.6 + flat_noise(at * 0.15 + TIME * 0.03) * 0.28 + flat_noise(at * 0.41 - TIME * 0.05) * 0.12;
 	float away = length(VERTEX);
 	float open = smoothstep(2.0, 6.5, length(place.xz - walker.xz));
-	float low = soft_edge(0.60 - 0.24 * lies, slow);
-	float high = soft_edge(0.70 - 0.20 * lies, slow);
+	float low = soft_edge(0.62 - 0.20 * lies, slow);
+	float high = soft_edge(0.72 - 0.17 * lies, slow);
 	// It ends softly where something stands in it.
 	float behind = texture(depth_map, SCREEN_UV).r;
 	vec4 view = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, behind, 1.0);
 	float gap = clamp((VERTEX.z - view.z / view.w) * 1.6, 0.0, 1.0);
-	float far = mix(0.34, 1.0, smoothstep(9.0, 45.0, away));
+	float far = mix(0.42, 1.0, smoothstep(8.0, 40.0, away));
 	ALBEDO = mix(mist_color, pale_color, high * 0.65);
 	ALPHA = (low * 0.6 + high * 0.4) * strength * lies * open * far * gap;
 }

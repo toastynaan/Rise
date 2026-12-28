@@ -22,7 +22,7 @@ uniform vec3 doom_color : source_color = vec3(0.36, 0.04, 0.05);
 uniform float doom = 0.0;
 
 const float CEILING = 112.0;
-const float BAY = 46.0;
+const float BAY = 62.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -33,6 +33,26 @@ float noise(vec2 p) {
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(cell), hash(cell + vec2(1.0, 0.0)), f.x), mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// How far the borders between the cells of a rough net are away.
+float net(vec2 p) {
+	vec2 cell = floor(p);
+	float first = 8.0;
+	float second = 8.0;
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 other = cell + vec2(float(x), float(y));
+			float gap = length(other + vec2(hash(other), hash(other + 31.7)) - p);
+			if (gap < first) {
+				second = first;
+				first = gap;
+			} else if (gap < second) {
+				second = gap;
+			}
+		}
+	}
+	return second - first;
 }
 
 // The top edge of a row of tombs and spires. `around` goes once around.
@@ -54,8 +74,8 @@ void sky() {
 	float toward = dot(flat_way, normalize(way_down.xz - POSITION.xz + vec2(0.0001)));
 	float height = max(way.y, 0.0);
 	vec3 haze = mix(far_color, mist_color, smoothstep(-0.9, 0.35, toward));
-	float warmth = smoothstep(0.86, 1.0, toward) * (1.0 - smoothstep(0.0, 0.34, height));
-	vec3 color = mix(mix(haze, warm_color, warmth * 0.55), high_color, smoothstep(0.0, 0.50, height));
+	float warmth = smoothstep(0.95, 1.0, toward) * (1.0 - smoothstep(0.0, 0.34, height));
+	vec3 color = mix(mix(haze, warm_color, warmth * 0.16), high_color, smoothstep(0.0, 0.50, height));
 	if (!AT_CUBEMAP_PASS) {
 		float up = max(way.y, 0.015);
 		vec2 at = POSITION.xz + way.xz / up * (CEILING - POSITION.y);
@@ -65,19 +85,20 @@ void sky() {
 		vec2 bay = at / BAY;
 		vec2 edge = abs(fract(bay) - 0.5);
 		vec2 inside = fract(bay) - 0.5;
-		float rib = max(step(0.462, max(edge.x, edge.y)), max(step(abs(inside.x - inside.y), 0.030), step(abs(inside.x + inside.y), 0.030)));
+		float rib = max(step(0.452, max(edge.x, edge.y)), max(step(abs(inside.x - inside.y), 0.034), step(abs(inside.x + inside.y), 0.034)));
 		float bulge = max(edge.x, edge.y);
 		vec3 web = mix(high_color * 0.65, high_color * 1.35, step(0.30, bulge) * 0.5 + step(0.18, bulge) * 0.5);
 		vec3 ceiling = mix(web, cloud_color * 0.55, rib);
 		color = mix(color, ceiling, clear);
 		// Cracks with light behind them.
-		float rough = noise(at * 0.09) * 0.7 + noise(at * 0.31 + 4.0) * 0.3;
-		float where = step(1.0 - clouds, noise(at * 0.021 + 17.0) + 0.12 * noise(at * 0.2));
-		float crack = (1.0 - smoothstep(0.010, 0.016, abs(rough - 0.5))) * where;
-		float halo = (1.0 - smoothstep(0.0, 0.10, abs(rough - 0.5))) * where;
-		color += sun_color * (crack * 1.1 + halo * 0.10) * exp(-away / 260.0);
+		float rough = net(at * 0.030 + (noise(at * 0.11) - 0.5) * 0.30);
+		float where = smoothstep(1.0 - clouds, 1.16 - clouds, noise(at * 0.011 + 17.0));
+		float wide = 0.075 * where;
+		float crack = (1.0 - smoothstep(wide * 0.85, wide * 0.85 + 0.006, rough)) * step(0.05, where);
+		float halo = (1.0 - smoothstep(0.0, 0.45, rough)) * where;
+		color += sun_color * (crack * 0.42 + halo * 0.15) * exp(-away / 150.0);
 		float around = atan(way.z, way.x) / 6.28318 + 0.5;
-		vec3 behind = mix(haze, warm_color, warmth * 0.45);
+		vec3 behind = mix(haze, warm_color, warmth * 0.22);
 		if (ridge_height > 0.0) {
 			color = mix(color, mix(behind, ridge_color, 0.30), step(way.y, ridge(around, 64.0, 1.0) * ridge_height * 0.60));
 			color = mix(color, mix(behind, ridge_color, 0.62), step(way.y, ridge(around + 0.31, 41.0, 2.0) * ridge_height * 0.38));
