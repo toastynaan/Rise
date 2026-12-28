@@ -79,9 +79,9 @@ func _shape_hard_line() -> void:
 	shape.dig_line(PackedVector2Array([Vector2(_side * 62.0, -10.0), Vector2(_side * 61.0, 17.0)]), 2.3)
 	claim_line(Vector2(_side * 62.0, -12.0), Vector2(_side * 61.0, 19.0), 5.0)
 	shape.dig_line(PackedVector2Array([Vector2(_side * 32.0, -7.0), Vector2(_side * 32.0, 11.0)]), 3.4)
-	shape.fill_disc(Vector2(_side * 20.0, 1.0), 6.4)
+	shape.fill_disc(Vector2(_side * 20.0, 1.0), 7.6)
 	shape.fill_line(Vector2(_side * 20.0, 1.0), Vector2(_side * 8.0, 0.0), 2.4)
-	shape.level(Vector2(_side * 20.0, 1.0), 5.0, 3.0, DepthsShape.BASIN + 0.6)
+	shape.level(Vector2(_side * 20.0, 1.0), 6.6, 3.0, DepthsShape.BASIN + 0.6)
 
 
 ## A crack from the wall down to the lake, with water at its foot. Two rope
