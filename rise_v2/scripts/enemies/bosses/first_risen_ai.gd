@@ -35,7 +35,7 @@ func _set_up() -> void:
 
 
 func _three_cuts() -> void:
-	var warnings: Array[float] = [windup(0.72), 0.45, 0.85]
+	var warnings: Array[float] = [windup(0.78), 0.6, 1.0]
 	for n in 3:
 		var warned: float = warnings[n]
 		rig.pose(_RAISES[n], warned * 0.75)
@@ -123,9 +123,11 @@ func _full_turn() -> void:
 	rig.pose(&"sweep_raise", 0.7)
 	var warned: float = windup(0.9)
 	Telegraph.circle(Level.of(self), enemy.global_position, 10.5, warned)
-	await wait(warned)
+	await wait(warned - 0.16)
 	rig.strike(&"turn_hit", 0.28)
+	rig.whirl(1.0, 0.55)
 	Sfx.play(&"heavy_swing")
+	await wait(0.16)
 	EnemyAttacks.hit_circle(self, enemy.global_position, 10.5, 26.0, BossAttacks.LOW)
 	await wait(0.6)
 

@@ -33,7 +33,7 @@ func _set_up() -> void:
 
 func _clutch() -> void:
 	for n in randi_range(2, 3):
-		var warned: float = 0.55
+		var warned: float = 0.68
 		if n == 0:
 			warned = windup(0.8)
 		rig.pose(_RAISES[n % 2], warned * 0.7)
@@ -110,9 +110,11 @@ func _full_turn() -> void:
 	await wait(warned * 0.3)
 	tracks = 0.0
 	Telegraph.circle(Level.of(self), enemy.global_position, 10.0, warned * 0.7)
-	await wait(warned * 0.7)
+	await wait(warned * 0.7 - 0.16)
 	rig.strike(&"turn_hit", 0.3)
+	rig.whirl(1.0, 0.6)
 	Sfx.play(&"heavy_swing")
+	await wait(0.16)
 	EnemyAttacks.hit_circle(self, enemy.global_position, 10.0, 28.0, BossAttacks.LOW)
 	Destruction.blast(get_tree(), enemy.global_position + Vector3.UP * 1.5, 10.0, 34.0)
 	GameEvents.camera_shake_requested.emit(0.5)

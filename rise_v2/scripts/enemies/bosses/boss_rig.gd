@@ -41,6 +41,9 @@ var _last_yaw: float = 0.0
 var _drag: float = 0.0
 var _swing: float = 0.0
 var _shake: Vector3 = Vector3.ZERO
+var _whirl_age: float = 1.0
+var _whirl_seconds: float = 1.0
+var _whirl_turns: float = 0.0
 
 
 func _ready() -> void:
@@ -69,6 +72,7 @@ func _process(delta: float) -> void:
 		share = 1.0 - pow(1.0 - share, 3.0)
 	else:
 		share = smoothstep(0.0, 1.0, share)
+	_whirl_age = minf(_whirl_age + delta, _whirl_seconds)
 	_shake = _shake.lerp(Vector3.ZERO, minf(delta * _FLINCH_FADE, 1.0))
 	_step_gait(delta)
 	for joint: StringName in joints:
@@ -90,6 +94,13 @@ func pose(pose_name: StringName, seconds: float) -> void:
 func strike(pose_name: StringName, seconds: float) -> void:
 	_is_blow = true
 	_take(pose_name, seconds)
+
+
+## Spins the whole body on the spot, on top of its pose. Above 0 is to the left.
+func whirl(turns: float, seconds: float) -> void:
+	_whirl_turns = turns
+	_whirl_seconds = seconds
+	_whirl_age = 0.0
 
 
 ## From now on it stands differently, for the second half of a fight.
@@ -204,6 +215,7 @@ func _get_extra(joint: StringName) -> Vector3:
 			extra = _shake + Vector3(sin(_time * 1.6) * 1.4, -step * look.sway, 0.0)
 		&"pelvis":
 			extra.z = cos(_phase) * _gait * look.sway
+			extra.y = _get_whirl()
 		&"head":
 			extra = Vector3(sin(_time * 1.6 + 0.8) * 1.6, sin(_time * 0.7) * 3.0, 0.0) - _shake * 0.6
 	if look.loose.has(joint):
@@ -213,6 +225,13 @@ func _get_extra(joint: StringName) -> Vector3:
 	if look.spins.has(joint):
 		extra.z += fmod(_time * float(look.spins[joint]), 360.0)
 	return extra
+
+
+## Fast at first, and it runs out softly. A whole turn ends where it began.
+func _get_whirl() -> float:
+	if _whirl_age >= _whirl_seconds:
+		return 0.0
+	return (1.0 - pow(1.0 - _whirl_age / _whirl_seconds, 2.2)) * _whirl_turns * 360.0
 
 
 func _get_arm_angle() -> float:

@@ -29,7 +29,7 @@ func _set_up() -> void:
 func _toll() -> void:
 	var tolls: int = int(by_half(3, 4))
 	for n in tolls:
-		var warned: float = [0.55, 0.8, 1.0].pick_random()
+		var warned: float = [0.62, 0.8, 1.0].pick_random()
 		if n == 0:
 			warned = windup(0.95)
 		rig.pose(&"toll_raise", warned * 0.85)

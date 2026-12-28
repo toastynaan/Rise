@@ -167,7 +167,7 @@ And one for each new floor. Open it with the numbers in the pause menu, which al
 Then, in the order I suggest:
 
 ### 1. What is a floor for? (rules 1 and 2)
-Killing the boss opens the way down and gives nothing else. The rules ask for one clear goal and a reward with a feeling. **To decide:** what the player feels when the boss falls, and what they gain.
+Killing the boss opens the way down and gives nothing else. Its fall is a moment now: time slows, it comes apart, the swarm around it is thrown down, and its light flies to the way out. The rules ask for one clear goal and a reward with a feeling. **To decide:** what the player feels when the boss falls, and what they gain.
 
 ### 2. Stats
 - **Dexterity** helps every build, because it speeds up all attacks and the class skill.

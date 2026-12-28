@@ -19,6 +19,7 @@ var striker: BigEnemy
 var on_burst: Callable
 
 var _time_left: float = 1.0
+var _mark: Telegraph
 
 
 static func spawn(level: Node, center: Vector3, blast_radius: float, delay: float, blast_damage: float) -> HazardCircle:
@@ -28,7 +29,7 @@ static func spawn(level: Node, center: Vector3, blast_radius: float, delay: floa
 	hazard._time_left = delay
 	level.add_child(hazard)
 	hazard.global_position = center
-	Telegraph.circle(level, center, blast_radius, delay)
+	hazard._mark = Telegraph.circle(level, center, blast_radius, delay)
 	return hazard
 
 
@@ -37,6 +38,13 @@ func _physics_process(delta: float) -> void:
 	if _time_left > 0.0:
 		return
 	_explode()
+	queue_free()
+
+
+## It does not come after all, for example because its boss is dead.
+func call_off() -> void:
+	if is_instance_valid(_mark):
+		_mark.queue_free()
 	queue_free()
 
 

@@ -43,6 +43,14 @@ func _on_boss_awakened(enemy: BigEnemy) -> void:
 	_bosses.append(enemy)
 	if enemy.title != "":
 		BossCard.show_name(self, enemy)
+		enemy.died.connect(_on_boss_died)
+
+
+## Its body falls first. Then the word.
+func _on_boss_died(enemy: BigEnemy) -> void:
+	var boss_name: String = enemy.display_name
+	await get_tree().create_timer(1.4).timeout
+	BossCard.show_fall(self, boss_name)
 
 
 func _build() -> void:

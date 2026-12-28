@@ -21,7 +21,7 @@ const _FILL_ALPHA: float = 0.44
 
 
 ## Warns of a round attack.
-static func circle(level: Node, center: Vector3, radius: float, seconds: float, color: Color = _COLOR) -> void:
+static func circle(level: Node, center: Vector3, radius: float, seconds: float, color: Color = _COLOR) -> Telegraph:
 	var disc: CylinderMesh = CylinderMesh.new()
 	disc.top_radius = radius
 	disc.bottom_radius = radius
@@ -32,7 +32,7 @@ static func circle(level: Node, center: Vector3, radius: float, seconds: float, 
 	rim.outer_radius = radius
 	rim.rings = 40
 	rim.ring_segments = 4
-	_spawn(level, center, disc, rim, 0.0, seconds, Vector3(0.05, 1.0, 0.05), color)
+	return _spawn(level, center, disc, rim, 0.0, seconds, Vector3(0.05, 1.0, 0.05), color)
 
 
 ## Warns of an attack along a strip, starting at `from`.
@@ -87,7 +87,8 @@ static func arc(level: Node, center: Vector3, direction: Vector3, radius: float,
 	for n in steps:
 		var from: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, lerpf(-half_angle, half_angle, float(n) / steps)) * radius
 		var to: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, lerpf(-half_angle, half_angle, float(n + 1) / steps)) * radius
-		points.append_array([Vector3.ZERO, from, to])
+		# In this order, or the slice faces the ground and nobody sees it.
+		points.append_array([Vector3.ZERO, to, from])
 		_add_rim(rim, from, to)
 		if n == 0:
 			_add_rim(rim, Vector3.ZERO, from)

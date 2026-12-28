@@ -29,7 +29,7 @@ func _set_up() -> void:
 func _reaping() -> void:
 	var swings: int = int(by_half(randi_range(1, 2), 3))
 	for n in swings:
-		var warned: float = 0.62
+		var warned: float = 0.75
 		if n == 0:
 			warned = windup(0.95)
 		rig.pose(_RAISES[n % 2], warned * 0.8)

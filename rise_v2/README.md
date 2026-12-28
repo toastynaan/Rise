@@ -186,7 +186,7 @@ A Fusion's rule is in `scripts/abilities/<fusion>/<fusion>_rule.gd`, for most of
 2. Make its `BossLook` in `resources/enemies/bosses/`. It holds the poses, in degrees for each joint.
 3. Extend `BossBrain` in `scripts/enemies/bosses/`. A move is a function that waits in between. The opening comment of `boss_brain.gd` shows one, and the rules that every move keeps.
 4. Copy a boss's scene, and name it as `guardian` in the floor's cast.
-5. Run the test `bosses`. It plays every move of every boss once.
+5. Run the tests `bosses` (floors 1 to 3), `bosses_deep` (4 to 6) and `boss_rules`. The first two play every move of every boss once. Then look at them with `sheet=moves`: a test does not see a mark that is drawn upside down.
 
 **The Risen.** Each file in `art_source/the_risen_crewneck/` makes one part of him or one group of clips. Change the numbers, then run `build_all.py` the same way as above. **Inside an open Blender it empties the scene first.** After adding or renaming a clip, also run `godot --headless -s tools/build_risen.gd`. A clip whose name ends in `-loop` loops.
 
@@ -304,7 +304,7 @@ Then rebuild with `godot --headless -s tools/build_forest.gd`, and run `tests/ru
 
 ```sh
 tests/run_all.sh movement horde        # only the areas you changed
-JOBS=8 tests/run_all.sh                # all 94, eight at a time
+JOBS=8 tests/run_all.sh                # all of them, eight at a time
 tests/run_bench.sh 400 window "" forest   # frame rate, in a window
 tests/run_bot.sh hellfire              # a bot plays one floor and reports
 tests/run_bot.sh blade 10 "" kite 6    # the same over all six floors
@@ -313,6 +313,8 @@ tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses    # pictures of a 
 tests/run_views.sh out=/some/dir seed=42 mood=golden_morning    # the forest from nine fixed places
 tests/run_looks.sh out=/some/dir sheet=bosses boss=all          # the bosses in their poses
 tests/run_looks.sh out=/some/dir sheet=fights floor=5 move=_breath at=1,2   # a boss in the middle of a move
+tests/run_looks.sh out=/some/dir sheet=moves floor=5 half=2     # every move of a boss on one sheet
+tests/run_looks.sh out=/some/dir sheet=moves crowd=60 floors=1,2,3   # the swarm of these floors
 ```
 
 A test's name is its file: `movement` is `tests/test_movement.gd`, and its opening comment says what it covers. Every school and every Fusion has one of its own. `grave_tide` fails at the moment.
@@ -321,7 +323,7 @@ A test's name is its file: `movement` is `tests/test_movement.gd`, and its openi
 |---|---|
 | Movement | `movement` `air_moves` `growth` `slide` `school_slides` `school_blows` |
 | Forest | `forest` `forest_deal` `forest_breaks` `slide_lines` |
-| Swarm and bodies | `horde` `bodies` `gore` `enemies` `bosses` `army` |
+| Swarm and bodies | `horde` `bodies` `gore` `enemies` `bosses` `bosses_deep` `boss_rules` `army` |
 | Build | `progression` `class_ladder` `class_skills` `abilities` `schools` |
 | Run and screens | `run` `ui` `risen` |
 

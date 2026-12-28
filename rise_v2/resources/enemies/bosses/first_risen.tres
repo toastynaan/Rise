@@ -162,17 +162,17 @@ poses = {
 &"move": Vector3(0.0, -0.16, -0.2)
 },
 &"turn_hit": {
-&"chest": Vector3(-12.0, 56.0, 0.0),
+&"chest": Vector3(-20.0, 56.0, 0.0),
 &"head": Vector3(-4.0, 8.0, 0.0),
-&"arm_right": Vector3(0.0, 78.0, 82.0),
+&"arm_right": Vector3(0.0, 78.0, 64.0),
 &"fore_right": Vector3(4.0, 0.0, 0.0),
-&"weapon": Vector3(0.0, -66.0, 0.0),
+&"weapon": Vector3(-16.0, -66.0, 0.0),
 &"arm_left": Vector3(0.0, 0.0, -60.0),
 &"fore_left": Vector3(30.0, 0.0, 0.0),
 &"leg_right": Vector3(-8.0, 0.0, 4.0),
 &"leg_left": Vector3(8.0, 0.0, -4.0),
 &"shin_left": Vector3(-6.0, 0.0, 0.0),
-&"pelvis": Vector3(0.0, 170.0, 0.0)
+&"pelvis": Vector3(0.0, 20.0, 0.0)
 },
 &"call": {
 &"chest": Vector3(8.0, 0.0, 0.0),
@@ -236,4 +236,4 @@ second_glow = 2.6
 stride_angle = 22.0
 stride_length = 1.7
 arm_angle = 6.0
-blood = Color(0.62, 0.85, 1.0, 1)
+blood = Color(0.22, 0.36, 0.62, 1)

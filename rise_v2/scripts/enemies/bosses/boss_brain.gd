@@ -174,16 +174,19 @@ func add_move(action: Callable, nearest: float, furthest: float, weight: float =
 
 
 func _fight() -> void:
+	tracks = 1.0
 	if rig.look.poses.has(&"roar"):
 		rig.pose(&"roar", 0.7)
 		GameEvents.camera_shake_requested.emit(0.6)
 		await wait(1.3)
 	rig.pose(&"idle", 0.5)
+	tracks = 0.0
 	while true:
 		await _stalk()
 		if not is_second and enemy.health.get_ratio() <= second_at:
 			is_second = true
 			rig.set_glow(rig.look.second_glow, 1.5)
+			tracks = 0.8
 			await _change()
 			_settle()
 			continue

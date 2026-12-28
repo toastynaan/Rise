@@ -49,6 +49,10 @@ They are read like a Souls boss: a raised arm, a mark, the blow, and then a mome
 
 Someone who learned the first five fights knows the last one.
 
+**When one falls,** it goes to its knees and time slows. Everything it had in the air or on the ground is gone at once. It comes apart, the swarm around it is thrown down, and its light flies to the way out.
+
+**A second blow is never faster than a person can answer.** Every follow-up has its own mark, at least 0.6 seconds long.
+
 The moves are described at the top of each boss's script in `../rise_v2/scripts/enemies/bosses/`.
 
 **Still open:** what the player gains when a boss falls. See `../GAME.md`, "What is a floor for?".
@@ -67,7 +71,7 @@ Knight, Archer and Mage are fights with personality and loot. There is no race a
 1. **Outline first.** In black on mist, at the distance the player sees it, each one can still be named.
 2. **It comes apart.** Slicing, ragdolls and lost limbs use seven parts (pelvis, chest, head, two arms, two legs) and six joints. Things they carry fly off as extra pieces. Bosses have more joints and fall apart into those.
 3. **It shows its state.** Burning, frozen, bleeding, shocked and marked stay readable on every body.
-4. **It bleeds what it is made of.** Flesh is red. Stone, bone, crystal, embers and stars have their own colour.
+4. **It bleeds what it is made of.** Flesh is red. Stone, bone, crystal, embers and stars have their own colour. On the floor it is dark dust, never brighter than the enemies.
 5. **Dull and dark, with one bright detail.** The hero and danger come first.
 6. **Small movements.** Each has its own walk, a wind-up before it hurts, and a reaction to being hit.
 

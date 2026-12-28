@@ -198,8 +198,8 @@ func _on_boss_awakened(enemy: BigEnemy) -> void:
 
 
 func _on_guardian_died(_enemy: BigEnemy) -> void:
+	# BossCard tells the player.
 	_guardian_is_dead = true
-	GameEvents.announced.emit("THE SEAL IS BROKEN")
 
 
 func _on_player_died() -> void:

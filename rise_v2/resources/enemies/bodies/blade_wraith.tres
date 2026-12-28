@@ -25,4 +25,4 @@ strike_lean = 0.4
 flinch = 0.4
 toughness = 0.4
 flight = 1.1
-blood = Color(0.62, 0.85, 1.0, 1)
+blood = Color(0.22, 0.36, 0.62, 1)

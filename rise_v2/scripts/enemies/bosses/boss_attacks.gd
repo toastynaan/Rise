@@ -12,6 +12,8 @@ extends RefCounted
 const LOW: float = 1.1
 const HIGH: float = 3.0
 const _BREATH_BEAT: float = 0.22
+const _BLINK_TRIES: int = 12
+const _WALL_REACH: float = 2.2
 
 var _brain: BossBrain
 var _enemy: BigEnemy
@@ -68,9 +70,7 @@ func charge(length: float, speed: float, width: float, damage: float, seconds: f
 ## Jumps onto a place and strikes the ground around it.
 func leap(target: Vector3, radius: float, damage: float, seconds: float) -> void:
 	var from: Vector3 = _enemy.global_position
-	var nav: NavGrid = HordeSim.find(_enemy).nav
-	if not nav.is_walkable_at(target):
-		target = from
+	target = _find_room(target, from)
 	Telegraph.circle(_level(), target, radius, seconds)
 	_enemy.face(target - from)
 	_brain.moves_itself = true
@@ -91,7 +91,7 @@ func leap(target: Vector3, radius: float, damage: float, seconds: float) -> void
 
 ## A cone of fire out of `joint` that follows the player slowly.
 func breath(joint: StringName, reach: float, half_degrees: float, damage: float, seconds: float, color: Color, burns: bool) -> void:
-	var fire: BossBreath = BossBreath.start(_brain.rig.joints[joint], reach, half_degrees, color)
+	var fire: BossBreath = BossBreath.start(_enemy, _brain.rig.joints[joint], reach, half_degrees, color)
 	var half: float = deg_to_rad(half_degrees)
 	var left: float = seconds
 	var beat: float = 0.0
@@ -170,12 +170,18 @@ func pull(radius: float, seconds: float, strength: float, color: Color) -> void:
 	star.strength = strength
 
 
-## Vanishes and stands somewhere else, facing the player.
+## Vanishes and stands somewhere else, facing the player. If something is in the
+## way there, it looks for another place around the player, as far away.
 func blink(place: Vector3) -> void:
 	puff()
-	if HordeSim.find(_enemy).is_reachable(place):
-		_enemy.global_position = _ground(place)
-		_enemy.reset_physics_interpolation()
+	var player: Vector3 = _brain.player.global_position
+	for n in _BLINK_TRIES:
+		var turned: float = TAU * n / _BLINK_TRIES
+		var spot: Vector3 = player + (place - player).rotated(Vector3.UP, turned)
+		if HordeSim.find(_enemy).is_reachable(spot) and has_room(spot):
+			_enemy.global_position = _ground(spot)
+			_enemy.reset_physics_interpolation()
+			break
 	_enemy.face(_brain.to_player())
 	puff()
 
@@ -196,6 +202,26 @@ func thud(place: Vector3, radius: float) -> void:
 	Destruction.blast(_enemy.get_tree(), place + Vector3.UP, radius, 34.0)
 	GameEvents.camera_shake_requested.emit(clampf(radius * 0.16, 0.3, 0.9))
 	Sfx.play(&"heavy_blow")
+
+
+## True if the whole body fits on a place, and the player can be seen from it.
+func has_room(place: Vector3) -> bool:
+	var nav: NavGrid = HordeSim.find(_enemy).nav
+	for n in 8:
+		var side: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * n / 8.0) * (_enemy.radius + 0.8)
+		if not nav.is_walkable_at(place + side):
+			return false
+	# Not all the way: a player who stands at a wall is in a cell with the wall.
+	return nav.has_clear_line(place, _brain.player.global_position.move_toward(place, _WALL_REACH))
+
+
+## `target`, or the nearest place with room on the way back to `from`.
+func _find_room(target: Vector3, from: Vector3) -> Vector3:
+	for n in 5:
+		var place: Vector3 = target.lerp(from, n / 5.0)
+		if has_room(place):
+			return _ground(place)
+	return from
 
 
 func _ground(place: Vector3) -> Vector3:

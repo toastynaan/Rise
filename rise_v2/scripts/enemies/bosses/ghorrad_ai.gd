@@ -46,7 +46,7 @@ func _maul() -> void:
 
 func _rake() -> void:
 	for n in 3:
-		var warned: float = 0.5
+		var warned: float = 0.68
 		if n == 0:
 			warned = windup(0.7)
 		rig.pose(_RAISES[n], warned * 0.7)

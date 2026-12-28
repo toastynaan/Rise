@@ -59,42 +59,42 @@ poses = {
 &"fore_left": Vector3(48.0, 0.0, 0.0)
 },
 &"swing_raise": {
-&"chest": Vector3(-4.0, -58.0, 0.0),
-&"head": Vector3(0.0, 46.0, 0.0),
-&"arm_right": Vector3(0.0, -36.0, 82.0),
+&"chest": Vector3(-26.0, -58.0, 0.0),
+&"head": Vector3(14.0, 46.0, 0.0),
+&"arm_right": Vector3(6.0, -20.0, 34.0),
 &"fore_right": Vector3(6.0, 0.0, 0.0),
-&"weapon": Vector3(0.0, -70.0, 0.0),
-&"chain": Vector3(0.0, -34.0, 0.0),
+&"weapon": Vector3(-24.0, -64.0, 0.0),
+&"chain": Vector3(-8.0, -30.0, 0.0),
 &"arm_left": Vector3(40.0, 0.0, -10.0),
 &"fore_left": Vector3(48.0, 0.0, 0.0)
 },
 &"swing_hit": {
-&"chest": Vector3(-12.0, 60.0, 0.0),
-&"head": Vector3(0.0, -40.0, 0.0),
-&"arm_right": Vector3(0.0, 76.0, 80.0),
+&"chest": Vector3(-42.0, 58.0, 0.0),
+&"head": Vector3(16.0, -40.0, 0.0),
+&"arm_right": Vector3(24.0, 50.0, 30.0),
 &"fore_right": Vector3(4.0, 0.0, 0.0),
-&"weapon": Vector3(0.0, -62.0, 0.0),
-&"chain": Vector3(0.0, 14.0, 0.0),
+&"weapon": Vector3(-26.0, -20.0, 0.0),
+&"chain": Vector3(-6.0, 14.0, 0.0),
 &"arm_left": Vector3(-10.0, 0.0, -40.0),
 &"fore_left": Vector3(48.0, 0.0, 0.0)
 },
 &"back_raise": {
-&"chest": Vector3(-8.0, 64.0, 0.0),
-&"head": Vector3(0.0, -44.0, 0.0),
-&"arm_right": Vector3(0.0, 96.0, 78.0),
+&"chest": Vector3(-28.0, 62.0, 0.0),
+&"head": Vector3(12.0, -44.0, 0.0),
+&"arm_right": Vector3(24.0, 64.0, 24.0),
 &"fore_right": Vector3(6.0, 0.0, 0.0),
-&"weapon": Vector3(0.0, -40.0, 0.0),
-&"chain": Vector3(0.0, 34.0, 0.0),
+&"weapon": Vector3(-24.0, 10.0, 0.0),
+&"chain": Vector3(-6.0, 30.0, 0.0),
 &"arm_left": Vector3(18.0, 0.0, -14.0),
 &"fore_left": Vector3(48.0, 0.0, 0.0)
 },
 &"back_hit": {
-&"chest": Vector3(-10.0, -50.0, 0.0),
-&"head": Vector3(0.0, 36.0, 0.0),
-&"arm_right": Vector3(0.0, -26.0, 80.0),
+&"chest": Vector3(-42.0, -52.0, 0.0),
+&"head": Vector3(16.0, 36.0, 0.0),
+&"arm_right": Vector3(10.0, -10.0, 36.0),
 &"fore_right": Vector3(4.0, 0.0, 0.0),
-&"weapon": Vector3(0.0, -86.0, 0.0),
-&"chain": Vector3(0.0, -14.0, 0.0),
+&"weapon": Vector3(-26.0, -60.0, 0.0),
+&"chain": Vector3(-6.0, -14.0, 0.0),
 &"arm_left": Vector3(18.0, 0.0, -14.0),
 &"fore_left": Vector3(48.0, 0.0, 0.0)
 },
@@ -170,4 +170,4 @@ bob = 0.02
 sway = 1.0
 stride_length = 2.4
 arm_angle = 0.0
-blood = Color(0.72, 0.66, 0.52, 1)
+blood = Color(0.30, 0.26, 0.20, 1)
