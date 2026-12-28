@@ -24,7 +24,6 @@ const _BEAM_TIME: float = 0.22
 const _LIGHT_TIME: float = 0.2
 ## A burst smaller than this gets no light, in meters.
 const _BIG: float = 2.8
-const _RING_SHADER: Shader = preload("res://shaders/force_ring.gdshader")
 
 var _rings: Array[MeshInstance3D] = []
 var _domes: Array[MeshInstance3D] = []
@@ -43,6 +42,7 @@ static func burst(source: Node, at: Vector3, radius: float) -> void:
 	var fx: ForceFx = _find(source)
 	fx._show_ring(at, radius)
 	fx._show_dome(at, radius)
+	GroundMarks.crack(source, at, radius * 0.65, Schools.School.FORCE)
 	if radius >= _BIG:
 		fx._show_light(at, radius)
 		DustClouds.puff(source, at + Vector3.UP * 0.2, minf(radius * 0.4, 2.2))
@@ -73,9 +73,7 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = _RING_SHADER
-		_rings.append(_add_visual(plane, material))
+		_rings.append(_add_visual(plane, SchoolPaint.ring(Schools.School.FORCE)))
 	var ball: SphereMesh = SphereMesh.new()
 	ball.radius = 1.0
 	ball.height = 2.0
@@ -116,7 +114,7 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
 	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("progress", 0.0)
+	SchoolPaint.start_ring(material, radius)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, _RING_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(visual.hide)

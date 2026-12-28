@@ -60,7 +60,7 @@ func _ready() -> void:
 	_add_look()
 	Hits.strip(self, from, to, width * 0.5, cut, _way)
 	SearingEdgeRule.leave(self, from + _CHEST, to + _CHEST, cut)
-	SlashFlash.along(Level.of(self), (from + to) * 0.5 + _CHEST, _way, from.distance_to(to) + 2.0, 0.22)
+	SlashFlash.along(Level.of(self), (from + to) * 0.5 + _CHEST, _way, from.distance_to(to) + 2.0, 0.22, Schools.School.VOID)
 	GameEvents.camera_shake_requested.emit(0.45)
 	HitStop.stop(0.05)
 	Sfx.play(&"judgement")
@@ -179,7 +179,7 @@ func _shut() -> void:
 	Destruction.blast(get_tree(), (from + to) * 0.5, 1.0, _WALL_FORCE)
 	for n in 5:
 		DustClouds.puff(self, from.lerp(to, (n + 0.5) / 5.0) + Vector3.UP * 0.2, 1.1)
-	SlashFlash.along(Level.of(self), (from + to) * 0.5 + Vector3.UP * 0.5, _way, from.distance_to(to) + 1.0, 0.3)
+	SlashFlash.along(Level.of(self), (from + to) * 0.5 + Vector3.UP * 0.5, _way, from.distance_to(to) + 1.0, 0.3, Schools.School.VOID)
 	GameEvents.camera_shake_requested.emit(0.7)
 	HitStop.stop(0.06)
 	Sfx.play(&"blast")

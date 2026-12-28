@@ -72,15 +72,13 @@ func _add_visual() -> void:
 	basis = Basis.looking_at(_direction, Vector3.UP)
 
 
-static var _crystal_look: StandardMaterial3D
+static var _crystal_look: ShaderMaterial
 static var _tail_look: ShaderMaterial
 
 
-static func _get_crystal_look() -> StandardMaterial3D:
+static func _get_crystal_look() -> ShaderMaterial:
 	if _crystal_look == null:
-		_crystal_look = StandardMaterial3D.new()
-		_crystal_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_crystal_look.albedo_color = Color(0.6, 1.0, 0.82)
+		_crystal_look = ForceLook.glow(1.0, Schools.School.SOUL)
 	return _crystal_look
 
 

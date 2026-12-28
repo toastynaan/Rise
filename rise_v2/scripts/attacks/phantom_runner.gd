@@ -8,7 +8,6 @@ extends Node3D
 
 const _HALF_WIDTH: float = 1.3
 const _POINTS_PER_SECOND: float = 40.0
-const _COLOR: Color = Color(0.45, 0.62, 1.0, 0.45)
 
 static var _body_mesh: ArrayMesh
 
@@ -33,10 +32,7 @@ static func launch(level: Node, path: PackedVector3Array, make_cut: Callable) ->
 func _ready() -> void:
 	if _body_mesh == null:
 		_body_mesh = MannequinMesh.build(MannequinSpec.ALL_PARTS)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = _COLOR
+	var material: ShaderMaterial = KiLook.ghost(0.7)
 	var body: MeshInstance3D = MeshInstance3D.new()
 	body.mesh = _body_mesh
 	body.material_override = material

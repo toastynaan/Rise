@@ -54,5 +54,5 @@ func _physics_process(delta: float) -> void:
 	_age = 0.0
 	var flat: Vector3 = RiftSpots.flat(_way).normalized()
 	foe.strike(hit, flat)
-	SlashFlash.along(Level.of(self), goal, flat + Vector3.DOWN * 0.6, 2.2)
+	SlashFlash.along(Level.of(self), goal, flat + Vector3.DOWN * 0.6, 2.2, SlashFlash.THICKNESS, Schools.School.AEGIS)
 	SteelSparks.glint(self, goal, 0.7, 3.0)

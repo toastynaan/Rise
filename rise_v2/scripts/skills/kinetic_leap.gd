@@ -7,6 +7,8 @@ extends ManualSkill
 
 ## Seconds the forward speed is held before normal air control returns.
 const _HOLD_TIME: float = 0.4
+const _STROKES: int = 8
+const _CRACK_RADIUS: float = 2.2
 
 var _wanted: bool = false
 var _hold_left: float = 0.0
@@ -33,10 +35,23 @@ func adjust_velocity(velocity: Vector3, _on_floor: bool, delta: float) -> Vector
 		var radius: float = value("radius", 3.5) * player.stats.get_area_multiplier()
 		KineticBlast.detonate(self, player.global_position, radius, hit)
 		ForceFx.burst(self, player.global_position, radius)
-		ForceFx.beam(self, player.global_position + _launch * 0.3 + Vector3.UP * 3.0, player.global_position, 0.7)
+		_show_jump()
 		return Vector3(_launch.x, value("up", 13.0), _launch.z)
 	if _hold_left > 0.0:
 		_hold_left -= delta
 		velocity.x = _launch.x
 		velocity.z = _launch.z
 	return velocity
+
+
+## Strokes of force shoot up around the player and leave the body free. The
+## ground cracks where they stood.
+func _show_jump() -> void:
+	var foot: Vector3 = player.global_position
+	GroundMarks.crack(self, foot, _CRACK_RADIUS, Schools.School.FORCE)
+	var up: Vector3 = (Vector3.UP * value("up", 13.0) + _launch * 0.6).normalized()
+	for n in _STROKES:
+		var out: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * n / _STROKES + randf_range(-0.2, 0.2))
+		var length: float = randf_range(2.0, 3.6)
+		var way: Vector3 = (up + out * 0.18).normalized()
+		SlashStrokes.draw(self, foot + out * randf_range(0.8, 1.15) + way * length * 0.55, way, length, 0.11, 0.32, Schools.School.FORCE)

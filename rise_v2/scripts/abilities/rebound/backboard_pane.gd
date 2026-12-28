@@ -22,7 +22,7 @@ var turned_count: int = 0
 var _toward: Vector3
 var _known: Dictionary = {}
 var _look: ShaderMaterial
-var _edge: StandardMaterial3D
+var _edge: ShaderMaterial
 
 
 ## True if the way from one point to the next goes through a pane. Each pane
@@ -121,7 +121,7 @@ func _add_bar(at: Vector3, size: Vector3) -> void:
 
 
 func _flash() -> void:
-	create_tween().tween_property(_edge, "albedo_color:a", 0.55, 0.25).from(1.0)
+	create_tween().tween_property(_edge, "shader_parameter/power", 0.55, 0.25).from(1.0)
 
 
 func _end() -> void:

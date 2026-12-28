@@ -57,6 +57,6 @@ static func _get_target_radius(army: ArmySim, target: Vector3) -> float:
 static func _show(army: ArmySim, target: Vector3, way: Vector3, radius: float) -> void:
 	var middle: Vector3 = target + Vector3.UP * 1.1
 	var side: Vector3 = way.cross(Vector3.UP)
-	BladeArc.spawn(Level.of(army), middle - way * 0.6, way, Vector3.DOWN + side * randf_range(-0.5, 0.5), maxf(radius, 1.8))
+	BladeArc.spawn(Level.of(army), middle - way * 0.6, way, Vector3.DOWN + side * randf_range(-0.5, 0.5), maxf(radius, 1.8), 2.6, Schools.School.NECROMANCY)
 	var slant: Vector3 = (Vector3.UP * 0.8 + side) * 1.3
 	GhostSlashes.add(army, middle + slant, middle - slant, 1.2)

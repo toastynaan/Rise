@@ -10,6 +10,7 @@ extends RefCounted
 enum Leg { OUT, HELD, FLUNG, HOME }
 
 var foe: Foe
+var body: BodyKind
 var is_heavy: bool = false
 var is_boss: bool = false
 var size: float = 1.0

@@ -45,7 +45,7 @@ func _raise(souls: StandingSouls, ahead: Vector3) -> void:
 		var spot: Vector3 = player.global_position + side * (n - (count - 1) * 0.5) * _RISE
 		var soul: StandingSoul = souls.add(spot, yaw, 1.0, null)
 		if soul != null:
-			SoulFx.tear(self, soul.place, yaw)
+			SoulFx.tear(self, soul.place, yaw, soul.body)
 
 
 func _make(damage: float) -> HitInfo:

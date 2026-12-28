@@ -64,7 +64,7 @@ func repeat(cut: HitInfo, from: Vector3, foe: Foe) -> void:
 	way = _find_open_side(foe, way.normalized())
 	foe.strike(cut, way)
 	LightningBolts.draw(horde, from + _CHEST, place + _CHEST, 0.42, 0.26, 0.15, StormSteel.TINT)
-	SlashFlash.along(Level.of(horde), place + _CHEST, way.cross(Vector3.UP) + Vector3.UP * randf_range(-0.7, 0.7), 2.6, 0.085)
+	SlashFlash.along(Level.of(horde), place + _CHEST, way.cross(Vector3.UP) + Vector3.UP * randf_range(-0.7, 0.7), 2.6, 0.085, Schools.School.LIGHTNING)
 
 
 ## Lightning struck the enemy with this key. See DrivenBlades.

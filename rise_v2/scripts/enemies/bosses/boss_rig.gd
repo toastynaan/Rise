@@ -131,8 +131,8 @@ func get_place(joint: StringName) -> Vector3:
 	return (joints[joint] as Node3D).global_position
 
 
-func flash() -> void:
-	super()
+func flash(school: int = -1) -> void:
+	super(school)
 	_shake = Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _FLINCH
 
 

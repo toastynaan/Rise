@@ -2,7 +2,9 @@
 // every pixel the shader follows the view ray down and paints the wall or the
 // burning blood at the bottom, so it looks deep. Used by HellMaw.
 shader_type spatial;
-render_mode unshaded, cull_disabled, shadows_disabled;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 // Half the length and half the width of the mouth, in meters.
 uniform vec2 half_size = vec2(3.0, 1.2);
@@ -49,17 +51,17 @@ void fragment() {
 	}
 	if (edge > 0.0) {
 		// The torn lip glows from below.
-		ALBEDO = mix(vec3(0.02), mid_color * heat, 0.35 * (1.0 - edge / 0.12));
+		ALBEDO = mix(mix(core_color, mid_color, 0.35) * (0.5 + heat * 0.6), vec3(0.09, 0.01, 0.012), hard(0.05, edge));
 	} else {
 		vec3 ray = normalize(rest - eye);
 		float down = depth * (1.0 - level * 0.85);
 		vec2 low = p + ray.xz * down / max(-ray.y, 0.05);
-		float wall = smoothstep(-0.05, 0.25, outside(low));
+		float wall = hard(0.02, outside(low));
 		vec2 flow = low + vec2(0.0, TIME * 0.5);
 		float churn = noise(flow * 2.2 + noise(low * 3.0 - TIME * 0.6) * 1.5) * 0.65 + noise(flow * 6.0 - TIME * 0.9) * 0.35;
-		vec3 blood = mix(deep_color, mid_color, smoothstep(0.25, 0.6, churn));
-		blood = mix(blood, core_color, smoothstep(0.62, 0.85, churn)) * (0.35 + heat);
-		vec3 stone = mix(vec3(0.05, 0.02, 0.02), mid_color * 0.55 * heat, smoothstep(-0.7, 0.0, edge * -1.0 - 0.6));
+		vec3 blood = mix(deep_color, mid_color, hard(0.42, churn));
+		blood = mix(blood, core_color, hard(0.63, churn)) * (0.45 + heat);
+		vec3 stone = mix(vec3(0.05, 0.02, 0.02), mid_color * 0.55 * heat, hard(-0.35, edge * -1.0 - 0.6));
 		stone += mid_color * 0.12 * heat;
 		ALBEDO = mix(blood, stone, wall);
 	}

@@ -51,6 +51,14 @@ func get_position() -> Vector3:
 	return _last_place
 
 
+## The shape of its body, for effects that copy it.
+func get_body() -> BodyKind:
+	var index: int = get_index()
+	if index == -1:
+		return BodyKind.plain()
+	return _horde.get_body(index)
+
+
 ## The boss it is, or null.
 func get_boss() -> BigEnemy:
 	return _boss if is_instance_valid(_boss) else null

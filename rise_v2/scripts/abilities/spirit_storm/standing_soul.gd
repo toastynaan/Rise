@@ -7,6 +7,7 @@ var place: Vector3
 var before: Vector3
 var yaw: float = 0.0
 var size: float = 1.0
+var body: BodyKind = BodyKind.plain()
 ## Seconds until it flies to the player, and how long it has stood in all.
 var left: float = 3.0
 var age: float = 0.0

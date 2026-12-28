@@ -69,7 +69,7 @@ func _cut_line() -> void:
 			continue
 		_cut[serial] = true
 		var along: Vector3 = way.normalized().cross(Vector3.UP)
-		SlashFlash.along(Level.of(self), _horde.agents.positions[index] + Vector3.UP, along, 1.6, 0.05)
+		SlashFlash.along(Level.of(self), _horde.agents.positions[index] + Vector3.UP, along, 1.6, 0.05, Schools.School.AEGIS)
 		_horde.damage_agent(index, line_hit, along)
 
 
@@ -85,7 +85,7 @@ func _open_armor() -> void:
 	duelist.strike(opening_hit, way)
 	opened_count += 1
 	_flare = 1.0
-	SlashFlash.along(Level.of(self), duelist.get_position() + Vector3.UP * 1.3, way.cross(Vector3.UP) + Vector3.UP * 0.5, 3.4)
+	SlashFlash.along(Level.of(self), duelist.get_position() + Vector3.UP * 1.3, way.cross(Vector3.UP) + Vector3.UP * 0.5, 3.4, SlashFlash.THICKNESS, Schools.School.AEGIS)
 	SteelSparks.glint(self, duelist.get_position() + Vector3.UP * 1.3, 1.4, 4.0)
 	Sfx.play(&"cleave", -8.0)
 

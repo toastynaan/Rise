@@ -186,7 +186,7 @@ func _swallow_rest() -> void:
 			continue
 		_slots[slot] = 0
 		_horde.bodies.set_on_floor(index)
-		SoulFx.tear(self, _horde.agents.positions[index], _horde.agents.yaws[index])
+		SoulFx.tear(self, _horde.agents.positions[index], _horde.agents.yaws[index], _horde.get_body(index))
 		_store.take(index)
 	VoidFx.implode(self, hole.global_position, HungryHole.WIDE + 0.6)
 	Sfx.play(&"well", -6.0)

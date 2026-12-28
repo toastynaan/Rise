@@ -19,6 +19,7 @@ const _FREEZE_DELAY: float = 1.0
 const _SHEET_GAP: float = 2.2
 const _SHEET_TIME: float = 3.0
 const _END_CLOUD: float = 2.8
+const _WIND_LENGTH: float = 4.0
 
 var player: PlayerController
 var hit: HitInfo
@@ -115,11 +116,22 @@ func _show(_delta: float) -> void:
 		var from: Vector3 = _origin + _way * along + side * across * spread + Vector3.UP * randf_range(0.5, 0.7 + spread)
 		var speed: float = _SPEED * (0.8 - 0.3 * absf(across))
 		SteamPuffs.jet(self, from, _way * speed + side * across * 3.0, 0.45 + 0.35 * spread, clampf((_reached - along) / speed, 0.14, 0.32))
+	_draw_wind(side)
 	# Seen from behind the streaks are short. These round ones fill the cone.
 	for n in 3:
 		var along: float = sqrt(randf()) * _reached
 		var spread: float = half_width * lerpf(0.25, 0.95, along / maxf(length, 1.0))
 		SteamPuffs.add(self, _origin + _way * along + side * randf_range(-1.0, 1.0) * spread + Vector3.UP * randf_range(0.5, 1.2), _way * 14.0 + Vector3.UP * 0.8, 0.9 + spread * 0.7, 0.55, 1.0)
+
+
+## One long stroke in every tick shows which way it blows.
+func _draw_wind(side: Vector3) -> void:
+	if _reached < _WIND_LENGTH * 0.5:
+		return
+	var along: float = randf_range(0.2, 0.9) * _reached
+	var spread: float = half_width * lerpf(0.25, 0.9, along / maxf(length, 1.0))
+	var middle: Vector3 = _origin + _way * along + side * randf_range(-1.0, 1.0) * spread + Vector3.UP * randf_range(0.5, 0.9 + spread)
+	SlashStrokes.draw(self, middle, _way, _WIND_LENGTH, 0.07, 0.16, Schools.School.FROST)
 
 
 ## Elemental Cataclysm. What was scalding turns to ice from end to end.

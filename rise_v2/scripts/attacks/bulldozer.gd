@@ -38,7 +38,7 @@ func _ready() -> void:
 	pane.scale = _PANE_SIZE * 0.5
 	pane.position = Vector3.UP * 1.1
 	add_child(pane)
-	var trail: MeshInstance3D = ForceLook.make_trail(0.9, 4.5)
+	var trail: MeshInstance3D = ShotTrail.make(Schools.School.FORCE, 1.1, 5.0)
 	trail.position.y = 0.9
 	add_child(trail)
 	rotation.y = atan2(-direction.x, -direction.z)

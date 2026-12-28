@@ -20,7 +20,6 @@ const _LIGHT_TIME: float = 0.25
 ## A burst smaller than this gets no light, in meters.
 const _BIG: float = 2.3
 const _CHIPS_PER_SECOND: float = 26.0
-const _RING_SHADER: Shader = preload("res://shaders/force_ring.gdshader")
 const _MIST_COLOR: Color = Color(0.62, 0.76, 0.86)
 const _LIGHT_COLOR: Color = Color(0.5, 0.82, 1.0)
 
@@ -76,13 +75,9 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = _RING_SHADER
-		material.set_shader_parameter("tint", Color(0.26, 0.62, 0.9))
-		material.set_shader_parameter("core_color", Vector3(0.75, 0.95, 1.0))
 		var visual: MeshInstance3D = MeshInstance3D.new()
 		visual.mesh = plane
-		visual.material_override = material
+		visual.material_override = SchoolPaint.ring(Schools.School.FROST)
 		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		visual.visible = false
 		add_child(visual)
@@ -106,9 +101,10 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	_next_ring = (_next_ring + 1) % _RINGS
 	visual.global_position = at + Vector3.UP * 0.14
 	visual.scale = Vector3(radius, 1.0, radius) * 1.06
-	visual.rotation.y = randf() * TAU
+	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
+	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("progress", 0.0)
+	SchoolPaint.start_ring(material, radius)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, _RING_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(visual.hide)
@@ -163,13 +159,7 @@ func _make_emitter() -> GPUParticles3D:
 	process.scale_curve = FrostLook.shrink_over_life()
 	var chip: PrismMesh = PrismMesh.new()
 	chip.size = Vector3(0.07, 0.15, 0.04)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color(0.66, 0.87, 0.97)
-	material.roughness = 0.1
-	material.emission_enabled = true
-	material.emission = Color(0.35, 0.68, 0.9)
-	material.emission_energy_multiplier = 0.5
-	chip.material = material
+	chip.material = ForceLook.glow(0.85, Schools.School.FROST)
 	var emitter: GPUParticles3D = GPUParticles3D.new()
 	emitter.process_material = process
 	emitter.draw_pass_1 = chip

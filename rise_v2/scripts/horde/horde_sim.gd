@@ -170,6 +170,11 @@ func is_agent_heavy(index: int) -> bool:
 	return enemy_types[agents.type_ids[index]].is_heavy
 
 
+## The shape of its body, for effects that copy it.
+func get_body(index: int) -> BodyKind:
+	return BodyKind.of(enemy_types[agents.type_ids[index]])
+
+
 ## Living enemies within `radius` of `center`, flat on the ground.
 ##
 ## The result is the caller's own copy. Hitting an enemy from the list can

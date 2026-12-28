@@ -99,9 +99,8 @@ func _add_visual() -> void:
 	sphere.height = visual_radius * 2.0
 	sphere.radial_segments = 10
 	sphere.rings = 5
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
+	var material: ShaderMaterial = ForceLook.glow(1.0)
+	SchoolPaint.fill_with(material, color)
 	sphere.material = material
 	var visual: MeshInstance3D = MeshInstance3D.new()
 	visual.mesh = sphere

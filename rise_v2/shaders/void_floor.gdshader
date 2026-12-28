@@ -2,7 +2,9 @@ shader_type spatial;
 // A place where the floor is folded away, on a flat sheet from -1 to 1. A
 // dark middle, arms that turn inward and a thin violet edge. Used by the
 // rifts, collapses and black holes of the Void school.
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 tint : source_color = vec3(0.62, 0.24, 0.92);
 // 0 invisible, 1 full strength.
@@ -30,13 +32,18 @@ void fragment() {
 	float turn = atan(place.y, place.x) + log(max(reach, 0.03)) * 2.2 + TIME * spin;
 	vec2 way = vec2(cos(turn), sin(turn));
 	float arms = noise(way * 2.4 + 3.0) * 0.65 + noise(way * 6.0 + reach * 4.0) * 0.35;
-	float edge = 0.93 + (noise(way * 3.0) - 0.5) * 0.05;
-	float inside = smoothstep(edge, edge - 0.05, reach);
-	float line = smoothstep(0.035, 0.0, abs(reach - edge + 0.02));
-	float seal = smoothstep(0.02, 0.0, abs(reach - 0.82)) * sealed;
-	float dark = smoothstep(0.95, 0.1, reach) * darkness * (0.75 + 0.25 * arms);
-	float streak = smoothstep(0.52, 0.9, arms) * smoothstep(0.05, 0.6, reach) * inside;
-	float light = clamp(line * 0.8 + streak * 0.55 + seal, 0.0, 1.0);
-	ALBEDO = mix(vec3(0.008, 0.0, 0.016), mix(tint, vec3(1.0, 0.85, 1.0), line * 0.25 + seal * 0.5), light);
-	ALPHA = clamp(max(dark * inside, light * 0.8), 0.0, 1.0) * fade;
+	float edge = 0.9 + (noise(way * 3.0) - 0.5) * 0.12;
+	float inside = step(reach, edge);
+	// Arms of violet turn inward over a flat dark, and a bright line holds
+	// it all in.
+	float arm = (arms - 0.5) * 3.4 * smoothstep(0.08, 0.5, reach) * inside;
+	float line = 1.1 - abs(reach - edge + 0.03) / 0.04;
+	float seal = (1.1 - abs(reach - 0.76) / 0.022) * sealed;
+	float heat = max(max(arm * 0.7, line), seal) - (1.0 - fade) * (0.4 + arms);
+	vec4 light = paint(heat, vec3(0.012, 0.0, 0.03), tint * 0.3, tint, vec3(1.0, 0.86, 1.0) * 1.2);
+	float dark = inside * clamp(darkness * mix(1.15, 0.72, hard(0.62, reach + arms * 0.2)), 0.0, 1.0) * fade;
+	vec4 done = light + vec4(vec3(0.008, 0.0, 0.02) * dark, dark) * (1.0 - light.a);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

@@ -10,6 +10,10 @@ const _GROUP: String = "recoil_craters"
 const _MOST: int = 4
 const _STAY: float = 2.6
 const _SLABS: int = 11
+const _FLOOR_SIZE: float = 2.0
+## Seconds the gold in the cracks takes to go out.
+const _EMBER_TIME: float = 1.4
+const _FLOOR_SHADER: Shader = preload("res://shaders/crater_floor.gdshader")
 
 static var _slabs: ArrayMesh
 
@@ -31,22 +35,20 @@ static func leave(source: Node, place: Vector3, radius: float) -> void:
 
 var _age: float = 0.0
 var _place: Vector3
+## Lies flat on the slope it is on.
+var _lean: Basis = Basis.IDENTITY
 var _floor: MeshInstance3D
+var _paint: ShaderMaterial = ShaderMaterial.new()
 
 
 func _ready() -> void:
 	add_to_group(_GROUP)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(ForceLook.make_visual(_get_slabs(), ForceLook.stone()))
-	var dark: StandardMaterial3D = StandardMaterial3D.new()
-	dark.albedo_color = Color(0.03, 0.028, 0.03)
-	dark.roughness = 1.0
-	var disc: CylinderMesh = CylinderMesh.new()
-	disc.top_radius = 0.72
-	disc.bottom_radius = 0.72
-	disc.height = 0.02
-	disc.radial_segments = 11
-	_floor = ForceLook.make_visual(disc, dark)
+	_paint.shader = _FLOOR_SHADER
+	var square: PlaneMesh = PlaneMesh.new()
+	square.size = Vector2.ONE * _FLOOR_SIZE
+	_floor = ForceLook.make_visual(square, _paint)
 	_floor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_floor)
 
@@ -55,8 +57,10 @@ func _open(place: Vector3, radius: float) -> void:
 	_age = 0.0
 	_place = place
 	# The slabs lie well inside the reach of the blow.
-	scale = Vector3(radius * 0.72, 1.0, radius * 0.72)
-	rotation.y = randf() * TAU
+	var size: Vector3 = Vector3(radius * 0.72, 1.0, radius * 0.72)
+	_lean = GroundTilt.get_basis(self, place)
+	global_basis = _lean * Basis(Vector3.UP, randf() * TAU).scaled_local(size)
+	_paint.set_shader_parameter("seed", randf() * 20.0)
 	show()
 
 
@@ -65,8 +69,9 @@ func _process(delta: float) -> void:
 		return
 	_age += delta
 	var up: float = minf(_age / 0.07, 1.0) - smoothstep(_STAY - 0.8, _STAY, _age) * 1.2
-	global_position = _place + Vector3.UP * (up - 1.0) * 0.5
+	global_position = _place + _lean.y * (up - 1.0) * 0.5
 	_floor.position.y = 0.03 + (1.0 - up) * 0.4 if _age < _STAY - 0.8 else 0.02
+	_paint.set_shader_parameter("ember", maxf(1.0 - _age / _EMBER_TIME, 0.0))
 	if _age > _STAY:
 		hide()
 

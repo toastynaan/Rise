@@ -124,6 +124,7 @@ func knock(foe: Foe, velocity: Vector3, reach: float, seconds: float) -> LooseSo
 		way = RiftSpots.flat(foe.get_position() - player.global_position).normalized()
 	var soul: LooseSoul = LooseSoul.new()
 	soul.foe = foe
+	soul.body = foe.get_body()
 	soul.start = foe.get_position()
 	soul.place = soul.start
 	soul.before = soul.start
@@ -143,7 +144,7 @@ func knock(foe: Foe, velocity: Vector3, reach: float, seconds: float) -> LooseSo
 		soul.size = foe.get_boss().body_scale
 	else:
 		_empty_body(soul, index)
-	SoulFx.tear(self, soul.start, atan2(-way.x, -way.z))
+	SoulFx.tear(self, soul.start, atan2(-way.x, -way.z), soul.body)
 	return soul
 
 

@@ -143,7 +143,7 @@ func _fly(sword: Sword, delta: float) -> bool:
 	var flat: Vector3 = Vector3(sword.way.x, 0.0, sword.way.z).normalized()
 	sword.target.strike(sword.hit, flat)
 	SearingEdgeRule.leave(self, goal - flat * 1.5, goal + flat * 1.5, sword.hit)
-	SlashFlash.along(Level.of(self), goal, flat, 3.0, 0.08)
+	SlashFlash.along(Level.of(self), goal, flat, 3.0, 0.08, Schools.School.LIGHTNING)
 	LightningFx.sparks(self, goal)
 	Sfx.play(&"slash", -8.0)
 	return true

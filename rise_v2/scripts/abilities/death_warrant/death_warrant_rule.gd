@@ -160,7 +160,7 @@ func _step(delta: float) -> void:
 func _settle_head(head: Array) -> void:
 	var place: Vector3 = head[1]
 	blades.fall(head[0], place)
-	SlashFlash.along(Level.of(self), place + Vector3.UP * 1.55, (head[2] as Vector3).cross(Vector3.UP) + Vector3.UP * 0.15, 2.4, 0.08)
+	SlashFlash.along(Level.of(self), place + Vector3.UP * 1.55, (head[2] as Vector3).cross(Vector3.UP) + Vector3.UP * 0.15, 2.4, 0.08, Schools.School.SOUL)
 	Sfx.play(&"cleave", -6.0)
 	row += 1
 	_row_left = ROW_TIME

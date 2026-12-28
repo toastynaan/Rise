@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ##   SKELETON   pale bone with dark gaps painted between the ribs
 ##   WARDED     the same behind a violet ward. Warriors with shields.
-##   ARCHER     dark violet cloth, bright eyes, arms raised to shoot
+##   ARCHER     a shadow with a violet edge, arms raised to shoot
 ##   COLOSSUS   old bone, twice as tall, a violet fire in its chest
 ##   ASSASSIN   black smoke with bright eyes that frays toward the floor
 ##   KNIGHT     dark iron with a violet edge
@@ -35,7 +35,7 @@ const BLOOD_GLOW: Color = Color(1.0, 0.1, 0.08)
 const UNIFORMS: Array[Dictionary] = [
 	{"ribs": 1.0, "eye_glow": 0.8},
 	{"ribs": 1.0, "eye_glow": 0.8, "left_swing": 0.2},
-	{"ribs": 0.0, "eye_glow": 1.4, "rim": 0.3, "aims": 1.0, "left_swing": 0.4},
+	{"ribs": 0.0, "eye_glow": 1.4, "rim": 0.6, "smoke": 0.6, "aims": 1.0, "left_swing": 0.4},
 	{"ribs": 1.0, "eye_glow": 1.4, "core_glow": 1.0, "left_strike": 1.0, "swing_angle": 0.45, "rim": 0.25},
 	{"eye_glow": 1.6, "rim": 0.75, "smoke": 1.0, "left_strike": 1.0, "left_swing": 0.3, "right_swing": 0.3},
 	{"eye_glow": 1.2, "rim": 0.6, "core_glow": 0.35, "left_swing": 0.2},

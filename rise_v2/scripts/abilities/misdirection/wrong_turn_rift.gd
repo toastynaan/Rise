@@ -109,7 +109,7 @@ func _come_out(style: EnemyAttacks.Style) -> void:
 		EnemyAttacks.Style.CLEAVE:
 			SpaceTear.open(self, place - way * radius + chest, way, 2.6, 0.25)
 			Hits.circle(self, place, radius * 1.5, hit)
-			SlashFlash.along(Level.of(self), place + Vector3.UP, way.cross(Vector3.UP), radius * 3.0)
+			SlashFlash.along(Level.of(self), place + Vector3.UP, way.cross(Vector3.UP), radius * 3.0, SlashFlash.THICKNESS, Schools.School.VOID)
 			Sfx.play(&"cleave", -4.0)
 		EnemyAttacks.Style.SLAM:
 			SpaceTear.open(self, place + Vector3.UP * 3.0, way, 2.6, 0.25)

@@ -25,8 +25,8 @@ const _LONGEST_CROSSING: float = 45.0
 const _SPARK_EVERY_TICKS: int = 4
 ## A wave that grows stops at this many times its first width.
 const _MOST_GROWTH: float = 3.0
-const _RED: Color = Color(1.0, 0.15, 0.13)
-const _RED_STREAK: Color = Color(0.62, 0.02, 0.05)
+## The crescent leaves the blade closed and snaps open in this time.
+const _OPEN_TIME: float = 0.07
 
 ## Meters per second.
 var speed: float = 40.0
@@ -198,9 +198,16 @@ func _is_in_strip(position: Vector3, near: float, far: float, margin: float) -> 
 
 func _add_visual() -> void:
 	var quad: PlaneMesh = PlaneMesh.new()
-	quad.size = Vector2(half_width * 2.2, half_width * 1.2)
+	quad.size = Vector2(half_width * 2.2, half_width * 1.2 + 1.2)
 	_material.shader = WAVE_SHADER
 	_material.set_shader_parameter("half_width", half_width * 1.1)
+	_material.set_shader_parameter("half_depth", quad.size.y * 0.5)
+	_material.set_shader_parameter("seed", randf() * 9.0)
+	SchoolPaint.fill(_material, Schools.School.BLADE)
+	if grows > 0.0:
+		SchoolPaint.fill(_material, Schools.School.BLOOD)
+	_material.set_shader_parameter("open", 0.35)
+	create_tween().tween_property(_material, "shader_parameter/open", 1.0, _OPEN_TIME).set_ease(Tween.EASE_OUT)
 	var visual: MeshInstance3D = MeshInstance3D.new()
 	visual.mesh = quad
 	visual.material_override = _material
@@ -211,6 +218,3 @@ func _add_visual() -> void:
 		visual.rotation.z = randf_range(0.3, 0.6) * signf(randf() - 0.5)
 	add_child(visual)
 	_visual = visual
-	if grows > 0.0:
-		_material.set_shader_parameter("color", _RED)
-		_material.set_shader_parameter("streak_color", _RED_STREAK)

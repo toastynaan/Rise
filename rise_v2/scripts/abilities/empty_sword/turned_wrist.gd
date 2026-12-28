@@ -90,7 +90,7 @@ func _land(striker: Foe, victim: Foe, worth: float) -> void:
 	hit.damage *= worth
 	HordeSim.find(self).agents.yaws[striker.get_index()] = atan2(-way.x, -way.z)
 	KiFx.punch(self, from + _CHEST, to + _CHEST, 1.0, false)
-	SlashFlash.along(Level.of(self), to + _CHEST, way.cross(Vector3.UP) + Vector3.UP * 0.5, 1.7)
+	SlashFlash.along(Level.of(self), to + _CHEST, way.cross(Vector3.UP) + Vector3.UP * 0.5, 1.7, SlashFlash.THICKNESS, Schools.School.KI)
 	victim.strike(hit, way)
 	ability.player.offense.report_cut(way, ability)
 	Sfx.play(&"slash", -9.0)

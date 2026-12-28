@@ -54,12 +54,13 @@ You can play a whole run: six floors, one build carried through, a win at the co
 | **Bosses** | Six, one for each floor, each with five or six moves and a second half. The rivals are still placeholder dummies |
 | **Schools** | 11 built, with a Fusion for all 55 pairs. **Only Fire, Frost, Blood, Blade and Force appear in a run** |
 | **Classes** | 85, over six rarities. The first comes at level 10 |
+| **Looks of the attacks** | One painted style for all 11 schools, the 5 merged moves, the 55 Fusions and the class skills. Every hit leaves a mark in the shape of its school |
 | **Finds** | 12 simple passives, 20 trophies, shrines, graves, a forge, an altar, the Heart Tree |
 | **HUD and menus** | Built in the new art style |
 | **Sound** | Every sound is made by a script. No music |
 | **Saving** | Only the list of classes you have found. No title screen, no saved runs |
 
-**What nobody has judged yet:** floors 2 to 6, the forest, the new movement, the sounds, the new enemies and the six bosses have been tested by bots, not played by the designer.
+**What nobody has judged yet:** floors 2 to 6, the forest, the new movement, the look of the attacks, the sounds, the new enemies and the six bosses have been tested by bots, not played by the designer.
 
 ### The six floors
 
@@ -136,9 +137,20 @@ These seven rules are the developer agent's reading of the pictures. The designe
 
 In the forest, rules 2 and 3 change. By day the player and the enemies are the dark shapes, and the world behind them is bright. Gold still shows where to go. When the floor collapses, the day turns to ember and dusk.
 
+**Attacks are painted by the same rules.** Each school has four flat paints: a dark ink edge, a deep tone, its own colour and a bright core. An effect is made of these in hard bands, and it goes by coming apart, never by turning see-through. A see-through glow disappears on sunny grass. The shape says which school it is before the colour does:
+
+| School | A hit leaves | School | A hit leaves |
+|---|---|---|---|
+| Blade | A crossed glint of steel | Void | Petals that fold inward |
+| Force | A bow of gold air and a star | Soul | Curled wisps |
+| Necromancy | The marks of claws | Ki | An open brush circle |
+| Fire | A burst of flame | Blood | A splash with drops |
+| Frost | A star of ice | Aegis | A broken hexagon |
+| Lightning | A jagged fork | | |
+
 Limits: 60 frames a second with 400 enemies. Spell effects are the brightest thing after the player. Blood stays readable on the ground.
 
-Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the schools in `rise_v2/scripts/progression/schools.gd`.
+Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the schools on cards and menus in `rise_v2/scripts/progression/schools.gd`, and their paints in `rise_v2/scripts/feedback/school_paint.gd`.
 
 | World | Cold light | Warm light | Darks |
 |---|---|---|---|
@@ -207,13 +219,12 @@ Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but 
 | The test `grave_tide` fails, cause unknown. It belongs to Necromancy and Force, which no run can reach today | `tests/test_grave_tide.gd` |
 | Mass Hemorrhage says three enemies and bursts four | `resources/abilities/hemorrhage.tres` |
 | The Raise Dead card says a warrior holds one enemy. It holds three | `resources/abilities/raise_dead.tres`, `resources/summons/warrior.tres` |
-| Some effects lie the old dummy's shape over a Goblin | `FadingView`, `RuptureView`, `BrandView` and several in `scripts/abilities/`. `BodyKind.of(type)` gives the right shape |
+| Three effects still tear a dummy-shaped soul out of a Goblin: Last Light, Spirit Dance and Stolen Shadow | `last_light.gd`, `spirit_dance.gd`, `stolen_shadow.gd`. Hand `SoulFx.tear()` the body, as `mark_rules.gd` does |
 | Jumps in the air puff dust from the ground | `scripts/risen/risen_dust.gd` |
 | Head hop, wall kick and extra jump play the normal jump animation | Needs new clips in `art_source/the_risen_crewneck/` |
 | Rolling boulders make no rolling sound | `scripts/forest/rolling_boulder.gd` |
 | Places on the small map all look alike | `scripts/ui/hud_map_marks.gd` |
 | The status window hides run speed, dodge chance and jump height | `scripts/ui/status_window.gd` |
-| The Plasma Fusion's beams are close to the danger colour | `shaders/plasma_beam.gdshader` |
 
 ## The old specs
 

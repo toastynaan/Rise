@@ -27,8 +27,6 @@ const _MARK_TIME: float = 7.0
 const _BIG: float = 2.3
 ## The most puffs of embers in a second.
 const _EMBERS_PER_SECOND: float = 22.0
-const _RING_SHADER: Shader = preload("res://shaders/force_ring.gdshader")
-const _RING_COLOR: Color = Color(1.0, 0.36, 0.07)
 
 var _balls: Array[MeshInstance3D] = []
 var _rings: Array[MeshInstance3D] = []
@@ -99,11 +97,7 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = _RING_SHADER
-		material.set_shader_parameter("tint", _RING_COLOR)
-		material.set_shader_parameter("core_color", Vector3(1.0, 0.55, 0.16))
-		_rings.append(_add_visual(plane, material))
+		_rings.append(_add_visual(plane, SchoolPaint.ring(Schools.School.FIRE)))
 	for n in _PILLARS:
 		_pillars.append(_add_visual(FireLook.tube(), FireLook.wall(7.0, 1.5)))
 	var spark: Mesh = FireLook.make_spark_mesh(0.07)
@@ -171,7 +165,7 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
 	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("progress", 0.0)
+	SchoolPaint.start_ring(material, radius)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, _RING_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(visual.hide)

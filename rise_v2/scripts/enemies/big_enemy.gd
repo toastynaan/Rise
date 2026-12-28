@@ -105,7 +105,8 @@ func _strike(hit: HitInfo, direction: Vector3) -> void:
 		status.apply(hit)
 	HordeSim.find(self).status.marks.note_boss_hit(self, hit, damage)
 	_lose_health(damage, hit.source)
-	_body.flash()
+	_body.flash(hit.school)
+	ImpactFx.show_hit(self, global_position + Vector3.UP * body_scale * 1.05 - direction * radius, direction, hit, hit.force > 12.0)
 	if is_cut:
 		SteelSparks.fire(self, global_position + Vector3.UP * body_scale - direction * radius, -direction)
 	if hit.school == Schools.School.FORCE and not hit.is_secondary and status.wounds > 0:

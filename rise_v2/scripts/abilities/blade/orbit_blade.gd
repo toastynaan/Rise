@@ -11,15 +11,17 @@ enum State { RIDING, FLYING_OUT, COMING_BACK }
 const FLY_SPEED: float = 30.0
 const _CUT_RADIUS: float = 1.0
 ## The arc of bright air behind a riding blade, in radians.
-const _TRAIL_ANGLE: float = 0.95
-const _TRAIL_WIDTH: float = 0.035
-const _TRAIL_STEPS: int = 14
+const _TRAIL_ANGLE: float = 1.5
+const _TRAIL_WIDTH: float = 0.21
+const _TRAIL_SHADER: Shader = preload("res://shaders/blade_trail.gdshader")
+const _TRAIL_STEPS: int = 20
 const _SIZE: float = 1.15
 ## How quickly a resting blade keeps up with the player.
 const _GLIDE: float = 22.0
 
 static var _trail_mesh: ArrayMesh
-static var _blood_trail: StandardMaterial3D
+## One look for each school a blade can be of.
+static var _trail_looks: Dictionary = {}
 
 ## True for a blade made of blood. Set it before it enters the scene.
 var is_blood: bool = false
@@ -47,8 +49,10 @@ func _ready() -> void:
 	_trail.top_level = true
 	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_trail)
+	var school: int = Schools.School.BLADE
 	if is_blood:
-		_trail.material_override = _get_blood_trail()
+		school = Schools.School.BLOOD
+	_trail.material_override = _get_trail_look(school)
 
 
 ## Lets a new blade grow to its size.
@@ -116,14 +120,16 @@ func fly(delta: float, make_hit: Callable) -> void:
 		_state = State.RIDING
 
 
-static func _get_blood_trail() -> StandardMaterial3D:
-	if _blood_trail == null:
-		_blood_trail = _get_trail_mesh().surface_get_material(0).duplicate()
-		_blood_trail.albedo_color = CrimsonShapes.EDGE
-	return _blood_trail
+static func _get_trail_look(school: int) -> ShaderMaterial:
+	if not _trail_looks.has(school):
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = _TRAIL_SHADER
+		SchoolPaint.fill(material, school)
+		_trail_looks[school] = material
+	return _trail_looks[school]
 
 
-## A thin flat ribbon along a circle of radius 1, fading toward its tail.
+## A flat ribbon along a circle of radius 1. See blade_trail.gdshader.
 static func _get_trail_mesh() -> ArrayMesh:
 	if _trail_mesh != null:
 		return _trail_mesh
@@ -133,16 +139,9 @@ static func _get_trail_mesh() -> ArrayMesh:
 		var share: float = float(n) / _TRAIL_STEPS
 		var angle: float = -share * _TRAIL_ANGLE
 		var way: Vector3 = Vector3(cos(angle), 0.0, sin(angle))
-		tool.set_color(Color(1.0, 1.0, 1.0, (1.0 - share) * (1.0 - share) * 0.7))
-		tool.add_vertex(way * (1.0 + _TRAIL_WIDTH * 0.5 * (1.0 - share)))
-		tool.set_color(Color(1.0, 1.0, 1.0, (1.0 - share) * (1.0 - share) * 0.7))
-		tool.add_vertex(way * (1.0 - _TRAIL_WIDTH * 0.5 * (1.0 - share)))
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.vertex_color_use_as_albedo = true
-	material.albedo_color = SlashFlash.COLOR
-	tool.set_material(material)
+		tool.set_uv(Vector2(0.0, share))
+		tool.add_vertex(way * (1.0 + _TRAIL_WIDTH * 0.3))
+		tool.set_uv(Vector2(1.0, share))
+		tool.add_vertex(way * (1.0 - _TRAIL_WIDTH * 0.7))
 	_trail_mesh = tool.commit()
 	return _trail_mesh

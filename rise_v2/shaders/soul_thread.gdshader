@@ -4,7 +4,9 @@
 //                  w = 0 for a thread, 1 for a chain. Its length is the
 //                  length of the Y axis
 shader_type spatial;
-render_mode world_vertex_coords, unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode world_vertex_coords, unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.22, 0.72, 0.55);
 uniform vec3 pale : source_color = vec3(0.9, 1.0, 0.95);
@@ -34,23 +36,25 @@ void vertex() {
 
 void fragment() {
 	float across = abs(place.x);
+	vec4 done;
 	if (custom.w > 0.5) {
 		// Links, seen flat and edge on in turn.
 		float run = place.y * reach / (custom.z * 3.2);
 		float cell = fract(run) * 2.0 - 1.0;
 		float is_flat = step(0.5, fract(run * 0.5));
 		float ring = length(vec2(across * 1.25, cell * 0.86));
-		float link = mix(smoothstep(0.3, 0.2, across) * smoothstep(1.0, 0.85, abs(cell)), smoothstep(0.5, 0.6, ring) * smoothstep(1.0, 0.88, ring), is_flat);
-		float glow = (1.0 - smoothstep(0.0, 1.0, across)) * 0.22;
+		float edge_on = min(1.0 - across / 0.4, (1.0 - abs(cell)) * 3.0);
+		float flat_link = 1.0 - abs(ring - 0.74) / 0.3;
 		float pulse = pow(0.5 + 0.5 * sin(place.y * reach * 1.6 - TIME * 9.0), 6.0);
-		ALBEDO = mix(mix(deep, iron, link), pale, link * (0.25 + pulse * 0.75));
-		ALPHA = clamp(link * 0.95 + glow, 0.0, 1.0) * custom.y;
+		float heat = mix(edge_on, flat_link, is_flat) * (0.8 + 0.45 * pulse) - (1.0 - custom.y) * 0.8;
+		done = paint(heat, deep * 0.1, deep * 0.55, iron, pale * 1.15);
 	} else {
-		float core = 1.0 - smoothstep(0.0, 0.35, across);
-		float glow = 1.0 - smoothstep(0.0, 1.0, across);
 		// What is drained runs to the player, who is at y = 0.
 		float bead = pow(0.5 + 0.5 * sin(place.y * reach * 2.4 + TIME * 14.0 + custom.x * 9.0), 5.0);
-		ALBEDO = mix(deep, pale, core * (0.45 + bead * 0.55));
-		ALPHA = clamp(core * (0.55 + bead * 0.45) + glow * 0.3, 0.0, 1.0) * custom.y;
+		float heat = 1.0 - across / (0.45 + 0.55 * bead) + bead * 0.3 - (1.0 - custom.y) * 0.8;
+		done = paint(heat, deep * 0.1, deep * 0.55, mix(deep, pale, 0.4), pale * 1.2);
 	}
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

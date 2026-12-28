@@ -153,7 +153,7 @@ func _cleave(from: Vector3, way: Vector3, worth: float) -> void:
 		var out: Vector3 = RiftSpots.flat(foe.get_position() - from).normalized()
 		if out.dot(way) > 0.0:
 			foe.strike(hit, out)
-	SlashFlash.along(Level.of(self), from + way * reach * 0.6 + Vector3.UP, way.cross(Vector3.UP), reach * 1.4)
+	SlashFlash.along(Level.of(self), from + way * reach * 0.6 + Vector3.UP, way.cross(Vector3.UP), reach * 1.4, SlashFlash.THICKNESS, Schools.School.AEGIS)
 	AegisFx.stamp(self, from + way * 1.5, way, 2.4)
 
 
@@ -174,7 +174,7 @@ func _send_soul(from: Vector3, blow: AegisBlow, worth: float) -> void:
 	var horde: HordeSim = HordeSim.find(self)
 	var marks: MarkRules = horde.status.marks
 	marks.mark_foe(foe)
-	SoulFx.tear(self, foe.get_position(), atan2(-blow.way.x, -blow.way.z))
+	SoulFx.tear(self, foe.get_position(), atan2(-blow.way.x, -blow.way.z), foe.get_body())
 	var index: int = foe.get_index()
 	if index == -1 or horde.is_agent_heavy(index):
 		return

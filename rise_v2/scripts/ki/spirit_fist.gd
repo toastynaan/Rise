@@ -7,7 +7,7 @@ extends Node3D
 ## call launch().
 
 const _HALF_WIDTH: float = 0.55
-const _LOOK_SIZE: float = 1.5
+const _LOOK_SIZE: float = 2.1
 ## It starts this far in front of the player, so that it hides nobody.
 const _START: float = 0.9
 
@@ -34,14 +34,15 @@ func launch(from: Vector3, way: Vector3) -> void:
 	_way = way
 	_left = pierce
 	_nav = HordeSim.find(self).nav
-	_look = KiLook.ghost(0.3)
+	_look = KiLook.ghost(0.7)
 	var fist: MeshInstance3D = SoulLook.show(KiLook.fist(), _look)
-	var tail: MeshInstance3D = SoulLook.show(KiLook.arm(), KiLook.ghost(0.1))
+	var tail: MeshInstance3D = SoulLook.show(KiLook.arm(), KiLook.ghost(0.35))
 	fist.scale = Vector3.ONE * _LOOK_SIZE * sqrt(size) * (1.15 if is_heavy else 1.0)
 	tail.scale = Vector3(size, size, 1.3)
 	tail.position.z = 1.3
 	add_child(fist)
 	add_child(tail)
+	add_child(ShotTrail.make(Schools.School.KI, 0.3 * size, 3.2))
 	global_transform = SoulLook.aim(from + way * _START, way, Vector3.ONE)
 	reset_physics_interpolation()
 

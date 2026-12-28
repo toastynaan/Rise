@@ -38,6 +38,8 @@ var knock_z: PackedFloat32Array = PackedFloat32Array()
 var walk_phases: PackedFloat32Array = PackedFloat32Array()
 ## Seconds of hit flash left.
 var flash_times: PackedFloat32Array = PackedFloat32Array()
+## The school of that hit, as its number plus 1. Its paint colours the flash.
+var flash_schools: PackedInt32Array = PackedInt32Array()
 ## Seconds until the enemy may hurt the player again.
 var attack_cooldowns: PackedFloat32Array = PackedFloat32Array()
 ## The last flow-field direction the enemy read.
@@ -155,6 +157,7 @@ func _init(max_agents: int) -> void:
 	knock_z.resize(capacity)
 	walk_phases.resize(capacity)
 	flash_times.resize(capacity)
+	flash_schools.resize(capacity)
 	attack_cooldowns.resize(capacity)
 	flow_x.resize(capacity)
 	flow_z.resize(capacity)
@@ -240,6 +243,7 @@ func add(position: Vector3, type_id: int, type: EnemyType) -> int:
 	knock_z[index] = 0.0
 	walk_phases[index] = randf() * TAU
 	flash_times[index] = 0.0
+	flash_schools[index] = 0
 	attack_cooldowns[index] = 0.0
 	flow_x[index] = 0.0
 	flow_z[index] = 0.0
@@ -313,6 +317,7 @@ func remove(index: int) -> void:
 		knock_z[index] = knock_z[last]
 		walk_phases[index] = walk_phases[last]
 		flash_times[index] = flash_times[last]
+		flash_schools[index] = flash_schools[last]
 		attack_cooldowns[index] = attack_cooldowns[last]
 		flow_x[index] = flow_x[last]
 		flow_z[index] = flow_z[last]

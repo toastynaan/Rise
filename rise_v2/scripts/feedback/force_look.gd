@@ -7,18 +7,17 @@ extends RefCounted
 
 const _AIR_SHADER: Shader = preload("res://shaders/force_air.gdshader")
 const _BEAM_SHADER: Shader = preload("res://shaders/force_beam.gdshader")
-const _STONE: Color = Color(0.27, 0.25, 0.27)
-const _STONE_SHADER: Shader = preload("res://shaders/stone.gdshader")
+const _GLOW_SHADER: Shader = preload("res://shaders/painted_glow.gdshader")
+const _STONE_SHADER: Shader = preload("res://shaders/torn_rock.gdshader")
 
 
-## See-through glowing gold. `alpha` is how solid it looks.
-static func glow(alpha: float) -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_color = Color(Schools.color_of(Schools.School.FORCE), alpha)
+## Painted light, gold unless a school is given. `power` is how bright it
+## burns, from 0 to 1. It is a uniform, so it can be changed later.
+static func glow(power: float, school: int = Schools.School.FORCE) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = _GLOW_SHADER
+	material.set_shader_parameter("power", power)
+	SchoolPaint.fill(material, school)
 	return material
 
 
@@ -43,20 +42,6 @@ static func beam(opacity: float, taper: float, pulses: float = 0.0) -> ShaderMat
 	return material
 
 
-## A trail that narrows to nothing behind something that flies toward -Z.
-static func make_trail(width: float, length: float) -> MeshInstance3D:
-	var cone: CylinderMesh = CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = width
-	cone.height = length
-	cone.radial_segments = 12
-	cone.cap_bottom = false
-	var trail: MeshInstance3D = make_visual(cone, beam(0.7, 1.0))
-	trail.rotation.x = PI * 0.5
-	trail.position.z = length * 0.5
-	return trail
-
-
 ## Where a cylinder of height 1 must be to reach from `from` to `to`.
 static func stretch(from: Vector3, to: Vector3, width: float) -> Transform3D:
 	var length: float = maxf(from.distance_to(to), 0.01)
@@ -68,15 +53,11 @@ static func stretch(from: Vector3, to: Vector3, width: float) -> Transform3D:
 	return Transform3D(Basis(side * width, along * length, side.cross(along) * width), (from + to) * 0.5)
 
 
-static func stone() -> ShaderMaterial:
+## Torn stone. `veins` is how brightly the gold in its cracks burns.
+static func stone(veins: float = 0.6) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = _STONE_SHADER
-	material.set_shader_parameter("stone_color", _STONE)
-	material.set_shader_parameter("brick_size", Vector2(1.5, 0.9))
-	material.set_shader_parameter("slab_size", Vector2(1.5, 0.75))
-	material.set_shader_parameter("cracks", 0.6)
-	material.set_shader_parameter("stain", 0.0)
-	material.set_shader_parameter("follow_mesh", true)
+	material.set_shader_parameter("veins", veins)
 	return material
 
 

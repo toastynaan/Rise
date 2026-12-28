@@ -95,6 +95,7 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 	# Lightning strikes too often for a full flash each time.
 	is_lick = is_lick or hit_info.school == Schools.School.LIGHTNING
 	agents.flash_times[index] = maxf(agents.flash_times[index], MannequinSpec.FLASH_TIME * (0.3 if is_lick else 1.0))
+	agents.flash_schools[index] = hit_info.school + 1
 	if hit_info.kind == HitInfo.Kind.CUT and hit_info.school == Schools.School.BLADE and not hit_info.is_secondary:
 		SteelSparks.fire(_sim, agents.positions[index] + Vector3.UP * type.body_scale, direction)
 
@@ -113,6 +114,8 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 			_record(hit_info.source, health_before)
 			return
 	_record(hit_info.source, health_before - maxf(health, 0.0))
+	if not is_lick or health <= 0.0:
+		ImpactFx.show_hit(_sim, agents.positions[index] + Vector3.UP * type.body_scale * 1.05, direction, hit_info, health <= 0.0)
 	if health > 0.0:
 		if not is_lick:
 			_sim.voices.yelp(index)

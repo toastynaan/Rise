@@ -246,7 +246,7 @@ func kill(index: int, source: StringName, direction: Vector3 = Vector3.ZERO, for
 	hit.execute_below = 1.0
 	hit.force = force
 	hit.vanishes = vanishes
-	SoulFx.tear(_sim, _sim.agents.positions[index], _sim.agents.yaws[index])
+	SoulFx.tear(_sim, _sim.agents.positions[index], _sim.agents.yaws[index], _sim.get_body(index))
 	_sim.damage_agent(index, hit, direction)
 
 

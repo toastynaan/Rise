@@ -89,7 +89,7 @@ func _cut(foe: Foe) -> void:
 	foe.strike(hit, way)
 	SearingEdgeRule.leave(self, _corner, global_position, hit)
 	_corner = global_position
-	SlashFlash.along(Level.of(self), global_position, way.cross(Vector3.UP) + Vector3.UP * randf_range(-0.4, 0.4), 2.6, 0.09)
+	SlashFlash.along(Level.of(self), global_position, way.cross(Vector3.UP) + Vector3.UP * randf_range(-0.4, 0.4), 2.6, 0.09, Schools.School.LIGHTNING)
 	LightningFx.sparks(self, global_position)
 	Sfx.play(&"slash", -9.0)
 

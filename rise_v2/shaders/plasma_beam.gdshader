@@ -1,15 +1,17 @@
 // A beam of plasma along the instance's Y axis: a white core in a shell of
-// orange and magenta that runs along it. The strip turns to the camera and
+// orange and violet that runs along it. The strip turns to the camera and
 // clears away in front of it. Used by PlasmaBeamsView.
 // VERTEX           x = side of the strip (-1 or 1), y = how far along (0 to 1)
 // INSTANCE_CUSTOM  x = seed, y = strength, z = width in meters,
 //                  w = 1 or -1 when it is dimmer at its far or near end,
 //                  where many beams meet
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 hot : source_color = vec3(1.0, 0.5, 0.16);
-uniform vec3 deep : source_color = vec3(0.85, 0.12, 0.5);
+uniform vec3 deep : source_color = vec3(0.36, 0.16, 0.92);
 
 varying float across;
 varying float along;
@@ -54,8 +56,10 @@ void vertex() {
 void fragment() {
 	float a = abs(across);
 	float run = ripple(along * 1.6 - TIME * 14.0 + seed) * 0.6 + ripple(along * 4.1 + TIME * 9.0 - seed) * 0.4;
-	float core = 1.0 - smoothstep(0.06, 0.2 + 0.12 * run, a);
-	float shell = pow(max(1.0 - a, 0.0), 1.8) * (0.55 + 0.75 * run);
-	ALBEDO = mix(deep, hot, clamp(1.2 - a * 1.6, 0.0, 1.0)) * shell * 0.8 + vec3(1.0, 0.93, 0.86) * core * 0.75;
-	ALPHA = clamp(light, 0.0, 1.0);
+	float heat = 1.3 - a * (1.55 - 0.65 * run);
+	heat -= (1.0 - clamp(light, 0.0, 1.0)) * 0.95;
+	vec4 done = paint(heat, deep * 0.14, deep, hot, vec3(1.0, 0.95, 0.86) * 1.4);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

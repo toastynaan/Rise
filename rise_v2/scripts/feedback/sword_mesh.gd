@@ -12,41 +12,47 @@ extends RefCounted
 
 const _TIP: float = -0.85
 const _GUARD: float = 0.12
-const _HALF_WIDTH: float = 0.06
-const _HALF_THICKNESS: float = 0.018
-const _STEEL: Color = Color(0.78, 0.83, 0.92)
+const _HALF_WIDTH: float = 0.08
+const _HALF_THICKNESS: float = 0.022
+const _STEEL_SHADER: Shader = preload("res://shaders/painted_steel.gdshader")
+const _EDGE_SHADER: Shader = preload("res://shaders/painted_steel_edge.gdshader")
 const _PHANTOM_SHADER: Shader = preload("res://shaders/phantom_steel.gdshader")
 
 static var _mesh: ArrayMesh
-static var _steel: StandardMaterial3D
+static var _steel: ShaderMaterial
 static var _phantom: ShaderMaterial
-static var _dead: StandardMaterial3D
+static var _dead: ShaderMaterial
 static var _blood: ShaderMaterial
 
 
 static func make_steel() -> MeshInstance3D:
 	if _steel == null:
-		_steel = StandardMaterial3D.new()
-		_steel.albedo_color = _STEEL
-		_steel.metallic = 0.6
-		_steel.roughness = 0.25
-		_steel.emission_enabled = true
-		_steel.emission = _STEEL
-		_steel.emission_energy_multiplier = 0.35
+		_steel = make_material(Schools.School.BLADE)
 	return _make(_steel)
 
 
 ## Dark iron with a violet glow, for the swords of the dead.
 static func make_dead() -> MeshInstance3D:
 	if _dead == null:
-		_dead = StandardMaterial3D.new()
-		_dead.albedo_color = Color(0.55, 0.52, 0.66)
-		_dead.metallic = 0.5
-		_dead.roughness = 0.3
-		_dead.emission_enabled = true
-		_dead.emission = Color(0.4, 0.17, 0.85)
-		_dead.emission_energy_multiplier = 0.16
+		_dead = make_material(Schools.School.NECROMANCY)
 	return _make(_dead)
+
+
+## Steel in the paints of a school, with an ink outline. `charge` is how much
+## of the school's light burns in it, from 0 to 1.
+static func make_material(school: int, charge: float = 0.0) -> ShaderMaterial:
+	var edge: ShaderMaterial = ShaderMaterial.new()
+	edge.shader = _EDGE_SHADER
+	edge.set_shader_parameter("color", SchoolPaint.INK[school])
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = _STEEL_SHADER
+	SchoolPaint.fill(material, school)
+	if charge > 0.0:
+		SchoolPaint.fill(material, Schools.School.BLADE)
+	material.set_shader_parameter("charge", charge)
+	material.set_shader_parameter("charge_color", SchoolPaint.MID[school])
+	material.next_pass = edge
+	return material
 
 
 static func make_blood() -> MeshInstance3D:
@@ -92,7 +98,7 @@ static func _add_tube(tool: SurfaceTool, from: float, to: float, width_from: flo
 	var far: Array[Vector3] = _diamond(to, width_to, thickness * signf(width_to))
 	for n in 4:
 		var next: int = (n + 1) % 4
-		for corner: Vector3 in [near[n], far[n], near[next], near[next], far[n], far[next]]:
+		for corner: Vector3 in [near[n], near[next], far[n], near[next], far[next], far[n]]:
 			tool.add_vertex(corner)
 
 

@@ -7,8 +7,8 @@ extends MeshInstance3D
 
 const MANNEQUIN_SHADER: Shader = preload("res://shaders/mannequin.gdshader")
 
-## How white the body goes when hit. 1 is pure white.
-const _FLASH_STRENGTH: float = 0.4
+## How much of the body lights up when hit. 1 is all of it.
+const _FLASH_STRENGTH: float = 0.7
 
 ## Building it takes about 10 ms, so all of them share one. Never change it.
 static var _shared_mesh: ArrayMesh
@@ -27,6 +27,8 @@ func _ready() -> void:
 	mesh = _shared_mesh
 	_material.shader = MANNEQUIN_SHADER
 	_material.set_shader_parameter("use_single_tint", true)
+	_material.set_shader_parameter("hit_mids", SchoolPaint.to_linear(SchoolPaint.MID))
+	_material.set_shader_parameter("hit_cores", SchoolPaint.to_linear(SchoolPaint.CORE))
 	material_override = _material
 	refresh_tint()
 	set_process(false)
@@ -62,7 +64,8 @@ func _paint(property: StringName, value: Variant) -> void:
 	_material.set_shader_parameter(property, value)
 
 
-## A short white flash, for when the body is hit.
-func flash() -> void:
+## A short flash in the paint of a school, for when the body is hit.
+func flash(school: int = -1) -> void:
+	_paint(&"single_flash_school", school + 1)
 	_flash_left = MannequinSpec.FLASH_TIME
 	set_process(true)

@@ -4,7 +4,9 @@
 // INSTANCE_CUSTOM  x = seed, y = strength (0 to 1), z = walk phase
 // Alone, without a batch, the uniforms single_* are used instead.
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.16, 0.56, 0.44);
 uniform vec3 pale : source_color = vec3(0.62, 1.0, 0.84);
@@ -58,10 +60,28 @@ void vertex() {
 }
 
 void fragment() {
-	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);
+	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float smoke = wave(rest + custom.x * 17.0);
 	float near = smoothstep(near_fade.x, near_fade.y, length(VERTEX));
-	float light = body * (0.6 + 0.8 * smoke) + outline * edge;
-	ALBEDO = mix(deep, pale, clamp(edge * 0.9 + body * 0.6, 0.0, 1.0));
-	ALPHA = clamp(light, 0.0, 1.0) * smoothstep(fray.x, fray.y, rest.y + smoke * 0.15) * custom.y * near;
+	float low = smoothstep(fray.x, fray.y, rest.y + (smoke - 0.5) * 0.4);
+	float left = clamp(custom.y, 0.0, 1.0) * low * near;
+	// It fades in holes, as mist does, not all at once.
+	float cover = hard(0.5, left + (smoke - 0.5) * 0.7 * (1.0 - left)) * step(0.02, left);
+	float line = hard(0.62, 1.0 - facing);
+	float rim = hard(0.36, 1.0 - facing + (smoke - 0.5) * 0.1);
+	float inner = hard(0.55, smoke + body * 0.5);
+	vec3 color = mix(deep, mix(deep, pale, 0.45), inner);
+	color = mix(color, pale, rim);
+	color = mix(color, pale * 1.25, line);
+	float alpha = clamp(body * (0.75 + 0.5 * inner), 0.0, 0.9);
+	alpha = max(alpha, rim * 0.62 * outline);
+	alpha = max(alpha, line * outline);
+	// A thin ink line where the outline turns away.
+	float ink = hard(0.86, 1.0 - facing);
+	color = mix(color, deep * 0.16, ink);
+	alpha = clamp(alpha, 0.0, 0.95) * cover;
+	vec4 done = vec4(color * alpha, alpha);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

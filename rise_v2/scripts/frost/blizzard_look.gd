@@ -1,6 +1,6 @@
 class_name BlizzardLook
 extends Node3D
-## The falling snow, driving ice and low mist of a BlizzardStorm. Thinner
+## The wind, falling snow and driving ice of a BlizzardStorm. Thinner
 ## close to the camera, so it never hides the crowd. Visual only.
 
 const _LINGER: float = 1.2
@@ -15,25 +15,20 @@ var _snow: GPUParticles3D
 var _ice: GPUParticles3D
 var _wide: GPUParticles3D
 var _light: OmniLight3D
+var _wind: SnowWind
 
 
 func _ready() -> void:
-	_snow = _make(260, 1.3, FrostLook.make_flake(0.09, 0.8), Vector3(3.0, -5.0, 1.5), 0.6)
-	var splinter: PrismMesh = PrismMesh.new()
-	splinter.size = Vector3(0.05, 0.55, 0.05)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = Color(0.68, 0.88, 0.98)
-	material.roughness = 0.15
-	material.emission_enabled = true
-	material.emission = Color(0.3, 0.6, 0.85)
-	material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-	material.distance_fade_min_distance = 3.0
-	material.distance_fade_max_distance = 8.0
-	splinter.material = material
+	_snow = _make(260, 1.3, FrostLook.make_flake(0.15, 0.95), Vector3(3.0, -5.0, 1.5), 0.6)
+	var paint_school: int = Schools.School.FROST
 	if is_red:
-		material.albedo_color = _RED
-		material.emission = Color(0.4, 0.02, 0.03)
+		paint_school = Schools.School.BLOOD
 		((_snow.draw_pass_1 as QuadMesh).material as StandardMaterial3D).albedo_color = _RED
+	var splinter: PrismMesh = PrismMesh.new()
+	splinter.size = Vector3(0.09, 0.8, 0.09)
+	splinter.material = ForceLook.glow(0.8, paint_school)
+	_wind = SnowWind.new(paint_school)
+	add_child(_wind)
 	_ice = _make(70, 0.45, splinter, Vector3(0.0, -15.0, 0.0), 0.0)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(0.55, 0.8, 1.0)
@@ -46,11 +41,12 @@ func set_storm(radius: float, is_closed: bool, winter: float, player_place: Vect
 	(_snow.process_material as ParticleProcessMaterial).emission_ring_radius = radius
 	(_ice.process_material as ParticleProcessMaterial).emission_ring_radius = radius * 0.9
 	_light.omni_range = radius * 2.0
+	_wind.set_radius(radius)
 	_ice.speed_scale = 1.6 if is_closed else 1.0
 	if winter <= 0.0:
 		return
 	if _wide == null:
-		_wide = _make(520, 1.8, FrostLook.make_flake(0.065, 0.7), Vector3(2.0, -3.6, 1.0), 0.5)
+		_wide = _make(520, 1.8, FrostLook.make_flake(0.1, 0.85), Vector3(2.0, -3.6, 1.0), 0.5)
 		_wide.top_level = true
 		(_wide.process_material as ParticleProcessMaterial).emission_ring_radius = winter
 	_wide.global_position = player_place + Vector3.UP * _TOP
@@ -66,6 +62,7 @@ func leave_behind() -> void:
 	for emitter: GPUParticles3D in [_snow, _ice, _wide]:
 		if emitter != null:
 			emitter.emitting = false
+	_wind.die_down(0.6)
 	var tween: Tween = create_tween()
 	tween.tween_property(_light, "light_energy", 0.0, 0.5)
 	tween.tween_interval(_LINGER)

@@ -8,7 +8,6 @@ extends Node3D
 ##
 ## Visual only.
 
-const _STREAK_COLOR: Color = Color(1.0, 0.8, 0.42)
 const _STREAK_WIDTH: float = 0.026
 
 var _swords: MultiMesh
@@ -21,8 +20,7 @@ func setup(count: int) -> void:
 	var sample: MeshInstance3D = SwordMesh.make_steel()
 	_swords = _add_layer(sample.mesh, sample.material_override, count)
 	sample.free()
-	var glow: StandardMaterial3D = ForceLook.glow(0.55)
-	glow.albedo_color = Color(_STREAK_COLOR, 0.55)
+	var glow: ShaderMaterial = ForceLook.glow(0.8)
 	_streaks = _add_layer(SlashFlash.get_line_mesh(), glow, count)
 
 

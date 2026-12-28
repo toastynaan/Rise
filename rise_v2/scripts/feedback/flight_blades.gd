@@ -106,8 +106,7 @@ func _take(serial: int) -> Blade:
 
 func _make_blade() -> Blade:
 	var blade: Blade = Blade.new()
-	var glow: StandardMaterial3D = ForceLook.glow(0.4)
-	glow.albedo_color = Color(SlashFlash.COLOR, 0.4)
+	var glow: ShaderMaterial = ForceLook.glow(0.7, Schools.School.BLADE)
 	blade.root = Node3D.new()
 	blade.root.visible = false
 	add_child(blade.root)

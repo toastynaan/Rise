@@ -212,7 +212,7 @@ func _on_round_burst(place: Vector3, shot: FireShot, share: float) -> void:
 func _split_sun(shot: FireShot, strength: float, share: float) -> void:
 	shot_share = share
 	var place: Vector3 = shot.global_position
-	SlashFlash.along(Level.of(self), place, shot.get_direction().cross(Vector3.UP) + Vector3.UP * 0.5, 2.4, 0.08)
+	SlashFlash.along(Level.of(self), place, shot.get_direction().cross(Vector3.UP) + Vector3.UP * 0.5, 2.4, 0.08, Schools.School.FIRE)
 	FireFx.embers(self, place)
 	for side: float in [-1.0, 1.0]:
 		var way: Vector3 = shot.get_direction().rotated(Vector3.UP, side * _HALF_ANGLE)

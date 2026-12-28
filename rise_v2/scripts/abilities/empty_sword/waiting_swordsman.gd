@@ -49,8 +49,8 @@ static func _strike(image: KiImages.Copy, foes: Array[Foe], ability: Ability) ->
 		var way: Vector3 = RiftSpots.flat(place - image.place).normalized()
 		image.way = way if way != Vector3.ZERO else image.way
 		foe.strike(hit, image.way)
-		SlashFlash.along(level, place + _CHEST, image.way.cross(Vector3.UP) + Vector3.UP * 0.3, 2.4)
-	BladeArc.spawn(level, image.place + _CHEST, image.way, image.way.cross(Vector3.UP), ability.scaled_area(REACH), 5.6)
+		SlashFlash.along(level, place + _CHEST, image.way.cross(Vector3.UP) + Vector3.UP * 0.3, 2.4, SlashFlash.THICKNESS, Schools.School.KI)
+	BladeArc.spawn(level, image.place + _CHEST, image.way, image.way.cross(Vector3.UP), ability.scaled_area(REACH), 5.6, Schools.School.KI)
 	SteelSparks.glint(ability, image.place + _CHEST, 1.6, 4.0)
 	ability.player.offense.report_cut(image.way, ability)
 	Sfx.play(&"slash", -5.0)

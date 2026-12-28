@@ -10,6 +10,8 @@
 //               end, 1 to 2 is climbing out of the floor (2 = just begun).
 shader_type spatial;
 
+#include "res://shaders/paint.gdshaderinc"
+
 uniform float arm_pivot_height = 1.45;
 uniform float leg_pivot_height = 0.8;
 uniform float swing_angle = 0.7;
@@ -89,6 +91,8 @@ void vertex() {
 		float low = 1.0 - clamp(rest.y, 0.0, 1.0);
 		VERTEX.x += sin(TIME * 5.0 + rest.y * 7.0) * 0.09 * low * smoke;
 		VERTEX.z += cos(TIME * 4.0 + rest.y * 6.0) * 0.09 * low * smoke;
+		// The legs run together into a tail.
+		VERTEX.xz *= mix(1.0, 0.45, low * smoke);
 	}
 }
 
@@ -99,40 +103,57 @@ void fragment() {
 	if (hash(vec3(floor(FRAGCOORD.xy), 0.0)) > near) {
 		discard;
 	}
-	if (smoke > 0.0) {
-		float fray = clamp(rest.y * 1.3 + (1.0 - smoke), 0.0, 1.0);
-		if (hash(floor(rest * 22.0) + floor(TIME * 9.0)) > fray + 0.25) {
-			discard;
-		}
+	float cloud = paint_noise(vec2(atan(rest.x, rest.z) * 2.5, rest.y * 6.0 - TIME * 2.2));
+	if (smoke > 0.0 && cloud > rest.y * 1.5 + 0.18 + (1.0 - smoke)) {
+		discard;
 	}
-	vec3 tint = COLOR.rgb * (0.78 + 0.3 * hash(floor(rest * 26.0)));
+	// Two flat tones of bone, laid on with a broad brush.
+	float brush = paint_noise(vec2(rest.x + rest.z, rest.y) * 9.0) * 0.6 + paint_noise(vec2(rest.x - rest.z, rest.y * 0.6) * 21.0) * 0.4;
+	vec3 tint = COLOR.rgb * mix(0.78, 1.06, hard(0.48, brush));
 	// Dirt from the grave, darkest at the feet.
-	tint *= 0.7 + 0.3 * smoothstep(0.0, 1.1, rest.y);
+	tint *= mix(0.62, 1.0, hard(0.34, rest.y + (brush - 0.5) * 0.5));
 	float gap = 0.0;
 	if (part_id <= 1) {
 		float rib = abs(fract(rest.y * 9.0 + abs(rest.x) * 1.6) - 0.5) * 2.0;
-		float spine = 1.0 - smoothstep(0.03, 0.05, abs(rest.x));
-		gap = smoothstep(0.45, 0.6, rib) * (1.0 - spine) * ribs;
+		float spine = 1.0 - hard(0.04, abs(rest.x));
+		gap = hard(0.52, rib) * (1.0 - spine) * ribs;
 	}
 	tint *= 1.0 - gap * 0.9;
 	float wet = 0.0;
 	if (blood > 0.0) {
 		float run = 0.5 * sin(rest.x * 31.0 + sin(rest.y * 9.0)) + 0.35 * sin(rest.z * 27.0 + rest.y * 4.0);
-		wet = smoothstep(0.3, 0.75, blood * (0.62 + run + 0.3 * hash(floor(rest * 26.0))));
-		tint = mix(tint, vec3(0.085, 0.001, 0.003), wet * 0.95);
+		wet = hard(0.52, blood * (0.62 + run + 0.3 * brush));
+		tint = mix(tint, vec3(0.2, 0.002, 0.008), wet * 0.95);
 	}
-	tint = mix(tint, tint * 0.35 + glow_color * 0.1, ghost);
+	// Shadows are ink. Only their border has colour.
+	float shade = max(ghost, smoothstep(0.2, 0.6, smoke));
+	tint = mix(tint, tint * 0.05 + glow_color * 0.009, shade);
 
-	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
-	ALBEDO = mix(tint, flash_color, flash * 0.7);
+	float away = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float edge = hard(0.52, away + (cloud - 0.5) * 0.25 * shade);
+	float line = hard(0.8, away) * (1.0 - shade);
+	ALBEDO = mix(tint * (1.0 - line * 0.75), flash_color, flash * 0.7);
 	ROUGHNESS = mix(0.9, 0.38, wet);
-	SPECULAR = mix(0.2, 0.45, wet);
-	vec3 light = glow_color * edge * (rim + ghost * 1.4 + climbing * 1.3);
+	SPECULAR = 0.2;
+	vec3 light = glow_color * edge * (1.0 - line) * (rim * 0.45 + ghost * 0.8 + climbing * 1.3);
+	light += glow_color * hard(0.72, away) * shade * 0.7;
 	if (part_id == 2) {
-		float eyes = 1.0 - smoothstep(0.022, 0.045, length(vec2(abs(rest.x) - 0.06, (rest.y - 1.69) * 1.5)));
-		light += glow_color * eyes * step(rest.z, -0.05) * (eye_glow + ghost) * 3.0;
+		float eyes = 1.0 - hard(0.036, length(vec2(abs(rest.x) - 0.06, (rest.y - 1.69) * 1.5)));
+		light += mix(glow_color, vec3(1.0), 0.35) * eyes * step(rest.z, -0.05) * (eye_glow + ghost) * 1.6;
 	}
-	float core = 1.0 - smoothstep(0.02, 0.24, distance(rest * vec3(1.0, 0.8, 0.3), vec3(0.0, 1.016, 0.0)));
-	light += glow_color * core * core_glow * (1.6 + 0.6 * sin(TIME * 4.0)) * (part_id == 1 ? 1.0 : 0.0) * (0.35 + gap);
+	// The heart burns in three hard rings between the ribs.
+	float near_heart = distance(rest * vec3(1.0, 0.8, 0.3), vec3(0.0, 1.016, 0.0)) + 0.012 * sin(TIME * 4.0) + (brush - 0.5) * 0.04;
+	float core = (1.0 - hard(0.2, near_heart)) * 0.3 + (1.0 - hard(0.13, near_heart)) * 0.35 + (1.0 - hard(0.065, near_heart)) * 0.6;
+	light += glow_color * core * core_glow * 1.5 * (part_id == 1 ? 1.0 : 0.0) * (0.3 + gap);
 	EMISSION = light + flash_color * flash * 0.4;
+}
+
+// Flat light with a hard border, as on every body. See body.gdshaderinc.
+void light() {
+	float facing = dot(NORMAL, LIGHT);
+	float reach = ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL) {
+		reach = smoothstep(0.4, 0.6, ATTENUATION);
+	}
+	DIFFUSE_LIGHT += LIGHT_COLOR * smoothstep(0.08, 0.13, facing) * reach / PI;
 }

@@ -23,9 +23,8 @@ const _SWING_HEIGHT: float = 0.8
 ## ahead. Lying flat, it would be hidden among the bodies.
 const _SWING_RISE: float = 1.3
 const _SWING_SLANT: float = 0.35
-## Thicker and brighter than other blades, because it passes at full speed.
-const _SWING_THICKNESS: float = 0.065
-const _SWING_COLOR: Color = Color(1.29, 1.365, 1.5)
+## Thicker than other blades, because it passes at full speed.
+const _SWING_THICKNESS: float = 0.42
 
 var _cuts: CutOnce = CutOnce.new()
 var _next_swing_tick: int = 0
@@ -81,6 +80,5 @@ func _show_swing() -> void:
 	arc.reset_physics_interpolation()
 	var steel: ShaderMaterial = arc.material_override
 	steel.set_shader_parameter("thickness", _SWING_THICKNESS)
-	steel.set_shader_parameter("color", _SWING_COLOR)
 	Sfx.play(&"slash", -10.0)
 	_swing_side = -_swing_side

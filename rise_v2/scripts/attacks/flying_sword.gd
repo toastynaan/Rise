@@ -39,12 +39,7 @@ func _ready() -> void:
 	_sword = SwordMesh.make_phantom()
 	_sword.scale = Vector3.ONE * 1.2
 	add_child(_sword)
-	var streak: MeshInstance3D = MeshInstance3D.new()
-	streak.mesh = SlashFlash.get_line_mesh()
-	streak.scale = Vector3(0.03, 0.03, 2.6)
-	streak.position.z = 1.5
-	streak.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(streak)
+	add_child(ShotTrail.make(Schools.School.BLADE, 0.26, 3.4))
 
 
 ## Puts it somewhere else, flying another way. See PortalShots.

@@ -83,7 +83,7 @@ func _cut(foe: Foe) -> void:
 	var hit: HitInfo = _make_cut.call()
 	foe.strike(hit, way)
 	var length: float = maxf(_at.distance_to(to), 0.5) + 1.8
-	SlashFlash.along(Level.of(self), (_at + to) * 0.5 + _CHEST, way, length, 0.13)
+	SlashFlash.along(Level.of(self), (_at + to) * 0.5 + _CHEST, way, length, 0.13, Schools.School.LIGHTNING)
 	LightningBolts.draw(self, _at + _CHEST, to + _CHEST, 0.3, 0.3, 0.2, StormSteel.TINT)
 	SearingEdgeRule.leave(self, _at + _CHEST, to + _CHEST, hit)
 	Sfx.play(&"slash", -5.0)

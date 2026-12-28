@@ -4,7 +4,9 @@
 //                  z = 0 a live floor, 1 a mark where a bolt will strike,
 //                  2 a burn
 shader_type spatial;
-render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 glow : source_color = vec3(1.0, 0.84, 0.28);
 
@@ -40,30 +42,33 @@ void fragment() {
 	float reach = length(place);
 	float angle = atan(place.y, place.x) / TAU + 0.5;
 	float beat = floor(TIME * 12.0 + custom.x * 5.0);
-	float edge = smoothstep(1.0, 0.85, reach);
-	vec3 color = vec3(0.0);
-	float cover = 0.0;
+	vec3 dark = vec3(0.03, 0.02, 0.15);
+	vec3 rim_color = vec3(0.16, 0.13, 0.85);
+	vec4 done = vec4(0.0);
 	if (custom.z < 0.5) {
-		float fade = 1.0 - smoothstep(0.6, 1.0, custom.y);
-		float crawl = rays(angle, reach, 9.0, custom.x, beat);
-		float rim = smoothstep(0.045, 0.0, abs(reach - 0.92)) * (0.45 + 0.55 * noise(vec2(angle * 40.0, beat)));
-		color = (glow * (0.05 * (1.0 - reach) + crawl * 0.42 + rim * 0.13) + vec3(1.0) * crawl * crawl * 0.12) * smoothstep(0.0, 0.2, reach) * fade * edge;
+		float fade = 1.0 - smoothstep(0.55, 1.0, custom.y);
+		float crawl = rays(angle, reach, 9.0, custom.x, beat) * smoothstep(0.0, 0.2, reach);
+		float rim = 1.0 - abs(reach - 0.9 - (noise(vec2(angle * 30.0, beat)) - 0.5) * 0.12) / 0.06;
+		float heat = max(crawl * 1.05, rim * 0.85 * step(0.4, noise(vec2(angle * 14.0, beat * 1.7)))) - (1.0 - fade) * 0.9;
+		done = paint(heat, dark, rim_color, glow, vec3(1.0, 1.0, 0.9) * 1.25);
 	} else if (custom.z < 1.5) {
 		// The ring closes until the bolt comes down.
-		float ring = smoothstep(0.045, 0.0, abs(reach - mix(0.95, 0.12, custom.y)));
-		float rim = smoothstep(0.05, 0.0, abs(reach - 0.93));
+		float ring = 1.0 - abs(reach - mix(0.92, 0.12, custom.y)) / 0.055;
 		float notch = step(0.5, fract(angle * 8.0 + custom.y * 0.6));
-		color = glow * (ring * 0.4 + rim * notch * 0.24 + 0.02 * edge) * edge * smoothstep(0.0, 0.1, custom.y);
+		float rim = (1.0 - abs(reach - 0.92) / 0.05) * notch;
+		float heat = max(ring * 0.95, rim * 0.72) * smoothstep(0.0, 0.1, custom.y);
+		done = paint(heat, dark, rim_color, glow, vec3(1.0, 1.0, 0.9) * 1.2);
 	} else {
 		float grain = noise(place * 5.0 + custom.x * 40.0);
-		float burn = smoothstep(0.95, 0.15, reach + (grain - 0.5) * 0.5);
-		float fork = rays(angle, reach, 7.0, custom.x, 0.0);
-		float fade = 1.0 - smoothstep(0.55, 1.0, custom.y);
-		cover = clamp(burn * 0.6 + fork * 0.75, 0.0, 0.82) * fade * edge;
-		float ember = 1.0 - smoothstep(0.0, 0.16, custom.y);
-		color = vec3(0.012, 0.011, 0.014) * cover + glow * fork * ember * 0.7;
+		float left = 1.0 - smoothstep(0.55, 1.0, custom.y);
+		float burn = hard(0.0, 0.5 - reach + (grain - 0.5) * 0.5 - (1.0 - left) * 0.6);
+		float fork = hard(0.4, rays(angle, reach, 7.0, custom.x, 0.0) - (1.0 - left) * 0.7);
+		float cover = max(burn * 0.6, fork * 0.85);
+		// For a moment the branches still burn.
+		float ember = (1.0 - smoothstep(0.06, 0.2, custom.y)) * fork;
+		done = vec4(mix(vec3(0.014, 0.012, 0.03) * cover, glow * 1.2, ember), max(cover, ember));
 	}
-	ALBEDO = color;
-	ALPHA = cover;
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

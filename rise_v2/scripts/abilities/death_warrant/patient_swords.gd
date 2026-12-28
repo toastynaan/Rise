@@ -67,7 +67,7 @@ func _drop(foe: Foe, marks: MarkRules, rule: DeathWarrantRule) -> void:
 	if not foe.is_alive() and foe.get_boss() == null:
 		marks.executed.emit(serial, place, hit.source)
 	var side: Vector3 = way.cross(Vector3.UP)
-	SlashFlash.along(Level.of(self), place + Vector3.UP * 1.55, side, 1.8)
+	SlashFlash.along(Level.of(self), place + Vector3.UP * 1.55, side, 1.8, SlashFlash.THICKNESS, Schools.School.SOUL)
 	SearingEdgeRule.leave(self, place + Vector3.UP * 1.5 - side, place + Vector3.UP * 1.5 + side, hit)
 	ability.player.offense.report_cut(way, ability)
 	Sfx.play(&"slash", -8.0)

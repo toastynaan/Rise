@@ -15,16 +15,13 @@ var _travelled: float = 0.0
 var _count: int = 0
 var _cuts: CutOnce = CutOnce.new()
 
-static var _mesh: PrismMesh
-
 
 func launch(from: Vector3, direction: Vector3) -> void:
 	_direction = direction
-	var blade: MeshInstance3D = MeshInstance3D.new()
-	blade.mesh = _get_mesh()
-	blade.rotation.x = -PI * 0.5
-	blade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var blade: MeshInstance3D = SwordMesh.make_steel()
+	blade.scale = Vector3(1.2, 1.2, 0.62)
 	add_child(blade)
+	add_child(ShotTrail.make(Schools.School.BLADE, 0.16, 2.2))
 	look_at_from_position(from, from + direction)
 	reset_physics_interpolation()
 
@@ -41,17 +38,3 @@ func _physics_process(delta: float) -> void:
 		SteelSparks.fire(self, to, -_direction)
 	if is_at_wall or _count >= pierce or _travelled >= max_distance:
 		queue_free()
-
-
-static func _get_mesh() -> PrismMesh:
-	if _mesh == null:
-		_mesh = PrismMesh.new()
-		_mesh.size = Vector3(0.11, 0.62, 0.03)
-		var steel: StandardMaterial3D = StandardMaterial3D.new()
-		steel.albedo_color = Color(0.8, 0.85, 0.95)
-		steel.metallic = 0.9
-		steel.roughness = 0.25
-		steel.emission_enabled = true
-		steel.emission = Color(0.45, 0.5, 0.65)
-		_mesh.material = steel
-	return _mesh

@@ -13,9 +13,9 @@ extends Node3D
 ## This only draws the line. For a strike from the sky with its light and
 ## its burn on the floor use LightningFx.strike().
 
-const WARM: Color = Color(1.0, 0.82, 0.24)
+const WARM: Color = Color(1.0, 0.6, 0.02)
 ## For the charge itself, what is numb and what is dying.
-const COLD: Color = Color(0.45, 0.62, 1.0)
+const COLD: Color = Color(0.2, 0.42, 1.0)
 const _GROUP: String = "lightning_bolts"
 const _SHADER: Shader = preload("res://shaders/lightning_bolt.gdshader")
 const _CAPACITY: int = 260

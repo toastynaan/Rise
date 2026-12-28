@@ -11,9 +11,9 @@ const _FADE_TIME: float = 0.16
 const _HEIGHT: float = 1.15
 ## Where the blade is held: behind the player, on the right.
 const _HELD_ANGLE: float = -2.3
-const _HELD_LENGTH: float = 1.9
-const _HELD_FULL: float = 3.4
-const _WIDTH: float = 0.3
+const _HELD_LENGTH: float = 2.4
+const _HELD_FULL: float = 3.8
+const _WIDTH: float = 0.44
 ## The needles stand along the held blade in this many rows.
 const _ROWS: int = 4
 const _HIT_STOP: float = 0.05
@@ -99,7 +99,8 @@ func _release() -> void:
 	var right: Vector3 = _direction.cross(Vector3.UP)
 	# Two arcs, so that the edge looks thick near the tip.
 	for scale_now: float in [1.0, 0.86]:
-		CrimsonShapes.tint_arc(BladeArc.spawn(Level.of(self), center, _direction, -right, _length * scale_now, minf(turn, TAU - 0.05)))
+		CrimsonShapes.tint_arc(BladeArc.spawn(Level.of(self), center, _direction, -right, _length * scale_now, minf(turn, TAU - 0.05)).widen(1.5))
+	BloodFx.burst(self, player.global_position, 2.2)
 	var facing: float = atan2(_direction.z, _direction.x)
 	SearingEdgeRule.leave_arc(self, center, _length * 0.8, facing - minf(turn, 6.0) * 0.5, minf(turn, 6.0), hit)
 	GameEvents.camera_shake_requested.emit(0.35 + 0.35 * share)

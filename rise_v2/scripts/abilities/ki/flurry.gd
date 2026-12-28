@@ -113,7 +113,7 @@ func _punch(foe: Foe) -> void:
 	foe.strike(make_hit(_get_kind(), value("damage"), _PUNCH_FORCE), way)
 	_show(place, way, 1.0, false)
 	if is_on("bladed"):
-		SlashFlash.along(Level.of(self), place + _HEIGHT, way.cross(Vector3.UP) + Vector3.UP * 0.5 * _side, 1.9)
+		SlashFlash.along(Level.of(self), place + _HEIGHT, way.cross(Vector3.UP) + Vector3.UP * 0.5 * _side, 1.9, SlashFlash.THICKNESS, Schools.School.KI)
 		player.offense.report_cut(way, self)
 	Sfx.play(&"impact", -9.0)
 	_chain_wait = _CHAIN_TICKS
@@ -165,7 +165,7 @@ func _find_target() -> Foe:
 
 func _show_sweep(way: Vector3, reach: float) -> void:
 	var center: Vector3 = global_position + Vector3.UP * 0.35
-	BladeArc.spawn(Level.of(self), center, way, way.cross(Vector3.UP), reach, 2.4)
+	BladeArc.spawn(Level.of(self), center, way, way.cross(Vector3.UP), reach, 2.4, Schools.School.KI)
 	player.offense.report_cut(way, self)
 	Sfx.play(&"slash", -8.0)
 
