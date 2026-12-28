@@ -22,7 +22,7 @@ func stop() -> void:
 
 
 func _build(reach: float, half_degrees: float, color: Color) -> void:
-	amount = 160
+	amount = 420
 	lifetime = reach / _SPEED * 1.25
 	local_coords = false
 	visibility_aabb = AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0)
@@ -40,7 +40,7 @@ func _build(reach: float, half_degrees: float, color: Color) -> void:
 	process.angle_min = 0.0
 	process.angle_max = 360.0
 	process.scale_min = 0.5
-	process.scale_max = 1.5
+	process.scale_max = 1.9
 	var size: Curve = Curve.new()
 	size.add_point(Vector2(0.0, 0.25))
 	size.add_point(Vector2(0.55, 1.0))
@@ -49,7 +49,7 @@ func _build(reach: float, half_degrees: float, color: Color) -> void:
 	size_texture.curve = size
 	process.scale_curve = size_texture
 	var fade: Gradient = Gradient.new()
-	fade.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+	fade.offsets = PackedFloat32Array([0.0, 0.12, 0.65, 1.0])
 	fade.colors = PackedColorArray([Color(1.0, 0.95, 0.75), color.lightened(0.25), color, Color(0.10, 0.07, 0.07)])
 	var fade_texture: GradientTexture1D = GradientTexture1D.new()
 	fade_texture.gradient = fade

@@ -12,11 +12,11 @@ const LOOKS: Dictionary = {
 	&"stone": [Color("8b8a7e"), 0.0, 4, 0.55, 0.5],
 	&"root": [Color("4a3524"), 0.0, 5, 1.25, 0.55],
 	&"rubble": [Color("a39a84"), 0.0, 4, 0.8, 0.6],
-	&"crystal": [Color("4fc7d9"), 1.1, 5, 1.3, 0.45],
+	&"crystal": [Color("35b4cc"), 0.55, 5, 1.3, 0.45],
 	&"bone": [Color("a3916c"), 0.0, 5, 1.2, 0.3],
-	&"soul": [Color("9cf07a"), 1.6, 5, 1.3, 0.15],
+	&"soul": [Color("8ce06a"), 1.0, 5, 1.3, 0.15],
 	&"fire": [Color("ff7a24"), 2.4, 5, 1.3, 0.2],
-	&"star": [Color("9fd8ff"), 2.2, 4, 1.7, 0.1],
+	&"star": [Color("86c4ff"), 1.1, 4, 1.7, 0.1],
 }
 const _RISE_TIME: float = 0.12
 const _SINK_TIME: float = 0.35

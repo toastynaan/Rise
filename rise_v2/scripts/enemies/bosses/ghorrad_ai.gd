@@ -96,7 +96,7 @@ func _undermine() -> void:
 			var delta: float = await tick()
 			left -= delta
 			beat -= delta
-			enemy.velocity = to_player() * minf(get_gap() * 4.0, 17.0)
+			enemy.velocity = to_player() * minf(get_gap() * 4.0, 17.0) * EnemyAttacks.tempo
 			enemy.move(delta)
 			if beat <= 0.0:
 				beat = 0.12

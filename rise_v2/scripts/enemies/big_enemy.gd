@@ -212,7 +212,8 @@ func get_rig() -> BossRig:
 func get_path_direction(player_position: Vector3) -> Vector3:
 	var direct: Vector3 = player_position - global_position
 	direct.y = 0.0
-	if direct.length() > direct_range:
+	var gap: float = direct.length()
+	if gap > direct_range or title != "" and get_room(direct.normalized(), gap) < gap:
 		var horde: HordeSim = HordeSim.find(self)
 		if horde != null:
 			var flow: Vector3 = horde.get_flow_direction(global_position)
@@ -249,8 +250,26 @@ func get_flat_distance_to(position: Vector3) -> float:
 	return offset.length()
 
 
-## Falls, moves by the current velocity and slides along walls.
+## How far it can go along a flat line before water or a pit, in meters. At
+## most `length`.
+func get_room(way: Vector3, length: float) -> float:
+	var nav: NavGrid = HordeSim.find(self).nav
+	if nav.is_water_at(global_position):
+		return length
+	var gone: float = 0.0
+	while gone < length:
+		if nav.is_water_at(global_position + way * (gone + radius)):
+			return maxf(gone - 1.0, 0.0)
+		gone += 1.0
+	return length
+
+
+## Falls, moves by the current velocity and slides along walls. The boss of a
+## floor stops at the edge of a pit, whatever it is doing.
 func move(delta: float) -> void:
+	if title != "" and get_room(velocity.slide(Vector3.UP).normalized(), 1.0) < 1.0:
+		velocity.x = 0.0
+		velocity.z = 0.0
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	move_and_slide()

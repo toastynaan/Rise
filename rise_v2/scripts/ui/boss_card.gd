@@ -18,10 +18,9 @@ static func show_name(hud: Control, boss: BigEnemy) -> void:
 
 
 func _build(boss: BigEnemy) -> void:
-	set_anchors_preset(Control.PRESET_CENTER_TOP)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	anchor_top = 0.24
-	anchor_bottom = 0.24
+	set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	anchor_top = 0.22
+	anchor_bottom = 0.22
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 8)
 	_add_line(boss.display_name.to_upper(), 46, Color("f3ead8"))

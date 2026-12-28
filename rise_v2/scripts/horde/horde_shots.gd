@@ -7,12 +7,12 @@ extends RefCounted
 ## They are there to keep the player moving, not to fill the screen.
 
 const _MOST_LOBS: int = 4
-const _MOST_BOLTS: int = 3
+const _MOST_BOLTS: int = 2
 ## Seconds between two shots, whoever fires them.
 const _GAP: float = 0.35
 const _LOB_TIME: float = 1.05
 const _RISE_TIME: float = 0.95
-const _BOLT_LENGTH: float = 26.0
+const _BOLT_LENGTH: float = 20.0
 const _BOLT_WIDTH: float = 0.7
 ## No more of a kind are raised once this many enemies are alive.
 const _RAISE_LIMIT: int = 420

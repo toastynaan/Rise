@@ -71,6 +71,9 @@ func _run_tests() -> void:
 		arena.get_node("Run/Pacing").set_physics_process(false)
 	spawner.spawn_rate = 200.0
 	spawner.target_count = enemy_count
+	for argument in arguments:
+		if argument.begins_with("cast="):
+			_use_cast(int(argument.trim_prefix("cast=")))
 	# A build from late in the first floor.
 	for id: StringName in [&"severing_slash", &"psychic_bolt", &"blade_orbit", &"telekinetic_grasp", &"gravity_well"]:
 		give(id)
@@ -145,6 +148,9 @@ func _report(enemy_count: int) -> void:
 	info("average %.0f fps" % (frames_seen / total))
 	info("slowest 1%% of frames %.0f fps (%.1f ms)" % [1.0 / slow_frame, slow_frame * 1000.0])
 	info("worst frame %.1f ms" % (sorted_times[frames_seen - 1] * 1000.0))
+	info("%d draw calls, %.1f million triangles" % [
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000000.0])
 	info("horde step average %.2f ms" % (_step_total / frames_seen))
 	info("army of %d, step average %.2f ms" % [army.get_count(), _army_step_total / frames_seen])
 	info("deaths full %d, cheap %d, minimal %d" % [gore.full_deaths, gore.cheap_deaths, gore.minimal_deaths])
@@ -159,3 +165,10 @@ func _save_screenshot(file_name: String) -> void:
 		return
 	var image: Image = get_viewport().get_texture().get_image()
 	image.save_png(_screenshot_folder.path_join(file_name + ".png"))
+
+
+## The mixed crowd of one floor, as it is late in the raid.
+func _use_cast(depth: int) -> void:
+	Ascent.depth = depth
+	spawner.mix.resize(horde.enemy_types.size())
+	FloorCast.current().fill_mix(spawner.mix, 600.0, 600.0)

@@ -56,7 +56,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/player/` | Running, jumping, sliding, tech (landings, corners, head hops, wall kicks), camera. `slides/`: what each school does to a slide |
 | `scripts/risen/` | The hero's body: which clip plays, and every small movement on top |
 | `scripts/horde/` | The swarm: data, paths, steering, damage, statuses, drawing, spawning, voices |
-| `scripts/enemies/` | Bosses, which are real nodes: the Seal Warden, Knight, Archer, Mage, and how they deal damage |
+| `scripts/enemies/` | Real nodes: the rivals (Knight, Archer, Mage), how they deal damage, and what enemies leave on the ground. `FloorCast`: who lives on a floor. `bosses/`: the six bosses |
 | `scripts/adventurers/` | Parties of rivals: when they come, where they go, whom they fight |
 | `scripts/army/` | The player's summons |
 | `scripts/mannequin/` | Bodies: the placeholder dummy, and `BodyKind` for enemies with a body of their own |
@@ -75,7 +75,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/world/` | Sloping ground, the yard, the training arena |
 | `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Ascent` (which floor, and the build carried down) |
 | `resources/` | All data: abilities, classes, enemies and their `bodies/`, floors, forest, fusions, player, summons, trophies |
-| `tools/` | Scene builders, the forest's layout, and the sound generator |
+| `tools/` | Scene builders, the forest's layout, and the sound generators |
 | `art_source/` | Blender sources, built by Python scripts. Godot ignores this folder |
 | `tests/` | Tests, benchmark, balance bot, picture tools |
 
@@ -116,7 +116,9 @@ A swarm enemy is not a node. It is a row of numbers in `HordeAgents`. One loop m
 - `NavGrid` lays 1.5 m cells over the floor, with heights and walls. `FlowField` points every cell at the player. `HordeGrid` finds neighbours.
 - `HordeSteering` and `HordeSeparation` move the enemies. `HordeRenderer` draws them, and a shader moves their limbs.
 - `HordeDamage` applies hits. `DeathDirector` turns a death into a ragdoll (25 at most), cheap pieces or blood.
+- `HordeTricks` runs what a type does besides walking and striking: leap, blink, throw, shoot, raise the dead. `HordeShots` does the ones that reach far. `HordeShields` stops hits on the front.
 - Bosses and rivals are the exception. They are scene nodes that extend `BigEnemy`.
+- `RunDirector` puts the floor's boss in the place of the node "SealWarden" when a run starts.
 
 ### A hit
 
@@ -167,18 +169,25 @@ A Fusion's rule is in `scripts/abilities/<fusion>/<fusion>_rule.gd`, for most of
 
 **A passive or a trophy.** Most are one bonus in a data file. A trophy that does something by itself extends `TrophyPower`. A rule change is a name in `PlayerTraits`, and the script that owns the rule asks `traits.has(&"name")`.
 
-**An enemy type.** Make its `EnemyType` file and add it **to the end** of `resources/enemies/enemy_roster.tres`. Every level reads that file. A floor uses it once its `FloorPlan` names it.
+**An enemy type.** Make its `EnemyType` file and add it **to the end** of `resources/enemies/enemy_roster.tres`. Every level reads that file. A floor uses it once its cast names it, in `resources/enemies/casts/`. `trick`, `shield_health` and `remains` in the file give it something of its own to do.
 
 **An enemy's body.**
-1. Copy `art_source/enemies/goblin.py`. `body_kit.py` has the tools. Model it 1.82 m tall. `body_scale` sets its real size.
+1. Add a function to `art_source/enemies/floor_1.py` to `floor_6.py`. `biped_kit.py`, `beast_kit.py` and `gear.py` have the tools. Model it 1.82 m tall. `body_scale` sets its real size.
 2. Run Blender without a window. `--factory-startup` keeps it away from an open Blender:
-   `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python goblin.py`
+   `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python build_enemies.py -- moss_troll`
 3. Make a `BodyKind` in `resources/enemies/bodies/` and name it in the enemy's `body`. It holds the walk, the blow, how easily it comes apart (`toughness`) and how far it flies (`flight`).
 4. Take pictures with `tests/run_looks.sh`, and measure with the benchmark.
 
+**A boss.**
+1. Copy `art_source/enemies/boss_1_aldren.py`, and build it with `build_bosses.py -- name`. `boss_kit.py` has the joints.
+2. Make its `BossLook` in `resources/enemies/bosses/`. It holds the poses, in degrees for each joint.
+3. Extend `BossBrain` in `scripts/enemies/bosses/`. A move is a function that waits in between. The opening comment of `boss_brain.gd` shows one, and the rules that every move keeps.
+4. Copy a boss's scene, and name it as `guardian` in the floor's cast.
+5. Run the test `bosses`. It plays every move of every boss once.
+
 **The Risen.** Each file in `art_source/the_risen_crewneck/` makes one part of him or one group of clips. Change the numbers, then run `build_all.py` the same way as above. **Inside an open Blender it empties the scene first.** After adding or renaming a clip, also run `godot --headless -s tools/build_risen.gd`. A clip whose name ends in `-loop` loops.
 
-**A sound.** Add it to `tools/make_sounds.py`. `movement_sounds()` stays last, because it sets its own seed. A real `.wav` with the same name in `assets/audio/` replaces a made one.
+**A sound.** Add it to `tools/make_sounds.py`, or to `tools/make_enemy_sounds.py` for enemies and bosses. `movement_sounds()` stays last, because it sets its own seed. A real `.wav` with the same name in `assets/audio/` replaces a made one.
 
 **A floor.** Add its scene to `FLOORS` and its `FloorPlan` to `_PLANS` in `autoload/ascent.gd`.
 
@@ -255,7 +264,8 @@ Then rebuild with `godot --headless -s tools/build_forest.gd`, and run `tests/ru
 | How fast levels come | exports on `Player/Experience` |
 | Rerolls, banishes, points, schools in a run | exports on `Player/LevelUp` |
 | Class levels, ceilings, strong builds | `scripts/progression/evolution_rules.gd` |
-| Swarm size, types, growth, boss strength, card rarity | `resources/floors/floor_N.tres` |
+| Swarm size, growth, boss strength, card rarity | `resources/floors/floor_N.tres` |
+| Who is in the swarm and when, packs, elites, the boss | `resources/enemies/casts/floor_N.tres` |
 | Clock and collapse | exports on `Run` and `Run/Pacing` |
 | Enemies and summons | `resources/enemies/*.tres`, `resources/summons/*.tres` |
 | Bosses' attacks | exports on each boss's `AI` node |
@@ -265,12 +275,14 @@ Then rebuild with `godot --headless -s tools/build_forest.gd`, and run `tests/ru
 
 ```sh
 tests/run_all.sh movement horde        # only the areas you changed
-JOBS=8 tests/run_all.sh                # all 93, eight at a time
+JOBS=8 tests/run_all.sh                # all 94, eight at a time
 tests/run_bench.sh 400 window "" forest   # frame rate, in a window
 tests/run_bot.sh hellfire              # a bot plays one floor and reports
 tests/run_bot.sh blade 10 "" kite 3    # the same over all three floors
 tests/run_shots.sh out=/some/dir abilities=cleave:2 crowd=150   # pictures of a build
 tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses    # pictures of a body
+tests/run_looks.sh out=/some/dir sheet=bosses boss=all          # the bosses in their poses
+tests/run_looks.sh out=/some/dir sheet=fights floor=5 move=_breath at=1,2   # a boss in the middle of a move
 ```
 
 A test's name is its file: `movement` is `tests/test_movement.gd`, and its opening comment says what it covers. Every school and every Fusion has one of its own. `grave_tide` fails at the moment.
@@ -279,7 +291,7 @@ A test's name is its file: `movement` is `tests/test_movement.gd`, and its openi
 |---|---|
 | Movement | `movement` `air_moves` `growth` `slide` `school_slides` `school_blows` |
 | Forest | `forest` `forest_deal` `forest_breaks` `slide_lines` |
-| Swarm and bodies | `horde` `bodies` `gore` `enemies` `army` |
+| Swarm and bodies | `horde` `bodies` `gore` `enemies` `bosses` `army` |
 | Build | `progression` `class_ladder` `class_skills` `abilities` `schools` |
 | Run and screens | `run` `ui` `risen` |
 

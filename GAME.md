@@ -50,7 +50,8 @@ You can play a whole run: three floors, one build carried through, a win at the 
 | **Floors 2 and 3** | Playable, but both use the old grey stone level |
 | **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools |
 | **The Risen** | Built and animated |
-| **Enemies** | Twelve types in four roles. Only the Goblin has its own body. The others, the Seal Warden and the rivals are placeholder dummies in different sizes |
+| **Enemies** | 36 types in six roles, for six floors, each with its own body. A run has only three floors so far. The enemies and bosses of floors 4 to 6 are in the training arena: press T |
+| **Bosses** | Six, one for each floor, each with five or six moves and a second half. The rivals are still placeholder dummies |
 | **Schools** | 11 built, with a Fusion for all 55 pairs. **Only Fire, Frost, Blood, Blade and Force appear in a run** |
 | **Classes** | 85, over six rarities. The first comes at level 10 |
 | **Finds** | 12 simple passives, 20 trophies, shrines, graves, a forge, an altar, the Heart Tree |
@@ -58,7 +59,7 @@ You can play a whole run: three floors, one build carried through, a win at the 
 | **Sound** | Every sound is made by a script. No music |
 | **Saving** | Only the list of classes you have found. No title screen, no saved runs |
 
-**What nobody has judged yet:** the forest, the new movement, the sounds and a full crowd of Goblins have been tested by bots, not played by the designer.
+**What nobody has judged yet:** the forest, the new movement, the sounds, the new enemies and the six bosses have been tested by bots, not played by the designer.
 
 ### A run, step by step
 
@@ -66,7 +67,7 @@ You can play a whole run: three floors, one build carried through, a win at the 
 2. Enemies come: about ten at first, up to 300 late on the first floor. Kills give experience. Each level offers three cards.
 3. At levels 10, 25, 50, 100 and 200 your class evolves. It brings a hand-fired skill, a movement skill, a passive, and stronger or merged abilities.
 4. On the way you find places that give something once, chests with trophies, and rivals who fight you, the swarm and each other.
-5. The Seal Warden guards the way down. Kill it and step on the seal. Leaving early means a weaker build on the next floor.
+5. The floor's boss guards the way down. Kill it and step on the seal. Leaving early means a weaker build on the next floor.
 6. At 0:00 the floor collapses, and the swarm loses every limit.
 7. The seal of floor 3 is the core. Reaching it wins.
 
@@ -87,7 +88,7 @@ You can play a whole run: three floors, one build carried through, a win at the 
 | Movement upgrades | Up to 3 extra jumps and double jump height |
 | Level after each floor, with bots | About 50, 100, and 145 to 180 |
 | Frame rate, 400 enemies in the forest | About 115 to 125 on the M3 Max |
-| Automatic tests | 92 of 93 areas pass |
+| Automatic tests | 93 of 94 areas pass |
 
 ## The art style
 
@@ -121,16 +122,17 @@ Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the s
 
 ## Next discussions
 
-**First, play it.** Four questions only the designer can answer:
+**First, play it.** Five questions only the designer can answer:
 - Is the movement yard fun for five minutes?
 - Is the run from the first hill to the river fun?
 - Is rolling a boulder into a crowd worth it?
-- Do the sounds fit, and can you read a full crowd of Goblins?
+- Do the sounds fit, and can you read a full crowd?
+- Is each boss a fight you want to try again?
 
 Then, in the order I suggest:
 
 ### 1. What is a floor for? (rules 1 and 2)
-Killing the Warden opens the way down and gives nothing else. The rules ask for one clear goal and a reward with a feeling. **To decide:** what the player feels when the Warden falls, and what they gain.
+Killing the boss opens the way down and gives nothing else. The rules ask for one clear goal and a reward with a feeling. **To decide:** what the player feels when the boss falls, and what they gain.
 
 ### 2. Stats
 - **Dexterity** helps every build, because it speeds up all attacks and the class skill.
@@ -144,7 +146,7 @@ Killing the Warden opens the way down and gives nothing else. The rules ask for 
 Enemies strike only 1.4 m high. With every movement upgrade, a player who keeps jumping took 72 damage a minute at minute 11, against 339 for one who ran in circles. **Proposed:** 3 m, with a leap you can see coming. The cost: jumping over a crowd gets harder for beginners.
 
 ### 4. The next enemies
-The Goblin was step 1 of 6. Next are the Moss Troll, the Stagling and the Sporecap, then two new roles: a shield and a shooter. The design is in [`designs/enemies.md`](designs/enemies.md). **To decide:** is the list right, and does the Warden come sooner?
+All six floors have their swarm and their boss, in a first version: [`designs/enemies.md`](designs/enemies.md). **To decide, after playing:** which ones to change, and what the rivals look like. They are the last ones without a body.
 
 ### 5. How long is a run, and where does it go?
 Three floors exist and five were planned. Bots end floor 3 at level 145 to 180, and the Mythic class needs 200, so most runs never see one.
@@ -174,7 +176,6 @@ Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but 
 | Jumps in the air puff dust from the ground | `scripts/risen/risen_dust.gd` |
 | Head hop, wall kick and extra jump play the normal jump animation | Needs new clips in `art_source/the_risen_crewneck/` |
 | Rolling boulders make no rolling sound | `scripts/forest/rolling_boulder.gd` |
-| Fast packs come from behind with no warning sound | `scripts/run/pack_spawns.gd` |
 | Places on the small map all look alike | `scripts/ui/hud_map_marks.gd` |
 | The status window hides run speed, dodge chance and jump height | `scripts/ui/status_window.gd` |
 | The Plasma Fusion's beams are close to the danger colour | `shaders/plasma_beam.gdshader` |

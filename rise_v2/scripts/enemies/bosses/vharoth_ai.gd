@@ -97,7 +97,7 @@ func _strafe() -> void:
 
 func _fly_over() -> void:
 	var way: Vector3 = to_player()
-	var length: float = minf(get_gap() + 14.0, 34.0)
+	var length: float = enemy.get_room(way, minf(get_gap() + 14.0, 34.0))
 	var seconds: float = length / _STRAFE_SPEED
 	Telegraph.line(Level.of(self), enemy.global_position, way, length, 5.0, 0.95)
 	enemy.face(way)

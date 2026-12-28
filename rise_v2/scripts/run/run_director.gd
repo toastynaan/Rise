@@ -161,15 +161,19 @@ func _connect() -> void:
 		_arrive()
 
 
-## The boss of this floor, from its FloorCast. It takes the place of the one
-## that stands in the level.
+## The boss of this floor, from its FloorCast. It always takes the place of the
+## one that stands in the level, even of the same kind: a built level saves the
+## old boss's name and size with it.
 func _place_guardian() -> BigEnemy:
 	var placed: BigEnemy = get_tree().get_first_node_in_group(GUARDIAN_GROUP) as BigEnemy
 	var wanted: PackedScene = FloorCast.current().guardian
-	if placed == null or wanted == null or placed.scene_file_path == wanted.resource_path:
+	if placed == null or wanted == null:
 		return placed
 	var boss: BigEnemy = wanted.instantiate() as BigEnemy
+	var usual_name: StringName = placed.name
+	placed.name = &"Placed"
 	placed.remove_from_group(GUARDIAN_GROUP)
+	boss.name = usual_name
 	placed.add_sibling(boss)
 	boss.global_transform = placed.global_transform
 	placed.queue_free()

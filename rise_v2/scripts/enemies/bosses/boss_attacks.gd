@@ -74,15 +74,15 @@ func leap(target: Vector3, radius: float, damage: float, seconds: float) -> void
 	Telegraph.circle(_level(), target, radius, seconds)
 	_enemy.face(target - from)
 	_brain.moves_itself = true
-	_enemy.velocity.y = _enemy.gravity * seconds * 0.5 + (target.y - from.y) / seconds
+	var pace: Vector3 = (target - from).slide(Vector3.UP) / seconds
+	pace.y = _enemy.gravity * seconds * 0.5 + (target.y - from.y) / seconds
 	var left: float = seconds
 	while left > 0.0:
 		var delta: float = await _brain.tick()
 		left -= delta
-		var pace: Vector3 = (target - from).slide(Vector3.UP) / seconds
-		_enemy.velocity.x = pace.x
-		_enemy.velocity.z = pace.z
-		_enemy.velocity.y -= _enemy.gravity * delta
+		pace.y -= _enemy.gravity * delta
+		# In slowed time the clock runs slower, so the body must too.
+		_enemy.velocity = pace * EnemyAttacks.tempo
 		_enemy.move_and_slide()
 	_brain.moves_itself = false
 	EnemyAttacks.hit_circle(_brain, _enemy.global_position, radius, damage, HIGH)

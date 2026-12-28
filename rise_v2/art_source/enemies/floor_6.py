@@ -109,7 +109,7 @@ def blade_wraith():
         x = h.x * side
         # The forearm is a sword.
         outline = [(x, h.y - 0.04, h.z + 0.16), (x, h.y + 0.08, h.z + 0.14), (x, h.y + 0.20, h.z - 0.24), (x, h.y + 0.10, h.z - 0.64), (x, h.y + 0.01, h.z - 0.30)]
-        body.add(part, blade(outline, (x, h.y + 0.07, h.z - 0.18), 0.02), lambda band, at: STAR_PALE if at.y > h.y + 0.09 else STAR, glow=0.65)
+        body.add(part, blade(outline, (x, h.y + 0.07, h.z - 0.18), 0.02), lambda band, at: STAR_PALE if at.y > h.y + 0.09 else STAR, glow=0.28)
         body.add(part, blade([(e.x * side, e.y - 0.02, e.z + 0.03), (e.x * side, e.y + 0.03, e.z - 0.04), (e.x * side, e.y - 0.26, e.z + 0.14)], (e.x * side, e.y - 0.07, e.z + 0.05), 0.012), STAR, glow=0.5)
     for n in range(4):
         z = who.top - 0.06 - n * 0.10

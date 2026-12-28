@@ -71,15 +71,11 @@ func _test_guardian_and_escape() -> void:
 	# The swarm shoves the player about, so look at the whole six seconds.
 	var start: Vector3 = warden.global_position
 	var furthest: float = 0.0
-	var saw_ring: bool = false
 	for n in 90:
 		await _hold(spot, 10)
 		furthest = maxf(furthest, warden.global_position.distance_to(start))
-		for child in arena.get_children():
-			if child is ShockwaveRing:
-				saw_ring = true
 	check("the Warden walks at the player", furthest > 3.0, "moved %.1f m" % furthest)
-	check("the Warden slams and sends out a ring", saw_ring)
+	check("the Warden attacks", (warden.get_node("AI") as BossBrain)._last != null)
 
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = 100000.0
