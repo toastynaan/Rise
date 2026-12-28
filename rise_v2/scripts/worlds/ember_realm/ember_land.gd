@@ -13,20 +13,23 @@ const RIVER_HALF: float = 4.5
 const MOAT_HALF: float = 3.2
 ## The lava rivers, from the cliffs to the sea.
 const _RIVERS: Array[Array] = [
-	[Vector2(-120, 46), Vector2(-92, 46), Vector2(-60, 38), Vector2(-28, 44), Vector2(0, 39), Vector2(30, 45), Vector2(60, 36), Vector2(86, 36)],
+	[Vector2(-120, 46), Vector2(-92, 45), Vector2(-62, 31), Vector2(-30, 33), Vector2(0, 30), Vector2(30, 34), Vector2(60, 28), Vector2(86, 33)],
 	[Vector2(-120, -36), Vector2(-84, -45), Vector2(-44, -38), Vector2(-6, -48), Vector2(30, -42), Vector2(58, -46), Vector2(90, -54), Vector2(120, -50)]]
 ## Two arms around the fortress.
 const _MOATS: Array[Array] = [
-	[Vector2(-28, 44), Vector2(-40, 22), Vector2(-38, -8), Vector2(-44, -38)],
-	[Vector2(30, 45), Vector2(41, 22), Vector2(37, -10), Vector2(30, -42)]]
+	[Vector2(-30, 33), Vector2(-39, 16), Vector2(-38, -8), Vector2(-44, -38)],
+	[Vector2(30, 34), Vector2(40, 16), Vector2(37, -10), Vector2(30, -42)]]
 ## Ways across that never break, from bank to bank.
 const _FORDS: Array[Array] = [
-	[Vector2(-60, 28), Vector2(-60, 48)], [Vector2(60, 26), Vector2(60, 46)], [Vector2(-4, -39), Vector2(-4, -57)],
+	[Vector2(-60, 21), Vector2(-60, 41)], [Vector2(60, 18), Vector2(60, 38)], [Vector2(-4, -39), Vector2(-4, -57)],
 	[Vector2(88, -44), Vector2(88, -63)], [Vector2(-30, 6), Vector2(-48, 6)]]
 ## The slide lines: places with their height as y. A slide needs a drop of 0.15
 ## for each meter to keep its speed. Every line ends with room to run out.
 const CLIFF_RUN: Array[Vector3] = [Vector3(-22, 15, 97), Vector3(-42, 8.6, 92), Vector3(-47, 9.3, 91), Vector3(-51, 6.9, 89.5), Vector3(-58, 7.4, 87),
 	Vector3(-80, 4.0, 70), Vector3(-89, 2.9, 58), Vector3(-91, 3.7, 52), Vector3(-92, 2.6, 39), Vector3(-90, 0.7, 14)]
+## The first one, straight down from the arrival. A flat top would hide the
+## lava below, so it begins right at the edge of the shelf.
+const FIRST_RUN: Array[Vector3] = [Vector3(0, 15, 95), Vector3(0, 6.2, 73), Vector3(0, 6.9, 69.5), Vector3(0, 4.4, 62), Vector3(0, 0.8, 46)]
 const STAR_RUN: Array[Vector3] = [Vector3(78, 15.4, -14), Vector3(67, 8.4, -32), Vector3(64.5, 9.0, -38), Vector3(57, 6.0, -52), Vector3(43, 3.4, -62), Vector3(26, 1.8, -71)]
 ## The hardest one: two leaps over the lava sea, to the great chest.
 const SEA_LEAP: Array[Vector3] = [Vector3(86, 16, 0), Vector3(96, 9.0, 18), Vector3(98.5, 9.7, 24), Vector3(102.5, 6.4, 34), Vector3(104, 4.7, 44), Vector3(104, 5.5, 50.5)]
@@ -59,7 +62,7 @@ func at_line(points: Array[Vector3]) -> Array[Vector3]:
 
 func add_hills(luck: int) -> void:
 	shape.roll(2.4, 44.0, luck)
-	shape.raise(Vector2(0.0, 101.0), 12.0, 50.0, SHELF, Vector2(1.7, 1.0))
+	shape.raise(Vector2(0.0, 105.0), 11.0, 47.0, SHELF, Vector2(1.5, 1.0))
 	shape.raise(at(Vector2(HILL.x, HILL.z)), 7.0, 36.0, HILL.y)
 	shape.smooth(3)
 
@@ -88,7 +91,7 @@ func dig() -> void:
 ## the slide lines, brings the banks down to the lava and raises the cliffs.
 func finish() -> void:
 	shape.limit_grade()
-	for line: Array[Vector3] in [CLIFF_RUN, STAR_RUN, SEA_LEAP]:
+	for line: Array[Vector3] in [FIRST_RUN, CLIFF_RUN, STAR_RUN, SEA_LEAP]:
 		_lay(at_line(line))
 	_keep(at(Vector2(ISLE.x, ISLE.z)), at(Vector2(ISLE.x, ISLE.z)), 5.0)
 	shape.level(at(Vector2(ISLE.x, ISLE.z)), 5.5, 3.0, ISLE.y)

@@ -20,7 +20,7 @@ func shape_ground(shape: WorldShape, spot: Spot) -> void:
 
 
 func build(world: WorldFloor, spot: Spot) -> void:
-	world.add_place("forge", spot.out(0.0, -3.5), "Forge of the Giant", _FORGE, spot.yaw)
+	world.add_place("forge", spot.out(0.0, -3.5), "Forge of the Giant", _FORGE, spot.yaw + PI)
 	var anvil_at: Vector2 = spot.out(0.0, 4.0)
 	_add_anvil(world, anvil_at, spot.yaw)
 	_add_sword(world, anvil_at, spot.yaw + spot.dice.randf_range(-0.25, 0.25))

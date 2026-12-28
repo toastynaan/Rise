@@ -16,7 +16,7 @@ const _EBB: float = 1.2
 ## The rivers swell by this much.
 const _RIVER_RISE: float = 0.30
 const _CALM_SHINE: float = 0.72
-const _HIGH_SHINE: float = 1.15
+const _HIGH_SHINE: float = 1.25
 ## The first times it is said out loud as well.
 const _TELLS: int = 2
 

@@ -50,10 +50,11 @@ func _on_guardian_died(_enemy: BigEnemy) -> void:
 func _build_ring() -> void:
 	var stone: ShaderMaterial = ShaderMaterial.new()
 	stone.shader = preload("res://shaders/landmark.gdshader")
-	for value: Array in [["stone_color", Color(0.43, 0.39, 0.52)], ["dark_color", Color(0.17, 0.12, 0.22)], ["moss_color", Color(0.52, 0.47, 0.60)],
+	for value: Array in [["stone_color", Color(0.34, 0.30, 0.42)], ["dark_color", Color(0.150, 0.110, 0.205)], ["moss_color", Color(0.42, 0.38, 0.50)],
 			["warm_color", Color(0.70, 0.64, 1.0)], ["mist_color", Color(0.40, 0.20, 0.34)], ["light_at", Vector3(0.0, _MIDDLE, 0.0)], ["sun_way", Vector3(-0.4, 0.6, 0.5)]]:
 		stone.set_shader_parameter(value[0], value[1])
 	var blocks: MeshBlocks = MeshBlocks.new()
+	var runes: MeshBlocks = MeshBlocks.new()
 	var step: float = TAU / _STONES
 	for n in _STONES:
 		var angle: float = step * (n + 0.5)
@@ -65,6 +66,9 @@ func _build_ring() -> void:
 		if n % 2 == 1 and not _LOOSE.has(n):
 			# Teeth on the outer side, like the rays of a star.
 			blocks.add_box(place + out * thick * 0.72, Vector3(1.9, 1.5, _DEEP * 0.6), turn)
+		# A rune on each stone, on both sides.
+		runes.add_box(place, Vector3(1.9, 0.28, _DEEP * 1.10), turn)
+		runes.add_box(place + turn * Vector3(0.35 * (n % 3 - 1), 0.0, 0.0), Vector3(0.28, 1.5 - 0.3 * (n % 2), _DEEP * 1.10), turn)
 	for side: float in [-1.0, 1.0]:
 		blocks.add_drum(Vector3(side * 11.5, -1.5, 0.0), 6.6, 4.8, 6.4, 6)
 		blocks.add_drum(Vector3(side * 17.5, -1.5, 1.0), 3.6, 2.4, 4.0, 6)
@@ -73,6 +77,15 @@ func _build_ring() -> void:
 	ring.material_override = stone
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
+	var shine: ShaderMaterial = ShaderMaterial.new()
+	shine.shader = preload("res://shaders/landmark_light.gdshader")
+	shine.set_shader_parameter("warm_color", EmberLook.COLD)
+	shine.set_shader_parameter("energy", 1.3)
+	var signs: MeshInstance3D = MeshInstance3D.new()
+	signs.mesh = runes.make()
+	signs.material_override = shine
+	signs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(signs)
 
 
 func _build_stars() -> void:

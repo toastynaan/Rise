@@ -13,8 +13,9 @@ uniform vec3 core_color : source_color = vec3(1.0, 0.74, 0.30);
 uniform float speed = 0.35;
 uniform float streaks = 7.0;
 uniform float energy = 1.2;
-// How ragged the sides and the end are.
+// How ragged the sides are, and the end at the top.
 uniform float ragged = 0.25;
+uniform float open_top = 0.0;
 
 void fragment() {
 	float along = UV.y * 3.0 - TIME * speed * 3.0;
@@ -25,7 +26,10 @@ void fragment() {
 	if (side + (thin - 0.5) * ragged < ragged * 0.35) {
 		discard;
 	}
-	vec3 color = mix(deep_color, body_color, step(0.36, heat));
-	color = mix(color, core_color, step(0.60, heat));
+	if (UV.y < open_top * thin) {
+		discard;
+	}
+	vec3 color = mix(deep_color, body_color, step(0.33, heat));
+	color = mix(color, core_color, step(0.66, heat));
 	ALBEDO = color * energy;
 }

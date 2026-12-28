@@ -11,7 +11,9 @@ const _WALL_GAP: float = 3.1
 const _ROWS: Array[Vector3] = [Vector3(115.6, 3.0, 6.0), Vector3(118.2, 9.0, 8.0), Vector3(121.4, 15.0, 11.0)]
 const _MOUTHS: Array[float] = [46.0, -36.0]
 const _MOUTH_HALF: float = 5.6
-const _FALL: Vector2 = Vector2(9.6, 19.0)
+## Where the lava falls: how far out and how high, from the lip down.
+const _FALL: Array[Vector2] = [Vector2(120.5, 15.6), Vector2(117.6, 15.0), Vector2(116.0, 13.2), Vector2(115.2, 9.5), Vector2(114.7, 5.0), Vector2(114.3, -1.0)]
+const _FALL_HALF: Vector2 = Vector2(2.4, 4.6)
 const _SEA: float = 560.0
 const _SPIRES: int = 15
 ## Far fortresses: a place, and how large.
@@ -43,6 +45,7 @@ func build() -> void:
 		_world.add_batch(EmberShapes.get_hex(), EmberLook.get_bank(), wall, false)
 	for mouth in _MOUTHS:
 		_add_fall(mouth)
+	_add_banks()
 	_add_sea()
 	_add_spires()
 	_add_far()
@@ -66,11 +69,16 @@ func _make_column(place: Vector2, row: Vector3) -> Transform3D:
 
 ## Lava comes out of the cliff and falls into the river.
 func _add_fall(along: float) -> void:
-	var at: Vector2 = _land.at(Vector2(-116.6, along))
-	var sheet: QuadMesh = QuadMesh.new()
-	sheet.size = _FALL
-	var turn: Vector3 = Vector3(-0.07, PI * 0.5 * _land.side, 0.0)
-	_world.add_mesh(sheet, EmberLook.get_fall(), Vector3(at.x, _FALL.y * 0.5 - 1.2, at.y), turn, false)
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for n in _FALL.size() - 1:
+		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			var row: int = n + int(corner.y)
+			var share: float = row / float(_FALL.size() - 1)
+			var at: Vector2 = _land.at(Vector2(-_FALL[row].x, along + (corner.x * 2.0 - 1.0) * lerpf(_FALL_HALF.x, _FALL_HALF.y, share)))
+			tool.set_uv(Vector2(corner.x, share))
+			tool.add_vertex(Vector3(at.x, _FALL[row].y, at.y))
+	_world.add_mesh(tool.commit(), EmberLook.get_fall(), Vector3.ZERO, Vector3.ZERO, false)
 	# Dark rock behind it, or one would look out of the world.
 	var back: Array[Transform3D] = []
 	for n in 5:
@@ -79,6 +87,28 @@ func _add_fall(along: float) -> void:
 	_world.add_batch(EmberShapes.get_hex(), EmberLook.get_bank(), back, false)
 	var light_at: Vector2 = _land.at(Vector2(-109.0, along))
 	_world.add_light(Vector3(light_at.x, 5.0, light_at.y), EmberLook.EMBER, 3.0, 24.0)
+
+
+## Broken columns along every bank, a little lower than the land, so that the
+## rivers do not end in straight steps.
+func _add_banks() -> void:
+	var dice: RandomNumberGenerator = _world.dice
+	var shape: WorldShape = _world.shape
+	var points: int = WorldShape.POINTS
+	var columns: Array[Transform3D] = []
+	for z in range(1, points - 1):
+		for x in range(1, points - 1):
+			var n: int = z * points + x
+			if shape.pits[n] == 1:
+				continue
+			var out: Vector2 = Vector2(shape.pits[n + 1] - shape.pits[n - 1], shape.pits[n + points] - shape.pits[n - points])
+			if out == Vector2.ZERO:
+				continue
+			var at: Vector2 = shape.get_place(n) + out.normalized() * dice.randf_range(0.25, 0.85) + Vector2(dice.randf_range(-0.4, 0.4), dice.randf_range(-0.4, 0.4))
+			var wide: float = dice.randf_range(0.75, 1.25)
+			var top: float = shape.heights[n] - dice.randf_range(0.06, 0.5)
+			columns.append(Transform3D(Basis(Vector3.UP, dice.randf() * TAU) * Basis.from_scale(Vector3(wide, top + 3.0, wide)), Vector3(at.x, -3.0, at.y)))
+	_world.add_batch(EmberShapes.get_hex(), EmberLook.get_bank(), columns, false)
 
 
 ## The sea goes on to the horizon. It is the same liquid as in the rivers.
@@ -92,7 +122,7 @@ func _add_sea() -> void:
 			var at: Vector2 = _land.at(part.position + corner * part.size)
 			tool.add_vertex(Vector3(at.x, 0.0, at.y))
 	var sea: ShaderMaterial = EmberLook.make_lava()
-	sea.set_shader_parameter("crust", 0.72)
+	sea.set_shader_parameter("crust", 0.6)
 	_world.add_mesh(tool.commit(), sea, Vector3.UP * EmberLook.LAVA_LEVEL, Vector3.ZERO, false)
 
 

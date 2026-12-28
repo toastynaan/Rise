@@ -158,10 +158,10 @@ func _build() -> void:
 	_mouth.position.y = 0.14
 	add_child(_mouth)
 	var tube: CylinderMesh = CylinderMesh.new()
-	tube.top_radius = 1.25
-	tube.bottom_radius = 0.62
-	tube.height = 7.5
-	tube.radial_segments = 9
+	tube.top_radius = 1.9
+	tube.bottom_radius = 0.6
+	tube.height = 8.5
+	tube.radial_segments = 11
 	tube.cap_top = false
 	tube.cap_bottom = false
 	_spout = MeshInstance3D.new()

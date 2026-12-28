@@ -11,8 +11,8 @@ uniform vec3 edge_color : source_color = vec3(0.27, 0.15, 0.15);
 uniform vec3 glow_color : source_color = vec3(1.0, 0.36, 0.07);
 uniform vec3 core_color : source_color = vec3(1.0, 0.76, 0.32);
 // How wide its cracks are when it is whole.
-uniform float cracks = 0.045;
-uniform float grain = 0.95;
+uniform float cracks = 0.050;
+uniform float grain = 0.72;
 instance uniform float heat : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 place;

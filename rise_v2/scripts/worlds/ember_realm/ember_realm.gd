@@ -21,14 +21,14 @@ const _GATEWAY: Vector2 = Vector2(0, -107)
 const _HILLTOP: Vector2 = Vector2(82, -8)
 const _HILLTOP_YAW: float = 117.0
 ## Where pieces can stand. The two first ones are seen from the first path.
-const _FIRST_SPOTS: Array[Vector2] = [Vector2(-27, 62), Vector2(27, 62)]
+const _FIRST_SPOTS: Array[Vector2] = [Vector2(-28, 58), Vector2(28, 58)]
 const _EARLY_SPOTS: Array[Vector2] = [Vector2(-64, 62), Vector2(62, 63)]
-const _WIDE_SPOTS: Array[Vector2] = [Vector2(-72, 14), Vector2(-66, -17), Vector2(-42, -74), Vector2(-80, -74), Vector2(47, -84), Vector2(82, -80)]
-const _SMALL_SPOTS: Array[Vector2] = [Vector2(-98, -16), Vector2(57, 10), Vector2(-60, -101), Vector2(66, -105)]
-const _ROAD: Array[Vector2] = [Vector2(0, 98), Vector2(0, 70), Vector2(0, 50), Vector2(0, 28), Vector2(0, -26), Vector2(-4, -38), Vector2(-4, -58), Vector2(0, -74)]
+const _WIDE_SPOTS: Array[Vector2] = [Vector2(-72, 8), Vector2(-66, -19), Vector2(-42, -74), Vector2(-80, -74), Vector2(47, -84), Vector2(82, -80)]
+const _SMALL_SPOTS: Array[Vector2] = [Vector2(-98, -16), Vector2(57, 5), Vector2(-60, -101), Vector2(66, -105)]
+const _ROAD: Array[Vector2] = [Vector2(0, 100), Vector2(0, 70), Vector2(0, 42), Vector2(0, 20), Vector2(0, -26), Vector2(-4, -38), Vector2(-4, -58), Vector2(0, -74)]
 const _SIDE_ROADS: Array[Array] = [
-	[Vector2(0, 53), Vector2(-40, 52), Vector2(-60, 49), Vector2(-60, 28), Vector2(-52, 6), Vector2(-28, 6)],
-	[Vector2(0, 53), Vector2(42, 53), Vector2(60, 48), Vector2(60, 26), Vector2(49, 6)],
+	[Vector2(0, 45), Vector2(-40, 43), Vector2(-60, 40), Vector2(-60, 20), Vector2(-52, 6), Vector2(-28, 6)],
+	[Vector2(0, 45), Vector2(42, 44), Vector2(60, 38), Vector2(60, 18), Vector2(49, 5)],
 	[Vector2(-4, -60), Vector2(-34, -58), Vector2(-62, -58)],
 	[Vector2(0, -62), Vector2(48, -66), Vector2(88, -63), Vector2(88, -44), Vector2(78, -30)]]
 const _ENTRIES: Array[Vector2] = [Vector2(-106, 24), Vector2(-104, -62), Vector2(104, -68), Vector2(98, -104), Vector2(-28, -108)]
@@ -44,7 +44,8 @@ func _plan() -> void:
 	mood = (load(_MOOD_PATH % _MOODS[dice.randi_range(0, 1)]) as WorldMood).duplicate()
 	mood.sun_turn *= _side
 	hazard = WorldHazard.Kind.LAVA
-	arrival = Vector2(0, 98)
+	EmberLook.lava_mist = mood.mist_color
+	arrival = Vector2(0, 101)
 	guardian_at = Vector2(0, -78)
 	way_down = Vector2(0, -99)
 	for entry in _ENTRIES:
@@ -75,7 +76,7 @@ func _fill() -> void:
 	var arch: ChestArch = ChestArch.new()
 	arch.is_great = true
 	put(add(arch, "GreatArch"), isle)
-	for place: Vector2 in [Vector2(0, 39), Vector2(-39, 20), Vector2(38, -12), Vector2(-62, -41)]:
+	for place: Vector2 in [Vector2(-9, 31), Vector2(-39, 16), Vector2(38, -12), Vector2(-62, -41)]:
 		var at: Vector2 = _land.at(place)
 		add_light(Vector3(at.x, 3.0, at.y), EmberLook.EMBER, 2.4, 19.0)
 	add(WorldMotes.make(Color(1.0, 0.46, 0.14), 70, Vector3(0.5, 1.3, 0.2), 0.055, 2.6, 0.9), "Embers")
@@ -108,8 +109,9 @@ func get_views() -> Dictionary:
 	var basin: WorldPiece.Spot = _spots["SurgeBasinPiece"]
 	return {
 		"arrival": [arrival, 0.0, -10.0],
-		"vault": [Vector2(5, 97), 172.0, 2.0],
-		"bridge": [Vector2(2, 55), 0.0, -9.0],
+		"vault": [Vector2(4, 97), 172.0, 2.0],
+		"rim": [Vector2(0, 92), 0.0, -14.0],
+		"bridge": [Vector2(2, 44), 0.0, -9.0],
 		"fortress": [Vector2(-1.5, 10), -8.0 * _side, 2.0],
 		"forge": [forge.out(0.0, -12.0), rad_to_deg(forge.yaw) + 180.0, -2.0],
 		"yard": [yard.out(1.0, -13.0), rad_to_deg(yard.yaw) + 180.0, -4.0],
@@ -128,8 +130,8 @@ func get_views() -> Dictionary:
 func _deal() -> void:
 	const HOLDS: Dictionary = EmberPiece.Gift
 	_stand_at(FortressPiece.new(), _FORTRESS, PI * dice.randi_range(0, 1))
-	_stand_at(BridgePiece.new(), Vector2(0, 39.5), 0.0)
-	_stand_at(BasaltStepsPiece.new(), Vector2(39.5, 6), PI * 0.5)
+	_stand_at(BridgePiece.new(), Vector2(0, 30.5), 0.0)
+	_stand_at(BasaltStepsPiece.new(), Vector2(39, 5), PI * 0.5)
 	_stand_at(BasaltStepsPiece.new(), Vector2(-63, -41.5), 0.0)
 	_stand_at(ObsidianGardenPiece.new(HOLDS.ALTAR), _HILLTOP, deg_to_rad(_HILLTOP_YAW) * _side)
 	_deal_over(_FIRST_SPOTS, [ObsidianGardenPiece.new(HOLDS.SHRINE), SurgeBasinPiece.new(HOLDS.CHEST)])
@@ -195,7 +197,7 @@ func _claim_ways() -> void:
 	for way: Array in _SIDE_ROADS + [_ROAD]:
 		for n in way.size() - 1:
 			claim_line(_land.at(way[n]), _land.at(way[n + 1]), 3.4)
-	for line: Array[Vector3] in [EmberLand.CLIFF_RUN, EmberLand.STAR_RUN, EmberLand.SEA_LEAP]:
+	for line: Array[Vector3] in [EmberLand.FIRST_RUN, EmberLand.CLIFF_RUN, EmberLand.STAR_RUN, EmberLand.SEA_LEAP]:
 		for n in line.size() - 1:
 			claim_line(_land.at(Vector2(line[n].x, line[n].z)), _land.at(Vector2(line[n + 1].x, line[n + 1].z)), 5.5)
 	claim(_land.at(Vector2(-90, 2)), 8.0)
