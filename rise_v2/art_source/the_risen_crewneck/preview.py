@@ -17,11 +17,10 @@ def set_up():
     world.node_tree.nodes["Background"].inputs[0].default_value = (0.045, 0.075, 0.17, 1)
     _add_light("Key", (-3, -4, 5), 3.4, (1.0, 0.93, 0.85))
     _add_light("Rim", (3, 4, 3), 3.0, (1.0, 0.55, 0.32))
-    for name, make in (("RisenBody", _body_look), ("RisenEyes", _eye_look)):
-        material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
-        material.use_nodes = True
-        make(material)
-        material.use_backface_culling = True
+    material = bpy.data.materials.get("RisenBody") or bpy.data.materials.new("RisenBody")
+    material.use_nodes = True
+    _body_look(material)
+    material.use_backface_culling = True
 
 
 def shoot(path, views, size=(520, 900), focus=(0, 0, 0.95), distance=7.0, lens=85):
@@ -79,23 +78,3 @@ def _body_look(material):
     diffuse = tree.nodes.new("ShaderNodeBsdfDiffuse")
     tree.links.new(color, diffuse.inputs[0])
     tree.links.new(diffuse.outputs[0], out.inputs[0])
-
-
-def _eye_look(material):
-    tree, color, out = _start(material)
-    layer = [n for n in tree.nodes if n.type == "VERTEX_COLOR"][0]
-    split = tree.nodes.new("ShaderNodeSeparateColor")
-    tree.links.new(layer.outputs[0], split.inputs[0])
-    ramp = tree.nodes.new("ShaderNodeValToRGB")
-    stops = ramp.color_ramp.elements
-    stops[0].position, stops[0].color = 0.0, (0.02, 0.0, 0.0, 1)
-    stops[1].position, stops[1].color = 1.0, (1.0, 0.75, 0.2, 1)
-    middle = stops.new(0.55)
-    middle.color = (1.0, 0.16, 0.0, 1)
-    wall = stops.new(0.2)
-    wall.color = (0.10, 0.004, 0.0, 1)
-    glow = tree.nodes.new("ShaderNodeEmission")
-    glow.inputs[1].default_value = 1.6
-    tree.links.new(split.outputs[0], ramp.inputs[0])
-    tree.links.new(ramp.outputs[0], glow.inputs[0])
-    tree.links.new(glow.outputs[0], out.inputs[0])

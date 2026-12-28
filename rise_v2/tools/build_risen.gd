@@ -4,8 +4,8 @@ extends SceneTree
 ##
 ##   godot --headless -s tools/build_risen.gd
 ##
-## Run it again after adding a clip in art_source/the_risen/, or change the
-## AnimationTree in the editor and leave this alone.
+## Run it again after adding a clip in art_source/the_risen_crewneck/, or change
+## the AnimationTree in the editor and leave this alone.
 
 const MODEL: String = "res://assets/characters/the_risen/the_risen.glb"
 const TARGET: String = "res://scenes/player/the_risen.tscn"
@@ -61,11 +61,6 @@ func _add_skeleton_parts(skeleton: Node) -> void:
 		# RisenBody switches these on once the player is ready.
 		modifier.active = part[0] == "Springs"
 		_own(modifier, skeleton)
-	var head: BoneAttachment3D = BoneAttachment3D.new()
-	head.name = "Head"
-	head.bone_name = "head"
-	_own(head, skeleton)
-	_own(_scripted(Node3D.new(), "EyeFire", "risen_eye_fire.gd"), head)
 
 
 func _scripted(node: Node, node_name: String, file: String) -> Node:

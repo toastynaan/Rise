@@ -4,7 +4,7 @@ extends Node3D
 ##
 ## The root of scenes/player/the_risen.tscn, which tools/build_risen.gd
 ## writes. In the player it is VisualRoot/Body. The model comes from
-## art_source/the_risen/. Hiding this node hides all of him.
+## art_source/the_risen_crewneck/. Hiding this node hides all of him.
 ##
 ##   Body (Node3D)                      <- this script, finds the player
 ##   ├── Model                          the_risen.glb, turned to face -Z
@@ -12,13 +12,11 @@ extends Node3D
 ##   │       ├── Lean                   <- risen_lean.gd, weight and landings
 ##   │       ├── Gaze                   <- risen_gaze.gd, where he looks
 ##   │       ├── Feet                   <- risen_feet.gd, soles on the ground
-##   │       ├── Springs                <- risen_springs.gd, cape and cloth
-##   │       └── Head (BoneAttachment3D)
-##   │           └── EyeFire            <- risen_eye_fire.gd, sparks and light
+##   │       └── Springs                <- risen_springs.gd, chain and cloth
 ##   ├── AnimationTree                  blends the clips
 ##   ├── Motion (Node)                  <- risen_motion.gd, legs and stances
 ##   ├── Gestures (Node)                <- risen_gestures.gd, casts and fidgets
-##   ├── Look (Node)                    <- risen_look.gd, eyes and hit flash
+##   ├── Look (Node)                    <- risen_look.gd, glow and hit flash
 ##   └── Dust (Node3D)                  <- risen_dust.gd, puffs under the feet
 ##
 ## In the skeleton's own space he faces +Z and his left is +X.

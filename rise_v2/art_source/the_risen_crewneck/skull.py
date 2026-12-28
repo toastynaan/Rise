@@ -1,4 +1,4 @@
-"""The skull, the jaw, the eyes and the neck.
+"""The skull, the jaw, the eye sockets and the neck.
 
 One half of the skull is drawn by hand, point by point, and mirrored. Points
 are in centimeters with the chin at zero. See layout.skull().
@@ -55,7 +55,6 @@ MIDDLE = layout.skull(0, -1.5, 12.5)
 ## The corners of the eye socket, and how deep it goes.
 SOCKET = ["s0", "s1", "s2", "s3", "s4", "s5", "s6"]
 SOCKET_DEEP = Vector((3.9, -5.2, 14.2))
-EYE = Vector((4.15, -8.0, 14.35))
 ## Where the dark lines between the teeth are.
 TEETH = (0.0, 1.05, 2.05, 3.05, 3.85)
 
@@ -71,35 +70,18 @@ def build(model):
 
 
 def build_eyes(model):
-    """The part that burns. The red of a face colour is how hot it is."""
+    """The dark inside of the eye sockets. He has no eyes and no light in them."""
     for side in (1, -1):
         rim = [Vector(SKULL[name]) for name in SOCKET]
         deep = [point.lerp(SOCKET_DEEP, 0.55) + Vector((0, 1.2, 0)) for point in rim]
         count = len(rim)
         verts = [layout.skull(*p) for p in rim + deep + [SOCKET_DEEP]]
-        faces, heat = [], []
+        faces = []
         for n in range(count):
             m = (n + 1) % count
             faces.append((n, m, count + m, count + n))
-            heat.append((0.05, 0, 0, 1))
             faces.append((count + n, count + m, 2 * count))
-            heat.append((0.16, 0, 0, 1))
-        model.add(verts, faces, lambda n: heat[n], {"head": 1.0}, side, outward=False)
-        _add_eyeball(model, side)
-
-
-def _add_eyeball(model, side):
-    """A flat, slanted ember with a hotter middle."""
-    outer = [(-1.55, -0.6), (-0.8, 0.7), (0.5, 1.3), (1.5, 0.8), (1.25, -0.6), (0.0, -1.2)]
-    verts = [EYE + Vector((x, 0.35 + abs(x) * 0.28, z)) for x, z in outer]
-    verts += [EYE + Vector((x * 0.55, -0.25, z * 0.55)) for x, z in outer]
-    verts.append(EYE + Vector((0, -0.45, 0)))
-    faces, heat = [], []
-    for n in range(6):
-        m = (n + 1) % 6
-        faces += [(n, m, 6 + m, 6 + n), (6 + n, 6 + m, 12)]
-        heat += [(0.62, 0, 0, 1), (1.0, 0, 0, 1)]
-    model.add([layout.skull(*v) for v in verts], faces, lambda n: heat[n], {"head": 1.0}, side)
+        model.add(verts, faces, rgba("bone_ink"), {"head": 1.0}, side, outward=False)
 
 
 def _add_named(model, points, faces, color, bone, side):

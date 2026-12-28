@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/risen/risen_gaze.gd" id="4_ekfqo"]
 [ext_resource type="Script" path="res://scripts/risen/risen_feet.gd" id="5_4d5o3"]
 [ext_resource type="Script" path="res://scripts/risen/risen_springs.gd" id="6_8ccg5"]
-[ext_resource type="Script" path="res://scripts/risen/risen_eye_fire.gd" id="7_gonvx"]
 [ext_resource type="Script" path="res://scripts/risen/risen_motion.gd" id="8_75td3"]
 [ext_resource type="Script" path="res://scripts/risen/risen_gestures.gd" id="9_ewapg"]
 [ext_resource type="Script" path="res://scripts/risen/risen_look.gd" id="10_uwccx"]
@@ -281,12 +280,6 @@ visibility_parent = NodePath("")
 active = true
 influence = 1.0
 script = ExtResource("6_8ccg5")
-
-[node name="Head" type="BoneAttachment3D" parent="Model/TheRisen/Skeleton3D" parent_id_path=PackedInt32Array(535110521, 1835736644) index="6" unique_id=1385548675]
-bone_name = "head"
-
-[node name="EyeFire" type="Node3D" parent="Model/TheRisen/Skeleton3D/Head" unique_id=37238499]
-script = ExtResource("7_gonvx")
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1481194380]
 tree_root = SubResource("AnimationNodeBlendTree_go1ui")

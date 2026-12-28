@@ -1,6 +1,6 @@
 extends "res://tests/test_harness.gd"
 ## Checks the player's body, the Risen: that it follows what the player does,
-## that abilities move his arms, that his eyes show his power, and that he
+## that abilities move his arms, that he shows his power, and that he
 ## falls when he dies.
 
 var _body: RisenBody
@@ -15,7 +15,7 @@ func _run_tests() -> void:
 	await place(Vector3(0.0, 0.1, 14.0))
 	await _test_stances()
 	await _test_casting()
-	await _test_eyes()
+	await _test_power()
 	await _test_death()
 
 
@@ -52,13 +52,13 @@ func _test_casting() -> void:
 	check("an ability raises one hand", _is_playing(&"cast_right") != _is_playing(&"cast_left"))
 
 
-func _test_eyes() -> void:
-	section("Eyes")
+func _test_power() -> void:
+	section("Power")
 	await frames(120)
 	var before: float = _body.look.power
 	player.classes.tier = AbilityTier.COUNT - 1
 	await frames(180)
-	check("a higher class burns brighter", _body.look.power > before + 0.4, "%.2f to %.2f" % [before, _body.look.power])
+	check("a higher class glows more", _body.look.power > before + 0.4, "%.2f to %.2f" % [before, _body.look.power])
 
 
 func _test_death() -> void:
@@ -69,7 +69,7 @@ func _test_death() -> void:
 	check("he falls", _body.motion.stance == RisenMotion.Stance.DEATH)
 	check("his abilities stop", not player.loadout.can_process())
 	await frames(150)
-	check("the fire goes out", _body.look.get_glow() < 0.01, "%.2f" % _body.look.get_glow())
+	check("the glow goes out", _body.look.get_glow() < 0.01, "%.2f" % _body.look.get_glow())
 
 
 func _is_playing(gesture: StringName) -> bool:

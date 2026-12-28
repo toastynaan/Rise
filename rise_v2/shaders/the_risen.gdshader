@@ -2,7 +2,7 @@
 //
 // Colours come from the model: COLOR.rgb is sRGB, COLOR.a says what the face
 // is made of (0 cloth, 0.33 rubber, 0.66 bone, 1 metal). See
-// art_source/the_risen/palette.py.
+// art_source/the_risen_crewneck/palette.py.
 //
 // Every triangle is lit as one flat facet. The facets are worked out here
 // and not in the model, so folds stay crisp while the cloth bends.

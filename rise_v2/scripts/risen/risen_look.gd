@@ -1,20 +1,19 @@
 class_name RisenLook
 extends Node
-## How the Risen looks from moment to moment: the fire in his eyes, the glow
-## on his edges and the white flash of a hit. The clothes never change. The
-## fire alone shows how strong he has become.
+## How the Risen looks from moment to moment: the glow on his edges and the
+## white flash of a hit. The clothes never change. The glow alone shows how
+## strong he has become. His eye sockets are always empty and dark.
 ##
 ## A child of RisenBody, named "Look".
 
 const BODY_SHADER: Shader = preload("res://shaders/the_risen.gdshader")
-const EYE_SHADER: Shader = preload("res://shaders/risen_eyes.gdshader")
 
+## The inside of the eye sockets. No light reaches it.
+const _SOCKET_COLOR: Color = Color(0.020, 0.014, 0.018)
 const _FLASH_STRENGTH: float = 0.55
 ## The share of his power he shows before he has any class.
 const _LEAST_POWER: float = 0.08
-const _BLINK_TIME: float = 0.13
-const _BLINK_WAIT: Vector2 = Vector2(2.2, 6.0)
-## Seconds the fire takes to go out when he dies, after he has fallen.
+## Seconds the glow takes to go out when he dies, after he has fallen.
 const _DEATH_WAIT: float = 1.1
 const _DEATH_FADE: float = 0.9
 
@@ -23,11 +22,9 @@ var power: float = _LEAST_POWER
 
 var _flash_left: float = 0.0
 var _flare: float = 0.0
-var _blink: float = 0.0
-var _blink_wait: float = _BLINK_WAIT.x
 var _dead_time: float = 0.0
 var _body_material: ShaderMaterial = ShaderMaterial.new()
-var _eye_material: ShaderMaterial = ShaderMaterial.new()
+var _socket_material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _body: RisenBody = get_parent() as RisenBody
 @onready var _player: PlayerController = _body.player
@@ -35,9 +32,10 @@ var _eye_material: ShaderMaterial = ShaderMaterial.new()
 
 func _ready() -> void:
 	_body_material.shader = BODY_SHADER
-	_eye_material.shader = EYE_SHADER
+	_socket_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_socket_material.albedo_color = _SOCKET_COLOR
 	(_body.skeleton.get_node("Body") as MeshInstance3D).material_override = _body_material
-	(_body.skeleton.get_node("Eyes") as MeshInstance3D).material_override = _eye_material
+	(_body.skeleton.get_node("Eyes") as MeshInstance3D).material_override = _socket_material
 	if _player != null:
 		_connect.call_deferred()
 
@@ -52,28 +50,24 @@ func flash() -> void:
 	_flash_left = MannequinSpec.FLASH_TIME
 
 
-## The eyes burn up for a moment. 1 is a strong one.
+## The glow flares up for a moment. 1 is a strong one.
 func flare(strength: float) -> void:
 	_flare = maxf(_flare, strength)
 
 
-## How bright the eyes are now, flares and blinks included.
+## How strongly his edges glow now, flares included.
 func get_glow() -> float:
-	return (power + _flare * 0.5) * _get_lit()
+	return (power * power * 0.9 + _flare * 0.35) * _get_alive()
 
 
 func _process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
 	_flare = move_toward(_flare, 0.0, delta * 1.8)
-	_step_blink(delta)
 	if _player != null:
 		power = lerpf(power, _get_wanted_power(), 1.0 - exp(-2.0 * delta))
 		_dead_time = _dead_time + delta if _player.health.is_dead() else 0.0
 	_body_material.set_shader_parameter("flash", _flash_left / MannequinSpec.FLASH_TIME * _FLASH_STRENGTH)
-	_body_material.set_shader_parameter("fire_strength", (power * power * 0.9 + _flare * 0.35) * _get_lit())
-	_eye_material.set_shader_parameter("power", power)
-	_eye_material.set_shader_parameter("flare", _flare)
-	_eye_material.set_shader_parameter("lit", _get_lit())
+	_body_material.set_shader_parameter("fire_strength", get_glow())
 
 
 ## Each class tier is a clear step. Levels fill in a little between them.
@@ -83,17 +77,9 @@ func _get_wanted_power() -> float:
 	return clampf(_LEAST_POWER + steps / AbilityTier.COUNT * 0.74 + level_share * 0.18, 0.0, 1.0)
 
 
-func _get_lit() -> float:
-	var alive: float = 1.0 - clampf((_dead_time - _DEATH_WAIT) / _DEATH_FADE, 0.0, 1.0)
-	return alive * (1.0 - 0.92 * sin(PI * clampf(_blink / _BLINK_TIME, 0.0, 1.0)))
-
-
-func _step_blink(delta: float) -> void:
-	_blink = maxf(_blink - delta, 0.0)
-	_blink_wait -= delta
-	if _blink_wait <= 0.0:
-		_blink = _BLINK_TIME
-		_blink_wait = randf_range(_BLINK_WAIT.x, _BLINK_WAIT.y)
+## 1, and down to 0 after he has died.
+func _get_alive() -> float:
+	return 1.0 - clampf((_dead_time - _DEATH_WAIT) / _DEATH_FADE, 0.0, 1.0)
 
 
 func _on_leveled_up(_level: int) -> void:

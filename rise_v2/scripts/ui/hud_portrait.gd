@@ -4,8 +4,8 @@ extends Control
 ##
 ## Made by HudVitals. It films a second copy of his head in a little world of
 ## its own. The copy wears the same two materials as the body in the level, so
-## it blinks, flashes when he is hit, burns brighter as he grows and goes dark
-## when he dies, all without any code here. See RisenLook.
+## it flashes when he is hit, glows more as he grows and goes dark when he
+## dies, all without any code here. See RisenLook.
 
 const RADIUS: float = 42.0
 

@@ -37,8 +37,8 @@ def main():
     _clear()
     body, eyes = kit["assemble"].build_body(), kit["assemble"].build_eyes()
     kit["preview"].set_up()
-    body.data.materials.append(bpy.data.materials["RisenBody"])
-    eyes.data.materials.append(bpy.data.materials["RisenEyes"])
+    for part in (body, eyes):
+        part.data.materials.append(bpy.data.materials["RisenBody"])
     rig = kit["rig"].build([body, eyes])
     kit["animate"].build(rig)
     kit["export"].save(rig, [body, eyes])
