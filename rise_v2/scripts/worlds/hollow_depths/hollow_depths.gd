@@ -56,9 +56,10 @@ func _shape_main_line() -> void:
 	shape.fill_line(Vector2(0.0, -8.0), Vector2(0.0, -30.0), 3.8)
 	shape.dig(func(at: Vector2) -> bool: return absf(at.x) < 5.0 and at.y > 14.0 and at.y < 17.0)
 	claim_line(Vector2(0.0, 30.0), Vector2(0.0, -30.0), 5.0)
-	var climb: PackedVector2Array = _ways.cut_ramp(Vector2(0.0, -30.0), Vector2(0.0, -1.0), 5.0)
+	# Level first: the ramp must meet the finished edge.
 	shape.level(guardian_at, 21.0, 4.0, DepthsShape.LOW)
 	shape.level_box(Vector2(0.0, -102.0), Vector2(52.0, 14.0), 4.0, DepthsShape.LOW)
+	var climb: PackedVector2Array = _ways.cut_ramp(Vector2(0.0, -30.0), Vector2(0.0, -1.0), 5.0)
 	claim(guardian_at, 22.0)
 	claim_line(Vector2(-22.0, -102.0), Vector2(22.0, -102.0), 8.0)
 	_ways.draw(PackedVector2Array([Vector2(0.0, 84.0), Vector2(0.0, 29.0)]), true)
@@ -129,12 +130,11 @@ func _deal_pieces() -> void:
 		stand(PillarPiece.new(4.4), at + Vector2(dice.randf_range(-3.0, 3.0), dice.randf_range(-3.0, 3.0)))
 	stand(IslandPiece.new("forge", "Drowned Forge", Color(1.0, 0.55, 0.24)), Vector2.ZERO, PI * 0.5 * (1.0 - _side))
 	_dealer.deal(PlacePiece.new("shrine", "Shrine of First Light", Color(1.0, 0.80, 0.42)), DepthsShape.LOW, Vector2(22.0 * _side, 58.0))
-	_dealer.deal(CampPiece.new(), DepthsShape.LOW, Vector2(-22.0 * _side, 58.0))
+	_dealer.deal(CampPiece.new(true), DepthsShape.LOW, Vector2(-22.0 * _side, 58.0))
 	_mine = _dealer.deal(MinePiece.new(), DepthsShape.LOW)
 	_dealer.deal(StoneHallPiece.new(), [DepthsShape.LOW, DepthsShape.MIDDLE][dice.randi_range(0, 1)])
 	_grotto = _dealer.deal(MushroomGrottoPiece.new(), DepthsShape.MIDDLE)
 	_mesa = _dealer.deal(SpringMesaPiece.new(), DepthsShape.LOW)
-	_dealer.deal(SpringMesaPiece.new(), DepthsShape.MIDDLE)
 	_dealer.deal(CrystalFieldPiece.new(), DepthsShape.LOW)
 	_dealer.deal(CrystalFieldPiece.new(), DepthsShape.MIDDLE)
 	_dealer.deal(VaultPiece.new("seal_gate", "Sealed Hollow", WorldGate.KEY_ONLY), DepthsShape.MIDDLE)
@@ -143,7 +143,7 @@ func _deal_pieces() -> void:
 	_dealer.deal(PlacePiece.new("school_altar", "Altar in the Dark", Color(0.72, 0.62, 1.0)), DepthsShape.LOW)
 	_dealer.deal(PlacePiece.new("shrine", "Shrine of the Drip", Color(1.0, 0.80, 0.42)), DepthsShape.MIDDLE)
 	_dealer.deal(PlacePiece.new("shrine", "Shrine of the Echo", Color(1.0, 0.80, 0.42)), DepthsShape.LOW)
-	_dealer.deal(CampPiece.new(), DepthsShape.MIDDLE)
+	_dealer.deal(CampPiece.new(false), DepthsShape.MIDDLE)
 	for n in 5:
 		_dealer.deal(SpirePiece.new(), [DepthsShape.LOW, DepthsShape.MIDDLE][n % 2])
 	for n in 5:
@@ -180,12 +180,19 @@ func get_views() -> Dictionary:
 		"slide": [Vector2(0.0, 66.0), 0.0, -14.0],
 		"lake": [Vector2(-_side * 24.0, 29.0), -_side * 22.0, -4.0],
 		"play": [Vector2(_side * 40.0, -14.0), _side * 60.0, -14.0],
-		"mine": [_mine + _mine.direction_to(Vector2.ZERO) * 16.0, _look(_mine.direction_to(Vector2.ZERO) * -1.0), -8.0],
-		"grotto": [_grotto + _grotto.direction_to(Vector2.ZERO) * 13.0, _look(_grotto.direction_to(Vector2.ZERO) * -1.0), -6.0],
-		"mesa": [_mesa + _mesa.direction_to(Vector2.ZERO) * 14.0, _look(_mesa.direction_to(Vector2.ZERO) * -1.0), -8.0],
+		"mine": _look_at(_mine, 16.0),
+		"grotto": _look_at(_grotto, 12.0),
+		"mesa": _look_at(_mesa, 14.0),
 		"goal": [guardian_at + Vector2(0.0, 26.0), 0.0, 8.0],
 		"back": [Vector2(0.0, 84.0), 180.0, -4.0]}
 
 
-func _look(way: Vector2) -> float:
-	return rad_to_deg(-(way.angle() + PI * 0.5))
+## A camera place in front of a piece, on ground as high as the piece itself.
+func _look_at(at: Vector2, away: float) -> Array:
+	var way: Vector2 = at.direction_to(Vector2.ZERO)
+	for n in 12:
+		var aside: Vector2 = way.rotated(TAU / 12.0 * ceilf(n * 0.5) * (1.0 - 2.0 * (n % 2)))
+		if absf(shape.get_height(at + aside * away) - shape.get_height(at)) < 1.5:
+			way = aside
+			break
+	return [at + way * away, rad_to_deg(-((-way).angle() + PI * 0.5)), -8.0]

@@ -12,6 +12,8 @@ extends Node
 
 ## More than this much height inside one cell of 1.5 m is a cliff.
 const _MOST_RISE: float = 1.55
+## Who leans against the wall must still stand on a cell that is open.
+const _WALL_EDGE: float = 1.0
 
 var shape: WorldShape
 var cavern: DepthsShape
@@ -33,7 +35,8 @@ func _find_cells() -> void:
 		for x in wide - 1:
 			var n: int = z * wide + x
 			var cell: int = z * (wide - 1) + x
-			if cavern.is_outside(shape.get_place(n) + Vector2.ONE * WorldShape.CELL * 0.5):
+			var middle: Vector2 = shape.get_place(n) + Vector2.ONE * WorldShape.CELL * 0.5
+			if middle.length() > cavern.get_wall(middle.normalized()) + _WALL_EDGE:
 				_outside.append(cell)
 				continue
 			if shape.pits[n] + shape.pits[n + 1] + shape.pits[n + wide] + shape.pits[n + wide + 1] > 0:

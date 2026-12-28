@@ -1,12 +1,15 @@
 class_name CampPiece
 extends WorldPiece
 ## Where the miners rested: a scaffold that comes down when a foot of it
-## breaks, crates, barrels, lamps and what they left in a chest.
+## breaks, crates, barrels, lamps and, in one of them, a chest.
 
 const _STOREY: Vector3 = Vector3(4.2, 3.5, 4.2)
 
+var _has_chest: bool
 
-func _init() -> void:
+
+func _init(has_chest: bool) -> void:
+	_has_chest = has_chest
 	radius = 8.5
 	purpose = Purpose.REWARD
 
@@ -18,7 +21,8 @@ func shape_ground(shape: WorldShape, spot: Spot) -> void:
 
 func build(world: WorldFloor, spot: Spot) -> void:
 	add_scaffold(world, spot.out(-3.4, 3.2), spot.yaw + spot.dice.randf_range(-0.2, 0.2), spot.dice.randi_range(2, 3))
-	world.add_chest(spot.out(2.6, 2.4))
+	if _has_chest:
+		world.add_chest(spot.out(2.6, 2.4))
 	var props: DepthsProps = DepthsProps.of(world)
 	props.put(DepthsProps.Kind.LAMP, spot.out(0.4, 5.0), spot.yaw)
 	props.put(DepthsProps.Kind.LAMP, spot.out(-5.6, -3.4), spot.yaw + 2.0)

@@ -30,10 +30,8 @@ func build(world: WorldFloor, spot: Spot) -> void:
 		var size: Vector3 = Vector3(6.2, spot.dice.randf_range(6.5, 11.0), 5.2)
 		CaveRocks.add_lump(world, spot.out(out.x, out.y), size, spot.yaw - angle)
 	world.add_gate(_gate, spot.out(0.0, -7.2), _title, _school, spot.yaw)
-	world.add_chest(spot.out(-1.6, 2.4))
-	world.add_chest(spot.out(1.6, 2.4))
+	world.add_chest(spot.out(0.0, 2.4))
 	SpringCrystal.stand(world, spot.out(0.0, -1.4), spot.yaw + PI, 12.0, 5.0)
 	DepthsProps.of(world).strew(DepthsProps.Kind.SHARD, spot.at, 2.4, 4.8, 18, spot.dice, 0.8, 1.9)
 	for side: float in [-1.0, 1.0]:
 		DepthsProps.of(world).put(DepthsProps.Kind.LAMP, spot.out(side * 4.6, -9.8), spot.yaw + PI * 0.5 * (1.0 - side))
-	world.add_light(world.on_ground(spot.at) + Vector3.UP * 3.0, DepthsLook.TEAL, 2.2, 10.0)

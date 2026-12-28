@@ -43,7 +43,7 @@ func open() -> void:
 	GameEvents.camera_shake_requested.emit(0.7)
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_method(func(share: float) -> void: _bronze.set_shader_parameter("awake", share), 0.4, 1.0, _OPEN_SECONDS * 0.5)
-	tween.tween_property(_light, "light_energy", 6.0, _OPEN_SECONDS)
+	tween.tween_property(_light, "light_energy", 9.0, _OPEN_SECONDS)
 	for n in 2:
 		tween.tween_property(_hinges[n], "rotation:y", _OPEN * (1.0 - 2.0 * n), _OPEN_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	for n in 5:
@@ -81,12 +81,6 @@ func _add_fire(side: float) -> void:
 		flame.add_drum(foot + out + Vector3.UP * (4.4 + tall * 0.35), 0.95, 0.02, tall, 6, Vector3(0.3 * sin(n), 0.0, 0.2))
 	var fire: MeshInstance3D = _add_part(flame.make(), ForestLook.make_glow(Color(1.0, 0.56, 0.20), 2.4))
 	fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var light: OmniLight3D = OmniLight3D.new()
-	light.light_color = DepthsLook.AMBER
-	light.light_energy = 4.5
-	light.omni_range = 34.0
-	light.position = foot + Vector3(0.0, 7.0, 3.0)
-	add_child(light)
 
 
 ## What stands behind the doors.
@@ -100,9 +94,9 @@ func _add_glare() -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.74, 0.40)
-	_light.light_energy = 2.2
-	_light.omni_range = 30.0
-	_light.position = Vector3(0.0, 8.0, 7.0)
+	_light.light_energy = 5.0
+	_light.omni_range = 44.0
+	_light.position = Vector3(0.0, 9.0, 14.0)
 	add_child(_light)
 
 

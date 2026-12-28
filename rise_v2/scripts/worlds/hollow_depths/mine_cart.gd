@@ -10,9 +10,9 @@ extends StaticBody3D
 ##   MineCart.stand(world, track)     places in the world, from the top down
 
 const FORCE: float = 6.0
-const _START: float = 9.0
+const _START: float = 11.0
 const _FASTEST: float = 26.0
-const _DOWNHILL: float = 24.0
+const _DOWNHILL: float = 34.0
 const _DRAG: float = 1.0
 ## On bare ground it loses this much more, in m/s every second.
 const _ROUGH: float = 4.5
@@ -20,7 +20,7 @@ const _SLOWEST: float = 4.0
 const _GRAVITY: float = 28.0
 const _SLIDE_SPEED: float = 6.0
 const _TOUCH: float = 2.6
-const _HALF_WIDTH: float = 2.4
+const _HALF_WIDTH: float = 2.7
 const _BURST: float = 6.5
 const _SHARE: float = 1.2
 const _NEXT_AFTER: float = 22.0
