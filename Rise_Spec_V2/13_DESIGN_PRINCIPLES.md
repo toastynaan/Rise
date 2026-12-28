@@ -45,4 +45,11 @@ Extremely important for this game.
 
 ## From the research
 
-Empty for now. The designer is sending a research document. Ideas from it go here first, and become rules only when the designer agrees.
+"What makes roguelikes work, and what it means for Rise" was checked against the game on 27 and 28 December 2026. It describes a different game in places (rooms, a dash, four elements), so only some of it was taken:
+
+- **Levels:** the table at the end of doc 15 says what was used and what was left out.
+- **Readable screens:** calm ground, a clear player, one colour for danger (doc 14).
+- **Fair deaths:** packs from behind are heard before they arrive (doc 16).
+- **Hidden help:** corners that let you slip past, and a soft peak to jumps (doc 17).
+
+New ideas become rules only when the designer agrees.

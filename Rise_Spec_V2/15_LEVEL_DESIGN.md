@@ -2,7 +2,7 @@
 
 **Date:** 28 December 2026 · **Status:** to build. This is the spec for the level design chat.
 
-Read first: `13_DESIGN_PRINCIPLES.md`, `14_ART_STYLE.md`, `12_FOREST_WORLD.md`. The rule numbers below are from doc 13.
+Read first: `README.md`, `13_DESIGN_PRINCIPLES.md` and `14_ART_STYLE.md` in this folder, then `../Rise_Prototype_Spec/12_FOREST_WORLD.md`. The rule numbers below are from doc 13.
 
 ## The goal
 
@@ -36,6 +36,7 @@ Slides, jumps and chains need places to happen. What the player can do today, on
 | 7.5 m/s, running | 5 m |
 | 13 m/s, a good slide | 9 m |
 | 18 m/s, down the first hill | 12 m |
+| 20 m/s, a dash into a slide (doc 17) | 13 m |
 
 A jump is 1.6 m high.
 

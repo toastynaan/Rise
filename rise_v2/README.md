@@ -1,6 +1,6 @@
 # Rise: Godot project
 
-Godot 4.8 project. The build authority is `../Rise_Prototype_Spec/`. The long-term vision is `../Rise_Design_Document/`.
+Godot 4.8 project. The build authority is `../Rise_Spec_V2/`: its README says what still holds in the older `../Rise_Prototype_Spec/`. The long-term vision is `../Rise_Design_Document/`.
 
 Current state: **the build system.** `11_BUILD_SYSTEM.md` in the spec says how stats, grades, moves, passives and trophies work together, and `09_CLASS_LADDER.md` says how classes climb. Fire, Frost, Blood, Blade and Force follow both, and only these five appear in a run (`open_schools` on `Player/LevelUp`). Necromancy, Lightning, Void, Soul, Ki and Aegis are built too, with all fifty-five Fusions (`resources/fusions/`), but not converted yet. Play them in the training arena. `08_BUILD_WAVES.md` lists what was simplified in each school. A run goes down three floors; the design calls for five. Floor 1 is the forest (`12_FOREST_WORLD.md`). Floors 2 and 3 still use the old stone floor.
 

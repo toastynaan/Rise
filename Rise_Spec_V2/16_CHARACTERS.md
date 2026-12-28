@@ -2,7 +2,7 @@
 
 **Date:** 28 December 2026 · **Status:** to build. This is the spec for the characters chat: swarm enemies, the Seal Warden and the rival adventurers. The player's own body, the Risen, belongs to another chat.
 
-Read first: `13_DESIGN_PRINCIPLES.md`, `14_ART_STYLE.md`, `04_HORDE_GORE_AND_DESTRUCTION_TECH.md`. The rule numbers below are from doc 13.
+Read first: `README.md`, `13_DESIGN_PRINCIPLES.md` and `14_ART_STYLE.md` in this folder, then `../Rise_Prototype_Spec/04_HORDE_GORE_AND_DESTRUCTION_TECH.md`. The rule numbers below are from doc 13.
 
 The designer asked for goblins, orcs, skeletons and creatures of our own, which fit their floor only a little. The enemy list was proposed on 28 December 2026. Every number here is a starting value.
 
