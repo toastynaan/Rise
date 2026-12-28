@@ -64,9 +64,11 @@ static func _get_needed(world: ForgottenKingdom) -> Array:
 	guarded.gate_script = gate[0]
 	guarded.gate_title = gate[1]
 	guarded.gate_school = gate[2]
+	var plain_lane: TrapLanePiece = TrapLanePiece.new()
+	plain_lane.has_chest = false
 	return [
 		second, third, BarracksPiece.new(), GardenPiece.new(), SmithyPiece.new(), sealed, guarded,
-		VaultPiece.new(VaultPiece.Kind.HIDDEN), CellarPiece.new(), TrapLanePiece.new(), TrapLanePiece.new()]
+		VaultPiece.new(VaultPiece.Kind.HIDDEN), CellarPiece.new(), TrapLanePiece.new(), plain_lane]
 
 
 static func _get_quarters(world: ForgottenKingdom) -> Array[Array]:

@@ -1,9 +1,11 @@
 class_name TrapLanePiece
 extends WorldPiece
-## A lane between two walls with traps in it: spikes, darts, spikes. A chest
-## stands at its end. Run through it with the swarm behind you.
+## A lane between two walls with traps in it: spikes, darts, spikes. One of them
+## has a chest in its middle. Run through it with the swarm behind you.
 
 const _SIDE: float = 5.25
+
+var has_chest: bool = true
 
 
 func _init() -> void:
@@ -34,7 +36,10 @@ func build(world: WorldFloor, spot: Spot) -> void:
 				mason.add_wall(side * _SIDE, z, 1, KingdomShapes.Wall.TOP_BROKEN, 2.6, KingdomMason.LOW).rest_on(foot)
 	add_spikes(world, spot.out(0.0, 5.6), spot.yaw, Vector2(7.5, 4.5))
 	add_spikes(world, spot.out(0.0, -7.6), spot.yaw, Vector2(7.5, 4.5))
-	world.add_chest(spot.out(0.0, 0.8))
+	if has_chest:
+		world.add_chest(spot.out(0.0, 0.8))
+	else:
+		props.add_heap(KingdomProps.Kind.URN, spot.out(0.0, 0.8), 4, 1.2, spot.dice)
 	props.add_heap(KingdomProps.Kind.URN, spot.out(-dart_side * 7.6, -2.0), 5, 1.8, spot.dice)
 	props.add_heap(KingdomProps.Kind.CRATE, spot.out(-dart_side * 8.0, 5.0), 4, 1.5, spot.dice)
 
