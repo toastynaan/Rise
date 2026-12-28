@@ -158,6 +158,8 @@ func _test_places() -> void:
 	section("Places")
 	var shrine: WorldPlace = arena.get_node("Shrine1")
 	var points: int = _count_points()
+	# One of the three cards is a movement gift. Take a stat.
+	level_up.picker = func(options: Array[ChoiceOption]) -> int: return options.find_custom(func(option: ChoiceOption) -> bool: return option.tag == "SHRINE")
 	await place(shrine.global_position + Vector3(0.0, 0.0, 2.0))
 	await frames(130)
 	check("the shrine calls the swarm", horde.get_count() > 0 and shrine.is_found)
@@ -165,6 +167,7 @@ func _test_places() -> void:
 		await place(shrine.global_position + Vector3(0.0, 0.0, 2.0))
 		await frames(60)
 	check("holding it gives 10 points", shrine.is_spent and _count_points() == points + PlaceRewards.STAT_POINTS, "%d points" % (_count_points() - points))
+	level_up.picker = func(_options: Array[ChoiceOption]) -> int: return 0
 	await clear_horde()
 
 	var heart: HeartTree = arena.get_node("HeartTree")

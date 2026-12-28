@@ -5,7 +5,8 @@ extends RefCounted
 ## Used by Ascent. A new floor is a new scene with a new Player node, so
 ## everything the run has earned is written down here and given back:
 ## level, attributes, abilities with their upgrades and forms, passives,
-## trophies, class, hand-fired skills, Souls, rerolls and the damage totals.
+## trophies, shrine gifts, class, hand-fired skills, Souls, rerolls and the
+## damage totals.
 ##
 ## Summons are not carried. The raise abilities bring the army back for
 ## free when the floor starts.
@@ -51,6 +52,7 @@ static func save(player: PlayerController) -> Dictionary:
 		"passives": player.passives.get_held().duplicate(),
 		"passive_upgrades": player.passives.get_upgraded().duplicate(),
 		"trophies": player.trophies.get_counts().duplicate(),
+		"gifts": player.rewards.gifts.get_counts().duplicate(),
 		"merges": player.loadout.merge_count,
 		"merged_away": player.loadout.merged_away.duplicate(),
 		"souls": player.souls.current,
@@ -96,6 +98,7 @@ static func restore(player: PlayerController, data: Dictionary) -> void:
 	# After the level: most passives grow with it.
 	player.passives.restore(data["passives"], data["passive_upgrades"])
 	player.trophies.restore(data["trophies"])
+	player.rewards.gifts.restore(data["gifts"])
 	player.souls.add(data["souls"])
 	player.damage_log.set_totals(data["damage"])
 	player.level_up.rerolls = data["rerolls"]

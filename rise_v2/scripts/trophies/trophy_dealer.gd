@@ -8,10 +8,11 @@ const RARITIES: Array[int] = [AbilityTier.Tier.COMMON, AbilityTier.Tier.RARE, Ab
 const _WEIGHTS: Array[float] = [70.0, 21.0, 7.0, 2.0]
 
 
-static func deal(pool: TrophyList, count: int, luck_chance: float) -> Array[TrophyDefinition]:
+## `closed` are trophies that are never shown, because they would give nothing.
+static func deal(pool: TrophyList, count: int, luck_chance: float, closed: Array[TrophyDefinition] = []) -> Array[TrophyDefinition]:
 	var result: Array[TrophyDefinition] = []
-	for n in mini(count, pool.trophies.size()):
-		result.append(_pick(pool, _roll_step(luck_chance), result))
+	for n in mini(count, pool.trophies.size() - closed.size()):
+		result.append(_pick(pool, _roll_step(luck_chance), result + closed))
 	return result
 
 
@@ -27,12 +28,12 @@ static func _roll_step(luck_chance: float) -> int:
 	return mini(step, RARITIES.size() - 1)
 
 
-## One that is not on the table yet. When every trophy of the rarity is, it
-## comes from the next one down.
-static func _pick(pool: TrophyList, step: int, dealt: Array[TrophyDefinition]) -> TrophyDefinition:
+## One that is not in `left_out`, such as those on the table already. When
+## every trophy of the rarity is, it comes from the next one down.
+static func _pick(pool: TrophyList, step: int, left_out: Array[TrophyDefinition]) -> TrophyDefinition:
 	for lower in range(step, -1, -1):
 		var open: Array[TrophyDefinition] = pool.get_all_of(RARITIES[lower])
-		open = open.filter(func(trophy: TrophyDefinition) -> bool: return trophy not in dealt)
+		open = open.filter(func(trophy: TrophyDefinition) -> bool: return trophy not in left_out)
 		if not open.is_empty():
 			return open.pick_random()
 	return null

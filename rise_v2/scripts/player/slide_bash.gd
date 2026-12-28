@@ -3,21 +3,27 @@ extends Node
 ## What a fast slide does to whatever is in the way. Small enemies are knocked
 ## aside, trees and weak walls break. Each one costs speed.
 ##
+## Its blows grow with the player's level and hit damage, so that a slide is
+## worth something on every floor.
+##
 ## Add to player_tech.tscn as a child of Tech, named "Bash". PlayerSlide calls
-## it. The speeds it takes are in MovementFeel.
+## it. The speeds it takes and the damage are in MovementFeel.
 
 const _SOURCE: StringName = &"slide"
 const _REACH: float = 1.25
 ## Enemies this far above or below the player are left alone, in meters.
 const _HEIGHT_REACH: float = 1.4
-const _DAMAGE: float = 4.0
-const _DAMAGE_PER_SPEED: float = 0.4
+## The speed that MovementFeel.bash_damage is meant for, in m/s.
+const _DAMAGE_SPEED: float = 15.0
 const _LIFT: float = 0.4
 ## The share of the speed that is left after one enemy, and after a tree.
 const _KEEP_LIGHT: float = 0.985
 const _KEEP_HEAVY: float = 0.85
 const _KEEP_BREAK: float = 0.7
 const _SHAKE: float = 0.35
+
+## How much harder and wider the slide hits, as a share. Set by the Snowball.
+var snowball: float = 0.0
 
 var _feel: MovementFeel = MovementFeel.get_feel()
 
@@ -34,25 +40,38 @@ func slip_through_crowd(is_fast: bool) -> void:
 		_crowd.ignored_by.erase(_SOURCE)
 
 
+## True while the player slides fast enough to knock enemies aside.
+func is_fast_enough() -> bool:
+	return _slide.is_sliding and _slide.get_speed() >= _feel.bash_speed
+
+
+## How far from the player a slide hits, in meters.
+func get_reach() -> float:
+	return _REACH * _get_width()
+
+
 ## Knocks small enemies out of the way. Heavy ones cost more speed.
 func hit_crowd() -> void:
-	var speed: float = _slide.get_speed()
-	if speed < _feel.bash_speed or Engine.get_physics_frames() % 2 == 1:
+	if not is_fast_enough() or Engine.get_physics_frames() % 2 == 1:
 		return
 	var horde: HordeSim = HordeSim.find(self)
 	if horde == null:
 		return
 	var way: Vector3 = _slide.get_flat_velocity().normalized()
 	var place: Vector3 = _player.global_position
-	for index in horde.query_circle(place + way * 0.6, _REACH):
+	var hit: HitInfo = _make_hit(_slide.get_speed())
+	# A wide slide touches more of them. Each one then costs less, or a
+	# Snowball would only be a brake.
+	var cost: float = 1.0 / _get_width()
+	for index in horde.query_circle(place + way * 0.6, get_reach()):
 		var gap: Vector3 = horde.get_agent_position(index) - place
 		if absf(gap.y) > _HEIGHT_REACH:
 			continue
 		if horde.is_agent_heavy(index):
-			_slide.keep(_KEEP_HEAVY)
+			_slide.keep(pow(_KEEP_HEAVY, cost))
 		else:
-			_slide.keep(_KEEP_LIGHT)
-		horde.damage_agent(index, _make_hit(speed), (gap.slide(Vector3.UP).normalized() + way * 0.8).normalized())
+			_slide.keep(pow(_KEEP_LIGHT, cost))
+		horde.damage_agent(index, hit, (gap.slide(Vector3.UP).normalized() + way * 0.8).normalized())
 
 
 ## Slides through a tree or a weak wall. False if it holds.
@@ -68,11 +87,19 @@ func break_through() -> bool:
 	return true
 
 
+## Times the normal width. It grows as every size does: see StatFormulas.
+func _get_width() -> float:
+	return minf(StatFormulas.get_length_scale(snowball), _feel.widest_bash)
+
+
 ## The blow for each enemy, at this speed in m/s.
 func _make_hit(speed: float) -> HitInfo:
-	var hit: HitInfo = HitInfo.new()
-	hit.kind = HitInfo.Kind.BLUNT
-	hit.damage = _DAMAGE + speed * _DAMAGE_PER_SPEED
+	var level: int = _player.experience.level
+	var damage: float = _feel.bash_damage + _feel.bash_damage_per_level * level + _feel.bash_damage_growth * level * level
+	damage *= speed / _DAMAGE_SPEED * (1.0 + snowball)
+	var hit: HitInfo = _player.offense.make_hit(HitInfo.Kind.BLUNT, damage, speed)
+	# Might does not throw them farther. Out of the way they are struck fewer
+	# times, and a slide would get weaker with it.
 	hit.force = speed
 	hit.lift = _LIFT
 	hit.is_secondary = true

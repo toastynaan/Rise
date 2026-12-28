@@ -4,7 +4,7 @@ extends Node
 ## two add up to.
 ##
 ## Add as a child of Player, named "Stats". It expects siblings named
-## "Walk", "Jump" and "Health".
+## "Walk", "Jump", "Slide" and "Health".
 ##
 ## Points arrive two ways: a class adds points automatically on each level
 ## (add_points), and the player spends free points in the status window
@@ -24,8 +24,12 @@ signal changed
 enum Attribute { MIGHT, DEXTERITY, INTELLIGENCE, AGILITY, VITALITY, LUCK }
 
 ## What a passive or a find can raise. Shares, such as 0.1 for +10%, except
-## for PROJECTILES, EVASION, ARMOR, HEALTH and LUCK, which are amounts.
-enum Bonus { HIT_DAMAGE, ATTACK_SPEED, OVER_TIME, SIZE, DURATION, PROJECTILES, EVASION, ARMOR, HEALTH, LUCK, RUN_SPEED, EXPERIENCE }
+## for PROJECTILES, EVASION, ARMOR, HEALTH, LUCK and EXTRA_JUMPS, which are
+## amounts. SLIDE_KEEPING is the share of its usual loss a slide is spared.
+##
+## Trophies and passives are saved with these numbers, so a new kind goes at
+## the end. How movement uses the last ones, and their limits: MovementGrowth.
+enum Bonus { HIT_DAMAGE, ATTACK_SPEED, OVER_TIME, SIZE, DURATION, PROJECTILES, EVASION, ARMOR, HEALTH, LUCK, RUN_SPEED, EXPERIENCE, EXTRA_JUMPS, JUMP_HEIGHT, SLIDE_KEEPING }
 
 const ATTRIBUTE_COUNT: int = 6
 const NAMES: Array[String] = ["Might", "Dexterity", "Intelligence", "Agility", "Vitality", "Luck"]
@@ -33,7 +37,7 @@ const DESCRIPTIONS: Array[String] = [
 	"+1% hit damage, +0.5% knockback",
 	"+1% attack speed. Class skills recover 0.5% faster",
 	"+1% damage over time: burns, wounds, pools and storms. Other states last longer",
-	"+1 evasion, +0.2% run speed",
+	"+1 evasion, +0.4% run speed",
 	"+6 max health, +0.05 health per second. Stronger summons and barriers",
 	"Better cards and better finds",
 ]
@@ -46,7 +50,7 @@ const DESCRIPTIONS: Array[String] = [
 ## States that deal no damage last longer instead.
 @export var state_time_per_intelligence: float = 0.005
 @export var evasion_per_agility: float = 1.0
-@export var run_speed_per_agility: float = 0.002
+@export var run_speed_per_agility: float = 0.004
 @export var max_run_speed_from_agility: float = 0.4
 @export var health_per_vitality: float = 6.0
 @export var regeneration_per_vitality: float = 0.05
@@ -62,18 +66,15 @@ var free_points: int = 0
 var _bonuses: Dictionary = {}
 ## Extra attack speed from effects that come and go, by name. See set_haste.
 var _haste: Dictionary = {}
-## The same for run speed, and for the abilities of one school.
-var _pace: Dictionary = {}
+## The same for the abilities of one school.
 var _school_rates: Dictionary = {}
-var _base_run_speed: float = 0.0
 var _base_max_health: float = 0.0
 
-@onready var _walk: PlayerWalk = $"../Walk"
+@onready var _movement: MovementGrowth = MovementGrowth.new(self)
 @onready var _health: HealthComponent = $"../Health"
 
 
 func _ready() -> void:
-	_base_run_speed = _walk.run_speed
 	_base_max_health = _health.max_health
 
 
@@ -127,6 +128,12 @@ func get_bonus(kind: Bonus) -> float:
 	return total
 
 
+## True when more of this bonus would give nothing. Shrines and chests do not
+## offer it then.
+func is_at_limit(kind: Bonus) -> bool:
+	return _movement.is_at_limit(kind)
+
+
 ## Puts back points carried over from the floor below.
 func restore(carried_points: PackedInt32Array, carried_free_points: int) -> void:
 	points = carried_points.duplicate()
@@ -165,13 +172,15 @@ func set_haste(source: StringName, share: float) -> void:
 		_haste.erase(source)
 
 
-## Speeds up running for as long as it is set, on top of Agility. 0.4 is
-## 40% faster, 0 ends it.
+## Speeds up running for as long as it is set, on top of everything that
+## lasts. 0.4 is 40% faster, 0 ends it.
 func set_pace(source: StringName, share: float) -> void:
-	if is_equal_approx(_pace.get(source, 0.0), share):
-		return
-	_pace[source] = share
-	_apply_run_speed()
+	_movement.set_pace(source, share)
+
+
+## The run speed that Agility adds, as a share.
+func get_agility_run_share() -> float:
+	return minf(points[Attribute.AGILITY] * run_speed_per_agility, max_run_speed_from_agility)
 
 
 ## Makes the automatic abilities of one school recover `rate` times as fast.
@@ -235,16 +244,8 @@ func get_crowd_share() -> float:
 
 ## Pushes the bonuses onto the nodes that own those numbers.
 func _apply() -> void:
-	_apply_run_speed()
+	_movement.apply()
 	_health.max_health = _base_max_health + points[Attribute.VITALITY] * health_per_vitality + get_bonus(Bonus.HEALTH)
 	_health.damage_scale = StatFormulas.get_armor_scale(get_bonus(Bonus.ARMOR))
 	_health.evade_chance = StatFormulas.get_evade_chance(points[Attribute.AGILITY] * evasion_per_agility + get_bonus(Bonus.EVASION))
 	changed.emit()
-
-
-func _apply_run_speed() -> void:
-	var share: float = minf(points[Attribute.AGILITY] * run_speed_per_agility, max_run_speed_from_agility)
-	share += get_bonus(Bonus.RUN_SPEED)
-	for extra: float in _pace.values():
-		share += extra
-	_walk.run_speed = _base_run_speed * (1.0 + share)
