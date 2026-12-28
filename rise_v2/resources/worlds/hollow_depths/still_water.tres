@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="WorldMood" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/worlds/world_mood.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/hollow_depths_sky.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Still Water"
+sky = ExtResource("2")
+high_color = Color(0.03, 0.09, 0.13, 1)
+mist_color = Color(0.2, 0.56, 0.62, 1)
+far_color = Color(0.09, 0.27, 0.35, 1)
+warm_color = Color(1, 0.44, 0.17, 1)
+mist_begins = 26.0
+mist_ends = 260.0
+ridge_color = Color(0.03, 0.06, 0.09, 1)
+ridge_height = 0.5
+stars = 0.7
+sun_color = Color(0.62, 0.92, 1, 1)
+sun_energy = 1.0
+sun_height = 52.0
+sun_turn = 158.0
+ambient_color = Color(0.36, 0.56, 0.68, 1)
+ambient_energy = 0.68
+body_day = 0.1
+glow = 0.65
+saturation = 1.08
+ground_color = Color(0.2, 0.27, 0.32, 1)
+patch_color = Color(0.24, 0.33, 0.37, 1)
+pool_color = Color(0.34, 0.5, 0.53, 1)
+pool_share = 0.3
+path_color = Color(0.44, 0.44, 0.44, 1)
+worn_color = Color(0.31, 0.3, 0.31, 1)
+steep_color = Color(0.09, 0.12, 0.16, 1)
+vein_color = Color(0.3, 0.86, 0.9, 1)
+vein_shine = 0.9
+paving = 0.7
+rock_color = Color(0.25, 0.32, 0.38, 1)
+rock_dark = Color(0.08, 0.1, 0.15, 1)
+moss_color = Color(0.17, 0.36, 0.35, 1)
+moss = 0.7
+crack_color = Color(0.03, 0.04, 0.06, 1)
+leaf_deep = Color(0.04, 0.12, 0.13, 1)
+leaf_mid = Color(0.07, 0.2, 0.2, 1)
+leaf_tip = Color(0.13, 0.34, 0.32, 1)
