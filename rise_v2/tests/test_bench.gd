@@ -27,9 +27,9 @@ var _measuring: bool = false
 var _frame_times: PackedFloat32Array = PackedFloat32Array()
 var _step_total: float = 0.0
 var _army_step_total: float = 0.0
-## macOS does not draw a window that is behind another one. Then the frame
-## rate says nothing.
+## Frames in which the window was behind another one and was drawn by hand.
 var _hidden_frames: int = 0
+var _gpu_total: float = 0.0
 var _turning: bool = false
 var _screenshot_folder: String = ""
 
@@ -49,9 +49,13 @@ func _process(delta: float) -> void:
 	if _turning:
 		var rig: CameraRig = player.get_node("CameraPivot")
 		rig.set_look_angles(rig.get_yaw() + TURN_SPEED * delta, rig.get_pitch())
+	if not DisplayServer.window_can_draw():
+		# macOS does not draw a window that nobody sees. So draw it here.
+		RenderingServer.force_draw(false)
+		_hidden_frames += int(_measuring)
 	if _measuring:
 		_frame_times.append(delta)
-		_hidden_frames += int(not DisplayServer.window_can_draw())
+		_gpu_total += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 		_step_total += horde.step_msec
 		_army_step_total += army.step_msec
 		if delta > HITCH_SECONDS:
@@ -72,7 +76,11 @@ func _run_tests() -> void:
 		get_window().mode = Window.MODE_FULLSCREEN
 	else:
 		get_window().mode = Window.MODE_WINDOWED
-		get_window().size = Vector2i(1920, 1080)
+		# It disturbs nobody: it takes no keys and may stay behind. See _process().
+		get_window().set_flag(Window.FLAG_NO_FOCUS, true)
+		for attempt in 30:
+			await get_tree().process_frame
+			get_window().size = Vector2i(1920, 1080)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 	section("Benchmark: %d enemies" % enemy_count)
@@ -99,6 +107,7 @@ func _run_tests() -> void:
 	await get_tree().create_timer(WARM_UP_SECONDS - 1.0).timeout
 	_save_screenshot("bench_before")
 	await get_tree().create_timer(1.0).timeout
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	_measuring = true
 	await get_tree().create_timer(MEASURE_SECONDS).timeout
 	_measuring = false
@@ -145,8 +154,8 @@ func _keep_army_full() -> void:
 
 func _report(enemy_count: int) -> void:
 	var frames_seen: int = _frame_times.size()
-	if _hidden_frames > 0:
-		info("WINDOW HIDDEN in %d of %d frames. These frame rates do not count." % [_hidden_frames, frames_seen])
+	info("%d frames, %d of them drawn by hand because the window was hidden" % [frames_seen, _hidden_frames])
+	info("graphics time average %.1f ms" % (_gpu_total / frames_seen))
 	var total: float = 0.0
 	for frame_time in _frame_times:
 		total += frame_time
