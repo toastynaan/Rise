@@ -243,7 +243,10 @@ The swarm reads a level through the nav grid, not through physics.
 - Nodes that hang over ground where enemies walk (ceilings, roofs, bridges of light) must not be on physics layer 1, or NavGrid takes them for walls. It reads heights from 60 m above the ground.
 - Pits go down to -4.5 m. NavGrid takes all below -1 m as deep water.
 - To see one: `godot --path . -- floor=3 seed=42`, or the numbers in the pause menu.
-- To check one: `tests/run_test.gd -- worlds 3`. Pictures: `tests/run_floor_views.sh floor=3 out=/some/dir seed=42`.
+- To check one: `tests/check_worlds.sh 3`, all of them: `tests/check_worlds.sh`. The way through all six: `tests/run_all.sh descent`. On a busy machine a check can run out of time.
+- Pictures: `tests/run_floor_views.sh floor=3 out=/some/dir seed=42`. The file lists its options.
+- Two worlds must not use the same `class_name`. Put the world's name in front of a common word: `AstralVaultPiece`.
+- Floor 6: `shift=low_gravity`, `slow_time` or `star_fall` shows one of its rules alone.
 
 **The forest.** Hills, paths and trees are built ahead. Everything else is dealt out at the start of a run, so a new forest costs no loading time.
 
@@ -294,7 +297,7 @@ tests/run_all.sh movement horde        # only the areas you changed
 JOBS=8 tests/run_all.sh                # all 93, eight at a time
 tests/run_bench.sh 400 window "" forest   # frame rate, in a window
 tests/run_bot.sh hellfire              # a bot plays one floor and reports
-tests/run_bot.sh blade 10 "" kite 3    # the same over all three floors
+tests/run_bot.sh blade 10 "" kite 3    # the same over all floors
 tests/run_shots.sh out=/some/dir abilities=cleave:2 crowd=150   # pictures of a build
 tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses    # pictures of a body
 tests/run_views.sh out=/some/dir seed=42 mood=golden_morning    # the forest from nine fixed places

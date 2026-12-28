@@ -42,12 +42,12 @@ The rules are the designer's. The checks were added by the developer agent. Hold
 
 ## Where the game is today
 
-You can play a whole run: three floors, one build carried through, a win at the core.
+You can play a whole run: six floors, one build carried through, a win at the core.
 
 | Part | State |
 |---|---|
 | **Floor 1, the forest** | Built. 240 m wide, 13 minutes. A warm, sunny wood. Places, ruins, boulders and the time of day change each run |
-| **Floors 2 and 3** | Playable, but both use the old grey stone level |
+| **Floors 2 to 6** | A first pass of each, built from a seed: see [The six floors](#the-six-floors). 240 m wide, 9 minutes each. Bots have played them, nobody else has |
 | **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools |
 | **The Risen** | Built and animated |
 | **Enemies** | Twelve types in four roles. Only the Goblin has its own body. The others, the Seal Warden and the rivals are placeholder dummies in different sizes |
@@ -58,7 +58,22 @@ You can play a whole run: three floors, one build carried through, a win at the 
 | **Sound** | Every sound is made by a script. No music |
 | **Saving** | Only the list of classes you have found. No title screen, no saved runs |
 
-**What nobody has judged yet:** the forest, the new movement, the sounds and a full crowd of Goblins have been tested by bots, not played by the designer.
+**What nobody has judged yet:** floors 2 to 6, the forest, the new movement, the sounds and a full crowd of Goblins have been tested by bots, not played by the designer.
+
+### The six floors
+
+The names, the identities and the way the floors connect are the designer's, and they are fixed. One dungeon: each floor ends in the place where the next one starts. Each adds something to play instead of only more health and damage. The full design is in [`designs/worlds.md`](designs/worlds.md).
+
+| # | Floor | What it adds to play | The way down |
+|---|---|---|---|
+| 1 | **The Verdant Wilds** | Moving and fighting in the open | The gate of an old city |
+| 2 | **The Forgotten Kingdom** | Break into buildings. Gold light in a crack means a hidden room. Street traps hit the swarm as hard as you | A stair under the palace |
+| 3 | **The Hollow Depths** | High ground the swarm must walk round to. Crystals that explode in chains or throw you up, hanging stones, a mine cart | Two bronze doors |
+| 4 | **The Eternal Crypt** | The dead get up again near a soul lantern until you break it. Cursed treasure wakes the graves | A cracked vault door |
+| 5 | **The Ember Realm** | Lava tides, geysers and thin crust, all of them weapons too | A gateway full of stars |
+| 6 | **The Astral Sanctum** | The rules change for a while: low gravity, slow time, falling stars | The core |
+
+The big shape of a floor stays the same. Which buildings and places stand where, the light and the loose things change with the seed. A real generator comes later and can reuse every piece.
 
 ### A run, step by step
 
@@ -68,7 +83,7 @@ You can play a whole run: three floors, one build carried through, a win at the 
 4. On the way you find places that give something once, chests with trophies, and rivals who fight you, the swarm and each other.
 5. The Seal Warden guards the way down. Kill it and step on the seal. Leaving early means a weaker build on the next floor.
 6. At 0:00 the floor collapses, and the swarm loses every limit.
-7. The seal of floor 3 is the core. Reaching it wins.
+7. The next floor starts on the other side of the gate you left through. The end of floor 6 is the core. Reaching it wins.
 
 ### How a build works
 
@@ -85,7 +100,7 @@ You can play a whole run: three floors, one build carried through, a win at the 
 | Running speed | 7.5 m/s, 12 at most with upgrades |
 | Jump length | 5.3 m running, 8.9 m from a slide, 12.3 m at 18 m/s |
 | Movement upgrades | Up to 3 extra jumps and double jump height |
-| Level after each floor, with bots | About 50, 100, and 145 to 180 |
+| Level after each floor, with bots | About 50 after floor 1. Not measured again since there are six floors |
 | Frame rate, 400 enemies in the forest | About 115 to 125 on the M3 Max |
 | Automatic tests | 92 of 93 areas pass |
 
@@ -126,9 +141,14 @@ Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the s
 
 | World | Cold light | Warm light | Darks |
 |---|---|---|---|
-| Forest (day) | Cyan sky, mint haze | Sun, gold seal, lanterns | Deep leaf green, warm brown |
-| Caves (proposed) | Pale turquoise | Burning orange rock | Charcoal |
-| Crypt (proposed) | Moon-grey and green | Candle yellow | Brown-black |
+| 1. Forest (day) | Cyan sky, mint haze | Sun, gold seal, lanterns | Deep leaf green, warm brown |
+| 2. Kingdom (late day) | Blue sky, teal haze and roofs | Low golden sun on pale sandstone | Olive green, brown |
+| 3. Depths | Turquoise or indigo distance | Amber lamps, burning orange opening | Blue-black rock |
+| 4. Crypt | Moon-grey, green mist | Candle yellow, fire behind the door | Brown-black |
+| 5. Ember | Violet-grey ground. The violet gateway is the only cold light | Lava orange | Black basalt, dark red sky |
+| 6. Sanctum | Violet and indigo night, cyan magic | White-gold stone, the core | Deep violet |
+
+The colours of floors 2 to 6 are the developer agent's first pass.
 
 ## Next discussions
 
@@ -137,6 +157,10 @@ Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the s
 - Is the run from the first hill to the river fun?
 - Is rolling a boulder into a crowd worth it?
 - Do the sounds fit, and can you read a full crowd of Goblins?
+
+And one for each new floor. Open it with the numbers in the pause menu, which also give you a build that fits:
+- Does its new idea make you play differently, or do you ignore it?
+- Do you want to go where the light and the paths lead?
 
 Then, in the order I suggest:
 
@@ -157,12 +181,12 @@ Enemies strike only 1.4 m high. With every movement upgrade, a player who keeps 
 ### 4. The next enemies
 The Goblin was step 1 of 6. Next are the Moss Troll, the Stagling and the Sporecap, then two new roles: a shield and a shooter. The design is in [`designs/enemies.md`](designs/enemies.md). **To decide:** is the list right, and does the Warden come sooner?
 
-### 5. How long is a run, and where does it go?
-Three floors exist and five were planned. Bots end floor 3 at level 145 to 180, and the Mythic class needs 200, so most runs never see one.
+### 5. How long is a run?
+There are six floors now. Floor 1 has 13 minutes and the others 9 each, so a run that uses every clock takes 58 minutes. The Mythic class needs level 200.
 
-**The designer wanted earlier, not built:** five floors, an endless swarm after the win, a rarity above Mythic that is very hard to reach, and three save slots. Every save starts with Fire only, and quests unlock the other schools.
+**The designer wanted earlier, not built:** an endless swarm after the win, a rarity above Mythic that is very hard to reach, and three save slots. Every save starts with Fire only, and quests unlock the other schools.
 
-**To decide:** does that still hold? Which worlds come after the forest? Caves and crypt are proposals.
+**To decide:** is close to an hour right for one run? Does the older list still hold?
 
 ### 6. Which schools come next?
 Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Nature and Earth are drafts that the designer has not reviewed: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). **To decide:** open more schools, or make the five better first?
