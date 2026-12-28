@@ -70,7 +70,7 @@ func _add_roof(mason: KingdomMason, walls: Array[KingdomWall]) -> void:
 		blocks.add_box(Vector3(0.0, 0.35, 0.0), Vector3(size.x, 0.7, size.z))
 		blocks.add_box(Vector3(-side * 0.5, 0.95, 0.0), Vector3(size.x - 1.2, 0.6, size.z - 2.0))
 		var mesh: ArrayMesh = blocks.make()
-		mesh.surface_set_material(0, ForestLook.get_ruin())
+		mesh.surface_set_material(0, KingdomLook.get_stone())
 		var slab: KingdomWall = mason.add_part(mesh, size, side * 2.6, 0.0, 0.0, KingdomMason.LOW - 0.05)
 		slab.collision_layer = 0
 		for wall in walls:

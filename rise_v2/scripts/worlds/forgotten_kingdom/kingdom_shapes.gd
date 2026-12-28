@@ -16,13 +16,12 @@ static var _made: Dictionary = {}
 
 
 ## A piece of a wall. `side` hangs ivy on its left (-1) or right end (1), or
-## none (0). `stone` is the material of the stones.
-static func get_wall(kind: Wall, size: Vector3, side: int, stone: Material) -> ArrayMesh:
-	var key: String = "wall %d %s %d %d" % [kind, size, side, stone.get_instance_id()]
-	return _get_made(key, func() -> ArrayMesh:
+## none (0).
+static func get_wall(kind: Wall, size: Vector3, side: int) -> ArrayMesh:
+	return _get_made("wall %d %s %d" % [kind, size, side], func() -> ArrayMesh:
 		var blocks: MeshBlocks = MeshBlocks.new()
 		_lay_wall(blocks, kind, size)
-		var mesh: ArrayMesh = _join([[blocks.make(), stone]])
+		var mesh: ArrayMesh = _join([[blocks.make(), KingdomLook.get_stone()]])
 		if side != 0:
 			_add_ivy(mesh, size, side)
 		return mesh)
@@ -59,7 +58,7 @@ static func get_gable(size: Vector3) -> ArrayMesh:
 			var wide: float = size.x * (1.0 - float(n) / steps) + 0.35
 			blocks.add_box(Vector3(0.0, (n + 0.5) * size.y / steps, 0.0), Vector3(wide, size.y / steps, size.z))
 			blocks.add_box(Vector3(0.0, (n + 1.0) * size.y / steps, 0.0), Vector3(wide + 0.25, 0.16, size.z * 1.18))
-		return _join([[blocks.make(), ForestLook.get_ruin()]]))
+		return _join([[blocks.make(), KingdomLook.get_stone()]]))
 
 
 ## A watchtower with a gallery, battlements and a pointed roof.
@@ -82,13 +81,18 @@ static func get_tower(size: Vector3, has_roof: bool) -> ArrayMesh:
 		for n in 4:
 			var way: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * (n + 0.25) / 4.0)
 			dark.add_box(way * reach * 0.74 + Vector3.UP * body * (0.5 + 0.09 * n), Vector3(0.3, 1.7, 0.7), Basis(Vector3.UP, -atan2(way.z, way.x)))
-		var parts: Array = [[stone.make(), ForestLook.get_ruin()], [dark.make(), ForestLook.get_flat(Color(0.20, 0.16, 0.17))]]
+		var parts: Array = [[stone.make(), KingdomLook.get_stone()], [dark.make(), ForestLook.get_flat(Color(0.20, 0.16, 0.17))]]
 		if has_roof:
 			var roof: MeshBlocks = MeshBlocks.new()
 			roof.add_drum(Vector3.UP * (body + 1.5), reach * 1.12, reach * 0.55, size.y * 0.13, 8)
 			roof.add_drum(Vector3.UP * (body + 1.5 + size.y * 0.13), reach * 0.55, 0.05, size.y * 0.15, 8)
 			parts.append([roof.make(), KingdomLook.get_roof()])
-		return _join(parts))
+		var mesh: ArrayMesh = _join(parts)
+		var leaves: LeafShapes = LeafShapes.new(0.0, size.y)
+		_hang_around(leaves, reach * 0.98, body - 0.1, size.y * 0.34, 3, 0.6)
+		_hang_around(leaves, reach * 0.86, body * 0.40, size.y * 0.20, 2, 3.4)
+		_add_leaves(mesh, leaves)
+		return mesh)
 
 
 ## A king of old with a sword in his hands. `size.y` is his height with the
@@ -112,11 +116,42 @@ static func get_king(size: Vector3) -> ArrayMesh:
 		blocks.add_drum(Vector3(0.0, 8.05, -0.05) * s, 0.62 * s, 0.54 * s, 0.95 * s, 7)
 		for n in 7:
 			var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * n / 7.0) * 0.6
-			blocks.add_limb((Vector3(0.0, 8.9, -0.05) + out) * s, (Vector3(0.0, 9.9, -0.05) + out * 1.25) * s, 0.24 * s, 0.03 * s, 4)
+			blocks.add_limb((Vector3(0.0, 8.85, -0.05) + out) * s, (Vector3(0.0, 9.6, -0.05) + out * 1.12) * s, 0.24 * s, 0.05 * s, 4)
 		# The sword stands before him.
 		blocks.add_box(Vector3(0.0, 3.3, -1.6) * s, Vector3(0.55, 3.6, 0.2) * s)
 		blocks.add_box(Vector3(0.0, 5.05, -1.6) * s, Vector3(1.7, 0.3, 0.34) * s)
-		return _join([[blocks.make(), ForestLook.get_ruin()]]))
+		var mesh: ArrayMesh = _join([[blocks.make(), KingdomLook.get_stone()]])
+		var leaves: LeafShapes = LeafShapes.new(0.0, size.y)
+		leaves.add_clump(Vector3(1.2, 7.85, 0.0) * s, Vector3(0.95, 0.34, 0.8) * s, 34, _IVY_LEAF)
+		_hang_around(leaves, 1.5 * s, 7.8 * s, 3.4 * s, 2, 0.0)
+		_add_leaves(mesh, leaves)
+		return mesh)
+
+
+## A column with a foot and a broken top. Two of three `lucks` are overgrown.
+static func get_column(size: Vector3, luck: int) -> ArrayMesh:
+	return _get_made("column %s %d" % [size, luck], func() -> ArrayMesh:
+		var mesh: ArrayMesh = _join([[RuinShapes.make_column(size), KingdomLook.get_stone()]])
+		if luck > 0:
+			var leaves: LeafShapes = LeafShapes.new(0.0, size.y * 1.05)
+			var side: float = 3.0 - 2.0 * luck
+			leaves.add_clump(Vector3(size.x * 0.1 * side, size.y * 0.97, 0.0), Vector3(size.x * 0.62, 0.38, size.x * 0.6), 40, _IVY_LEAF)
+			_hang_around(leaves, size.x * 0.49, size.y * 0.95, size.y * 0.55, 3, PI * (0.5 - 0.5 * side))
+			_add_leaves(mesh, leaves)
+		return mesh)
+
+
+## Ivy that hangs down on `parts` of the eight sides of something round.
+static func _hang_around(leaves: LeafShapes, reach: float, top: float, drop: float, parts: int, turn: float) -> void:
+	for n in parts:
+		var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, turn + (n - (parts - 1) * 0.5) * 0.8)
+		var along: Vector3 = out.cross(Vector3.UP) * reach * 0.42
+		leaves.add_curtain(out * reach - along + Vector3.UP * top, out * reach + along + Vector3.UP * top, drop, out, maxi(roundi(reach * 3.4), 3), _IVY_LEAF)
+
+
+static func _add_leaves(mesh: ArrayMesh, leaves: LeafShapes) -> void:
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, leaves.make().surface_get_arrays(0))
+	mesh.surface_set_material(mesh.get_surface_count() - 1, ForestLook.get_leaves(true))
 
 
 static func _get_made(key: String, build: Callable) -> ArrayMesh:
@@ -179,5 +214,4 @@ static func _add_ivy(mesh: ArrayMesh, size: Vector3, side: int) -> void:
 	leaves.add_clump(from.lerp(to, 0.45) + Vector3.UP * 0.12, Vector3(size.x * 0.25, 0.36, size.z * 0.72), 46, _IVY_LEAF)
 	for face: float in [-1.0, 1.0]:
 		leaves.add_curtain(from + Vector3(0.0, 0.0, face * size.z * 0.5), to + Vector3(0.0, 0.0, face * size.z * 0.5), size.y * 0.72, Vector3(0.0, 0.0, face), 9, _IVY_LEAF)
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, leaves.make().surface_get_arrays(0))
-	mesh.surface_set_material(mesh.get_surface_count() - 1, ForestLook.get_leaves(true))
+	_add_leaves(mesh, leaves)

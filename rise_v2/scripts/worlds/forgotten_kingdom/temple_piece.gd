@@ -32,7 +32,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 				last = null
 				continue
 			var z: float = (n - (_COLUMNS - 1) * 0.5) * _GAP
-			var column: RuinColumn = world.add_column(spot.out(side * _SIDE, z), _HEIGHT, 1.5)
+			var column: RuinColumn = TopplingTower.raise_column(world, spot.out(side * _SIDE, z), _HEIGHT, 1.5)
 			if last != null and spot.dice.randf() < 0.8:
 				_add_beam(mason, side * _SIDE, z - _GAP * 0.5, last, column)
 			last = column
@@ -43,7 +43,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 	if shrine != "":
 		world.add_place("shrine", spot.at, shrine, Color(1.0, 0.78, 0.36), spot.yaw)
 	else:
-		WatchtowerPiece.add_king(world, spot.out(0.0, 4.5), 9.0, spot.yaw)
+		TopplingTower.raise_king(world, spot.out(0.0, 4.5), 9.0, spot.yaw)
 
 
 ## A beam from one column to the next. It falls when one of them does.
@@ -53,7 +53,7 @@ func _add_beam(mason: KingdomMason, x: float, z: float, one: RuinColumn, other: 
 	blocks.add_box(Vector3(0.0, 0.42, 0.0), Vector3(size.x, 0.84, size.z * 0.86))
 	blocks.add_box(Vector3(0.0, 1.0, 0.0), Vector3(size.x + 0.1, 0.34, size.z * 1.12))
 	var mesh: ArrayMesh = blocks.make()
-	mesh.surface_set_material(0, ForestLook.get_ruin())
+	mesh.surface_set_material(0, KingdomLook.get_stone())
 	var beam: KingdomWall = mason.add_part(mesh, size, x, z, PI * 0.5, _HEIGHT - 0.25)
 	beam.collision_layer = 0
 	beam.rest_on(one)

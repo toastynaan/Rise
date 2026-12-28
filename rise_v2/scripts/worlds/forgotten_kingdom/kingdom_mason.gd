@@ -21,7 +21,6 @@ const _ROOF_PART: int = 2
 
 ## Force that breaks what is built from now on.
 var force: float = 14.0
-var stone: Material = ForestLook.get_ruin()
 
 var _world: WorldFloor
 var _spot: WorldPiece.Spot
@@ -42,7 +41,7 @@ func add_wall(x: float, z: float, turn: int, kind: KingdomShapes.Wall, height: f
 	var side: int = 0
 	if _spot.dice.randf() < 0.36:
 		side = 1 - 2 * _spot.dice.randi_range(0, 1)
-	var piece: KingdomWall = add_part(KingdomShapes.get_wall(kind, size, side, stone), size, x, z, turn * PI * 0.5, above)
+	var piece: KingdomWall = add_part(KingdomShapes.get_wall(kind, size, side), size, x, z, turn * PI * 0.5, above)
 	return piece
 
 
@@ -51,6 +50,7 @@ func add_part(mesh: Mesh, size: Vector3, x: float, z: float, turn: float, above:
 	var piece: KingdomWall = KingdomWall.new()
 	piece.size = size
 	piece.whole_mesh = mesh
+	piece.above = above
 	piece.material = ForestLook.get_rock()
 	piece.break_force = force
 	piece.dust_color = Color(0.84, 0.74, 0.58)
@@ -97,7 +97,7 @@ func _raise(at: Vector2, turn: int, storeys: int, ruin: float, tops: Array[Kingd
 	if dice.randf() < ruin * 0.3:
 		return
 	if dice.randf() < ruin:
-		add_wall(at.x, at.y, turn, KingdomShapes.Wall.BROKEN, LOW * dice.randf_range(0.55, 0.9))
+		add_wall(at.x, at.y, turn, KingdomShapes.Wall.BROKEN, LOW * [0.55, 0.75, 0.9][dice.randi_range(0, 2)])
 		return
 	var kind: KingdomShapes.Wall = KingdomShapes.Wall.PLAIN
 	if dice.randf() < 0.5:

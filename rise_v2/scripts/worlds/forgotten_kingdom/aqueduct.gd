@@ -81,7 +81,7 @@ static func _build_part(world: WorldFloor, part: Dictionary) -> void:
 	if from.x < 80.0:
 		_add_end(world, blocks, from.x - _SKIN * 0.5, from.y)
 	_add_end(world, blocks, lip.x + _SKIN * 0.5, lip.y)
-	world.add_mesh(blocks.make(), ForestLook.get_masonry(), Vector3.ZERO)
+	world.add_mesh(blocks.make(), KingdomLook.get_firm_stone(), Vector3.ZERO)
 
 
 ## The solid side of the channel, which slopes with it.
@@ -147,8 +147,8 @@ static func _build_cistern(world: WorldFloor) -> void:
 	for corner in 4:
 		var out: Vector2 = Vector2(1.0, 1.0).rotated(corner * PI * 0.5) * (CISTERN_HALF - 1.2)
 		if corner != 0 and corner != 3:
-			world.add_column(CISTERN + out, 6.5, 1.3)
-	world.add_mesh(blocks.make(), ForestLook.get_masonry(), Vector3.ZERO)
+			TopplingTower.raise_column(world, CISTERN + out, 6.5, 1.3)
+	world.add_mesh(blocks.make(), KingdomLook.get_firm_stone(), Vector3.ZERO)
 	var arch: ChestArch = ChestArch.new()
 	arch.is_great = true
 	world.put(world.add(arch, "GreatArch"), CISTERN + Vector2(0.0, -4.0))

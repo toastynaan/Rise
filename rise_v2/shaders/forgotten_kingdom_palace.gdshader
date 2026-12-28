@@ -15,8 +15,8 @@ uniform vec3 cold_color : source_color = vec3(0.30, 0.92, 0.90);
 uniform vec3 sun_way = vec3(-0.5, 0.5, 0.6);
 // Where the cold light comes from, in the palace's own space, and how far up
 // it reaches.
-uniform vec3 light_at = vec3(0.0, -4.0, 2.0);
-uniform float light_reach = 26.0;
+uniform vec3 light_at = vec3(0.0, -11.0, -10.0);
+uniform float light_reach = 36.0;
 uniform float most_haze = 0.42;
 uniform vec3 doom_color : source_color = vec3(0.45, 0.10, 0.08);
 uniform float doom = 0.0;
@@ -45,10 +45,12 @@ void fragment() {
 	vec2 inside = (0.5 - abs(fract(grid) - 0.5)) * vec2(3.2, 1.7);
 	float near = 1.0 - smoothstep(40.0, 110.0, away);
 	color *= 1.0 - 0.28 * near * (1.0 - smoothstep(0.05, 0.09, min(inside.x, inside.y)));
-	// Light in flat steps, never as a soft blur.
-	float glow = 1.0 - length((own_place - light_at) * vec3(1.0, 0.8, 1.0)) / light_reach;
-	glow *= smoothstep(-0.4, 0.3, dot(facing, normalize(light_at - own_place)));
-	color += cold_color * (0.22 * step(0.12, glow) + 0.30 * step(0.42, glow) + 0.34 * step(0.68, glow));
+	// The cold light climbs in flat steps with a ragged edge, never as a blur.
+	vec2 aside = (own_place.xz - light_at.xz) / vec2(11.0, 20.0);
+	float glow = 1.0 - (own_place.y - light_at.y) / light_reach - dot(aside, aside);
+	glow *= smoothstep(-0.5, 0.2, dot(facing, normalize(light_at - own_place)));
+	glow = clamp(glow + (flat_noise(wall * 0.45) - 0.5) * 0.10, 0.0, 1.0);
+	color += cold_color * pow(floor(glow * 9.0) / 9.0, 1.7) * 1.5;
 	color = mix(color, mist_color, clamp((away - 40.0) / 260.0, 0.0, 1.0) * most_haze);
 	ALBEDO = mix(color, doom_color * (0.4 + dot(color, vec3(0.4))), doom);
 }

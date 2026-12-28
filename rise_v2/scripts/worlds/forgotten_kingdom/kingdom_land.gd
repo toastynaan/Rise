@@ -25,7 +25,7 @@ const COURT_RADIUS: float = 20.0
 
 ## The first run: down the grand stair, over the lip of the terrace, and over
 ## the hole in the avenue.
-const _GRAND: Array[Vector3] = [Vector3(0, 21, 91), Vector3(0, 13.2, 70), Vector3(0, 13.6, 66)]
+const _GRAND: Array[Vector3] = [Vector3(0, 21, 88), Vector3(0, 13.2, 70), Vector3(0, 13.6, 66)]
 const _GRAND_LOW: Array[Vector3] = [Vector3(0, 11.4, 58), Vector3(0, 10.6, 50), Vector3(0, 3.3, 28)]
 ## The raised road. After its second and fifth point the ground drops.
 const ROAD: Array[Vector3] = [

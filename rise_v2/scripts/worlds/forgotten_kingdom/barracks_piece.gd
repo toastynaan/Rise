@@ -27,7 +27,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 				kind = KingdomShapes.Wall.PLAIN
 			_add_double(mason, side * 9.0, (n - 1.5) * 4.5, 1, kind)
 	for corner: Vector2 in [Vector2(-9.0, -9.0), Vector2(9.0, 9.0)]:
-		WatchtowerPiece.add_tower(world, spot.out(corner.x, corner.y), Vector3(4.0, 12.0, 4.0), true)
+		TopplingTower.raise_tower(world, spot.out(corner.x, corner.y), Vector3(4.0, 12.0, 4.0), true)
 	world.add_place("master_grave", spot.at, "The Last Captain", Color(0.55, 0.85, 0.95), spot.yaw)
 	for side: float in [-1.0, 1.0]:
 		_add_rack(world, spot.out(side * 7.4, 0.0), spot.yaw + PI * 0.5)

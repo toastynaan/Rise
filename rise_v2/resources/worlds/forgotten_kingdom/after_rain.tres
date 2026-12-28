@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="WorldMood" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="WorldMood" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/worlds/world_mood.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/forgotten_kingdom_sky.gdshader" id="2"]
 
 [resource]
 script = ExtResource("1")
+sky = ExtResource("2")
 display_name = "After the rain"
 high_color = Color(0.24, 0.46, 0.58, 1)
 mist_color = Color(0.52, 0.74, 0.72, 1)
@@ -12,9 +14,9 @@ warm_color = Color(1, 0.76, 0.50, 1)
 mist_begins = 24.0
 mist_ends = 260.0
 ridge_color = Color(0.30, 0.50, 0.54, 1)
-ridge_height = 0.32
-ridge_sharpness = 0.25
-clouds = 0.75
+ridge_height = 0.22
+ridge_sharpness = 0.8
+clouds = 0.6
 cloud_color = Color(0.86, 0.84, 0.80, 1)
 sun_color = Color(1, 0.84, 0.62, 1)
 sun_energy = 1.55

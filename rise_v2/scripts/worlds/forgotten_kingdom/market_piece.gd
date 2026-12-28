@@ -39,5 +39,5 @@ func _add_fountain(world: WorldFloor, spot: Spot) -> void:
 	blocks.add_drum(Vector3.UP * 0.6, 0.45, 0.35, 1.3, 8)
 	blocks.add_drum(Vector3.UP * 1.8, 0.4, 1.25, 0.45, 10)
 	var mesh: ArrayMesh = blocks.make()
-	mesh.surface_set_material(0, ForestLook.get_ruin())
+	mesh.surface_set_material(0, KingdomLook.get_stone())
 	mason.add_part(mesh, Vector3(4.4, 2.2, 4.4), 0.0, 0.0, 0.0, 0.0)

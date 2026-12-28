@@ -11,13 +11,16 @@ extends BreakPiece
 const _SEAMS: int = 5
 
 var hides: bool = false
+## How high above the ground it begins.
+var above: float = 0.0
 
 
 func _build_chunk_meshes() -> void:
 	super()
 	if whole_mesh != null:
 		_visual.material_override = null
-	_visual.set_instance_shader_parameter("chunk_offset", (global_position * 0.37).posmod(16.0))
+	# The rows of stones run on from piece to piece.
+	_visual.set_instance_shader_parameter("chunk_offset", Vector3.UP * above)
 	if hides:
 		_add_seams()
 

@@ -30,8 +30,8 @@ static func build(world: WorldFloor) -> void:
 			parts.append(_stand(world, at, turn))
 			if n % 3 == 1:
 				towers.append(_stand(world, Vector2(along + _PART * 0.5, FACE + 1.4).rotated(-turn), turn))
-	world.add_batch(_make_wall(), ForestLook.get_masonry(), parts)
-	world.add_batch(_make_tower(), ForestLook.get_masonry(), towers)
+	world.add_batch(_make_wall(), KingdomLook.get_firm_stone(), parts)
+	world.add_batch(_make_tower(), KingdomLook.get_firm_stone(), towers)
 	for side: float in [-1.0, 1.0]:
 		var middle: float = side * (FACE + _THICK * 0.5)
 		for n in 4:
@@ -99,7 +99,7 @@ static func _add_gate(world: WorldFloor) -> void:
 		var angle: float = PI * (n + 0.5) / 11.0
 		var out: Vector3 = Vector3(cos(angle), sin(angle), 0.0) * (_GATE_HALF + 1.0)
 		blocks.add_box(Vector3(0.0, 9.5, z) + out, Vector3(2.2, (_GATE_HALF + 2.0) * PI / 11.0, 6.0), Basis(Vector3.BACK, angle))
-	world.add_mesh(blocks.make(), ForestLook.get_masonry(), Vector3.UP * KingdomLand.RIM)
+	world.add_mesh(blocks.make(), KingdomLook.get_firm_stone(), Vector3.UP * KingdomLand.RIM)
 	var rubble: Array[Transform3D] = []
 	for n in 26:
 		var size: float = world.dice.randf_range(1.1, 3.2)

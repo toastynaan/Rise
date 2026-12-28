@@ -24,7 +24,7 @@ static func build(world: WorldFloor) -> void:
 	# Columns around the court. They are weapons against the guardian.
 	for n in _PILLARS:
 		var out: Vector2 = Vector2.from_angle(TAU * (n + 0.5) / _PILLARS) * _PILLAR_RING
-		world.add_column(world.guardian_at + out, 8.0, 1.7)
+		TopplingTower.raise_column(world, world.guardian_at + out, 8.0, 1.7)
 
 
 static func _add_steps(world: WorldFloor) -> void:
@@ -35,7 +35,7 @@ static func _add_steps(world: WorldFloor) -> void:
 	for n in _STEPS:
 		var z: float = KingdomLand.STAIR_TOP - (n + 0.5) * deep
 		places.append(Transform3D(Basis.IDENTITY, world.on_ground(Vector2(0.0, z)) + Vector3.DOWN * 0.22))
-	world.add_batch(step, ForestLook.get_masonry(), places)
+	world.add_batch(step, KingdomLook.get_firm_stone(), places)
 
 
 ## The walls beside the stair, with a low parapet so that nobody runs over the
@@ -51,7 +51,7 @@ static func _add_sides(world: WorldFloor) -> void:
 		blocks.add_box(Vector3(middle.x, KingdomLand.COURT + 0.8, KingdomLand.STAIR_TOP), Vector3(2.4, 3.0, 2.4))
 		_add_solid(world, middle, size)
 		_add_solid(world, Vector3(side * 10.4, KingdomLand.COURT + 6.0, -114.0), Vector3(8.8, 30.0, 6.0))
-	world.add_mesh(blocks.make(), ForestLook.get_masonry(), Vector3.ZERO)
+	world.add_mesh(blocks.make(), KingdomLook.get_firm_stone(), Vector3.ZERO)
 
 
 static func _add_light(world: WorldFloor) -> void:

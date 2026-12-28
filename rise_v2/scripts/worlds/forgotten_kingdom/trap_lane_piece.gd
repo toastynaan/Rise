@@ -42,12 +42,12 @@ func build(world: WorldFloor, spot: Spot) -> void:
 func _add_darts(world: WorldFloor, mason: KingdomMason, spot: Spot, side: int, z: float) -> void:
 	var size: Vector3 = Vector3(4.5, KingdomMason.LOW + 0.8, 1.5)
 	var mesh: ArrayMesh = DartWall.make_faces(size)
-	mesh.surface_set_material(0, ForestLook.get_ruin())
+	mesh.surface_set_material(0, KingdomLook.get_stone())
 	var body: MeshBlocks = MeshBlocks.new()
 	body.add_box(Vector3(0.0, size.y * 0.5, 0.0), Vector3(size.x, size.y, size.z * 0.9))
 	body.add_box(Vector3(0.0, size.y - 0.1, 0.0), Vector3(size.x + 0.2, 0.5, size.z * 1.2))
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, body.make().surface_get_arrays(0))
-	mesh.surface_set_material(1, ForestLook.get_ruin())
+	mesh.surface_set_material(1, KingdomLook.get_stone())
 	var trap: DartWall = DartWall.new()
 	trap.plate = Vector2(4.5, 3.0)
 	trap.wall_gap = _SIDE - 1.2

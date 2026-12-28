@@ -30,7 +30,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 		var out: Vector2 = Vector2.from_angle(angle) * _RING
 		props.add(KingdomProps.Kind.HEDGE, spot.out(out.x, out.y), spot.yaw - angle + PI * 0.5, spot.dice.randf_range(0.95, 1.2))
 	for side: float in [-1.0, 1.0]:
-		WatchtowerPiece.add_king(world, spot.out(side * 5.6, 5.6), 6.5, spot.yaw)
+		TopplingTower.raise_king(world, spot.out(side * 5.6, 5.6), 6.5, spot.yaw)
 		props.add_heap(KingdomProps.Kind.URN, spot.out(side * 5.2, -4.8), 3, 1.0, spot.dice)
 		props.add_heap(KingdomProps.Kind.MUSHROOM, spot.out(side * 7.0, 1.5), 3, 1.0, spot.dice)
 	world.add_place("school_altar", spot.at, "The Garden Altar", Color(0.62, 0.72, 1.0), spot.yaw)

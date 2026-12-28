@@ -25,8 +25,9 @@ var props: KingdomProps = KingdomProps.new()
 
 func _plan() -> void:
 	mood = load(_FOLDER % _MOODS[dice.randi_range(0, _MOODS.size() - 1)])
+	KingdomLook.set_mood(mood)
 	hazard = WorldHazard.Kind.VOID
-	arrival = Vector2(0.0, 98.0)
+	arrival = Vector2(0.0, 93.5)
 	guardian_at = Vector2(0.0, -70.0)
 	way_down = Vector2(0.0, -108.5)
 	entries = PackedVector2Array([Vector2(-108.0, 25.0), Vector2(108.0, 25.0), Vector2(-108.0, -28.5), Vector2(108.0, -28.5), Vector2(-55.0, -108.0), Vector2(55.0, -108.0)])
@@ -83,7 +84,7 @@ func _add_goal() -> void:
 func get_views() -> Dictionary:
 	return {
 		"arrival": [arrival, 0.0, -9.0],
-		"gate": [Vector2(0.0, 88.0), 180.0, 2.0],
+		"gate": [Vector2(0.0, 84.0), 180.0, 2.0],
 		"first_run": [Vector2(0.0, 60.0), 8.0, -12.0],
 		"avenue": [Vector2(3.0, 34.0), 0.0, -6.0],
 		"aqueduct": [Vector2(37.0, 40.0), -35.0, 4.0],

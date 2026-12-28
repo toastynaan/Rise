@@ -11,6 +11,8 @@ const _KING_SIDE: float = 11.5
 const _LAMPS_EVERY: float = 12.0
 const _TREES: int = 90
 const _BUSHES: int = 170
+## As wide as a patch of ForestTrees and ForestBushes.
+const _SQUARE: float = 40.0
 const _TRAPS: int = 7
 const _BOULDERS: int = 4
 
@@ -34,9 +36,9 @@ static func _add_kings(world: ForgottenKingdom) -> void:
 		for side: float in [-1.0, 1.0]:
 			# One in five has fallen long ago.
 			if world.dice.randf() < 0.2:
-				world.add_column(Vector2(side * _KING_SIDE, _KINGS[n]), 4.0, 1.9)
+				TopplingTower.raise_column(world, Vector2(side * _KING_SIDE, _KINGS[n]), 4.0, 1.9)
 				continue
-			WatchtowerPiece.add_king(world, Vector2(side * _KING_SIDE, _KINGS[n]), 9.0, side * PI * 0.5)
+			TopplingTower.raise_king(world, Vector2(side * _KING_SIDE, _KINGS[n]), 9.0, side * PI * 0.5)
 
 
 ## Warm light on both sides of the way to the palace.
@@ -62,7 +64,7 @@ static func _add_grand_steps(world: ForgottenKingdom) -> void:
 		for side: float in [-1.0, 1.0]:
 			if world.dice.randf() < 0.88:
 				places.append(Transform3D(Basis(Vector3.UP, world.dice.randf_range(-0.03, 0.03)), world.on_ground(Vector2(side * 5.8, z)) + Vector3.DOWN * 0.24))
-	world.add_batch(step, ForestLook.get_masonry(), places)
+	world.add_batch(step, KingdomLook.get_firm_stone(), places)
 
 
 static func _add_traps(world: ForgottenKingdom) -> void:
@@ -82,16 +84,35 @@ static func _add_traps(world: ForgottenKingdom) -> void:
 		count += 1
 
 
+## Each square of the city has one kind of tree and one kind of bush. It looks
+## like groves, and it draws a third as many batches.
 static func _add_growth(world: ForgottenKingdom) -> void:
 	var trees: ForestTrees = ForestTrees.new()
 	trees.ground = world.ground
 	for at in world.scatter(_TREES, 5.0, 1.0):
-		trees.places.append(Vector3(at.x, world.dice.randf_range(0.62, 1.25), at.y))
+		trees.places.append(pick_tree(at, world.dice.randf_range(0.62, 1.25)))
 		world.claim(at, 1.0)
 	world.add(trees, "Trees")
 	var bushes: ForestBushes = ForestBushes.new()
 	bushes.ground = world.ground
 	for at in world.scatter(_BUSHES, 3.0, 0.4):
 		bushes.places.append(Vector3(at.x, world.dice.randf_range(0.7, 1.4), at.y))
-		bushes.kinds.append([ForestBushes.Kind.BUSH, ForestBushes.Kind.BLOOM, ForestBushes.Kind.FERN][world.dice.randi_range(0, 2)])
+		bushes.kinds.append(_get_luck(at) % 3)
 	world.add(bushes, "Bushes")
+
+
+## An entry for ForestTrees. The kind of a tree depends on where it stands, so
+## it is moved by a few centimeters until it is the kind of its square.
+static func pick_tree(at: Vector2, size: float) -> Vector3:
+	var kind: int = _get_luck(at) % 4
+	var place: Vector3 = Vector3(at.x, size, at.y)
+	for n in 40:
+		if TreeShapes.kind_at(place) == kind:
+			break
+		place.x = at.x + 0.02 * n
+	return place
+
+
+## A number for the square of the forest's batches that a place is in.
+static func _get_luck(at: Vector2) -> int:
+	return absi(floori(at.x / _SQUARE) * 7 + floori(at.y / _SQUARE) * 11)
