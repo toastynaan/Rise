@@ -13,7 +13,7 @@ const _COLUMNS: int = 9
 const _GREAT_ROCKS: int = 6
 const _ARENA_COLUMNS: int = 9
 ## Boulders wait on the slopes above the first path and on the hill.
-const _BOULDERS: Array[Vector2] = [Vector2(-13, 84), Vector2(17, 80), Vector2(-46, 80), Vector2(62, -2), Vector2(72, -26), Vector2(66, 14)]
+const _BOULDERS: Array[Vector2] = [Vector2(-13, 84), Vector2(17, 80), Vector2(-32, 78), Vector2(62, -2), Vector2(88, -26), Vector2(68, 14)]
 const _BOWL_GAP: float = 13.0
 
 var _world: WorldFloor

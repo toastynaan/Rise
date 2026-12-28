@@ -22,7 +22,7 @@ const _HILLTOP: Vector2 = Vector2(82, -8)
 const _HILLTOP_YAW: float = 117.0
 ## Where pieces can stand. The two first ones are seen from the first path.
 const _FIRST_SPOTS: Array[Vector2] = [Vector2(-28, 58), Vector2(28, 58)]
-const _EARLY_SPOTS: Array[Vector2] = [Vector2(-64, 62), Vector2(62, 63)]
+const _EARLY_SPOTS: Array[Vector2] = [Vector2(-60, 57), Vector2(62, 60)]
 const _WIDE_SPOTS: Array[Vector2] = [Vector2(-72, 8), Vector2(-66, -19), Vector2(-42, -74), Vector2(-80, -74), Vector2(47, -84), Vector2(82, -80)]
 const _SMALL_SPOTS: Array[Vector2] = [Vector2(-98, -16), Vector2(57, 5), Vector2(-60, -101), Vector2(66, -105)]
 const _ROAD: Array[Vector2] = [Vector2(0, 100), Vector2(0, 70), Vector2(0, 42), Vector2(0, 20), Vector2(0, -26), Vector2(-4, -38), Vector2(-4, -58), Vector2(0, -74)]
@@ -197,7 +197,8 @@ func _claim_ways() -> void:
 	for way: Array in _SIDE_ROADS + [_ROAD]:
 		for n in way.size() - 1:
 			claim_line(_land.at(way[n]), _land.at(way[n + 1]), 3.4)
-	for line: Array[Vector3] in [EmberLand.FIRST_RUN, EmberLand.CLIFF_RUN, EmberLand.STAR_RUN, EmberLand.SEA_LEAP]:
-		for n in line.size() - 1:
-			claim_line(_land.at(Vector2(line[n].x, line[n].z)), _land.at(Vector2(line[n + 1].x, line[n + 1].z)), 5.5)
+	for line in EmberLines.ALL:
+		var track: PackedVector3Array = EmberLines.get_track(line, _side)
+		for n in track.size() - 1:
+			claim_line(Vector2(track[n].x, track[n].z), Vector2(track[n + 1].x, track[n + 1].z), 5.5)
 	claim(_land.at(Vector2(-90, 2)), 8.0)

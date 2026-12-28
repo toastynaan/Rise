@@ -1,8 +1,8 @@
 class_name EmberLand
 extends RefCounted
 ## The land of the Ember Realm: a high shelf in the south, a hill of cinders,
-## lava rivers between the plates, and three slide lines over them. EmberRealm
-## calls the parts in order. Change this file to move a river or a hill.
+## and lava rivers between the plates, with the slide lines of EmberLines laid
+## over them. EmberRealm calls the parts in order. Change this file to move a river or a hill.
 ##
 ## All places are given for one hand. `side` is 1 or -1 and mirrors the world,
 ## which is the cheapest way to make two worlds out of one.
@@ -23,19 +23,8 @@ const _MOATS: Array[Array] = [
 const _FORDS: Array[Array] = [
 	[Vector2(-60, 21), Vector2(-60, 41)], [Vector2(60, 18), Vector2(60, 38)], [Vector2(-4, -39), Vector2(-4, -57)],
 	[Vector2(88, -44), Vector2(88, -63)], [Vector2(-30, 6), Vector2(-48, 6)]]
-## The slide lines: places with their height as y. A slide needs a drop of 0.15
-## for each meter to keep its speed. Every line ends with room to run out.
-const CLIFF_RUN: Array[Vector3] = [Vector3(-22, 15, 97), Vector3(-42, 8.6, 92), Vector3(-47, 9.3, 91), Vector3(-51, 6.9, 89.5), Vector3(-58, 7.4, 87),
-	Vector3(-80, 4.0, 70), Vector3(-89, 2.9, 58), Vector3(-91, 3.7, 52), Vector3(-92, 2.6, 39), Vector3(-90, 0.7, 14)]
-## The first one, straight down from the arrival. A flat top would hide the
-## lava below, so it begins right at the edge of the shelf.
-const FIRST_RUN: Array[Vector3] = [Vector3(0, 15, 95), Vector3(0, 6.2, 73), Vector3(0, 6.9, 69.5), Vector3(0, 4.4, 62), Vector3(0, 0.8, 46)]
-const STAR_RUN: Array[Vector3] = [Vector3(78, 15.4, -14), Vector3(67, 8.4, -32), Vector3(64.5, 9.0, -38), Vector3(57, 6.0, -52), Vector3(43, 3.4, -62), Vector3(26, 1.8, -71)]
-## The hardest one: two leaps over the lava sea, to the great chest.
-const SEA_LEAP: Array[Vector3] = [Vector3(86, 16, 0), Vector3(96, 9.0, 18), Vector3(98.5, 9.7, 24), Vector3(102.5, 6.4, 34), Vector3(104, 4.7, 44), Vector3(104, 5.5, 50.5)]
-const ISLE: Vector3 = Vector3(101.0, 2.8, 69.0)
-const LINE_HALF: float = 3.6
-const _LINE_EDGE: float = 7.0
+## The rock in the sea with the great chest on it.
+const ISLE: Vector3 = Vector3(101.5, 2.8, 68.0)
 
 var side: float = 1.0
 var shape: WorldShape
@@ -51,13 +40,6 @@ func _init(world_shape: WorldShape, mirror: float) -> void:
 
 func at(place: Vector2) -> Vector2:
 	return Vector2(place.x * side, place.y)
-
-
-func at_line(points: Array[Vector3]) -> Array[Vector3]:
-	var result: Array[Vector3] = []
-	for point in points:
-		result.append(Vector3(point.x * side, point.y, point.z))
-	return result
 
 
 func add_hills(luck: int) -> void:
@@ -76,8 +58,11 @@ func dig() -> void:
 	shape.dig(func(place: Vector2) -> bool:
 		var x: float = place.x * side
 		return Vector2((x - 113.0) / 31.0, (place.y - 57.0) / 34.0).length() < 1.0 or x > 114.0 or place.y < -115.5)
-	shape.fill_line(at(Vector2(102.5, 37.0)), at(Vector2(104.0, 47.0)), 5.0)
-	shape.fill_disc(at(Vector2(ISLE.x, ISLE.z)), 10.5)
+	shape.fill_line(at(Vector2(102.0, 38.0)), at(Vector2(103.4, 46.5)), 5.0)
+	shape.fill_disc(at(Vector2(ISLE.x, ISLE.z)), 9.0)
+	# The rivers are narrow where a slide line leaps over them.
+	shape.fill_line(at(Vector2(58.0, -50.0)), at(Vector2(56.0, -54.0)), 3.6)
+	shape.fill_line(at(Vector2(-92.0, 39.0)), at(Vector2(-91.5, 42.0)), 3.6)
 	for ford in _FORDS:
 		var way: PackedVector2Array = _turn(ford)
 		shape.fill_line(way[0], way[1], 4.4)
@@ -91,28 +76,15 @@ func dig() -> void:
 ## the slide lines, brings the banks down to the lava and raises the cliffs.
 func finish() -> void:
 	shape.limit_grade()
-	for line: Array[Vector3] in [FIRST_RUN, CLIFF_RUN, STAR_RUN, SEA_LEAP]:
-		_lay(at_line(line))
-	_keep(at(Vector2(ISLE.x, ISLE.z)), at(Vector2(ISLE.x, ISLE.z)), 5.0)
-	shape.level(at(Vector2(ISLE.x, ISLE.z)), 5.5, 3.0, ISLE.y)
+	for line in EmberLines.ALL:
+		EmberLines.lay(shape, line, side, _is_kept)
+	var isle: Vector2 = at(Vector2(ISLE.x, ISLE.z))
+	for n in _is_kept.size():
+		if shape.get_place(n).distance_to(isle) < 5.0:
+			_is_kept[n] = 1
+	shape.level(isle, 5.5, 3.0, ISLE.y)
 	_lower_banks()
 	_raise_cliffs()
-
-
-func _lay(line: Array[Vector3]) -> void:
-	for n in line.size() - 1:
-		shape.ramp(line[n], line[n + 1], LINE_HALF, _LINE_EDGE)
-	for n in line.size() - 1:
-		# Once more without the wide edges, so that the lips stay sharp.
-		shape.ramp(line[n], line[n + 1], LINE_HALF, 1.0)
-		_keep(Vector2(line[n].x, line[n].z), Vector2(line[n + 1].x, line[n + 1].z), LINE_HALF + 1.6)
-
-
-func _keep(from: Vector2, to: Vector2, reach: float) -> void:
-	for n in _is_kept.size():
-		var place: Vector2 = shape.get_place(n)
-		if absf(place.x - from.x) < 40.0 and place.distance_to(Geometry2D.get_closest_point_to_segment(place, from, to)) < reach:
-			_is_kept[n] = 1
 
 
 ## Near lava the land is low, so that the lava is seen and lights it. Only the
