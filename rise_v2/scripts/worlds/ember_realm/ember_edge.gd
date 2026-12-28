@@ -86,7 +86,7 @@ func _add_fall(along: float) -> void:
 		back.append(Transform3D(Basis.from_scale(Vector3(2.6, 27.0 + 2.0 * (n % 3), 2.6)), Vector3(spot.x, -5.0, spot.y)))
 	_world.add_batch(EmberShapes.get_hex(), EmberLook.get_bank(), back, false)
 	var light_at: Vector2 = _land.at(Vector2(-109.0, along))
-	_world.add_light(Vector3(light_at.x, 5.0, light_at.y), EmberLook.EMBER, 3.0, 24.0)
+	_world.add_light(Vector3(light_at.x, 5.0, light_at.y), EmberLook.EMBER, 2.2, 24.0)
 
 
 ## Broken columns along every bank, a little lower than the land, so that the

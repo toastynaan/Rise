@@ -78,7 +78,7 @@ func _fill() -> void:
 	put(add(arch, "GreatArch"), isle)
 	for place: Vector2 in [Vector2(-9, 31), Vector2(38, -12)]:
 		var at: Vector2 = _land.at(place)
-		add_light(Vector3(at.x, 3.0, at.y), EmberLook.EMBER, 2.4, 19.0)
+		add_light(Vector3(at.x, 3.0, at.y), EmberLook.EMBER, 1.5, 19.0)
 	add(WorldMotes.make(Color(1.0, 0.46, 0.14), 70, Vector3(0.5, 1.3, 0.2), 0.055, 2.6, 0.9), "Embers")
 	add(WorldMotes.make(Color(0.46, 0.38, 0.48), 90, Vector3(0.7, -0.7, 0.3), 0.075, 0.2, 0.5), "Ash")
 

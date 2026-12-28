@@ -69,7 +69,9 @@ func _add_arena() -> void:
 func _add_rocks() -> void:
 	var dice: RandomNumberGenerator = _world.dice
 	var columns: Array[Transform3D] = []
-	for at in _world.scatter(_ROCKS, 17.0, 3.0):
+	# The first view stays free.
+	var is_open: Callable = func(at: Vector2) -> bool: return at.distance_to(_world.arrival) > 34.0
+	for at in _world.scatter(_ROCKS, 17.0, 3.0, is_open):
 		_world.claim(at, 3.2)
 		var tall: float = dice.randf_range(1.6, 5.0)
 		for n in 6:

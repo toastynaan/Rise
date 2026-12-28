@@ -34,8 +34,8 @@ func build(world: WorldFloor, spot: Spot) -> void:
 	_add_halls(world, spot, side)
 	_add_yard(world, spot, side)
 	world.add(_fires, "Fires")
-	world.add_light(world.on_ground(spot.out(side * 6.0, 0.0)) + Vector3.UP * 7.0, EmberLook.EMBER, 2.8, 20.0)
-	world.add_light(world.on_ground(spot.out(-side * 10.0, 4.0)) + Vector3.UP * 6.0, EmberLook.EMBER, 2.2, 16.0)
+	world.add_light(world.on_ground(spot.out(side * 6.0, 0.0)) + Vector3.UP * 7.0, EmberLook.EMBER, 1.6, 20.0)
+	world.add_light(world.on_ground(spot.out(-side * 10.0, 4.0)) + Vector3.UP * 6.0, EmberLook.EMBER, 1.4, 16.0)
 
 
 func _add_walls(world: WorldFloor, spot: Spot) -> void:

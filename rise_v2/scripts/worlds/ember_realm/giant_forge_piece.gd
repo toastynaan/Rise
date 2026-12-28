@@ -29,7 +29,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 		add_burning_tower(world, spot.out(side * 9.4, 6.0), 2.3, spot.dice.randf_range(10.0, 13.0), fires)
 		world.mason.add_wall(spot.out(side * 7.0, 9.6), spot.out(side * 2.5, 10.8), 4.4, 1.4, 0.4)
 	world.add(fires, "Fires")
-	world.add_light(world.on_ground(spot.out(0.0, 1.0)) + Vector3.UP * 5.0, _HEAT, 2.6, 16.0)
+	world.add_light(world.on_ground(spot.out(0.0, 1.0)) + Vector3.UP * 5.0, _HEAT, 1.8, 16.0)
 	add_kegs(world, [spot.out(-5.6, 7.4), spot.out(-6.6, 6.6), spot.out(-5.0, 8.4), spot.out(5.8, 7.6), spot.out(6.6, 6.8)] as Array[Vector2])
 	add_braziers(world, [spot.out(-4.5, -7.5), spot.out(4.5, -7.5), spot.out(-9.0, -1.0), spot.out(9.0, -1.0)] as Array[Vector2])
 
