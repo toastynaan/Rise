@@ -184,7 +184,7 @@ func _enter_floor() -> void:
 	section("Bot run: %s build, floor %d (%s)" % [_build, Ascent.depth, Ascent.plan.display_name])
 	if Ascent.depth > 1:
 		await place(arena.get_node("Core").global_position + Vector3(0.0, 0.0, 2.0))
-		await frames(10)
+		await _wait_for_the_raid()
 	else:
 		# Skip the core's offer: start with the ability that was asked
 		# for, or one of the build's first school.
@@ -199,6 +199,15 @@ func _enter_floor() -> void:
 		info("first ability: " + player.loadout.get_abilities()[0].definition.display_name)
 	if _route == null:
 		await place(Vector3(0.0, 0.0, 11.0))
+
+
+## The core gives its gift first, and only then the clock starts.
+func _wait_for_the_raid() -> void:
+	for attempt in 60:
+		if run.phase == RunDirector.Phase.RAID:
+			return
+		await frames(10)
+	check("the raid of floor %d starts" % Ascent.depth, false, "bot at %s, core at %s, paused %s" % [player.global_position, arena.get_node("Core").global_position, get_tree().paused])
 
 
 ## Plays the floor's clock and prints a line for every minute.
