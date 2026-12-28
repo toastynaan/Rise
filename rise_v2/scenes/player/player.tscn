@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/player/player_facing.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/mannequin/mannequin_display.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/player/the_risen.tscn" id="4"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="5"]
 [ext_resource type="Script" path="res://scripts/feedback/camera_shake.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/player/player_walk.gd" id="7"]
@@ -68,8 +68,7 @@ shape = SubResource("body_shape")
 [node name="VisualRoot" type="Node3D" parent="."]
 script = ExtResource("3")
 
-[node name="Body" type="MeshInstance3D" parent="VisualRoot"]
-script = ExtResource("4")
+[node name="Body" parent="VisualRoot" instance=ExtResource("4")]
 
 [node name="CameraPivot" type="Node3D" parent="."]
 script = ExtResource("5")

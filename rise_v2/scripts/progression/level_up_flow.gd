@@ -97,6 +97,8 @@ func offer_core_gift(plan: FloorPlan) -> void:
 
 
 func _on_leveled_up(_level: int) -> void:
+	if _player.health.is_dead():
+		return
 	_pending += 1
 	if not _is_busy:
 		_run_pending()

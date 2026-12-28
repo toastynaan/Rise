@@ -3,7 +3,7 @@ extends Node3D
 ## Turns the player to face a direction.
 ##
 ## Attach to VisualRoot. Everything that must follow the player's facing is
-## a child of this node. For now that is the placeholder body.
+## a child of this node, such as the body (scenes/player/the_risen.tscn).
 ##
 ## The Player root itself never rotates. PlayerController decides which way
 ## to face and calls this script to do the turning. Forward is -Z, which is

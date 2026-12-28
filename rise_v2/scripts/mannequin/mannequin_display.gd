@@ -1,7 +1,6 @@
 class_name MannequinDisplay
 extends MeshInstance3D
-## Shows one standing mannequin. Used for the player's placeholder body and
-## for bosses.
+## Shows one standing mannequin. Used for bosses.
 ##
 ## Attach to a MeshInstance3D. The mesh is built when the scene starts.
 
