@@ -22,6 +22,7 @@ This pack is the build authority for the prototype. Where it disagrees with `Ris
 14. `13_DESIGN_PRINCIPLES.md` — the designer's rules for goals, levels and game feel. Every design is checked against it.
 15. `14_ART_STYLE.md` — the look: Hades II and three pictures, as seven rules. For everything the player sees.
 16. `15_LEVEL_DESIGN.md` — bringing the forest to a finished standard. To build.
+17. `16_CHARACTERS.md` — the enemy list, the Seal Warden and the rivals: how each looks, moves, fights and dies. To build.
 
 ## The game in one paragraph
 
