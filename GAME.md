@@ -46,7 +46,7 @@ You can play a whole run: six floors, one build carried through, a win at the co
 
 | Part | State |
 |---|---|
-| **Floor 1, the forest** | Built. 240 m wide, 13 minutes. A warm, sunny wood. Places, ruins, boulders and the time of day change each run |
+| **Floor 1, the forest** | Built. 240 m wide, 13 minutes. A warm, sunny wood of hills and valleys, up to 29 m high: you arrive on a 23 m hill, and one long hillside runs down to the river. 12 slide lines, and ramps on the open slopes. Places, ruins, boulders and the time of day change each run |
 | **Floors 2 to 6** | A first pass of each, built from a seed: see [The six floors](#the-six-floors). 240 m wide, 9 minutes each. Bots have played them, nobody else has |
 | **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools |
 | **The Risen** | Built and animated |
@@ -102,8 +102,8 @@ The big shape of a floor stays the same. Which buildings and places stand where,
 | Running speed | 7.5 m/s, 12 at most with upgrades |
 | Jump length | 5.3 m running, 8.9 m from a slide, 12.3 m at 18 m/s |
 | Movement upgrades | Up to 3 extra jumps and double jump height |
-| Level after each floor, with bots | About 50 after floor 1. Not measured again since there are six floors |
-| Frame rate, 400 enemies | Floors 1 to 6: about 96, 119, 163, 89, 137 and 110 on the M3 Max, measured while other programs were busy |
+| Level after each floor, with bots | About 50, 85, 143, 247, 434 and 740 after floors 1 to 6, two builds, before the forest got its hills. Far too high from floor 4 on, not tuned yet |
+| Frame rate, 400 enemies | Floors 1 to 6: about 106, 119, 163, 89, 137 and 110 on the M3 Max, measured while other programs were busy |
 | Automatic tests | 93 of 94 areas pass |
 
 ## The art style

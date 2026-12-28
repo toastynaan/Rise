@@ -247,7 +247,7 @@ The swarm reads a level through the nav grid, not through physics.
 - Floors and walls are on physics layer 1, "world".
 - Wall faces sit on multiples of 1.5 m. A wall is more than 3 m tall. Up to 2.5 m is a ledge that enemies climb.
 - Nothing hangs over a doorway. The grid reads heights from above, so a beam looks like a wall.
-- **Slopes:** the ground's collision and `NavGrid.ground` come from the same `GroundHeights`. No more than 0.55 m up for each meter.
+- **Slopes:** the ground's collision and `NavGrid.ground` come from the same `GroundHeights`. In the forest no more than 0.6 m up for each meter.
 - Things that lie flat need `GroundTilt.lay(self)`. Things that fly level need `nav.glide(place, above)`.
 - When something breaks and opens a path, tell the grid: `nav.queue_resample()`.
 - On a large map set `flow_reach` and `straggler_range` on the Horde.
@@ -279,7 +279,8 @@ The swarm reads a level through the nav grid, not through physics.
 
 | To change | Look at |
 |---|---|
-| Hills | `tools/forest_hills.gd` |
+| Hills and swells | `tools/forest_hills.gd`. A slide gains speed on more than about 9 degrees and loses it on less, so open land never lies flat. The builder names every place that stands too high or too low beside its neighbours |
+| Ramps on the slopes | `tools/forest_ramps.gd` |
 | Where things can stand | `tools/forest_layout.gd` |
 | Slide lines and their gaps | `tools/forest_lines.gd`. `GAPS` holds the jump distances: 5, 9 and 12 m |
 | What breaks | `tools/forest_breakables.gd` |

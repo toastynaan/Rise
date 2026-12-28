@@ -21,7 +21,7 @@ const LANDMARK: Vector3 = Vector3(0.0, 0.0, -114.0)
 
 ## Room for a shrine, a grave, a forge, an altar or a great tree.
 const LARGE_SPOTS: Array[Vector3] = [
-	Vector3(-60, 0, 66), Vector3(77, 0, 58), Vector3(-96, 0, 42), Vector3(103, 0, 76),
+	Vector3(-60, 0, 66), Vector3(75, 0, 62), Vector3(-96, 0, 42), Vector3(103, 0, 76),
 	Vector3(29, 0, 35), Vector3(-29, 0, 47),
 	Vector3(-66, 0, -34), Vector3(45, 0, -27), Vector3(98, 0, -92), Vector3(-52, 0, -98),
 	Vector3(26, 0, -46), Vector3(-30, 0, -14)]
@@ -36,7 +36,7 @@ const SMALL_WIDTH: float = 4.5
 ## Rooms of rock. Each has a gate, and a weak wall on the other side. The
 ## third number is the way the gate faces, in quarter turns: 0 is east and 1
 ## is south.
-const ROOMS: Array[Vector3] = [Vector3(-90, 0, -84), Vector3(87, 0, -54), Vector3(99, 0, 33), Vector3(-99, 0, 99)]
+const ROOMS: Array[Vector3] = [Vector3(-90, 0, -84), Vector3(87, 0, -54), Vector3(102, 0, 45), Vector3(-99, 0, 99)]
 const ROOM_GATES: Array[int] = [1, 1, 2, 0]
 const ROOM_RADIUS: float = 10.5
 
@@ -62,9 +62,11 @@ const ICE_CROSSING: float = 41.25
 
 ## Where parties of adventurers can come in.
 const ENTRIES: Array[Vector3] = [
-	Vector3(-107, 0, 70), Vector3(108, 0, 50), Vector3(-45, 0, 109), Vector3(62, 0, 110),
+	Vector3(-107, 0, 70), Vector3(110, 0, 20), Vector3(-45, 0, 109), Vector3(62, 0, 110),
 	Vector3(-108, 0, -20), Vector3(108, 0, -20), Vector3(-108, 0, -108), Vector3(108, 0, -70),
-	Vector3(-108, 0, 18), Vector3(80, 0, -110)]
+	Vector3(-108, 0, 27), Vector3(80, 0, -110)]
+
+const ENTRY_WIDTH: float = 4.0
 
 ## Worn paths, each a list of points. They pass by the spots and never end
 ## at one, because a spot may be empty.
@@ -85,7 +87,7 @@ const PATHS: Array = [
 	[Vector3(-44, 0, -58), Vector3(-42, 0, -80), Vector3(-38, 0, -92)],
 	# The east: from the hill over the shoulder to the bridge.
 	[Vector3(12, 0, 95), Vector3(28, 0, 92), Vector3(40, 0, 79), Vector3(51, 0, 64), Vector3(55, 0, 45), Vector3(63, 0, 29)],
-	[Vector3(51, 0, 66), Vector3(64, 0, 68), Vector3(80, 0, 71), Vector3(90, 0, 56), Vector3(82, 0, 40), Vector3(86, 0, 33)],
+	[Vector3(51, 0, 66), Vector3(64, 0, 68), Vector3(80, 0, 71), Vector3(88, 0, 58), Vector3(85, 0, 46), Vector3(89, 0, 45)],
 	[Vector3(91, 0, -8), Vector3(84, 0, -22), Vector3(87, 0, -40)],
 	[Vector3(84, 0, -22), Vector3(60, 0, -20), Vector3(41, 0, -12), Vector3(3, 0, -14)],
 	[Vector3(84, 0, -22), Vector3(66, 0, -46), Vector3(50, 0, -52), Vector3(35, 0, -62), Vector3(12, 0, -58)],
@@ -113,22 +115,34 @@ static func get_clearings() -> Array[Vector4]:
 		_add(result, place, LARGE_WIDTH)
 	for place in SMALL_SPOTS:
 		_add(result, place, SMALL_WIDTH)
+	for place in ENTRIES:
+		_add(result, place, ENTRY_WIDTH)
 	return result
 
 
 ## Those that are open in every run.
 static func get_fixed_clearings() -> Array[Vector4]:
 	var result: Array[Vector4] = []
+	# The crossings come first: they have to be at the height of the banks.
+	for x: float in BRIDGES + [TREE_CROSSING, ICE_CROSSING]:
+		_add(result, Vector3(x, 0.0, RiverLine.get_middle(x)), 11.0)
 	_add(result, ARRIVAL, 13.0)
 	_add(result, GROVE, GROVE_RADIUS + 3.0)
 	for place in ROOMS:
 		_add(result, place, ROOM_RADIUS + 3.0)
-	for place in ENTRIES:
-		_add(result, place, 4.0)
 	for place in get_tables():
 		_add(result, place, 7.0)
-	for x: float in BRIDGES + [TREE_CROSSING, ICE_CROSSING]:
-		_add(result, Vector3(x, 0.0, RiverLine.get_middle(x)), 11.0)
+	return result
+
+
+## Where the ground must not roll, and how wide: the arrival, the Warden's
+## bowl, and the rock tables, whose gaps only work at their own height.
+static func get_calm_places() -> Array[Vector4]:
+	var result: Array[Vector4] = []
+	_add(result, ARRIVAL, 11.0)
+	_add(result, GROVE, GROVE_RADIUS + 3.0)
+	for place in get_tables():
+		_add(result, place, 9.0)
 	return result
 
 

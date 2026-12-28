@@ -3,6 +3,8 @@ extends "res://tests/test_harness.gd"
 ## and gates, and the adventurers. Runs on the real floor scene.
 ## Run with: tests/run_all.sh forest
 
+const Layout: GDScript = preload("res://tools/forest_layout.gd")
+
 const LEVEL: String = "res://scenes/floors/forest.tscn"
 
 var run: RunDirector
@@ -100,13 +102,16 @@ func _test_river() -> void:
 
 func _test_footing() -> void:
 	section("Out of the swarm's reach")
-	const ROCK: Vector3 = Vector3(87.5, 7.5, 38.5)
+	# One of the rocks around the eastern room. The top of a rock is level.
+	var rock: Vector3 = Layout.ROOMS[2] + Vector3(-11.5, 0.0, 5.5)
+	var down: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(rock + Vector3.UP * 60.0, rock + Vector3.DOWN * 5.0, 1)
+	rock = arena.get_world_3d().direct_space_state.intersect_ray(down)["position"]
 	spawner.target_count = 1
-	await place(ROCK)
+	await place(rock)
 	await frames(60)
-	check("a moment on a rock is fine", player.is_on_floor() and player.global_position.distance_to(ROCK) < 0.5)
+	check("a moment on a rock is fine", player.is_on_floor() and player.global_position.distance_to(rock) < 0.5)
 	await frames(120)
-	check("but nobody stays there", player.global_position.y < ROCK.y - 4.0, "%.1f m further down" % (ROCK.y - player.global_position.y))
+	check("but nobody stays there", player.global_position.y < rock.y - 4.0, "%.1f m further down" % (rock.y - player.global_position.y))
 	spawner.target_count = 0
 	await clear_horde()
 

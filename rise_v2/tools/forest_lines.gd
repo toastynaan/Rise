@@ -32,32 +32,43 @@ const _ROUND: float = 4.0
 ## points that throw the player: with the width of the dip after it, or
 ## "river" for the river, or "drop" where the ground just falls away.
 const LINES: Array[Dictionary] = [
-	{"name": "First Run", "lips": {2: "slide", 4: "drop", 7: "river"}, "points": [
-		Vector3(0, 14.4, 87), Vector3(-3.2, 7.4, 70), Vector3(-4.2, 8.2, 66.5), Vector3(-5, 7.6, 57),
-		Vector3(-4, 4.7, 46), Vector3(-2, 4.8, 31), Vector3(0, 0.1, 14.8), Vector3(0.75, 1.1, 11.7),
-		Vector3(1, 0.1, -3), Vector3(3, 0.3, -14)]},
+	{"name": "First Run", "lips": {2: "slide", 4: "slide", 7: "river"}, "points": [
+		Vector3(0, 23.0, 87), Vector3(-3.2, 14.4, 70), Vector3(-4.2, 15.2, 66.5), Vector3(-5, 12.8, 57),
+		Vector3(-4, 8.8, 46), Vector3(-2, 6.6, 31), Vector3(0, 0.2, 14.8), Vector3(0.75, 1.4, 11.7),
+		Vector3(1, 0.1, -3), Vector3(3, 0.4, -14)]},
 	{"name": "West Road", "lips": {2: "slide", 4: "run"}, "points": [
-		Vector3(-20, 12.6, 92), Vector3(-31, 7.4, 82), Vector3(-34, 7.4, 79.5), Vector3(-41, 4.8, 69),
-		Vector3(-42.5, 4.2, 64), Vector3(-45, 3.4, 53)]},
+		Vector3(-20, 18.9, 92), Vector3(-31, 11.1, 82), Vector3(-34, 11.1, 79.5), Vector3(-41, 7.6, 69),
+		Vector3(-42.5, 7.0, 64), Vector3(-45, 6.4, 53)]},
 	{"name": "West Leap", "lips": {2: "run", 5: "river"}, "points": [
-		Vector3(-54, 9.4, 43), Vector3(-53, 5.4, 33), Vector3(-52.7, 5.6, 30.5), Vector3(-51.5, 4.4, 20),
+		Vector3(-54, 12.4, 40.5), Vector3(-53, 8.1, 33), Vector3(-52.7, 8.4, 30.5), Vector3(-51.5, 6.6, 20),
 		Vector3(-50, 0.1, 7), Vector3(-50, 0.8, 3.6), Vector3(-50, 0.1, -11), Vector3(-49, 0.4, -22)]},
 	{"name": "East Run", "lips": {2: "hill", 4: "slide"}, "points": [
-		Vector3(28, 12.4, 92), Vector3(39, 6.6, 80), Vector3(41.5, 7.1, 77.5), Vector3(50.5, 5.8, 65),
-		Vector3(53, 3.8, 56), Vector3(57, 1.5, 43), Vector3(62, 0.4, 32)]},
+		Vector3(28, 18.6, 92), Vector3(39, 9.9, 80), Vector3(41.5, 10.6, 77.5), Vector3(50.5, 8.7, 65),
+		Vector3(53, 5.7, 56), Vector3(57, 1.5, 43), Vector3(62, 0.4, 32)]},
 	{"name": "Warden's Door", "lips": {2: "drop"}, "points": [
-		Vector3(-9, 8.8, -38), Vector3(-6, 3.7, -50), Vector3(-5, 4.0, -53.5), Vector3(-2, 2.4, -61),
+		Vector3(-9, 11.8, -38), Vector3(-6, 5.2, -50), Vector3(-5, 5.6, -53.5), Vector3(-2, 1.9, -61),
 		Vector3(0, 1.4, -67), Vector3(0, 0.6, -73)]},
 	{"name": "Broken Shoulder", "lips": {2: "slide", 4: "run"}, "points": [
-		Vector3(63, 8.6, -89), Vector3(50, 3.4, -82.5), Vector3(46.5, 4.0, -81), Vector3(35, 2.4, -75),
+		Vector3(63, 12.9, -89), Vector3(50, 5.1, -82.5), Vector3(46.5, 6.0, -81), Vector3(35, 3.6, -75),
 		Vector3(31, 1.6, -72.5), Vector3(20, 0.4, -64)]},
 	{"name": "Old Wood Run", "lips": {2: "run", 4: "slide"}, "points": [
-		Vector3(-102, 8.4, -42), Vector3(-90, 4.3, -44), Vector3(-86.5, 4.5, -45), Vector3(-79, 3.7, -48),
-		Vector3(-73, 2.4, -50), Vector3(-60, 0.4, -54), Vector3(-52, 0.3, -56)]},
+		Vector3(-102, 12.6, -42), Vector3(-90, 6.4, -44), Vector3(-86.5, 6.8, -45), Vector3(-79, 5.6, -48),
+		Vector3(-73, 3.6, -50), Vector3(-60, 0.4, -54), Vector3(-52, 0.3, -56)]},
+	# One tall drop, straight at the river.
+	{"name": "East Leap", "lips": {2: "river"}, "points": [
+		Vector3(75, 11.0, 46), Vector3(74, 0.5, 21.5), Vector3(73.7, 1.4, 18.8), Vector3(73.3, 0.1, 3), Vector3(73, 0.4, -8)]},
+	# Its end meets West Leap, so both can be taken in one go.
+	{"name": "Red Bank", "lips": {2: "slide"}, "points": [
+		Vector3(-82.5, 11.2, 37.5), Vector3(-73.5, 7.4, 32), Vector3(-71, 8.0, 30.5), Vector3(-61, 6.8, 25), Vector3(-56, 6.4, 22)]},
+	{"name": "Hermit's Fall", "lips": {2: "slide"}, "points": [
+		Vector3(-55.5, 10.0, -84), Vector3(-60, 6.0, -74.5), Vector3(-60.8, 6.6, -72), Vector3(-63, 2.8, -61), Vector3(-62.5, 1.0, -56)]},
+	{"name": "Long Fall", "lips": {2: "slide", 4: "slide"}, "points": [
+		Vector3(83.5, 15.4, -96.5), Vector3(73, 9.8, -100), Vector3(70, 10.5, -100.3), Vector3(57, 7.0, -101),
+		Vector3(54, 7.4, -101), Vector3(41, 3.4, -100), Vector3(33, 1.8, -97)]},
 	# Always the last one: the rock tables start at its lip.
 	{"name": "Giant's Steps", "lips": {2: "drop"}, "points": [
-		Vector3(38, 12.2, 97), Vector3(54, 6.5, 97), Vector3(57.5, 7.4, 97), Vector3(63, 5.0, 95.5),
-		Vector3(70, 3.0, 91.5), Vector3(78, 1.8, 88)]},
+		Vector3(38, 18.3, 97), Vector3(54, 9.8, 97), Vector3(57.5, 11.1, 97), Vector3(63, 9.0, 95.5),
+		Vector3(70, 7.2, 91.5), Vector3(78, 5.8, 88)]},
 ]
 
 

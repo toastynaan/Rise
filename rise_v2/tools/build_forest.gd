@@ -39,7 +39,11 @@ const HALF: float = 120.0
 const _CELLS: int = 160
 ## One tree stands somewhere in each square of this size, or none does.
 const _TREE_GAP: float = 5.0
-const _TREE_CHANCE: float = 0.86
+const _TREE_CHANCE: float = 0.92
+## On slopes steeper than this, in meters up for each meter, only this share of
+## the trees stands. It opens lanes to slide down.
+const _SLOPE: float = 0.38
+const _SLOPE_TREES: float = 0.45
 const _PATH_WIDTH: float = 3.2
 const _MAP_PIXELS: int = 480
 
@@ -129,7 +133,7 @@ func _add_game() -> void:
 	grid.set("width", _CELLS)
 	grid.set("depth", _CELLS)
 	grid.set("ground", _ground)
-	# A cell rises by up to 0.83 m on the steepest slope.
+	# A cell rises by up to 0.9 m on the steepest slope, and 1.05 at a ramp.
 	grid.set("step_height", 1.1)
 	_add_scene("Gore", "res://scenes/gore/gore.tscn", Vector3.ZERO)
 	_add_scene("Army", "res://scenes/army/army.tscn", Vector3.ZERO)
@@ -298,7 +302,11 @@ func _add_trees() -> void:
 			var size: float = _dice.randf_range(0.72, 1.25)
 			# On the middle of a grid cell, so that it blocks just that one.
 			var place: Vector3 = Vector3((floorf(x / CELL) + 0.5) * CELL, 0.0, (floorf(z / CELL) + 0.5) * CELL)
-			if _dice.randf() < _TREE_CHANCE and _is_free(place):
+			var chance: float = _TREE_CHANCE
+			var up: Vector3 = _ground.get_normal(place)
+			if up.slide(Vector3.UP).length() > _SLOPE * up.y:
+				chance *= _SLOPE_TREES
+			if _dice.randf() < chance and _is_free(place):
 				places.append(Vector3(place.x, size, place.z))
 	places = Views.open(places, _ground)
 	var trees: Node = _add_scripted(Node3D.new(), "Trees", "res://scripts/forest/forest_trees.gd")
