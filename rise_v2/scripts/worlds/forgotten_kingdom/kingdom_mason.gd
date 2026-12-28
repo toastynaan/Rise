@@ -39,7 +39,7 @@ func add_wall(x: float, z: float, turn: int, kind: KingdomShapes.Wall, height: f
 	else:
 		size.y += _FOOT
 	var side: int = 0
-	if _spot.dice.randf() < 0.36:
+	if _spot.dice.randf() < 0.28:
 		side = 1 - 2 * _spot.dice.randi_range(0, 1)
 	var piece: KingdomWall = add_part(KingdomShapes.get_wall(kind, size, side), size, x, z, turn * PI * 0.5, above)
 	return piece

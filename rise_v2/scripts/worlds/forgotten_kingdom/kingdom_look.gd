@@ -62,7 +62,7 @@ static func get_bronze() -> ShaderMaterial:
 
 ## The seams in a wall that hides something.
 static func get_seam() -> StandardMaterial3D:
-	return WorldLook.make_glow(ForestLook.SUN_GOLD, 2.6)
+	return WorldLook.make_glow(ForestLook.SUN_GOLD, 1.7)
 
 
 ## A round curtain of cold light around `radius`, for a hole in the ground.

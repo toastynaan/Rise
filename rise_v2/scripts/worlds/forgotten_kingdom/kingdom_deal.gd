@@ -25,6 +25,7 @@ static func deal(world: ForgottenKingdom) -> void:
 		number += 1
 	for quarter in quarters:
 		_put(world, WatchtowerPiece.new(), quarter)
+		_put(world, PlotPiece.new(), quarter)
 	for piece: WorldPiece in [MarketPiece.new(), MarketPiece.new(), SinkholePiece.new(5.4), TemplePiece.new()]:
 		_put(world, piece, quarters[number % 4])
 		number += 1

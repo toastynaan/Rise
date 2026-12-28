@@ -29,7 +29,8 @@ var _materials: Array[ShaderMaterial] = []
 
 
 func _ready() -> void:
-	_add(_make_stone(), mood.rock_color.lightened(0.06), mood.rock_dark)
+	# Its shader knows no light, so the sun is already in the colour.
+	_add(_make_stone(), mood.rock_color.lerp(mood.sun_color, 0.45), mood.rock_dark.lerp(mood.ambient_color, 0.25))
 	_add(_make_copper(), KingdomLook.COPPER, KingdomLook.COPPER.darkened(0.45))
 	_add(_make_hollows(), Color(0.10, 0.20, 0.24), Color(0.10, 0.17, 0.21))
 	_connect.call_deferred()
@@ -56,7 +57,7 @@ func _add(mesh: Mesh, color: Color, dark: Color) -> void:
 	material.shader = _SHADER
 	material.set_shader_parameter("stone_color", color)
 	material.set_shader_parameter("dark_color", dark)
-	material.set_shader_parameter("mist_color", mood.mist_color)
+	material.set_shader_parameter("mist_color", mood.mist_color.lerp(mood.far_color, 0.55))
 	material.set_shader_parameter("cold_color", KingdomLook.COLD)
 	material.set_shader_parameter("sun_way", sun_way)
 	_materials.append(material)
