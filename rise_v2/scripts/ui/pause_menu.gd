@@ -39,9 +39,10 @@ func _build() -> void:
 	var column: VBoxContainer = UiKit.centered_column()
 	add_child(column)
 
-	var title: Label = UiKit.label("PAUSED", 46, UiKit.GOLD)
+	var title: Label = UiKit.label("PAUSED", 50)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
+	column.add_child(UiOrnament.new())
 	_add_button(column, "Resume", _close)
 	_add_button(column, "Restart run", GamePause.restart_level)
 	_add_button(column, "Training arena", Ascent.open_training)

@@ -4,7 +4,7 @@ Godot 4.8 project. The build authority is `../Rise_Spec_V2/`: its README says wh
 
 Current state: **the build system.** `11_BUILD_SYSTEM.md` in the spec says how stats, grades, moves, passives and trophies work together, and `09_CLASS_LADDER.md` says how classes climb. Fire, Frost, Blood, Blade and Force follow both, and only these five appear in a run (`open_schools` on `Player/LevelUp`). Necromancy, Lightning, Void, Soul, Ki and Aegis are built too, with all fifty-five Fusions (`resources/fusions/`), but not converted yet. Play them in the training arena. `08_BUILD_WAVES.md` lists what was simplified in each school. A run goes down three floors; the design calls for five. Floor 1 is the forest (`12_FOREST_WORLD.md`). Floors 2 and 3 still use the old stone floor.
 
-Bodies are placeholder mannequins built from boxes and capsules. Stone, blood, fog and ability effects are made in code (`shaders/`, particles, simple shapes). Every sound is synthesized by `tools/make_sounds.py`.
+The player is the Risen, a skeleton in a black crewneck, modelled and animated in Blender (see "The Risen"). Every other body is still a placeholder mannequin built from boxes and capsules. Stone, blood, fog and ability effects are made in code (`shaders/`, particles, simple shapes). Every sound is synthesized by `tools/make_sounds.py`.
 
 ## Run
 
@@ -65,7 +65,7 @@ A run goes down three floors. The first is a forest. The other two share one sto
 - An upgrade card rolls which number it raises (`UpgradeRoll`). Ranks and tiers are in `ability_tier.gd`.
 - An upgrade's last step can switch something on through its `capstone`. Severing Slash's last "Enemies cut" step makes the wave cut everything and slice breakable walls.
 - A tier step or form is an `AbilityMilestone` in the ability's `milestones` list. It adds to numbers, multiplies them, or sets a switch that the ability's script reads (`add`, `scale`, `assign`).
-- To add one: write a script that extends `Ability` and overrides `_activate()`, make a `.tres` for it, and add the `.tres` to `resources/abilities/ability_pool.tres`. Cards, the HUD and the status window pick it up from the pool.
+- To add one: write a script that extends `Ability` and overrides `_activate()`, make a `.tres` for it, and add the `.tres` to `resources/abilities/ability_pool.tres`. Cards and the status window pick it up from the pool.
 - Abilities never deal damage themselves. They build a hit with `make_hit()` (which applies every bonus the player has) and pass it to `Hits`, which reaches both the swarm and bosses.
 - Abilities pick targets with `Targeting`: nearest, toughest, or the middle of the thickest group.
 - Several abilities share one script in `scripts/abilities/common/` and differ only in their data: `shot_ability.gd` (Soul Shards, Fireball and others), `nova_ability.gd` (Flame Nova, Frost Nova), `well_ability.gd` (Gravity Well). Try a new ability as data on one of these before writing a script.
@@ -704,7 +704,10 @@ A swarm enemy is not a node. It is a row of numbers in `HordeAgents`. One loop m
 | `scripts/army/` | The player's summons: data, where they walk, how they fight |
 | `scripts/gore/` | Death tiers: ragdolls, cheap pieces, slicing rules, blood |
 | `scripts/destruction/` | Breakable walls and their flying chunks |
-| `scripts/mannequin/` | The placeholder body: its parts, seams and meshes |
+| `scripts/mannequin/` | The placeholder body of enemies, bosses and summons: its parts, seams and meshes |
+| `scripts/risen/` | The player's body: which clip plays, and every small movement on top of the clips |
+| `art_source/the_risen/` | The Blender source of the player's body. Godot ignores this folder. |
+| `assets/characters/` | Models exported from Blender |
 | `scripts/abilities/` | The ability framework: definitions, upgrades, loadout, targeting, hits, kill side effects. `common/` holds the scripts several abilities share. `blade/`, `force/`, `necromancy/`, `fire/`, `frost/`, `lightning/`, `void/`, `soul/`, `ki/`, `aegis/` and `blood/` hold the abilities with a script of their own. `status_traits.gd` passes status passives on to the swarm. |
 | `scripts/classes/` | Class steps and passives that need a script of their own. `blade/`: one `TraitRule` script per trait, started by `blade_rules.gd`. `blood/`, `fire/`, `frost/` and `lightning/` work the same way, with `blood_rules.gd`, `fire_rules.gd`, `frost_rules.gd` and `lightning_rules.gd`. |
 | `scripts/blood/` | Wounds, spilled blood, and health as a price |
@@ -730,7 +733,7 @@ A swarm enemy is not a node. It is a row of numbers in `HordeAgents`. One loop m
 | `autoload/` | `GameEvents` (game-wide signals), `Sfx` (sounds), `HitStop`, `GamePause`, `Codex` (classes found, saved between runs), `Ascent` (which floor the run is on, that floor's plan, and the build carried to the next) |
 | `resources/` | Data: `enemies/`, `summons/`, `abilities/`, `classes/`, `floors/`. Each of the first three has one list file: `enemy_roster.tres`, `summon_roster.tres`, `ability_pool.tres`. `floors/` has one `FloorPlan` per floor. |
 | `assets/audio/` | Generated placeholder sounds. Replace a `.wav` with a real one of the same name. |
-| `shaders/` | Mannequin, blood splat and cutting wave shaders |
+| `shaders/` | Mannequin, the Risen and his eyes, blood splat and cutting wave shaders |
 | `scenes/` | One folder per kind of scene |
 | `tools/` | Scene builders for the floors and the sandbox arena, their shared helpers (`scene_builder.gd`), each floor's raid schedule (`forest_run.gd`, `floor_01_run.gd`), and the sound generator |
 | `tests/` | Headless tests, the benchmark and the balance bot |
@@ -794,7 +797,7 @@ Player (CharacterBody3D)            player/player_controller.gd. In group "playe
 ├── Input (Node)                    player/player_input.gd. The only gameplay script that reads input.
 ├── CollisionShape3D                capsule, radius 0.4, height 1.8. Origin is at the feet.
 ├── VisualRoot (Node3D)             player/player_facing.gd. Turns to face movement.
-│   └── Body (MeshInstance3D)       mannequin/mannequin_display.gd
+│   └── Body (Node3D)               scenes/player/the_risen.tscn
 ├── CameraPivot (Node3D)            player/camera_rig.gd. Yaw.
 │   └── SpringArm3D                 pitch and camera collision. Length 6.5.
 │       └── Camera3D                feedback/camera_shake.gd
@@ -826,6 +829,20 @@ Player (CharacterBody3D)            player/player_controller.gd. In group "playe
 ├── CommonRules (Node)              classes/common/common_rules.gd
 └── LevelUp (Node)                  progression/level_up_flow.gd
 
+Body (Node3D)                       risen/risen_body.gd. The Risen. Generated by tools/build_risen.gd.
+├── Model                           assets/characters/the_risen/the_risen.glb
+│   └── TheRisen/Skeleton3D         53 bones. The modifiers below run in this order, after the clips.
+│       ├── Lean                    risen/risen_lean.gd. Leans, banks, squashes on landing.
+│       ├── Gaze                    risen/risen_gaze.gd. Looks at the nearest enemy.
+│       ├── Feet                    risen/risen_feet.gd. Puts the feet on slopes.
+│       ├── Springs                 risen/risen_springs.gd. Chain, hem and pockets swing.
+│       └── Head/EyeFire            risen/risen_eye_fire.gd. Sparks and light from the eyes.
+├── AnimationTree                   one stance at a time, gestures of the upper body on top
+├── Motion (Node)                   risen/risen_motion.gd. Chooses the stance, matches steps to speed.
+├── Gestures (Node)                 risen/risen_gestures.gd. Casting, flinching, idle habits.
+├── Look (Node)                     risen/risen_look.gd. Eye fire by power, blinks, hit flash.
+└── Dust (Node3D)                   risen/risen_dust.gd. Dust under steps and landings.
+
 Knight, Archer, Mage, SealWarden (CharacterBody3D)  enemies/big_enemy.gd. In group "big_enemies". Layer "big_enemy".
 ├── CollisionShape3D
 ├── Body (MeshInstance3D)           mannequin/mannequin_display.gd
@@ -833,17 +850,42 @@ Knight, Archer, Mage, SealWarden (CharacterBody3D)  enemies/big_enemy.gd. In gro
 └── AI (Node)                       enemies/knight_ai.gd, archer_ai.gd, mage_ai.gd or warden_ai.gd
 
 Hud (CanvasLayer)                   scenes/ui/hud.tscn
-├── Vitals (Control)                ui/hud_vitals.gd. Health, experience, level, class, Souls and army size.
-├── Clock (Control)                 ui/hud_clock.gd. Raid clock and objective.
-├── Slots (Control)                 ui/hud_slots.gd. Abilities and skills with cooldowns.
+├── HurtFlash (ColorRect)           ui/hurt_flash.gd. First, so that everything else stays readable over it.
+├── Vitals (Control)                ui/hud_vitals.gd. Portrait, health, experience, level. Points, barrier and Souls when there are any.
+│   ├── HudPortrait                 ui/hud_portrait.gd. Films a copy of his head that wears the real body's materials.
+│   └── HudBar                      ui/hud_bar.gd. The pointed bar. Bosses and hints use it too.
+├── Clock (Control)                 ui/hud_clock.gd. Floor, raid clock and kills, beside the map.
+├── Objective (Control)             ui/hud_objective.gd. The goal. Shows when it changes, then fades.
 ├── BossBar (Control)               ui/boss_bar.gd. Up to three bosses.
 ├── Banner (Control)                ui/hud_banner.gd. Announcements.
-├── HurtFlash (ColorRect)           ui/hurt_flash.gd
+├── Map (Control)                   ui/hud_map.gd. The round map. Works on every floor.
+│   ├── HudMapGround                ui/hud_map_ground.gd. Terrain from the NavGrid, and the enemies.
+│   └── HudMapMarks                 ui/hud_map_marks.gd. Rim, north, places, chests, rivals, the way down.
+├── Hint (Control)                  ui/hud_hint.gd. What the place in front of the player wants.
 ├── ChoiceScreen (CanvasLayer)      ui/choice_screen.gd. In group "choice_screen".
 ├── StatusWindow (CanvasLayer)      ui/status_window.gd
 ├── PauseMenu (CanvasLayer)         ui/pause_menu.gd
 └── EndScreen (CanvasLayer)         ui/end_screen.gd
 ```
+
+The HUD has no ability bar. `ui/hud_slots.gd` still draws one: add a full-screen Control named "Slots" with that script to `hud.tscn` to bring it back.
+
+## The Risen
+
+The look is fixed: oversized black crewneck, brown cargo trousers, white high-tops, a silver chain, bare skull and hands. The clothes never change. Only the fire in his eyes shows his power: `RisenLook.power` rises with the class tier and the level.
+
+`art_source/the_risen/` builds him from nothing. Each file has one part: `sweater.py`, `skull.py`, `palette.py` (colours), `clips_ground.py` (idle and running), `clips_upper.py` (casting) and so on. To change him:
+
+1. Edit the numbers, then open `build_all.py` in Blender's Text Editor and press Run Script. **It empties the open scene first.** It writes `the_risen.blend` and the `.glb`.
+2. Go back to Godot, which imports the `.glb` by itself.
+3. Only after adding or renaming a clip: `godot --headless -s tools/build_risen.gd`.
+
+To work by hand instead, edit `the_risen.blend` and export over the `.glb`. The next `build_all.py` overwrites both.
+
+- A clip whose name ends in `-loop` loops. Godot drops the ending.
+- Vertex colours hold the paint. Their alpha says what the material is: 0 cloth, 0.33 rubber, 0.66 bone, 1 metal.
+- When he dies, the end screen waits 1.9 seconds so the fall can be seen (`end_screen.gd`).
+- Effects that draw a second body, such as `GhostLook`, `WornBody` and `GiantLook`, still use the mannequin.
 
 ## Building levels for the swarm
 
@@ -926,6 +968,7 @@ tests/run_bot.sh blade 10 "" kite 3   # climb all three floors with one build
 | File | Covers |
 |---|---|
 | `test_horde.gd` | Spawning, chasing, walls, climbing, damage, contact with the player |
+| `test_risen.gd` | The player's body: its stances, casting, eye fire by class, and the fall when he dies |
 | `test_gore.gd` | Slicing, reused ragdolls, death tiers, cleanup, breakable walls |
 | `test_abilities.gd` | The six Blade and Force abilities, three of the hand-fired skills, and the combining rules |
 | `test_blade.gd` | Every Blade ability at every tier and form, what the tiers add, Openings on tough enemies, the Blade passives, every step of the Severer and Bladedancer |
@@ -994,7 +1037,7 @@ tests/run_bot.sh blade 10 "" kite 3   # climb all three floors with one build
 | `test_army.gd` | Raising summons, Souls, the army fighting, following and dying, Command, the two Necromancy pairings |
 | `test_necromancy.gd` | Graves, the front line, every Necromancy ability at every tier, its passives and both of its classes |
 | `test_enemies.gd` | The Volatile's blast, the Archer, the Mage, boss attacks against the army, and chests |
-| `test_ui.gd` | The status window and pause menu, driven by real key events: Tab and Escape open and close them |
+| `test_ui.gd` | The HUD: the health bar, the portrait's eyes, and that the map points the right way. The status window and pause menu, driven by real key events: Tab and Escape open and close them |
 | `test_run.gd` | On the real floor: core room, pacing and the swarm's mix, packs, adventurers, the Warden, core breach, the climb to floor 2 with the build carried, the escape from the last floor |
 | `test_bench.gd` | Not a test. Frame rate and simulation cost under load. |
 | `test_bot.gd` | Not a test. Plays one raid, or a climb of several floors, and reports its pacing. `bot_kite.gd` is how it moves and `bot_picks.gd` how it chooses cards. A build of two schools keeps slots free until it holds a card of both. |

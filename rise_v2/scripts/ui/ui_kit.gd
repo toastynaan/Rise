@@ -9,35 +9,100 @@ extends RefCounted
 ## _input only for a key the engine's own focus navigation would take
 ## first (Tab and the arrow keys). StatusWindow does that for Tab.
 
-const TEXT: Color = Color(0.92, 0.91, 0.87)
-const MUTED: Color = Color(0.62, 0.62, 0.66)
-const GOLD: Color = Color(0.95, 0.8, 0.42)
-const DANGER: Color = Color(0.9, 0.25, 0.22)
-const PANEL: Color = Color(0.06, 0.06, 0.09, 0.92)
-const HEALTH: Color = Color(0.78, 0.18, 0.2)
-const XP: Color = Color(0.35, 0.9, 0.8)
+## The look follows Rise_Spec_V2/14_ART_STYLE.md: big flat shapes with
+## cut corners, ink shadows, no outlines, light with hard edges.
+
+const TEXT: Color = Color("ece6d6")
+const MUTED: Color = Color("93a5b1")
+## Nearly black, a little blue: what everything else lies on.
+const INK: Color = Color("0a101b")
+const PANEL: Color = Color(INK, 0.95)
+## A plane that catches a little light, such as a button.
+const PLANE: Color = Color("1d2b3b")
+## The cold light: the interface itself.
+const COLD: Color = Color("7fb8c9")
+## The warm light. It means "go here" or "pick this", and nothing else.
+const GOLD: Color = Color("f4c566")
+## The danger colour. It means "this can kill you", and nothing else.
+const DANGER: Color = Color("ff2e86")
+const HEALTH: Color = Color("e2595a")
+const XP: Color = Color("62c6e2")
+## The font of every screen. It lists fonts by name and takes the first one
+## that the player's computer has.
+const FONT: Font = preload("res://resources/ui/hud_font.tres")
+
+## How solid the ink behind the HUD is. Less than this gets muddy on bright
+## mist.
+const STRIP: float = 0.84
+
+const _CUT: int = 14
 
 
+## Text that lies on ink. For text right on top of the game, see outlined().
 static func label(text: String, size: int, color: Color = TEXT) -> Label:
 	var node: Label = Label.new()
 	node.text = text
+	node.add_theme_font_override("font", FONT)
 	node.add_theme_font_size_override("font_size", size)
 	node.add_theme_color_override("font_color", color)
-	node.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
-	node.add_theme_constant_override("outline_size", 4)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return node
 
 
-## A flat box: a background colour and an optional border.
+## A label with an edge of ink, for text with nothing behind it but the game.
+static func outlined(text: String, size: int, color: Color = TEXT) -> Label:
+	var node: Label = label(text, size, color)
+	node.add_theme_color_override("font_outline_color", Color(INK, 0.9))
+	node.add_theme_constant_override("outline_size", 5)
+	return node
+
+
+## A flat plane with cut corners.
 static func box(background: Color, border: Color = Color(0.0, 0.0, 0.0, 0.0), border_width: int = 0) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
 	style.bg_color = background
 	style.border_color = border
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(_CUT)
+	# One step from side to side of a corner is a straight cut.
+	style.corner_detail = 1
 	style.set_content_margin_all(12.0)
 	return style
+
+
+## The plane a window lies on, with a hard shadow beside it.
+static func panel() -> StyleBoxFlat:
+	var style: StyleBoxFlat = box(PANEL)
+	style.set_corner_radius_all(_CUT * 2)
+	style.set_content_margin_all(34.0)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+	style.shadow_size = 1
+	style.shadow_offset = Vector2(12.0, 14.0)
+	return style
+
+
+## Puts a slanted strip of ink behind `content`, so that it reads on bright
+## mist. The strip is as wide as what it holds.
+static func strip(content: Control, opacity: float = STRIP) -> PanelContainer:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = Color(INK, opacity)
+	style.skew = Vector2(0.35, 0.0)
+	style.content_margin_left = 26.0
+	style.content_margin_right = 26.0
+	style.content_margin_top = 5.0
+	style.content_margin_bottom = 6.0
+	var node: PanelContainer = PanelContainer.new()
+	node.add_theme_stylebox_override("panel", style)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	node.add_child(content)
+	return node
+
+
+## Four corners around `at`: the small shape that everything here repeats.
+static func diamond(at: Vector2, reach: float, tall: float = 1.0) -> PackedVector2Array:
+	return PackedVector2Array([
+		at + Vector2(0.0, -reach * tall), at + Vector2(reach, 0.0), at + Vector2(0.0, reach * tall), at + Vector2(-reach, 0.0)])
 
 
 ## A bar that fills from 0 to 1.
@@ -58,10 +123,23 @@ static func bar(fill: Color, size: Vector2) -> ProgressBar:
 	return node
 
 
+## A flat button. The warm light falls on the one under the mouse.
 static func button(text: String, size: int = 22) -> Button:
 	var node: Button = Button.new()
 	node.text = text
+	node.add_theme_font_override("font", FONT)
 	node.add_theme_font_size_override("font_size", size)
+	node.add_theme_color_override("font_color", TEXT)
+	for state: String in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		node.add_theme_color_override(state, INK)
+	node.add_theme_color_override("font_disabled_color", Color(MUTED, 0.45))
+	var focus: StyleBoxFlat = box(Color.TRANSPARENT, GOLD, 2)
+	focus.draw_center = false
+	for look: Array in [["normal", box(PLANE)], ["hover", box(GOLD)], ["pressed", box(GOLD.darkened(0.2))], ["disabled", box(Color(PLANE, 0.35))], ["focus", focus]]:
+		var style: StyleBoxFlat = look[1]
+		style.set_content_margin_all(4.0)
+		style.set_corner_radius_all(9)
+		node.add_theme_stylebox_override(look[0], style)
 	node.custom_minimum_size = Vector2(220.0, 48.0)
 	return node
 
@@ -72,11 +150,12 @@ static func clock_text(seconds: float) -> String:
 	return "%d:%02d" % [whole / 60, whole % 60]
 
 
-## The dark sheet a full-screen menu puts over the game.
+## The dark sheet a full-screen menu puts over the game, with a few lights.
 static func shade(opacity: float = 0.6) -> ColorRect:
 	var sheet: ColorRect = ColorRect.new()
-	sheet.color = Color(0.0, 0.0, 0.02, opacity)
+	sheet.color = Color(INK.darkened(0.4), opacity)
 	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.add_child(UiMotes.new())
 	return sheet
 
 

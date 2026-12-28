@@ -8,17 +8,19 @@ extends Control
 const _HOLD_TIME: float = 2.6
 
 var _label: Label
+var _strip: PanelContainer
 var _tween: Tween
 var _is_over: bool = false
 
 
 func _ready() -> void:
-	_label = UiKit.label("", 34, UiKit.GOLD)
-	_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_label.offset_top = 210.0
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.modulate.a = 0.0
-	add_child(_label)
+	_label = UiKit.label("", 32)
+	_strip = UiKit.strip(_label, 0.92)
+	_strip.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_strip.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_strip.offset_top = 200.0
+	_strip.modulate.a = 0.0
+	add_child(_strip)
 	GameEvents.announced.connect(_show)
 	_connect.call_deferred()
 
@@ -34,16 +36,18 @@ func _on_run_ended(_outcome: RunDirector.Outcome) -> void:
 	_is_over = true
 	if _tween != null:
 		_tween.kill()
-	_label.modulate.a = 0.0
+	_strip.modulate.a = 0.0
 
 
 func _show(text: String) -> void:
 	if _is_over:
 		return
 	_label.text = text
+	# Shrinks again after a longer line.
+	_strip.reset_size()
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(_label, "modulate:a", 1.0, 0.25)
+	_tween.tween_property(_strip, "modulate:a", 1.0, 0.25)
 	_tween.tween_interval(_HOLD_TIME)
-	_tween.tween_property(_label, "modulate:a", 0.0, 0.6)
+	_tween.tween_property(_strip, "modulate:a", 0.0, 0.6)

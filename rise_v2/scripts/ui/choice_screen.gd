@@ -5,7 +5,8 @@ extends CanvasLayer
 ## cards make two rows of smaller ones.
 ##
 ## Attach to a CanvasLayer in the HUD, named "ChoiceScreen". The controls
-## are built in code. The game is paused while it is open.
+## are built in code. A card is a ChoiceCard. The game is paused while it is
+## open.
 ##
 ##   var answer: ChoiceAnswer = await screen.ask("LEVEL 4", "Choose one.", options)
 ##
@@ -21,11 +22,9 @@ const GROUP: String = "choice_screen"
 ## Clicks are ignored for this long after opening, so a click meant for a
 ## skill does not pick a card by accident.
 const _INPUT_DELAY: float = 0.35
-const _CARD_SIZE: Vector2 = Vector2(380.0, 440.0)
-const _SMALL_CARD_SIZE: Vector2 = Vector2(340.0, 404.0)
+## Seconds between one card sliding in and the next.
+const _STAGGER: float = 0.05
 const _MOST_IN_A_ROW: int = 4
-## A card with more letters than this is written smaller.
-const _LONG_TEXT: int = 320
 const _BANISH_HINT: String = "Pick the card to banish. It will not be offered again this run.  [B] to cancel"
 
 var _is_open: bool = false
@@ -65,7 +64,10 @@ func ask(title: String, subtitle: String, options: Array[ChoiceOption], rerolls:
 	if options.size() > _MOST_IN_A_ROW:
 		_cards.columns = ceili(options.size() * 0.5)
 	for index in options.size():
-		_cards.add_child(_make_card(options[index], index))
+		var card: ChoiceCard = ChoiceCard.new(options[index], index, options.size() > _MOST_IN_A_ROW)
+		card.pressed.connect(_pick.bind(index))
+		_cards.add_child(card)
+		card.arrive(index * _STAGGER)
 	_refresh_extras()
 
 	_is_open = true
@@ -129,6 +131,10 @@ func _refresh_extras() -> void:
 		_banish_button.text = "Cancel banish [B]"
 		_subtitle.text = _BANISH_HINT
 		_subtitle.add_theme_color_override("font_color", UiKit.DANGER)
+	for card: ChoiceCard in _cards.get_children():
+		card.light = UiKit.GOLD
+		if _is_banishing:
+			card.light = UiKit.DANGER
 
 
 func _unlock_after_delay() -> void:
@@ -141,18 +147,24 @@ func _build() -> void:
 	var column: VBoxContainer = UiKit.centered_column()
 	add_child(column)
 
-	_title = UiKit.label("", 46, UiKit.GOLD)
+	_title = UiKit.label("", 50)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_title)
+	column.add_child(UiOrnament.new())
 	_subtitle = UiKit.label("", 20, UiKit.MUTED)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Room for a card to rise without touching the line.
+	_subtitle.custom_minimum_size = Vector2(0.0, 44.0)
 	column.add_child(_subtitle)
 
 	_cards = GridContainer.new()
 	_cards.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_cards.add_theme_constant_override("h_separation", 22)
-	_cards.add_theme_constant_override("v_separation", 18)
+	_cards.add_theme_constant_override("h_separation", 30)
+	_cards.add_theme_constant_override("v_separation", 40)
 	column.add_child(_cards)
+	var gap: Control = Control.new()
+	gap.custom_minimum_size = Vector2(0.0, 18.0)
+	column.add_child(gap)
 
 	var extras: HBoxContainer = HBoxContainer.new()
 	extras.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -167,59 +179,3 @@ func _build() -> void:
 	_banish_button.focus_mode = Control.FOCUS_NONE
 	_banish_button.pressed.connect(_toggle_banish)
 	extras.add_child(_banish_button)
-
-
-func _make_card(option: ChoiceOption, index: int) -> Button:
-	var card: Button = Button.new()
-	card.custom_minimum_size = _CARD_SIZE
-	if _option_count > _MOST_IN_A_ROW:
-		card.custom_minimum_size = _SMALL_CARD_SIZE
-	card.add_theme_stylebox_override("normal", UiKit.box(UiKit.PANEL, option.frame, _get_border(option)))
-	card.add_theme_stylebox_override("hover", UiKit.box(Color(0.12, 0.12, 0.17, 0.96), option.frame.lightened(0.3), _get_border(option) + 1))
-	card.add_theme_stylebox_override("pressed", UiKit.box(Color(0.16, 0.16, 0.22, 0.96), option.frame.lightened(0.3), _get_border(option) + 1))
-	card.pressed.connect(_pick.bind(index))
-
-	var column: VBoxContainer = VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 20)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 12)
-	card.add_child(column)
-
-	var is_small: bool = _option_count > _MOST_IN_A_ROW
-	var tag: String = option.tag
-	if is_small:
-		tag = "[%d]   %s" % [index + 1, option.tag]
-	column.add_child(UiKit.label(tag, 15, _get_tag_color(option)))
-	var title: Label = UiKit.label(option.title, 30)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(title)
-	var body_size: int = 18
-	if option.body.length() > _LONG_TEXT or is_small:
-		body_size = 14
-	var body: Label = UiKit.label(option.body, body_size, UiKit.TEXT)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	# Text that is too long is cut off. It never leaves the card.
-	body.clip_text = true
-	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
-	column.add_child(body)
-	if not option.grades.is_empty():
-		var grades: Label = UiKit.label(option.grades, 14, UiKit.GOLD)
-		grades.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		column.add_child(grades)
-	if not is_small:
-		column.add_child(UiKit.label("[%d]" % (index + 1), 16, UiKit.MUTED))
-	return card
-
-
-## Tier-ups, Fusions and classes get a thicker border.
-func _get_border(option: ChoiceOption) -> int:
-	if option.is_special:
-		return 4
-	return 2
-
-
-func _get_tag_color(option: ChoiceOption) -> Color:
-	if option.is_special:
-		return option.frame
-	return option.color

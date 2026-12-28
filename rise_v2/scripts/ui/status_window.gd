@@ -78,6 +78,9 @@ func _spend(attribute: PlayerStats.Attribute) -> void:
 func _refresh() -> void:
 	var stats: PlayerStats = _player.stats
 	_points_title.text = "ATTRIBUTES   ·   points to spend: %d" % stats.free_points
+	_points_title.add_theme_color_override("font_color", UiKit.TEXT)
+	if stats.free_points > 0:
+		_points_title.add_theme_color_override("font_color", UiKit.GOLD)
 	for attribute in PlayerStats.ATTRIBUTE_COUNT:
 		_attribute_values[attribute].text = str(stats.points[attribute])
 		_spend_buttons[attribute].disabled = stats.free_points <= 0
@@ -139,7 +142,7 @@ func _build() -> void:
 	add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = Vector2(1280.0, 720.0)
-	panel.add_theme_stylebox_override("panel", UiKit.box(UiKit.PANEL, UiKit.GOLD.darkened(0.4), 2))
+	panel.add_theme_stylebox_override("panel", UiKit.panel())
 	center.add_child(panel)
 	var columns: HBoxContainer = HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 36)
@@ -182,7 +185,7 @@ func _make_attribute_row(attribute: int) -> Control:
 	row.add_child(button)
 	_spend_buttons.append(button)
 
-	var value: Label = UiKit.label("0", 30, UiKit.GOLD)
+	var value: Label = UiKit.label("0", 30)
 	value.custom_minimum_size = Vector2(52.0, 0.0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)

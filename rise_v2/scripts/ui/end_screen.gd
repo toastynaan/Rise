@@ -5,6 +5,7 @@ extends CanvasLayer
 ## the RunDirector reports that the run has ended.
 ##
 ## When the floor falls in, the screen goes white first, then shows the result.
+## When the player is killed, it waits until he has fallen.
 
 const _TITLES: Array[String] = ["YOU TOOK THE CORE", "THE DUNGEON KEEPS YOU", "THE FLOOR FELL IN"]
 const _SUBTITLES: Array[String] = [
@@ -13,6 +14,9 @@ const _SUBTITLES: Array[String] = [
 	"The dungeon closed over you.",
 ]
 
+## Game seconds from a death to the screen. The fall is the clip "death" of
+## the Risen.
+const _FALL_TIME: float = 1.9
 ## How many sources the damage breakdown lists.
 const _DAMAGE_LINES: int = 8
 
@@ -38,6 +42,8 @@ func _connect() -> void:
 
 
 func _on_run_ended(outcome: RunDirector.Outcome, run: RunDirector) -> void:
+	if outcome == RunDirector.Outcome.KILLED:
+		await get_tree().create_timer(_FALL_TIME, false).timeout
 	_title.text = _TITLES[outcome]
 	_subtitle.text = _SUBTITLES[outcome]
 	if outcome == RunDirector.Outcome.ESCAPED:
@@ -54,9 +60,9 @@ func _on_run_ended(outcome: RunDirector.Outcome, run: RunDirector) -> void:
 		# The explosion: white out, then fade to the result.
 		_flash.color = Color(1.0, 1.0, 1.0, 1.0)
 		tween.tween_interval(0.5)
-		tween.tween_property(_flash, "color", Color(0.0, 0.0, 0.02, 0.85), 1.2)
+		tween.tween_property(_flash, "color", Color(UiKit.INK.darkened(0.4), 0.85), 1.2)
 	else:
-		_flash.color = Color(0.0, 0.0, 0.02, 0.0)
+		_flash.color = Color(UiKit.INK.darkened(0.4), 0.0)
 		tween.tween_property(_flash, "color:a", 0.85, 0.8)
 	tween.tween_property(_content, "modulate:a", 1.0, 0.4)
 
@@ -86,18 +92,24 @@ func _build() -> void:
 	_flash = ColorRect.new()
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_flash)
+	_flash.add_child(UiMotes.new())
 	_content = UiKit.centered_column()
 	add_child(_content)
 
 	_title = UiKit.label("", 54)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(_title)
+	_content.add_child(UiOrnament.new())
 	_subtitle = UiKit.label("", 20, UiKit.MUTED)
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_content.add_child(_subtitle)
 	_stats = UiKit.label("", 22)
 	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_content.add_child(_stats)
+	var sheet: PanelContainer = PanelContainer.new()
+	sheet.add_theme_stylebox_override("panel", UiKit.panel())
+	sheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sheet.add_child(_stats)
+	_content.add_child(sheet)
 
 	var again: Button = UiKit.button("Run again")
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

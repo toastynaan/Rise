@@ -1,110 +1,91 @@
+class_name HudMap
 extends Control
 ## The small round map at the top right. Up is where the camera looks.
 ##
-## Attach to a full-screen Control in the HUD, named "Map". It shows the
-## river, the places the player has found, sealed ways, adventurers nearby
-## and the way down. Something further away sits on the rim. On a floor
-## without a WorldMap it stays hidden.
+## Attach to a full-screen Control in the HUD, named "Map". It builds its two
+## halves in code and turns the ground under the player:
+##
+##   Map (Control)            <- this script
+##   ├── Disc (Panel)         the dark glass, cuts the ground to a circle
+##   │   └── HudMapGround     terrain and enemies
+##   ├── HudMapMarks          rim, north, places, rivals, the way down
+##   └── Keys (Label)
 
-const _RADIUS: float = 104.0
-const _MARGIN: float = 22.0
+const RADIUS: float = 76.0
+const MARGIN: Vector2 = Vector2(34.0, 34.0)
 ## How many meters the map shows from its middle to its rim.
-const _RANGE: float = 85.0
-const _RIVER_STEP: float = 5.0
-const _GATE_RANGE: float = 40.0
-const _RIVER: Color = Color(0.22, 0.42, 0.55, 0.9)
-const _RIVAL: Color = Color(0.95, 0.3, 0.25)
-const _SPENT: Color = Color(0.4, 0.4, 0.42)
+const RANGE: float = 62.0
 
-var _map: WorldMap
-var _parties: AdventurerParties
-var _player: PlayerController
+var player: PlayerController
+
+var _rig: CameraRig
+var _world: WorldMap
+var _disc: Panel = Panel.new()
+var _ground: HudMapGround = HudMapGround.new()
+var _marks: HudMapMarks = HudMapMarks.new()
 var _keys: Label
 
 
 func _ready() -> void:
 	visible = false
-	_keys = UiKit.label("", 18, UiKit.GOLD)
-	add_child(_keys)
+	_build()
 	_connect.call_deferred()
 
 
 func _process(_delta: float) -> void:
-	if visible:
-		_keys.text = ""
-		if _map.keys > 0:
-			_keys.text = "Keys  %d" % _map.keys
-		_keys.position = _get_middle() + Vector2(-30.0, _RADIUS + 6.0)
-		queue_redraw()
+	if not visible:
+		return
+	var middle: Vector2 = get_middle()
+	_disc.position = middle - Vector2.ONE * RADIUS
+	_marks.position = middle
+	var scale_factor: float = RADIUS / RANGE
+	var here: Vector2 = Vector2(player.global_position.x, player.global_position.z)
+	var turned: Transform2D = Transform2D(get_yaw(), Vector2.ONE * scale_factor, 0.0, Vector2.ZERO)
+	turned.origin = Vector2.ONE * RADIUS - turned.basis_xform(here)
+	_ground.transform = turned
+	_marks.queue_redraw()
+	_keys.visible = _world != null and _world.keys > 0
+	if _keys.visible:
+		_keys.text = "Keys  %d" % _world.keys
+		_keys.position = middle + Vector2(-_keys.size.x * 0.5, RADIUS + 8.0)
 
 
-func _draw() -> void:
-	var middle: Vector2 = _get_middle()
-	draw_circle(middle, _RADIUS, Color(0.02, 0.04, 0.035, 0.72))
-	_draw_river(middle)
-	for gate in _map.gates:
-		if not gate.is_open and _get_offset(gate.global_position).length() < _to_map(_GATE_RANGE):
-			draw_circle(middle + _get_offset(gate.global_position), 3.5, UiKit.MUTED)
-	for place in _map.places:
-		if place.is_found:
-			_draw_place(middle, place)
-	for node in get_tree().get_nodes_in_group(Chest.GROUP):
-		var offset: Vector2 = _get_offset((node as Chest).global_position)
-		if offset.length() < _to_map(_GATE_RANGE):
-			draw_circle(middle + offset, 4.0, UiKit.GOLD)
-	for party in _parties.parties:
-		var offset: Vector2 = _get_offset(party.place)
-		if offset.length() < _RADIUS:
-			draw_circle(middle + offset, 3.0 + party.get_living_count(), _RIVAL)
-	_draw_way_down(middle)
-	draw_colored_polygon(PackedVector2Array([middle + Vector2(0, -8), middle + Vector2(5.5, 6), middle + Vector2(-5.5, 6)]), Color.WHITE)
-	draw_arc(middle, _RADIUS, 0.0, TAU, 64, Color(0.5, 0.5, 0.46, 0.9), 2.0, true)
+func get_middle() -> Vector2:
+	return Vector2(size.x - RADIUS - MARGIN.x, RADIUS + MARGIN.y)
+
+
+func get_yaw() -> float:
+	return _rig.get_yaw()
+
+
+## Where a place is on the map, in pixels from its middle.
+func get_offset_of(place: Vector3) -> Vector2:
+	var gap: Vector3 = place - player.global_position
+	return Vector2(gap.x, gap.z).rotated(get_yaw()) / RANGE * RADIUS
 
 
 func _connect() -> void:
-	_map = WorldMap.find(self)
-	_player = PlayerController.find(self)
-	var run: RunDirector = RunDirector.find(self)
-	if run != null:
-		_parties = run.get_node_or_null("Parties") as AdventurerParties
-	visible = _map != null and _parties != null and _player != null
+	player = PlayerController.find(self)
+	if player == null:
+		return
+	_rig = player.get_node("CameraPivot") as CameraRig
+	_world = WorldMap.find(self)
+	_ground.show_floor(HordeSim.find(self))
+	_marks.show_floor(self, _world, RunDirector.find(self))
+	visible = true
 
 
-func _get_middle() -> Vector2:
-	return Vector2(size.x - _RADIUS - _MARGIN, _RADIUS + _MARGIN)
-
-
-func _to_map(meters: float) -> float:
-	return meters / _RANGE * _RADIUS
-
-
-## Where a place is on the map, from its middle.
-func _get_offset(place: Vector3) -> Vector2:
-	var gap: Vector3 = place - _player.global_position
-	var yaw: float = (_player.get_node("CameraPivot") as CameraRig).get_yaw()
-	return Vector2(gap.x, gap.z).rotated(yaw) / _RANGE * _RADIUS
-
-
-func _draw_place(middle: Vector2, place: WorldPlace) -> void:
-	var offset: Vector2 = _get_offset(place.global_position).limit_length(_RADIUS - 7.0)
-	var shade: Color = place.color
-	if place.is_spent:
-		shade = _SPENT
-	draw_circle(middle + offset, 6.5, Color(0.0, 0.0, 0.0, 0.7))
-	draw_circle(middle + offset, 5.0, shade)
-
-
-func _draw_way_down(middle: Vector2) -> void:
-	var at: Vector2 = middle + _get_offset(_parties.get_way_down()).limit_length(_RADIUS - 7.0)
-	draw_colored_polygon(PackedVector2Array([at + Vector2(0, 8), at + Vector2(7, -5), at + Vector2(-7, -5)]), Color(0.95, 0.85, 0.5))
-
-
-func _draw_river(middle: Vector2) -> void:
-	var last: Vector2 = Vector2.INF
-	var x: float = _player.global_position.x - _RANGE * 1.3
-	while x < _player.global_position.x + _RANGE * 1.3:
-		var offset: Vector2 = _get_offset(Vector3(x, 0.0, RiverLine.get_middle(x)))
-		if last.is_finite() and offset.length() < _RADIUS - 3.0 and last.length() < _RADIUS - 3.0:
-			draw_line(middle + last, middle + offset, _RIVER, 6.0, true)
-		last = offset
-		x += _RIVER_STEP
+func _build() -> void:
+	var glass: StyleBoxFlat = UiKit.box(Color(UiKit.INK, 0.86))
+	glass.set_corner_radius_all(roundi(RADIUS))
+	glass.corner_detail = 16
+	_disc.add_theme_stylebox_override("panel", glass)
+	_disc.size = Vector2.ONE * RADIUS * 2.0
+	_disc.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_disc)
+	_disc.add_child(_ground)
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_marks)
+	_keys = UiKit.outlined("", 16, UiKit.GOLD)
+	add_child(_keys)

@@ -40,6 +40,23 @@ Take the ideas. Never copy a character, a place or a composition from another ga
 - Spell effects are the brightest thing on screen after the player. A level that glows everywhere hides them.
 - Blood must stay readable on the ground.
 
+## The style in the UI
+
+Built on 28 December 2026. The colours are constants in `rise_v2/scripts/ui/ui_kit.gd`. Use them from there.
+
+| Constant | Hex | Means |
+|---|---|---|
+| `INK` | `#0A101B` | What everything lies on. Rule 7. |
+| `COLD` | `#7FB8C9` | The interface itself. |
+| `GOLD` | `#F4C566` | "Go here" or "pick this": the way down, chests, points to spend, the card under the mouse. |
+| `DANGER` | `#FF2E86` | "This can kill you", and nothing else: enemies on the map, boss bars, low health, the last minute, the collapse. |
+
+- Shapes are flat planes with cut corners. No outlines, no gradients. The small shape that repeats is a diamond.
+- A shadow is one hard shape. A patch of light has a slanted, hard edge.
+- Text over the game lies on a strip of ink, so it can be read on bright mist. In code: `UiKit.label()` for text on ink, `strip()` or `outlined()` for text right on top of the game.
+
 ## Still open
 
-- **The danger colour.** Blood has red, and fire and the warm guiding light have orange. A hot magenta is free. To be agreed with the UI chat.
+- **Being hit.** A magenta border closed in from the screen edges. The designer found it too much, so it is off for now (`shows_edge` in `scripts/ui/hurt_flash.gd`). To come back to.
+- **The danger colour.** The UI chat chose hot magenta, `#FF2E86`, and the UI uses it. The designer has not confirmed it yet. It is changed in one place, `UiKit.DANGER`. Not done: the warning marks on the ground are still red (`scripts/feedback/telegraph.gd`, `scripts/enemies/shockwave_ring.gd`) and should use the same constant.
+- **Plasma.** The beams of this Fusion (Fire and Lightning) are orange and magenta (`shaders/plasma_beam.gdshader`). That clashes with the danger colour, so they need another second colour.

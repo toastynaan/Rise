@@ -357,7 +357,7 @@ func _on_off(value: bool) -> String:
 
 
 func _heading(text: String) -> void:
-	_extras.add_child(UiKit.label(text, 17, UiKit.GOLD))
+	_extras.add_child(UiKit.label(text, 17, UiKit.COLD))
 
 
 func _flow() -> HFlowContainer:
@@ -380,11 +380,11 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiKit.box(UiKit.PANEL, UiKit.GOLD.darkened(0.4), 2))
+	panel.add_theme_stylebox_override("panel", UiKit.panel())
 	center.add_child(panel)
 	var page: VBoxContainer = VBoxContainer.new()
 	panel.add_child(page)
-	page.add_child(UiKit.label("TRAINING  ·  [T] or [Esc] close", 24, UiKit.GOLD))
+	page.add_child(UiKit.label("TRAINING  ·  [T] or [Esc] close", 24))
 	_note = UiKit.label("", 16, UiKit.MUTED)
 	page.add_child(_note)
 	_tabs = HFlowContainer.new()
