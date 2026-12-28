@@ -59,7 +59,7 @@
 #   tests/run_bot.sh brokenguard  Ki and Aegis
 #   tests/run_bot.sh blade 3 cleave   stop after 3 minutes, start with Cleave
 #   tests/run_bot.sh blade 10 "" lap  never dodge (the default is to kite)
-#   tests/run_bot.sh blade 10 "" kite 3   climb all three floors with one build
+#   tests/run_bot.sh blade 10 "" kite 6   go down all six floors with one build
 # One floor takes one to three minutes. Set GODOT to use a different Godot
 # binary.
 

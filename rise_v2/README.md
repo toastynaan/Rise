@@ -307,7 +307,7 @@ tests/run_all.sh movement horde        # only the areas you changed
 JOBS=8 tests/run_all.sh                # all 94, eight at a time
 tests/run_bench.sh 400 window "" forest   # frame rate, in a window
 tests/run_bot.sh hellfire              # a bot plays one floor and reports
-tests/run_bot.sh blade 10 "" kite 3    # the same over all floors
+tests/run_bot.sh blade 10 "" kite 6    # the same over all six floors
 tests/run_shots.sh out=/some/dir abilities=cleave:2 crowd=150   # pictures of a build
 tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses    # pictures of a body
 tests/run_views.sh out=/some/dir seed=42 mood=golden_morning    # the forest from nine fixed places
