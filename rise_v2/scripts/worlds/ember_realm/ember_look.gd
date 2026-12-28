@@ -1,0 +1,104 @@
+class_name EmberLook
+extends RefCounted
+## The materials only the Ember Realm has. Everything else is
+## painted by the WorldMood.
+##
+## Three kinds of ground must never be mixed up: safe ground is violet-grey,
+## thin crust is black with glowing cracks, and lava is bright orange.
+
+const EMBER: Color = Color(1.0, 0.42, 0.11)
+const COLD: Color = Color(0.72, 0.68, 1.0)
+const FORT_STONE: Color = Color(0.235, 0.205, 0.265)
+const CRYPT_STONE: Color = Color(0.430, 0.440, 0.510)
+const CHARRED: Color = Color(0.170, 0.120, 0.145)
+const IRON: Color = Color(0.330, 0.310, 0.400)
+const ASH_DUST: Color = Color(0.42, 0.36, 0.44)
+const SOOT: Color = Color(0.24, 0.19, 0.25)
+## Where the lava stands when the tide is out.
+const LAVA_LEVEL: float = -0.35
+const _FALL: Shader = preload("res://shaders/ember_fall.gdshader")
+const _BANK: Shader = preload("res://shaders/ember_bank.gdshader")
+const _CRUST: Shader = preload("res://shaders/ember_crust.gdshader")
+const _LAVA: Shader = preload("res://shaders/ember_lava.gdshader")
+
+## What lava far away fades into. Set by EmberRealm from the mood.
+static var lava_mist: Color = Color(0.60, 0.21, 0.17)
+
+static var _made: Dictionary = {}
+
+
+## The burnt walls of the fortresses. Their cracks glow, and mean the same as
+## everywhere: this can break.
+static func get_fort_stone() -> ShaderMaterial:
+	var material: ShaderMaterial = WorldLook.make_stone(FORT_STONE, 0.34, 1.0)
+	material.set_shader_parameter("crack_color", Color(0.60, 0.17, 0.06))
+	material.set_shader_parameter("dark_color", Color(0.105, 0.082, 0.120))
+	return material
+
+
+static func get_wood() -> ShaderMaterial:
+	return ForestLook.get_flat(CHARRED)
+
+
+static func get_iron() -> ShaderMaterial:
+	return ForestLook.get_flat(IRON)
+
+
+## Volcanic glass: nearly black, and pale where it looks up.
+static func get_obsidian() -> ShaderMaterial:
+	if not _made.has(&"obsidian"):
+		var glass: ShaderMaterial = ForestLook.get_flat(Color(0.40, 0.33, 0.50))
+		glass.set_shader_parameter("dark_color", Color(0.065, 0.045, 0.100))
+		_made[&"obsidian"] = glass
+	return _made[&"obsidian"]
+
+
+static func get_coals() -> StandardMaterial3D:
+	if not _made.has(&"coals"):
+		_made[&"coals"] = WorldLook.make_glow(EMBER, 1.9)
+	return _made[&"coals"]
+
+
+static func get_bank() -> ShaderMaterial:
+	return _fetch(&"bank", _BANK, {"lava_level": LAVA_LEVEL})
+
+
+static func get_crust() -> ShaderMaterial:
+	return _fetch(&"crust", _CRUST, {})
+
+
+## Slabs of laid stone that are about to give way: paler, with thin cracks.
+static func get_loose_slab() -> ShaderMaterial:
+	return _fetch(&"slab", _CRUST, {"plate_color": Color(0.300, 0.255, 0.350), "edge_color": Color(0.355, 0.305, 0.410), "cracks": 0.016, "grain": 0.8})
+
+
+static func get_fall() -> ShaderMaterial:
+	return _fetch(&"fall", _FALL, {})
+
+
+## A geyser runs up, and quickly.
+static func get_spout() -> ShaderMaterial:
+	return _fetch(&"spout", _FALL, {"speed": -1.7, "streaks": 5.0, "ragged": 0.0, "open_top": 0.38, "energy": 1.25})
+
+
+## The liquid itself. WorldHazard, the sea and every place the tide floods use
+## it, so that lava looks the same everywhere.
+static func paint_lava(material: ShaderMaterial) -> void:
+	material.shader = _LAVA
+	material.set_shader_parameter("mist_color", lava_mist)
+
+
+static func make_lava() -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	paint_lava(material)
+	return material
+
+
+static func _fetch(key: StringName, shader: Shader, values: Dictionary) -> ShaderMaterial:
+	if not _made.has(key):
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = shader
+		for value: String in values:
+			material.set_shader_parameter(value, values[value])
+		_made[key] = material
+	return _made[key]
