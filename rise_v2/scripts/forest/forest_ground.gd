@@ -47,8 +47,7 @@ func _add_shape() -> void:
 
 
 func _add_ground() -> void:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = preload("res://shaders/forest_ground.gdshader")
+	var material: ShaderMaterial = ForestLook.get_ground()
 	material.set_shader_parameter("paths", paths)
 	material.set_shader_parameter("map_size", SIZE)
 	for x in _PIECES:

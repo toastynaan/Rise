@@ -18,6 +18,7 @@ const RunBuilder: GDScript = preload("res://tools/forest_run.gd")
 const OUTPUT_PATH: String = "res://scenes/floors/forest.tscn"
 const PATHS_FILE: String = "res://resources/forest/paths.res"
 const HILLS_FILE: String = "res://resources/forest/hills.res"
+const FIRST_MOOD: String = "res://resources/forest/moods/teal_mist.tres"
 ## A gate that only a key opens. The same as WorldGate.KEY_ONLY, which cannot
 ## be named here: autoloads do not exist yet when this script is read.
 const _KEY_ONLY: int = -1
@@ -92,19 +93,13 @@ func _add_game() -> void:
 	_add_scene("DebugHud", "res://scenes/ui/debug_hud.tscn", Vector3.ZERO)
 
 
-## Moonlight through mist.
+## The light and the mist. Their colours come from a ForestMood, which
+## ForestWeather puts on when the floor starts.
 func _add_air() -> void:
 	_add_mood("res://scripts/run/breach_mood.gd")
-	var world: WorldEnvironment = _root.get_node("WorldEnvironment")
-	world.environment.background_color = Color(0.10, 0.19, 0.215)
-	world.environment.ambient_light_color = Color(0.50, 0.64, 0.68)
-	world.environment.ambient_light_energy = 1.35
-	world.environment.fog_light_color = Color(0.125, 0.225, 0.245)
-	world.environment.fog_density = 0.012
-	var moon: DirectionalLight3D = _root.get_node("Moon")
-	moon.light_color = Color(0.70, 0.86, 1.0)
-	moon.light_energy = 2.6
-	moon.directional_shadow_max_distance = 60.0
+	var weather: Node = _add_scripted(Node.new(), "Weather", "res://scripts/forest/forest_weather.gd")
+	weather.set("mood", load(FIRST_MOOD))
+	weather.set("way_down", _ground.put(Layout.LANDMARK))
 
 
 func _add_land() -> void:
@@ -120,7 +115,7 @@ func _add_land() -> void:
 
 ## Red is path and green is trodden ground around a place.
 func _draw_paths() -> ImageTexture:
-	var image: Image = Image.create(_MAP_PIXELS, _MAP_PIXELS, false, Image.FORMAT_RG8)
+	var image: Image = Image.create(_MAP_PIXELS, _MAP_PIXELS, false, Image.FORMAT_RGB8)
 	for y in _MAP_PIXELS:
 		for x in _MAP_PIXELS:
 			var place: Vector3 = Vector3(x + 0.5, 0.0, y + 0.5) * (HALF * 2.0 / _MAP_PIXELS) - Vector3(HALF, 0.0, HALF)

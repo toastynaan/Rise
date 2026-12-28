@@ -6,6 +6,8 @@ extends RefCounted
 const ARRIVAL: Vector3 = Vector3(0.0, 0.0, 98.0)
 const GROVE: Vector3 = Vector3(0.0, 0.0, -88.0)
 const GROVE_RADIUS: float = 23.0
+## What the player sees from everywhere: it stands behind the way down.
+const LANDMARK: Vector3 = Vector3(0.0, 0.0, -114.0)
 
 const SHRINES: Array[Vector3] = [Vector3(-57.0, 0.0, 66.0), Vector3(63.0, 0.0, 54.0), Vector3(-66.0, 0.0, -36.0)]
 const OPEN_GRAVE: Vector3 = Vector3(93.0, 0.0, 93.0)

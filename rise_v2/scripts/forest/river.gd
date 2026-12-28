@@ -19,7 +19,7 @@ const _NOTE_EVERY: float = 0.25
 
 var drowned: int = 0
 
-var _material: ShaderMaterial = ShaderMaterial.new()
+var _material: ShaderMaterial = ForestLook.get_water()
 var _player: PlayerController
 var _horde: HordeSim
 var _dry_place: Vector3 = Vector3.INF
@@ -87,7 +87,7 @@ func _wash_back() -> void:
 
 
 func _add_water() -> void:
-	_material.shader = preload("res://shaders/river_water.gdshader")
+	_material.set_shader_parameter("blood", 0.0)
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_normal(Vector3.UP)
