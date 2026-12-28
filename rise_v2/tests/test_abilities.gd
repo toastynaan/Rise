@@ -153,10 +153,12 @@ func _test_combinations() -> void:
 		"%.0f against %.0f" % [horde.get_agent_health(0), horde.get_agent_health(1)])
 	await clear_horde()
 
-	# A launched body hurts what it lands on, once.
+	# A launched body hurts what it lands on, once. Some bodies fly faster, both
+	# forward and up, and so come down further away.
+	var flight: float = BodyKind.of(horde.enemy_types[0]).flight
 	player.traits.add(&"living_shot")
 	horde.spawn(0, Vector3(0.0, 0.0, -4.0))
-	_spawn_ring(8, Vector3(0.0, 0.0, -12.0), 1.0)
+	_spawn_ring(8, Vector3(0.0, 0.0, -4.0 - 8.0 * flight * flight), 1.0)
 	await frames(2)
 	var launch: HitInfo = player.offense.make_hit(HitInfo.Kind.BLUNT, 50.0, 12.0)
 	launch.lift = 0.5

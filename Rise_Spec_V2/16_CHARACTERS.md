@@ -152,7 +152,7 @@ If the work needs a change in the right-hand column, write it under "Notes" belo
 
 - **One file per kind of body.** `resources/enemies/bodies/<name>.tres` (`BodyKind`) holds the model, the walk, the blow, how easily it comes apart and how far it flies. `EnemyType.body` points to it. An enemy without one still looks like the old mannequin.
 - **Models come from Python files** in `art_source/enemies/`. `body_kit.py` has the shared tools. Run Blender with `--background --factory-startup`, otherwise it loads the add-on that talks to an open Blender.
-- **Every body is modelled at 1.82 m** and gets its real size from `body_scale`. The Goblin is about 1.3 m. Effects that lie over a body still fit that way.
+- **Every body is modelled at 1.82 m** and gets its real size from `body_scale`. The Goblin is 1.82 m, the same size as the enemy it replaced. The designer decided that on 28 December 2026. Effects that lie over a body still fit that way.
 - **The Goblin comes apart sooner** than the others (`toughness` 0.4) and flies further (`flight` 1.3). Its knife flies off on its own.
 - **The paint is dull on purpose.** The Goblin's steel is darker than the hero's skull, so the hero stays the brightest body in a crowd.
 - **Voices** are in `scripts/horde/horde_voices.gd`. A crowd chatters more often than one alone.
