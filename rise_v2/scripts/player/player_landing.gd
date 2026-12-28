@@ -10,9 +10,16 @@ extends Node
 ## down does not. In a row the pushes get smaller, so that hopping over flat
 ## ground never keeps the speed up. The row starts over when the player lands
 ## or stands with no speed left from a slide.
+##
+## Every landing also costs a share of the speed above running speed, clean or
+## not, so that hopping always fades. Not where the ground falls away: a hill
+## gives speed.
 
 ## A shorter time in the air is a bump in the ground, in seconds.
 const _LEAST_AIR: float = 0.2
+## Ground that falls away by this much along the way is a hill, in meters for
+## each meter. 0.05 is an angle of 3 degrees.
+const _DOWNHILL: float = 0.05
 
 var _air_time: float = 0.0
 var _since_landing: float = 0.0
@@ -24,6 +31,7 @@ var _feel: MovementFeel = MovementFeel.get_feel()
 
 @onready var _player: PlayerController = $"../.." as PlayerController
 @onready var _slide: PlayerSlide = _player.get_node("Slide")
+@onready var _walk: PlayerWalk = _player.get_node("Walk")
 
 
 func _ready() -> void:
@@ -52,9 +60,18 @@ func _touch_ground() -> void:
 	if _air_time > _LEAST_AIR:
 		_since_landing = 0.0
 		_is_open = true
+		_lose_speed()
 	_air_time = 0.0
 	if not _slide.is_coasting():
 		_in_a_row = 0
+
+
+func _lose_speed() -> void:
+	var surplus: float = _slide.get_speed() - _walk.run_speed
+	if not _slide.is_coasting() or surplus <= 0.0:
+		return
+	if _player.get_floor_normal().dot(_slide.get_flat_velocity().normalized()) < _DOWNHILL:
+		_slide.push(-surplus * _feel.landing_loss)
 
 
 func _push() -> void:

@@ -7,6 +7,10 @@ extends RefCounted
 ##
 ## Small enemies are knocked on their back. Heavy ones and bosses only get the
 ## blow.
+##
+## Each hop in a row goes less high, and the row ends. It starts over after a
+## short time on the ground. A mere touch is not enough, or a player could
+## stay on the heads for ever, where hardly any enemy strikes them.
 
 const _SOURCE: StringName = &"head_hop"
 ## No killer. It is the knocking down that counts.
@@ -17,8 +21,9 @@ const _WIDEST: float = 0.8
 ## Whoever lies, crawls or flies has no head to stand on.
 const _NO_HEAD: int = HordeBodies.Flag.HELPLESS | HordeBodies.Flag.FELLED
 
-## Hops since the player was last on the ground.
+## Hops in this row, and the time on the ground since the last one, in seconds.
 var _count: int = 0
+var _ground_time: float = 0.0
 var _feel: MovementFeel = MovementFeel.get_feel()
 var _player: PlayerController
 
@@ -27,8 +32,11 @@ func _init(player: PlayerController) -> void:
 	_player = player
 
 
-func touch_ground() -> void:
-	_count = 0
+## Call in every tick on the ground.
+func stand(delta: float) -> void:
+	_ground_time += delta
+	if _ground_time >= _feel.head_hop_rest:
+		_count = 0
 
 
 ## The enemy a hop would use now, or null. `flat` is the speed over the
@@ -68,6 +76,7 @@ func get_height(jump_height: float) -> float:
 ## Hits the enemy. Returns where its head is.
 func hop(head: Foe, flat: Vector3) -> Vector3:
 	_count += 1
+	_ground_time = 0.0
 	var place: Vector3 = head.get_position() + Vector3.UP * _get_tallness(head)
 	var horde: HordeSim = HordeSim.find(_player)
 	var index: int = head.get_index()

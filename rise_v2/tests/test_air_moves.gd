@@ -59,8 +59,12 @@ func _test_hops() -> void:
 	check("each is lower than the last", is_right, "%.2f m, then %.2f, %.2f, %.2f" % [heights[0], heights[1], heights[2], heights[3]])
 	check("and the row ends", heights[-1] == 0.0)
 	await clear_horde()
-	var again: float = await _fall_on(await _add_foe(CROWD))
-	check("the ground starts it over", absf(again - heights[0]) < 0.05, "%.2f m" % again)
+	var foe: int = await _add_foe(CROWD)
+	await _stand_for(2)
+	check("a touch of the ground does not start it over", await _fall_on(foe, false) == 0.0)
+	await _stand_for(roundi(_feel.head_hop_rest * Engine.physics_ticks_per_second))
+	var again: float = await _fall_on(foe, false)
+	check("a moment on it does", absf(again - heights[0]) < 0.05, "%.2f m" % again)
 	await clear_horde()
 
 
@@ -178,8 +182,7 @@ func _test_early_press() -> void:
 ## high they go up from there, in meters. 0 if the press did nothing.
 func _fall_on(foe: int, from_ground: bool = true) -> float:
 	if from_ground:
-		await place(CROWD + Vector3(0.0, 0.1, 9.0))
-		await frames(10)
+		await _stand_for(20)
 	player.global_position = horde.get_agent_position(foe) + Vector3.UP * (HEAD + 1.2)
 	player.velocity = Vector3.ZERO
 	_moves.clear()
@@ -192,6 +195,14 @@ func _fall_on(foe: int, from_ground: bool = true) -> float:
 	if speed > 0.0:
 		speed += _feel.gravity / Engine.physics_ticks_per_second
 	return speed * speed / (2.0 * _feel.gravity)
+
+
+## Stands on the ground beside the crowd for this many ticks, and no longer.
+func _stand_for(ticks: int) -> void:
+	await place(CROWD + Vector3(0.0, 0.1, 9.0))
+	while not player.is_on_floor():
+		await physics_frame
+	await frames(ticks)
 
 
 ## A Crawler that stands still and cannot be killed.

@@ -23,6 +23,7 @@ func _run_tests() -> void:
 	await _test_jump()
 	await _test_dash()
 	await _test_clean_landing()
+	await _test_hopping()
 	await _test_chain()
 	await _test_corners()
 	await _test_cards()
@@ -110,6 +111,22 @@ func _land(ticks_before: int) -> float:
 		await physics_frame
 	await frames(3)
 	return player.slide.get_speed()
+
+
+## From 20 m/s, with the key held all the time.
+func _test_hopping() -> void:
+	section("Hopping over flat ground")
+	for run_speed: float in [RUN_SPEED, _feel.top_run_speed]:
+		player.stats.set_bonus(&"test", PlayerStats.Bonus.RUN_SPEED, run_speed / RUN_SPEED - 1.0)
+		await _run_up(20.0)
+		var ticks: int = 0
+		while player.get_horizontal_speed() > run_speed + 0.1 and ticks < 1200:
+			if player.is_on_floor():
+				_jump()
+			await physics_frame
+			ticks += 1
+		check("20 m/s are gone within ten seconds, running at %.1f" % run_speed, ticks > 180 and ticks < 600, "%.1f s, %d hops" % [ticks / 60.0, _moves.count(PlayerTech.Move.SLIDE_HOP)])
+	player.stats.set_bonus(&"test", PlayerStats.Bonus.RUN_SPEED, 0.0)
 
 
 ## Hops on for 40 seconds and lands clean every time.

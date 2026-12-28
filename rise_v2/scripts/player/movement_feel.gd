@@ -85,8 +85,13 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 @export var clean_landing_push: float = 2.0
 ## Clean landings in a row give less and less, so speed on flat ground always
 ## fades. The last share holds until the player is back to running. A hop
-## loses about 0.7 m/s, so a last share above 0.3 would hardly fade.
+## loses about 0.7 m/s in the air and more at the landing. See landing_loss.
 @export var clean_landing_shares: Array[float] = [1.0, 0.6, 0.3, 0.1]
+## Every landing after a real jump costs this share of the speed above running
+## speed, clean or not. Ground that falls away costs nothing. Higher makes
+## hopping over flat ground fade sooner: at 0.15 a player with 20 m/s is back
+## to running after 6 seconds, and after 9 with clean landings only.
+@export_range(0.0, 0.5) var landing_loss: float = 0.15
 ## Never a dead stop: a body that has to go at most this far to the side, in
 ## meters, slips past what it hit. A body beside a trunk stands 0.95 from its
 ## middle, so 0.8 leaves only the very middle of a trunk to stop the player.
@@ -95,9 +100,13 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 ## fall and more are slipped past.
 @export var fast_corner_reach: float = 0.45
 ## Head hop: how high each hop in a row goes, as a share of a normal jump.
-## After the last one the player has to touch the ground. The swarm cannot
-## reach a player who hops, so a longer row makes the crowd a safe place.
+## After the last one the player has to stand on the ground for a moment. The
+## swarm cannot reach a player who hops, so a longer row makes the crowd a safe
+## place.
 @export var head_hop_shares: Array[float] = [1.0, 0.9, 0.8, 0.7, 0.5, 0.3]
+## The row starts over after this long on the ground, in seconds. Sliding and
+## several short landings count together.
+@export var head_hop_rest: float = 0.3
 ## The feet may be this far above the head, or this far below its top, in
 ## meters. A jump on level ground ends 0.2 below the top of a Crawler.
 @export var head_hop_above: float = 0.9

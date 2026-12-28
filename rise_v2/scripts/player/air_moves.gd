@@ -10,8 +10,8 @@ extends Node
 ##
 ## If nothing is possible the press waits in PlayerJump, so one that comes a
 ## moment too early still counts. Kicks and hops are tech: everyone has them,
-## and they never add speed. Extra jumps are growth. All of them start over
-## when the feet touch the ground.
+## and they never add speed. Extra jumps are growth. Kicks and extra jumps
+## start over when the feet touch the ground. Hops need a little longer there.
 
 ## An extra jump turns a running player who steers this far another way, in
 ## radians.
@@ -112,7 +112,7 @@ func _fly_on(move: PlayerTech.Move, place: Vector3, flat: Vector3) -> Vector3:
 func _touch_ground() -> void:
 	_jumps_used = 0
 	_kick_off.touch_ground()
-	_head_hop.touch_ground()
+	_head_hop.stand(get_physics_process_delta_time())
 
 
 ## The speed that is the player's own. What a dash gives for a moment does
