@@ -102,7 +102,7 @@ The big shape of a floor stays the same. Which buildings and places stand where,
 | Jump length | 5.3 m running, 8.9 m from a slide, 12.3 m at 18 m/s |
 | Movement upgrades | Up to 3 extra jumps and double jump height |
 | Level after each floor, with bots | About 50 after floor 1. Not measured again since there are six floors |
-| Frame rate, 400 enemies in the forest | About 115 to 125 on the M3 Max |
+| Frame rate, 400 enemies | Floors 1 to 6: about 96, 119, 163, 89, 137 and 110 on the M3 Max, measured while other programs were busy |
 | Automatic tests | 93 of 94 areas pass |
 
 ## The art style
