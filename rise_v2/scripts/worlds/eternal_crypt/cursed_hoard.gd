@@ -72,6 +72,11 @@ func _on_away(delta: float) -> void:
 func _start_wave() -> void:
 	for n in _WAVE_SIZE:
 		var place: Vector3 = _pick_grave()
+		# A tomb that fell may lie on some of the graves.
+		for again in 6:
+			if _horde.nav.is_walkable_at(place):
+				break
+			place = _pick_grave()
 		if not _horde.nav.is_walkable_at(place):
 			continue
 		place.y = _horde.nav.height_at(place)
@@ -96,7 +101,8 @@ func _dig(delta: float) -> void:
 		_digging.remove_at(n)
 		if _horde.spawn((_horde.get_node("Spawner") as HordeSpawner).pick_type(), place):
 			_serials.append(_horde.agents.serials[_horde.get_count() - 1])
-		RockPieces.throw(self, place + Vector3.UP * 0.3, 0.5, 2, Vector3.ZERO, CryptLook.get_soil())
+		# No flying rocks: they would kill whoever climbs out.
+		ForestRemains.scatter(self, place, 1.2, 2)
 		DustClouds.puff(self, place + Vector3.UP * 0.4, 1.0, CryptLook.SOUL.darkened(0.45))
 
 

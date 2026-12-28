@@ -15,9 +15,10 @@ void vertex() {
 void fragment() {
 	float facing = abs(dot(normalize(NORMAL), normalize(VIEW)));
 	float away = length(VERTEX);
-	float bands = 0.75 + 0.25 * step(0.35, facing);
+	// Brightest along its middle, so that it reads as light and not as a bar.
+	float bands = 0.30 + 0.70 * smoothstep(0.55, 1.0, facing);
 	// Gone right in front of the camera, and dimmer far away.
 	float near = smoothstep(5.0, 16.0, away);
 	float far = 1.0 - 0.65 * smoothstep(60.0, 220.0, away);
-	ALBEDO = light_color * smoothstep(0.02, 0.5, facing) * bands * strength * near * far * smoothstep(0.0, 0.35, height) * (1.0 - 0.8 * smoothstep(0.75, 1.0, height));
+	ALBEDO = light_color * smoothstep(0.05, 0.75, facing) * bands * strength * near * far * smoothstep(0.0, 0.35, height) * (1.0 - 0.8 * smoothstep(0.75, 1.0, height));
 }

@@ -27,6 +27,10 @@ const AVENUE_HALF: float = 13.0
 const TREASURY: Vector2 = Vector2(97.0, 57.0)
 const TREASURY_RADIUS: float = 10.0
 const TREASURY_HEIGHT: float = 7.4
+## The pool of souls under the last jump, from end to end on the +x flank. It
+## keeps everyone out who comes on foot.
+const POOL: Array[Vector2] = [Vector2(83.1, 61.5), Vector2(88.2, 68.7), Vector2(96.5, 71.6)]
+const POOL_HALF: float = 3.3
 const CAUSEWAY_HALF: float = 3.2
 const RAMP_HALF: float = 5.0
 const COURT_Z: float = -76.0
@@ -64,6 +68,7 @@ func shape_land(shape: WorldShape, dice: RandomNumberGenerator) -> void:
 	shape.dig_disc(Vector2(0.0, CANAL_Z), MOAT)
 	shape.fill_disc(Vector2(0.0, CANAL_Z), ISLAND)
 	shape.fill_line(Vector2(0.0, 14.0), Vector2(0.0, -36.0), 4.6)
+	shape.dig_line(get_pool(), POOL_HALF)
 
 
 ## Bridges over the canal, besides the avenue.
@@ -93,8 +98,21 @@ func get_causeway_parts() -> Array[Array]:
 	return parts
 
 
+## True where the causeway ends in the air.
+func is_broken_end(place: Vector3) -> bool:
+	var n: int = CAUSEWAY.find(to_side(place, side))
+	return n in _GAPS_AFTER or n - 1 in _GAPS_AFTER
+
+
 func get_treasury() -> Vector2:
 	return Vector2(TREASURY.x * side, TREASURY.y)
+
+
+func get_pool() -> PackedVector2Array:
+	var points: PackedVector2Array = PackedVector2Array()
+	for point in POOL:
+		points.append(Vector2(point.x * side, point.y))
+	return points
 
 
 ## Where the ramp up to the treasury begins, behind its gate.

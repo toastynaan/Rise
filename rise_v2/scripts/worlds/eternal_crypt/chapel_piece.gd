@@ -22,8 +22,8 @@ func shape_ground(shape: WorldShape, spot: Spot) -> void:
 
 
 func build_here(crypt: EternalCrypt, spot: Spot) -> void:
-	crypt.add_portal(spot.out(0.0, -10.2), _FRONT_WIDTH, _FRONT_HEIGHT, spot.yaw, 2.8, 1.8)
-	crypt.add_portal(spot.out(0.0, -6.2), _FRONT_WIDTH + 1.6, 10.5, spot.yaw, 1.2, 1.1)
+	PortalPiece.add_portal(crypt, spot.out(0.0, -10.2), _FRONT_WIDTH, _FRONT_HEIGHT, spot.yaw, 2.8, 1.8)
+	PortalPiece.add_portal(crypt, spot.out(0.0, -6.2), _FRONT_WIDTH + 1.6, 10.5, spot.yaw, 1.2, 1.1)
 	_add_windows(crypt, spot)
 	put_gift(crypt, spot.out(0.0, _HEART_Z), spot.yaw)
 	for side: float in [-1.0, 1.0]:

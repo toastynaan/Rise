@@ -17,6 +17,8 @@ var ground: GroundHeights
 var mood: CryptMood
 ## Gets a place as a Vector2 and says how much mist lies there, 0 to 1.
 var share_of: Callable
+## The light of the shafts. It goes out when the floor collapses.
+var shafts: ShaderMaterial
 
 var _materials: Array[ShaderMaterial] = []
 var _player: PlayerController
@@ -60,6 +62,7 @@ func _on_phase_changed(phase: RunDirector.Phase) -> void:
 	if phase != RunDirector.Phase.BREACH:
 		return
 	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(shafts, "shader_parameter/strength", 0.0, _DOOM_SECONDS)
 	for material in _materials:
 		tween.tween_property(material, "shader_parameter/mist_color", mood.doom_haze, _DOOM_SECONDS)
 		tween.tween_property(material, "shader_parameter/pale_color", mood.doom_sun.darkened(0.3), _DOOM_SECONDS)

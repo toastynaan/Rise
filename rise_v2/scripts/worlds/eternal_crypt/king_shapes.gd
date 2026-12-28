@@ -40,10 +40,19 @@ static func _add_robe(blocks: TombBlocks) -> void:
 		blocks.add_box(Vector3(side * 0.62, 2.7, -0.92), Vector3(0.34, 4.4, 0.34), Basis(Vector3.RIGHT, 0.09))
 	blocks.add_drum(Vector3(0.0, 4.8, 0.0), 0.92, 1.18, 1.8, 8)
 	blocks.add_box(Vector3(0.0, 5.0, -0.02), Vector3(1.9, 0.34, 1.9))
-	blocks.add_box(Vector3(0.0, 3.6, 0.98), Vector3(2.5, 6.2, 0.36), Basis(Vector3.RIGHT, -0.06))
+	_add_cloak(blocks)
 	blocks.add_box(Vector3(0.0, 6.6, 0.0), Vector3(2.7, 0.7, 1.5))
 	for side: float in [-1.0, 1.0]:
 		blocks.add_box(Vector3(side * 1.45, 6.55, 0.0), Vector3(1.0, 0.7, 1.6), Basis(Vector3.BACK, -side * 0.35))
+
+
+## Its folds run down the back, longer towards the middle, under a high collar.
+static func _add_cloak(blocks: TombBlocks) -> void:
+	for n in 5:
+		var out: float = absf(n - 2.0)
+		var tall: float = 6.6 - out * 0.35
+		blocks.add_box(Vector3((n - 2) * 0.54, 6.75 - tall * 0.5, 1.08 - out * 0.10), Vector3(0.50, tall, 0.34 + 0.16 * float(n % 2)), Basis(Vector3.RIGHT, -0.06 - 0.02 * float(n % 2)))
+	blocks.add_box(Vector3(0.0, 7.15, 0.62), Vector3(1.7, 1.0, 0.26), Basis(Vector3.RIGHT, 0.22))
 
 
 static func _add_arms(blocks: TombBlocks) -> void:

@@ -42,12 +42,15 @@ var props: CryptProps
 var stones: StoneSet = StoneSet.new()
 ## How many places of each kind there are. See CryptPiece.
 var gifts_given: Dictionary = {}
+## All shafts of light share it, so that they can go out together.
+var shaft_light: ShaderMaterial
 
 
 func _plan() -> void:
 	floor_time = 560.0
 	crypt_mood = _MOODS[dice.randi_range(0, _MOODS.size() - 1)]
 	mood = crypt_mood
+	shaft_light = CryptLight.make_light(crypt_mood)
 	props = CryptProps.new(self)
 	mason.dust_color = CryptLook.DUST
 	arrival = Vector2(0.0, 88.0)
@@ -69,6 +72,7 @@ func _claim_ways() -> void:
 	claim(Vector2(0.0, CryptLand.CANAL_Z), CryptLand.MOAT + 1.5)
 	claim_line(Vector2(-14.0, 101.0), Vector2(14.0, 101.0), 19.0)
 	claim(land.get_treasury(), CryptLand.TREASURY_RADIUS + 3.0)
+	claim_line(land.get_pool()[0], land.get_pool()[2], CryptLand.POOL_HALF + 1.5)
 	claim_line(land.get_treasury(), land.get_treasury_foot(), 5.0)
 	for part in land.get_causeway_parts():
 		claim_line(Vector2(part[0].x, part[0].z), Vector2(part[1].x, part[1].z), CryptLand.CAUSEWAY_HALF + 2.0)
@@ -135,6 +139,7 @@ func _fill() -> void:
 	mist.ground = ground
 	mist.mood = crypt_mood
 	mist.share_of = _get_mist
+	mist.shafts = shaft_light
 	add(mist, "Mist")
 
 
@@ -196,24 +201,6 @@ func add_sarcophagus(at: Vector2, yaw: float, size: Vector3 = Vector3(1.6, 1.35,
 	mason.material = CryptLook.get_carved()
 	mason.force = 9.0
 	return mason.add_piece(at, size, yaw, 0.0, CryptShapes.get_sarcophagus(size))
-
-
-## Two posts with a pointed arch and a gable over them. Only the posts are
-## solid. The top falls when a post breaks.
-func add_portal(at: Vector2, width: float, height: float, yaw: float, post: float = 2.0, thickness: float = 2.0) -> Array[BreakPiece]:
-	var spot: WorldPiece.Spot = WorldPiece.Spot.new(at, yaw)
-	var spring: float = height * 0.56
-	mason.material = CryptLook.get_weak_stone()
-	mason.force = 14.0
-	var size: Vector3 = Vector3(width + post * 2.0, height - spring, thickness)
-	var top: BreakPiece = mason.add_piece(at, size, yaw, spring, PortalPiece.get_top(size, post))
-	top.collision_layer = 0
-	var result: Array[BreakPiece] = [top]
-	for side: float in [-1.0, 1.0]:
-		var foot: BreakPiece = mason.add_piece(spot.out(side * (width + post) * 0.5, 0.0), Vector3(post, spring + 0.3, thickness), yaw, -0.3)
-		top.rest_on(foot)
-		result.append(foot)
-	return result
 
 
 ## Mist lies on the graves, and thins out on the avenue and in the court.

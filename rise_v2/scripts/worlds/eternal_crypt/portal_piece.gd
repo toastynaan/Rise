@@ -17,9 +17,27 @@ func shape_ground(_shape: WorldShape, _spot: Spot) -> void:
 
 
 func build_here(crypt: EternalCrypt, spot: Spot) -> void:
-	crypt.add_portal(spot.at, _WIDTH, _HEIGHT * spot.dice.randf_range(0.92, 1.1), spot.yaw, 1.8, 2.0)
+	add_portal(crypt, spot.at, _WIDTH, _HEIGHT * spot.dice.randf_range(0.92, 1.1), spot.yaw, 1.8, 2.0)
 	for side: float in [-1.0, 1.0]:
 		crypt.props.add_candles(spot.out(side * (_WIDTH * 0.5 - 0.6), -2.2), 1.2)
+
+
+## Two posts with a pointed arch and a gable over them. Only the posts are
+## solid. The top falls when a post breaks.
+static func add_portal(crypt: EternalCrypt, at: Vector2, width: float, height: float, yaw: float, post: float = 2.0, thickness: float = 2.0) -> Array[BreakPiece]:
+	var spot: Spot = Spot.new(at, yaw)
+	var spring: float = height * 0.56
+	crypt.mason.material = CryptLook.get_weak_stone()
+	crypt.mason.force = 14.0
+	var size: Vector3 = Vector3(width + post * 2.0, height - spring, thickness)
+	var top: BreakPiece = crypt.mason.add_piece(at, size, yaw, spring, get_top(size, post))
+	top.collision_layer = 0
+	var result: Array[BreakPiece] = [top]
+	for side: float in [-1.0, 1.0]:
+		var foot: BreakPiece = crypt.mason.add_piece(spot.out(side * (width + post) * 0.5, 0.0), Vector3(post, spring + 0.3, thickness), yaw, -0.3)
+		top.rest_on(foot)
+		result.append(foot)
+	return result
 
 
 ## The pointed arch with a gable and three spikes over it, standing on its

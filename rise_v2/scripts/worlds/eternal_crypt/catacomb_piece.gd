@@ -60,7 +60,7 @@ func _furnish_lane(crypt: EternalCrypt, spot: Spot, x: float, has_gift: bool) ->
 		crypt.props.add(kind, spot.out(x + side * 1.5, -8.0 + n * 5.4 + spot.dice.randf()), spot.yaw + side * PI * 0.5, spot.dice)
 	for z: float in [-6.6, 6.6]:
 		if spot.dice.randf() < 0.7:
-			crypt.add_portal(spot.out(x, z), _LANE - 1.5, 6.4, spot.yaw, 0.75, 0.8)
+			PortalPiece.add_portal(crypt, spot.out(x, z), _LANE - 1.5, 6.4, spot.yaw, 0.75, 0.8)
 
 
 ## A wall with two rows of deep niches on both sides.
