@@ -232,6 +232,7 @@ func _add_grove() -> void:
 	_place(_add_scripted(Node3D.new(), "ExitSeal", "res://scripts/run/exit_seal.gd"), Layout.GROVE + Vector3(0.0, 0.0, -13.0))
 	var landmark: Node3D = _place(_add_scripted(Node3D.new(), "Landmark", "res://scripts/forest/forest_landmark.gd"), Layout.LANDMARK)
 	landmark.set("way_down", _ground.put(Layout.GROVE + Vector3(0.0, 0.0, -13.0)))
+	_place(_add_scripted(Node3D.new(), "KingdomGate", "res://scripts/forest/kingdom_gate.gd"), Layout.GROVE + Vector3(0.0, 0.0, -19.5))
 	_add_glow("GroveLight", _ground.put(Layout.GROVE) + Vector3.UP * 7.0, Color(1.0, 0.60, 0.34))
 
 
