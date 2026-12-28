@@ -23,6 +23,10 @@ extends Node
 ## test) the first option is taken, or whatever `picker` returns.
 ##
 ## Several levels gained at once are handled one after another.
+##
+## They wait until a slide or a jump is over. See LandingWait. The first power
+## of a run and the gift of a deeper floor do not wait. What still waits when
+## the player leaves the floor comes along: get_owed() and set_owed().
 
 signal level_finished(level: int)
 
@@ -59,6 +63,7 @@ var _chests: int = 0
 ## Questions from places on the floor, oldest first. See offer_reward().
 var _rewards: Array[Callable] = []
 var _is_busy: bool = false
+var _landing: LandingWait = LandingWait.new()
 var _evolution: EvolutionFlow
 
 @onready var _player: PlayerController = get_parent() as PlayerController
@@ -69,6 +74,7 @@ var _evolution: EvolutionFlow
 
 
 func _ready() -> void:
+	add_child(_landing)
 	dealer = CardDealer.new(_player.ability_pool, _player)
 	dealer.max_schools = max_schools
 	dealer.open_schools = open_schools
@@ -92,7 +98,7 @@ func offer_core_gift(plan: FloorPlan) -> void:
 	_is_busy = true
 	await _offer_cards("THE DUNGEON FEEDS YOU", "A power for the floor ahead. Choose one.", true)
 	_is_busy = false
-	if _pending > 0 or _chests > 0:
+	if _pending > 0 or _chests > 0 or not _rewards.is_empty():
 		_run_pending()
 
 
@@ -100,6 +106,7 @@ func _on_leveled_up(_level: int) -> void:
 	if _player.health.is_dead():
 		return
 	_pending += 1
+	Sfx.play(&"level_up")
 	if not _is_busy:
 		_run_pending()
 
@@ -124,8 +131,34 @@ func offer_evolution(title: String, subtitle: String) -> void:
 	await _offer_cards(title, subtitle, true)
 
 
+## The questions the player has earned and not seen yet, for PlayerSnapshot.
+## A place's question is kept as the name of its node and function, because
+## the next floor has a new player.
+func get_owed() -> Dictionary:
+	var rewards: Array[Dictionary] = []
+	for reward in _rewards:
+		rewards.append({
+			"node": (reward.get_object() as Node).name,
+			"method": reward.get_method(),
+			"values": reward.get_bound_arguments(),
+		})
+	return {"levels": _pending, "chests": _chests, "rewards": rewards}
+
+
+## They are asked after the gift of the new floor.
+func set_owed(owed: Dictionary) -> void:
+	_pending = owed["levels"]
+	_chests = owed["chests"]
+	_rewards.clear()
+	for reward: Dictionary in owed["rewards"]:
+		var node: Node = _player.get_node(NodePath(reward["node"]))
+		_rewards.append(Callable(node, reward["method"]).bindv(reward["values"]))
+
+
 func _run_pending() -> void:
 	_is_busy = true
+	if not picker.is_valid() and _get_screen() != null:
+		await _landing.finish()
 	while _pending > 0 or _chests > 0 or not _rewards.is_empty():
 		if _pending > 0:
 			_pending -= 1
@@ -155,7 +188,6 @@ func _run_one_level() -> void:
 	if _classes.current == null and level % levels_per_free_point == 0:
 		_stats.grant_free_points(1)
 	_classes.grant_level_points(level)
-	Sfx.play(&"level_up")
 
 	await _evolution.run()
 
@@ -222,7 +254,7 @@ func ask(title: String, subtitle: String, options: Array[ChoiceOption]) -> int:
 func _ask(title: String, subtitle: String, options: Array[ChoiceOption]) -> int:
 	if picker.is_valid():
 		return picker.call(options)
-	var screen: ChoiceScreen = get_tree().get_first_node_in_group(ChoiceScreen.GROUP) as ChoiceScreen
+	var screen: ChoiceScreen = _get_screen()
 	if screen == null:
 		return 0
 	var answer: ChoiceAnswer = await screen.ask(title, subtitle, options)
@@ -231,7 +263,11 @@ func _ask(title: String, subtitle: String, options: Array[ChoiceOption]) -> int:
 
 ## A question about cards, which can also be rerolled or banished.
 func _ask_cards(title: String, subtitle: String, cards: Array[ChoiceOption]) -> ChoiceAnswer:
-	var screen: ChoiceScreen = get_tree().get_first_node_in_group(ChoiceScreen.GROUP) as ChoiceScreen
+	var screen: ChoiceScreen = _get_screen()
 	if picker.is_valid() or screen == null:
 		return ChoiceAnswer.pick(await _ask(title, subtitle, cards))
 	return await screen.ask(title, subtitle, cards, rerolls, banishes)
+
+
+func _get_screen() -> ChoiceScreen:
+	return get_tree().get_first_node_in_group(ChoiceScreen.GROUP) as ChoiceScreen

@@ -35,9 +35,10 @@ static func get_pool() -> TrophyList:
 	return _pool
 
 
-## What a chest shows.
+## What a chest shows. A trophy whose bonus is at its limit is left out.
 func deal(count: int) -> Array[TrophyDefinition]:
-	return TrophyDealer.deal(get_pool(), count, _stats.get_luck_chance())
+	var closed: Array[TrophyDefinition] = get_pool().trophies.filter(func(trophy: TrophyDefinition) -> bool: return trophy.power == null and _stats.is_at_limit(trophy.bonus))
+	return TrophyDealer.deal(get_pool(), count, _stats.get_luck_chance(), closed)
 
 
 func take(id: StringName) -> void:

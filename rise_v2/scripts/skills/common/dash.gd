@@ -1,6 +1,7 @@
 extends ManualSkill
 ## Dash, the movement skill every Common class has. A short burst of speed
-## through the crowd that cannot be hit.
+## through the crowd that cannot be hit. With the slide key held it turns into
+## a slide when it ends. See PlayerSlide.
 ##
 ## Values read from the data file: cooldown, speed, time.
 

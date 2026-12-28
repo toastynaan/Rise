@@ -1,0 +1,42 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_tech.gd" id="tech"]
+[ext_resource type="Script" path="res://scripts/player/player_landing.gd" id="landing"]
+[ext_resource type="Script" path="res://scripts/player/player_corners.gd" id="corners"]
+[ext_resource type="Script" path="res://scripts/player/air_moves.gd" id="air_moves"]
+[ext_resource type="Script" path="res://scripts/player/player_footing.gd" id="footing"]
+[ext_resource type="Script" path="res://scripts/player/slide_bash.gd" id="bash"]
+[ext_resource type="Script" path="res://scripts/player/slide_look.gd" id="slide_look"]
+[ext_resource type="Script" path="res://scripts/player/slides/school_slides.gd" id="school_slides"]
+[ext_resource type="Script" path="res://scripts/player/move_signs.gd" id="signs"]
+[ext_resource type="Script" path="res://scripts/player/move_hum.gd" id="hum"]
+
+[node name="Tech" type="Node"]
+script = ExtResource("tech")
+
+[node name="Landing" type="Node" parent="."]
+script = ExtResource("landing")
+
+[node name="Corners" type="Node" parent="."]
+script = ExtResource("corners")
+
+[node name="AirMoves" type="Node" parent="."]
+script = ExtResource("air_moves")
+
+[node name="Footing" type="Node" parent="."]
+script = ExtResource("footing")
+
+[node name="Bash" type="Node" parent="."]
+script = ExtResource("bash")
+
+[node name="SchoolSlides" type="Node" parent="."]
+script = ExtResource("school_slides")
+
+[node name="SlideLook" type="Node" parent="."]
+script = ExtResource("slide_look")
+
+[node name="Signs" type="Node" parent="."]
+script = ExtResource("signs")
+
+[node name="Hum" type="Node" parent="."]
+script = ExtResource("hum")

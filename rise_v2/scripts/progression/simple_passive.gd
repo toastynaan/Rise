@@ -12,22 +12,21 @@ extends Resource
 @export var text: String = ""
 @export var upgraded_text: String = ""
 @export var bonus: PlayerStats.Bonus = PlayerStats.Bonus.HIT_DAMAGE
-## How much, in the unit of the bonus. See PlayerStats.Bonus.
+## How much, in the unit of the bonus. See PlayerStats.Bonus. It gives the
+## fixed amount, and the other one once for every level of the player. Most
+## passives have only one of the two.
 @export var amount: float = 0.0
+@export var amount_per_level: float = 0.0
 @export var upgraded_amount: float = 0.0
-## True when the amount counts once for every level of the player.
-@export var is_per_level: bool = true
+@export var upgraded_amount_per_level: float = 0.0
 ## The lowest rarity of a class that offers it.
 @export var lowest_tier: AbilityTier.Tier = AbilityTier.Tier.COMMON
 
 
 func get_amount(level: int, is_upgraded: bool) -> float:
-	var result: float = amount
 	if is_upgraded:
-		result = upgraded_amount
-	if is_per_level:
-		result *= level
-	return result
+		return upgraded_amount + upgraded_amount_per_level * level
+	return amount + amount_per_level * level
 
 
 func get_text(is_upgraded: bool) -> String:

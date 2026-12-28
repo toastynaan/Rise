@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TrophyList" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="TrophyList" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/trophies/trophy_list.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/trophies/trophy_definition.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/trophies/masons_hammer.gd" id="masons_hammer"]
 [ext_resource type="Script" path="res://scripts/trophies/bowling_skull.gd" id="bowling_skull"]
 [ext_resource type="Script" path="res://scripts/trophies/giants_knuckle.gd" id="giants_knuckle"]
+[ext_resource type="Script" path="res://scripts/trophies/snowball.gd" id="snowball"]
 
 [sub_resource type="Resource" id="t_butchers_cleaver"]
 script = ExtResource("2")
@@ -138,6 +139,50 @@ rarity = 4
 bonus = 5
 amount = 1.0
 
+[sub_resource type="Resource" id="t_weathercock"]
+script = ExtResource("2")
+id = &"weathercock"
+title = "Weathercock"
+text = "+5% run speed"
+rarity = 0
+bonus = 10
+amount = 0.05
+
+[sub_resource type="Resource" id="t_goat_hoof"]
+script = ExtResource("2")
+id = &"goat_hoof"
+title = "Goat Hoof"
+text = "+10% jump height"
+rarity = 0
+bonus = 13
+amount = 0.1
+
+[sub_resource type="Resource" id="t_grease_tin"]
+script = ExtResource("2")
+id = &"grease_tin"
+title = "Grease Tin"
+text = "Slides lose 12% less speed"
+rarity = 0
+bonus = 14
+amount = 0.12
+
+[sub_resource type="Resource" id="t_snowball"]
+script = ExtResource("2")
+id = &"snowball"
+title = "Snowball"
+text = "Every second of a slide makes it hit 15% harder and wider, until it ends."
+rarity = 2
+power = ExtResource("snowball")
+
+[sub_resource type="Resource" id="t_crow_feather"]
+script = ExtResource("2")
+id = &"crow_feather"
+title = "Crow Feather"
+text = "+1 jump in the air"
+rarity = 3
+bonus = 12
+amount = 1.0
+
 [resource]
 script = ExtResource("1")
-trophies = Array[ExtResource("2")]([SubResource("t_butchers_cleaver"), SubResource("t_twitching_hand"), SubResource("t_black_bile"), SubResource("t_giants_marrow"), SubResource("t_greasy_guts"), SubResource("t_cracked_buckler"), SubResource("t_lucky_tooth"), SubResource("t_raiders_journal"), SubResource("t_candle_stub"), SubResource("t_war_drum"), SubResource("t_powder_keg"), SubResource("t_masons_hammer"), SubResource("t_bowling_skull"), SubResource("t_giants_knuckle"), SubResource("t_twin_idol")])
+trophies = Array[ExtResource("2")]([SubResource("t_butchers_cleaver"), SubResource("t_twitching_hand"), SubResource("t_black_bile"), SubResource("t_giants_marrow"), SubResource("t_greasy_guts"), SubResource("t_cracked_buckler"), SubResource("t_lucky_tooth"), SubResource("t_raiders_journal"), SubResource("t_candle_stub"), SubResource("t_war_drum"), SubResource("t_powder_keg"), SubResource("t_masons_hammer"), SubResource("t_bowling_skull"), SubResource("t_giants_knuckle"), SubResource("t_twin_idol"), SubResource("t_weathercock"), SubResource("t_goat_hoof"), SubResource("t_grease_tin"), SubResource("t_snowball"), SubResource("t_crow_feather")])

@@ -60,3 +60,8 @@ func get_move_vector() -> Vector2:
 	if not enabled:
 		return Vector2.ZERO
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+
+## True while the jump key is down.
+func is_jump_held() -> bool:
+	return enabled and Input.is_action_pressed("jump")

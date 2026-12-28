@@ -9,11 +9,12 @@ extends Node
 const STAT_POINTS: int = 10
 const _CHOICES: int = 3
 
+@onready var gifts: MovementGifts = MovementGifts.new($"../Stats")
 @onready var _player: PlayerController = get_parent() as PlayerController
 @onready var _level_up: LevelUpFlow = $"../LevelUp"
 
 
-## A shrine: +10 to one of three stats.
+## A shrine: a movement gift, or +10 to one of two stats.
 func offer_stat() -> void:
 	_level_up.offer_reward(_ask_stat)
 
@@ -44,21 +45,36 @@ func open_slot() -> void:
 	GameEvents.announced.emit("A SEVENTH MOVE SLOT IS YOURS")
 
 
+## The gift takes the place of one of three stats. Once every gift is at its
+## limit there is none, and the shrine offers three stats.
 func _ask_stat() -> void:
 	var attributes: Array = range(PlayerStats.ATTRIBUTE_COUNT)
 	attributes.shuffle()
 	var options: Array[ChoiceOption] = []
 	for attribute: int in attributes.slice(0, _CHOICES):
-		var option: ChoiceOption = ChoiceOption.new()
-		option.tag = "SHRINE"
-		option.title = "+%d %s" % [STAT_POINTS, PlayerStats.NAMES[attribute]]
-		option.body = "A point gives:\n" + PlayerStats.DESCRIPTIONS[attribute]
-		option.color = UiKit.GOLD
-		option.frame = UiKit.GOLD.darkened(0.3)
-		option.payload = attribute
-		options.append(option)
+		options.append(_make_stat_card(attribute))
+	var open_gifts: Array = gifts.get_open()
+	var gift_place: int = -1
+	if not open_gifts.is_empty():
+		gift_place = randi() % _CHOICES
+		options[gift_place] = gifts.make_card(open_gifts.pick_random())
+
 	var index: int = await _level_up.ask("THE SHRINE ANSWERS", "Choose one. You keep it for the run.", options)
-	_player.stats.add_points(options[index].payload, STAT_POINTS)
+	if index == gift_place:
+		gifts.take(options[index].payload)
+	else:
+		_player.stats.add_points(options[index].payload, STAT_POINTS)
+
+
+func _make_stat_card(attribute: int) -> ChoiceOption:
+	var option: ChoiceOption = ChoiceOption.new()
+	option.tag = "SHRINE"
+	option.title = "+%d %s" % [STAT_POINTS, PlayerStats.NAMES[attribute]]
+	option.body = "A point gives:\n" + PlayerStats.DESCRIPTIONS[attribute]
+	option.color = UiKit.GOLD
+	option.frame = UiKit.GOLD.darkened(0.3)
+	option.payload = attribute
+	return option
 
 
 func _ask_grade() -> void:

@@ -10,8 +10,9 @@ extends CharacterBody3D
 ##   ├── VisualRoot (Node3D)    <- player_facing.gd, turns the model
 ##   ├── CameraPivot (Node3D)   <- camera_rig.gd
 ##   ├── Walk (Node)            <- player_walk.gd, run speed
-##   ├── Jump (Node)            <- player_jump.gd
+##   ├── Jump (Node)            <- player_jump.gd, jumping and falling
 ##   ├── Slide (Node)           <- player_slide.gd, sliding down slopes
+##   ├── Tech (Node)            <- player_tech.gd, the moves that take skill
 ##   ├── CrowdPush (Node)       <- player_crowd_push.gd, the swarm pushes back
 ##   ├── Health (Node)          <- health_component.gd
 ##   ├── Death (Node)           <- player_death.gd
@@ -50,10 +51,21 @@ extends CharacterBody3D
 ## running downhill never turns into falling.
 const _GROUND_SNAP: float = 0.35
 
+## Who moves the player in a tick.
+enum Mover { FEET, SLIDE, SKILL }
+
+## Who moved the player last.
+var _mover: Mover = Mover.FEET
 var _move_direction: Vector3 = Vector3.ZERO
-## The part of the velocity that comes from running. The crowd's push is
-## added on top each tick and is not remembered.
+## The same, slowed by the crowd.
+var _steering: Vector3 = Vector3.ZERO
+## The crowd's push in this tick.
+var _push: Vector3 = Vector3.ZERO
+## The part of the velocity that is the player's own, over the ground. The
+## crowd's push is added on top each tick and is not remembered.
 var _run_velocity: Vector3 = Vector3.ZERO
+## The velocity this script left behind in the last tick.
+var _last_velocity: Vector3 = Vector3.ZERO
 
 # The parts other scripts are allowed to reach, for example `player.stats`.
 ## Every ability, passive and skill in the game. The player's nodes and
@@ -79,6 +91,7 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var level_up: LevelUpFlow = $LevelUp
 @onready var rewards: PlaceRewards = $Rewards
 @onready var slide: PlayerSlide = $Slide
+@onready var tech: PlayerTech = $Tech
 
 @onready var _input: PlayerInput = $Input
 @onready var _facing: PlayerFacing = $VisualRoot
@@ -86,6 +99,9 @@ var _run_velocity: Vector3 = Vector3.ZERO
 @onready var _walk: PlayerWalk = $Walk
 @onready var _jump: PlayerJump = $Jump
 @onready var _crowd: PlayerCrowdPush = $CrowdPush
+@onready var _landing: PlayerLanding = $Tech/Landing
+@onready var _corners: PlayerCorners = $Tech/Corners
+@onready var _air: AirMoves = $Tech/AirMoves
 
 
 ## The player, from any node in the level. Null if the level has none.
@@ -104,41 +120,88 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_take_over_changes()
 	_move_direction = _read_move_direction()
-	var on_floor: bool = is_on_floor()
-	var steering: Vector3 = _move_direction
-	var push: Vector3 = Vector3.ZERO
-	if not skills.ignores_crowd():
-		_crowd.update(global_position)
-		steering *= _crowd.get_speed_factor()
-		push = _crowd.get_push()
+	# Not while a skill still carries the player: it would swallow the jump.
+	var can_jump: bool = _mover != Mover.SKILL and not skills.blocks_jump()
+	if not can_jump:
+		_jump.keep_waiting()
+	_run_velocity = _air.step(_run_velocity, _move_direction, is_on_floor(), can_jump)
+	_move_direction = _air.hold_way(_move_direction, delta)
+	_ask_crowd()
+	_choose_velocity(is_on_floor(), delta)
+	var wanted: Vector3 = _run_velocity
+	move_and_slide()
+	_keep_speed(wanted, delta)
+	skills.after_move(is_on_floor())
+	_last_velocity = velocity
+	_turn(delta)
 
+
+## Others may set the velocity between two ticks. Zero means that they have
+## put the player down somewhere else, as the river does, so the speed of the
+## run and of the slide is gone too. Anything else is a new fall, such as a
+## bounce on a body.
+func _take_over_changes() -> void:
+	if velocity == _last_velocity:
+		return
+	if velocity == Vector3.ZERO:
+		_run_velocity = Vector3.ZERO
+		slide.cancel()
+	elif slide.is_coasting():
+		slide.carry(slide.get_flat_velocity())
+
+
+## The swarm slows the player down and pushes them, unless a skill carries
+## them through.
+func _ask_crowd() -> void:
+	_steering = _move_direction
+	_push = Vector3.ZERO
+	if skills.ignores_crowd():
+		return
+	_crowd.update(global_position)
+	_steering *= _crowd.get_speed_factor()
+	_push = _crowd.get_push()
+
+
+## Sets the velocity for this tick, and notes who chose it.
+func _choose_velocity(on_floor: bool, delta: float) -> void:
+	_mover = Mover.FEET
+	var can_jump: bool = not skills.blocks_jump()
 	var fall: float = velocity.y
 	velocity = _run_velocity + Vector3.UP * fall
-	var slides: bool = slide.is_active(velocity, on_floor, delta)
-	if slides:
+	if slide.is_active(velocity, on_floor, delta):
+		_mover = Mover.SLIDE
 		floor_snap_length = 0.0
-		velocity = slide.get_next_velocity(steering, on_floor, not skills.blocks_jump(), delta) + push
+		velocity = slide.get_next_velocity(_steering, on_floor, can_jump, delta) + _push
+		_run_velocity = slide.get_flat_velocity()
 	else:
 		floor_snap_length = _GROUND_SNAP
-		_run_velocity = _walk.get_next_velocity(_run_velocity, steering, on_floor, delta)
-		velocity = _run_velocity + push
-		velocity.y = _jump.get_next_vertical_speed(fall, on_floor, not skills.blocks_jump(), delta)
+		_run_velocity = _walk.get_next_velocity(_run_velocity, _steering, on_floor, delta)
+		velocity = _run_velocity + _push
+		velocity.y = _jump.get_next_vertical_speed(fall, on_floor, can_jump, delta)
+
 	# A skill in use may take over the movement, for example a dash.
-	var wanted: Vector3 = velocity
+	var chosen: Vector3 = velocity
 	velocity = skills.adjust_velocity(velocity, on_floor, delta)
-	if slides and velocity != wanted:
-		slide.cancel()
-		slides = false
+	if velocity != chosen:
+		_mover = Mover.SKILL
+		slide.step_aside()
 
-	move_and_slide()
-	# Running into a wall stops the run, so keep what is left after sliding.
-	_run_velocity = Vector3(velocity.x - push.x, 0.0, velocity.z - push.z)
-	if slides:
-		slide.after_move()
+
+## Call after the body has moved. Works out what the walls have left of the
+## speed, for the next tick.
+func _keep_speed(wanted: Vector3, delta: float) -> void:
+	_run_velocity = Vector3(velocity.x - _push.x, 0.0, velocity.z - _push.z)
+	if _mover != Mover.SKILL:
+		_run_velocity = _corners.get_past(wanted, _run_velocity, delta)
+	_landing.after_move(delta)
+	if _mover == Mover.SLIDE:
+		slide.after_move(_run_velocity, _corners.is_square_hit)
 		_run_velocity = slide.get_flat_velocity()
-	skills.after_move(is_on_floor())
 
+
+func _turn(delta: float) -> void:
 	if slide.is_sliding:
 		_facing.turn_toward(slide.get_flat_velocity().normalized(), delta)
 	elif _move_direction.length() > 0.1:
