@@ -58,6 +58,7 @@ static func save(player: PlayerController) -> Dictionary:
 		"rerolls": player.level_up.rerolls,
 		"banishes": player.level_up.banishes,
 		"banished": player.level_up.dealer.get_banished(),
+		"owed": player.level_up.get_owed(),
 		"extra_slots": player.loadout.extra_slots,
 		"open_schools": player.level_up.dealer.open_schools,
 		"max_schools": player.level_up.dealer.max_schools,
@@ -100,5 +101,6 @@ static func restore(player: PlayerController, data: Dictionary) -> void:
 	player.level_up.rerolls = data["rerolls"]
 	player.level_up.banishes = data["banishes"]
 	player.level_up.dealer.set_banished(data["banished"])
+	player.level_up.set_owed(data["owed"])
 	# A new floor starts at full health.
 	player.health.heal(player.health.max_health)

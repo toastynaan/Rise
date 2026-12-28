@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2"]
@@ -44,6 +44,7 @@
 [ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="30"]
 [ext_resource type="Resource" path="res://resources/classes/class_catalog.tres" id="31"]
 [ext_resource type="Script" path="res://scripts/player/player_slide.gd" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_tech.tscn" id="tech"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.4
@@ -91,6 +92,8 @@ script = ExtResource("8")
 
 [node name="Slide" type="Node" parent="."]
 script = ExtResource("32")
+
+[node name="Tech" parent="." instance=ExtResource("tech")]
 
 [node name="CrowdPush" type="Node" parent="."]
 script = ExtResource("9")

@@ -141,8 +141,7 @@ func _stand(at: Vector3) -> void:
 ## Starts a slide at a given speed.
 func _slide_at(speed: Vector3) -> void:
 	player.slide.press()
-	player.slide._start(speed)
-	player.slide._velocity = speed
+	player.slide.carry(speed)
 
 
 func _get_seconds_to_normal() -> float:

@@ -109,7 +109,153 @@ def main():
     save("pickup", shaped(tone(0.07, 1300, 1900), curve=2.0), 0.35)
     save("level_up", shaped(mix(tone(0.5, 520, 525), gain(tone(0.5, 780, 790), 0.7), gain(tone(0.5, 1040, 1060), 0.5)), attack=0.01, curve=1.6), 0.7)
     save("ui_pick", shaped(tone(0.09, 700, 1000), curve=2.0), 0.5)
+    movement_sounds()
     print("Wrote", len(os.listdir(OUT)), "files to", os.path.normpath(OUT))
+
+
+
+# Movement. The hero is a skeleton in sneakers: dry bone and rubber. His
+# feet are heard all game long, so everything here is short and quiet. Each
+# move of skill has its own pitch and character.
+
+
+def movement_sounds():
+    random.seed(17)
+    # The plain body.
+    save("jump", mix(
+        gain(shaped(lowpass(noise(0.13), 0.7), attack=0.03, curve=2.0), 0.9),
+        gain(squeak(0.07, 620, 860), 0.16),
+        gain(bone(0.12, 330, 60), 0.3)), 0.3)
+    save("land", mix(
+        shaped(tone(0.13, 135, 62), curve=3.0),
+        gain(shaped(lowpass(noise(0.1), 0.85), curve=3.0), 1.1),
+        gain(bone(0.1, 470, 70), 0.14)), 0.42)
+    save("land_hard", mix(
+        shaped(tone(0.3, 105, 38), curve=2.4),
+        gain(shaped(lowpass(noise(0.26), 0.9), curve=2.6), 1.6),
+        gain(bone(0.16, 290, 40), 0.3),
+        gain(later(bone(0.12, 225, 45), 0.06), 0.22)), 0.7)
+    save("slide_start", mix(
+        gain(squeak(0.12, 980, 610), 0.32),
+        gain(shaped(resonate(noise(0.24), 1700, 1.2), attack=0.05, curve=1.8), 1.0)), 0.36)
+    # Loops. MoveHum plays them and decides how loud and how high.
+    save("slide_loop", loop(gravel(1.6 + _SEAM)), 0.5)
+    save("wind_loop", loop(wind(2.8 + _SEAM)), 0.5)
+    # Rewards. Two bright notes over a thump, the second one higher.
+    save("clean_landing", mix(
+        gain(shaped(tone(0.12, 150, 70), curve=3.0), 0.55),
+        gain(bell(0.14, 988, 26), 0.5),
+        gain(later(bell(0.25, 1480, 17), 0.055), 0.75)), 0.5)
+    # A round pop upward out of the scrape.
+    save("slide_hop", mix(
+        shaped(tone(0.15, 230, 560), attack=0.008, curve=2.2),
+        gain(shaped(resonate(noise(0.18), 1300, 0.9), attack=0.02, curve=2.4), 0.55)), 0.4)
+    # Rubber held against the ground: long, low and rough.
+    save("dash_slide", mix(
+        gain(squeak(0.3, 760, 430), 0.42),
+        gain(shaped(resonate(noise(0.33), 900, 0.8), attack=0.015, curve=1.7), 1.0),
+        gain(shaped(tone(0.16, 120, 55), curve=2.5), 0.6)), 0.5)
+    # A hollow skull, and the spring off it.
+    save("head_hop", mix(
+        bone(0.2, 540, 26),
+        gain(later(shaped(tone(0.15, 360, 820), attack=0.02, curve=2.0), 0.03), 0.38)), 0.52)
+    # A shoe slapped on wood: a crack, the trunk, a squeak away from it.
+    save("kick_off", mix(
+        gain(shaped(lowpass(noise(0.035), 0.25), attack=0.001, curve=2.0), 0.7),
+        bone(0.18, 205, 30),
+        gain(later(squeak(0.1, 1050, 1650), 0.045), 0.3)), 0.5)
+    # A breath of fire under the feet.
+    save("air_jump", mix(
+        gain(shaped(lowpass(noise(0.32), 0.86), attack=0.05, curve=1.8), 2.2),
+        gain(shaped(tone(0.26, 150, 330), attack=0.04, curve=2.0), 0.5),
+        gain(shaped(crackle(0.3, 0.012), attack=0.03, curve=1.3), 0.3)), 0.46)
+
+
+def later(samples, seconds):
+    return [0.0] * int(RATE * seconds) + samples
+
+
+def struck(length, hz, fade, parts):
+    """A thing that was hit: tones that die away, the higher ones sooner."""
+    out = [0.0] * int(RATE * length)
+    for ratio, amount in parts:
+        for i in range(len(out)):
+            t = i / RATE
+            out[i] += amount * math.sin(math.tau * hz * ratio * t) * math.exp(-fade * ratio ** 0.6 * t)
+    return shaped(out, attack=0.001, curve=0.5)
+
+
+def bone(length, hz, fade):
+    """A dry, hollow knock."""
+    knock = struck(length, hz, fade, ((1.0, 1.0), (2.57, 0.42), (4.9, 0.18)))
+    return mix(knock, gain(shaped(lowpass(noise(0.006), 0.3), attack=0.0005), 0.35))
+
+
+def bell(length, hz, fade):
+    """A small clear note, like a tuned bone."""
+    return struck(length, hz, fade, ((1.0, 1.0), (2.0, 0.22), (3.93, 0.12)))
+
+
+def squeak(length, start_hz, end_hz):
+    """Rubber on a hard floor. It trembles a little."""
+    out, phase = [], 0.0
+    count = int(RATE * length)
+    for i in range(count):
+        hz = start_hz + (end_hz - start_hz) * i / count
+        phase += hz * (1.0 + 0.03 * math.sin(math.tau * 47.0 * i / RATE)) / RATE
+        out.append(math.sin(math.tau * phase) + 0.45 * math.sin(2 * math.tau * phase) + 0.2 * math.sin(3 * math.tau * phase))
+    return shaped(out, attack=0.012, curve=1.5)
+
+
+def crackle(length, chance):
+    """Single sharp clicks, spread by chance."""
+    out = [random.uniform(-1.0, 1.0) if random.random() < chance else 0.0 for _ in range(int(RATE * length))]
+    return lowpass(out, 0.25)
+
+
+def resonate(samples, hz, narrowness):
+    """Keeps the part of a noise around one pitch. Higher is narrower."""
+    turn = math.tau * hz / RATE
+    width = math.sin(turn) / (2.0 * narrowness)
+    out, x1, x2, y1, y2 = [], 0.0, 0.0, 0.0, 0.0
+    for x in samples:
+        y = (width * (x - x2) + 2.0 * math.cos(turn) * y1 - (1.0 - width) * y2) / (1.0 + width)
+        x1, x2, y1, y2 = x, x1, y, y1
+        out.append(y)
+    return out
+
+
+def gravel(length):
+    """Shoes dragged over dirt: a low grind with small stones in it."""
+    grind = resonate(noise(length), 620, 0.7)
+    stones = resonate(crackle(length, 0.02), 1500, 1.0)
+    return mix(grind, gain(stones, 1.4))
+
+
+def wind(length):
+    """Air past the ears. Two bands that swell against each other."""
+    low = resonate(noise(length), 260, 0.8)
+    high = resonate(noise(length), 640, 1.6)
+    out = []
+    for i in range(len(low)):
+        swell = math.sin(math.tau * i / RATE / 1.4)
+        out.append(low[i] * (1.0 + 0.2 * swell) + high[i] * 0.5 * (1.0 - 0.35 * swell))
+    return out
+
+
+# Seconds of a loop that are blended from its end into its start.
+_SEAM = 0.25
+
+
+def loop(samples):
+    """Makes the end run into the start without a click."""
+    seam = int(RATE * _SEAM)
+    size = len(samples) - seam
+    out = samples[:size]
+    for i in range(seam):
+        share = i / seam * math.pi * 0.5
+        out[i] = samples[i] * math.sin(share) + samples[size + i] * math.cos(share)
+    return out
 
 
 if __name__ == "__main__":

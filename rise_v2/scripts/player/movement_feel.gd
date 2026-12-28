@@ -1,0 +1,106 @@
+class_name MovementFeel
+extends Resource
+## Every number that decides how moving feels, in one place.
+##
+## Open resources/player/movement_feel.tres in the inspector and change the
+## numbers there. The scripts in scripts/player/ read them through
+## MovementFeel.get_feel(). The design is in Rise_Spec_V2/17_MOVEMENT.md.
+##
+## The first groups are the plain body: running, jumping, sliding. "Tech" is
+## what takes skill and always fades back to running speed. "Growth" holds
+## the limits of what a run can add. The two stay apart.
+
+const _PATH: String = "res://resources/player/movement_feel.tres"
+
+@export_group("Running")
+## In m/s. Growth is added on top. See PlayerStats.
+@export var run_speed: float = 7.5
+## How quickly the player reaches full speed on the ground, in m/s per second.
+@export var ground_acceleration: float = 70.0
+## How quickly the player stops when there is no input, in m/s per second.
+@export var ground_deceleration: float = 55.0
+## Steering while in the air. High values give strong air control.
+@export var air_acceleration: float = 35.0
+
+@export_group("Jumping")
+## How high a jump goes, in meters.
+@export var jump_height: float = 1.6
+@export var gravity: float = 28.0
+@export var max_fall_speed: float = 45.0
+## A jump still works this long after running off an edge, in seconds.
+@export var coyote_time: float = 0.1
+## A jump pressed this long before landing still happens, in seconds.
+@export var buffer_time: float = 0.12
+## The soft peak: while jump is held and the player rises or falls slower
+## than this, in m/s, gravity is weaker.
+@export var peak_speed: float = 1.2
+## The share of gravity left at the peak. Lower floats longer. The fall after
+## it is a little faster to make up for it, so a jump always covers the same
+## distance and the gaps of the levels stay right.
+@export_range(0.3, 1.0) var peak_gravity: float = 0.6
+
+@export_group("Sliding")
+## Lost every second to the ground, in m/s.
+@export var friction: float = 2.4
+## Grows with the square of the speed. It sets the top speed of a long slope.
+@export var air_drag: float = 0.011
+## Slower than this a slide cannot start, or ends.
+@export var least_speed: float = 3.0
+## A little speed for dropping into a slide at a run.
+@export var first_push: float = 1.6
+## How fast the direction can turn, in radians a second. Less at high speed.
+@export var turn_rate: float = 2.6
+## Lost every second while steering against the slide, in m/s.
+@export var brake: float = 9.0
+## After a slide: lost every second on foot, in m/s, until the player only
+## runs.
+@export var foot_loss: float = 15.0
+## After a slide: lost every second in the air, in m/s.
+@export var air_loss: float = 0.8
+## Faster than this a slide knocks small enemies aside.
+@export var bash_speed: float = 10.0
+## Faster than this a slide breaks trees and weak walls.
+@export var break_speed: float = 13.0
+
+@export_group("Tech")
+## A dash that turns into a slide starts it at this speed at most, in m/s. A
+## player who was faster before the dash keeps that speed.
+@export var dash_slide_speed: float = 20.0
+## Clean landing: slide pressed this close to the moment of landing, before
+## or after, in seconds.
+@export var clean_landing_window: float = 0.15
+## The speed a clean landing gives, in m/s.
+@export var clean_landing_push: float = 2.0
+## Clean landings in a row give less and less, so speed on flat ground always
+## fades. The last share holds until the player is back to running. A hop
+## loses about 0.7 m/s, so a last share above 0.3 would hardly fade.
+@export var clean_landing_shares: Array[float] = [1.0, 0.6, 0.3, 0.1]
+## Never a dead stop: a body that has to go at most this far to the side, in
+## meters, slips past what it hit. A body beside a trunk stands 0.95 from its
+## middle, so 0.8 leaves only the very middle of a trunk to stop the player.
+@export var corner_reach: float = 0.8
+## The same for a slide fast enough to break things. Higher means fewer trees
+## fall and more are slipped past.
+@export var fast_corner_reach: float = 0.45
+
+@export_group("Growth")
+## Running speed from everything that lasts, at most, in m/s.
+@export var top_run_speed: float = 12.0
+@export var most_extra_jumps: int = 3
+## Times the normal jump height, at most.
+@export var most_jump_height: float = 2.0
+## The share of its speed loss a slide always keeps.
+@export var least_slide_loss: float = 0.4
+
+@export_group("Cards")
+## Level-up cards wait for a slide or a jump to end, this long at most, in
+## seconds.
+@export var longest_card_wait: float = 4.0
+
+static var _feel: MovementFeel
+
+
+static func get_feel() -> MovementFeel:
+	if _feel == null:
+		_feel = load(_PATH)
+	return _feel
