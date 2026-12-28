@@ -41,9 +41,13 @@ func _test_deals() -> void:
 	for rule: String in bad:
 		check("always: " + rule, bad[rule] == 0, "%d broken" % bad[rule])
 	check("hardly two are the same", seen.size() > _DEALS * 0.99, "%d different" % seen.size())
+	var moods: Array[int] = []
+	for n in 30:
+		moods.append(ForestDealer.deal(ForestDeal.roll(spots), spots).mood)
+	check("three in a row never share a mood", range(2, 30).all(func(n: int) -> bool: return moods[n] != moods[n - 1] and moods[n] != moods[n - 2] and moods[n - 1] != moods[n - 2]), str(moods))
 	var first: ForestPlan = ForestDealer.deal(42, spots)
 	var again: ForestPlan = ForestDealer.deal(42, spots)
-	check("the same seed gives the same forest", first.places == again.places and first.room_contents == again.room_contents and first.room_gates == again.room_gates and first.mood == again.mood)
+	check("the same seed gives the same forest", first.places == again.places and first.room_contents == again.room_contents and first.room_gates == again.room_gates and first.glades == again.glades and first.rocks == again.rocks and first.mood == again.mood)
 
 
 ## Holds for every seed, because the spots are always the same.

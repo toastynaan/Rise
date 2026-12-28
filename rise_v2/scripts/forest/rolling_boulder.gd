@@ -12,8 +12,11 @@ extends StaticBody3D
 signal stopped(crushed: int)
 
 const RADIUS: float = 1.7
-## The force that sets it rolling. The player's slide has it from 13 m/s on.
+## The force that sets it rolling.
 const BREAK_FORCE: float = 13.0
+## A player who slides into it this fast sets it rolling too. Any slide is that
+## fast, so nobody ever bounces off a boulder.
+const SLIDE_SPEED: float = 7.0
 
 const _GRAVITY: float = 28.0
 ## How strongly a slope pulls it, how fast it slows down, and its limits.
@@ -35,6 +38,9 @@ const _BLOOD: Color = Color(0.36, 0.03, 0.05)
 ## Crushed enemies that turn it fully red.
 const _REDDEST: float = 30.0
 const _WORTH_SAYING: int = 10
+const _TOUCH: float = 1.1
+## It leaves this much faster than the player comes, and so rolls ahead.
+const _SLIDE_PUSH: float = 1.35
 
 var is_rolling: bool = false
 var crushed: int = 0
@@ -48,6 +54,7 @@ var _ball: MeshInstance3D
 var _material: ShaderMaterial
 var _rock_color: Color
 var _horde: HordeSim
+var _player: PlayerController
 
 
 func _ready() -> void:
@@ -64,7 +71,6 @@ func _ready() -> void:
 	_ball.position.y = RADIUS
 	_ball.basis = Basis(Vector3.UP, position.x).scaled(Vector3.ONE * RADIUS * 2.1)
 	add_child(_ball)
-	set_physics_process(false)
 
 
 ## Called by Destruction.blast().
@@ -76,6 +82,9 @@ func try_break(origin: Vector3, radius: float, force: float) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_rolling:
+		_feel_slide(delta)
+		return
 	_age += delta
 	var from: Vector3 = global_position
 	_steer(delta)
@@ -109,7 +118,19 @@ func _start(push: Vector3) -> void:
 		_horde.nav.queue_resample(AABB(global_position - Vector3(RADIUS, 0.0, RADIUS), Vector3(RADIUS * 2.0, RADIUS * 2.0, RADIUS * 2.0)))
 	GameEvents.camera_shake_requested.emit(0.3)
 	Sfx.play(&"impact")
-	set_physics_process(true)
+
+
+func _feel_slide(delta: float) -> void:
+	if _player == null:
+		_player = PlayerController.find(self)
+		return
+	var gap: Vector3 = _get_middle() - _player.global_position
+	var speed: Vector3 = _player.velocity.slide(Vector3.UP)
+	var reach: float = RADIUS + _TOUCH + speed.length() * delta * 2.0
+	if gap.length() > reach + RADIUS or gap.slide(Vector3.UP).length() > reach:
+		return
+	if _player.slide.is_sliding and speed.length() >= SLIDE_SPEED and speed.dot(gap) > 0.0:
+		_start((speed.normalized() + gap.slide(Vector3.UP).normalized() * 0.5).normalized() * maxf(speed.length() * _SLIDE_PUSH, _LEAST_START))
 
 
 ## Slopes pull it, the ground slows it, and it bends toward a crowd.

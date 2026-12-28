@@ -8,6 +8,8 @@ var places: Dictionary = {}
 ## The open spots that hold something, as x, y, z and width. The others are
 ## overgrown.
 var open_spots: Array[Vector4] = []
+## Where the forest is thin this time, as x, y, z and width.
+var glades: Array[Vector4] = []
 ## For each room: the name of what is in it, and the name of its gate.
 var room_contents: Array[String] = []
 var room_gates: Array[String] = []

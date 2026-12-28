@@ -23,6 +23,7 @@ const LAYER: int = 32
 const BREAK_FORCE: float = 9.0
 ## The most trees falling or lying at once. Past it a tree just bursts.
 const MOST_FALLING: int = 14
+const _GLADE_SHARE: int = 6
 const _PATCH: float = 40.0
 const _SEEN_FROM: float = 105.0
 const _TRUNK_RADIUS: float = 0.55
@@ -38,6 +39,8 @@ const _GONE: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3
 @export var ground: GroundHeights
 ## No tree stands here in this run, as x, y, z and width. Set by ForestDeal.
 @export var open_spots: Array[Vector4] = []
+## Only one tree in _GLADE_SHARE stands here.
+@export var glades: Array[Vector4] = []
 
 var falling: int = 0
 var fallen: int = 0
@@ -131,13 +134,20 @@ func get_foot(index: int) -> Vector3:
 
 func _clear_spots() -> void:
 	var kept: PackedVector3Array = PackedVector3Array()
-	for place in places:
-		var is_open: bool = false
-		for spot in open_spots:
-			is_open = is_open or Vector2(place.x - spot.x, place.z - spot.z).length() < spot.w
+	for n in places.size():
+		var is_open: bool = _is_in(places[n], open_spots)
+		if n % _GLADE_SHARE != 0:
+			is_open = is_open or _is_in(places[n], glades)
 		if not is_open:
-			kept.append(place)
+			kept.append(places[n])
 	places = kept
+
+
+func _is_in(place: Vector3, spots: Array[Vector4]) -> bool:
+	for spot in spots:
+		if Vector2(place.x - spot.x, place.z - spot.z).length() < spot.w:
+			return true
+	return false
 
 
 func _connect() -> void:

@@ -20,6 +20,7 @@ const BOULDERS: int = 10
 const RUINS: int = 5
 const ROCKS: int = 8
 const STONES: int = 4
+const _GLADES: int = 5
 const _ENTRIES: int = 6
 ## Close to the first path: this far from the line it runs along.
 const _NEAR_PATH: float = 34.0
@@ -43,6 +44,7 @@ static func deal(luck: int, spots: ForestSpots) -> ForestPlan:
 	for n in dealer._shuffle_numbers(spots.rocks.size()).slice(0, ROCKS + STONES):
 		dealer._plan.rocks.append(spots.rocks[n])
 		dealer._open(spots.rocks[n], spots.rock_width)
+	dealer._deal_glades()
 	dealer._plan.mood = dealer._dice.randi_range(0, MOODS - 1)
 	return dealer._plan
 
@@ -75,6 +77,12 @@ func _deal_small(spots: ForestSpots) -> void:
 	_put(CHESTS[1], _take(free, is_across), spots.small_width)
 	for n in range(2, CHESTS.size()):
 		_put(CHESTS[n], free.pop_back(), spots.small_width)
+
+
+## They stay away from the hill of the arrival, which always looks the same.
+func _deal_glades() -> void:
+	for n in _GLADES:
+		_plan.glades.append(Vector4(_dice.randf_range(-95.0, 95.0), 0.0, _dice.randf_range(-95.0, 65.0), _dice.randf_range(13.0, 21.0)))
 
 
 func _put(place: String, spot: Vector3, width: float) -> void:

@@ -8,6 +8,8 @@ extends Node
 ## see the finished forest. The trees, the paths and the hills are built
 ## ahead of time and stay. That is why a new forest costs no loading time.
 ##
+## Three runs in a row never have the same mood twice.
+##
 ## The seed is printed at the start. To get the same forest again, start the
 ## game with "-- seed=1234", or set ForestDeal.next_seed before the floor
 ## loads.
@@ -21,6 +23,9 @@ const _MOST_LUCK: int = 999999
 
 ## The seed of the next forest, or -1 for any.
 static var next_seed: int = -1
+
+## The moods of the last two forests.
+static var _last_moods: Array[int] = []
 
 @export var spots: ForestSpots
 @export var ground: GroundHeights
@@ -39,6 +44,8 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_level = get_parent()
 	luck = _pick_luck()
+	if luck < 0:
+		luck = roll(spots)
 	print("Forest seed: ", luck)
 	plan = ForestDealer.deal(luck, spots)
 	_place_open()
@@ -50,6 +57,18 @@ func _ready() -> void:
 	(_level.get_node("Weather") as ForestWeather).mood = load(_MOODS[plan.mood])
 
 
+## A new seed whose forest has another mood than the last two.
+static func roll(from: ForestSpots) -> int:
+	var luck_now: int = randi_range(0, _MOST_LUCK)
+	while ForestDealer.deal(luck_now, from).mood in _last_moods:
+		luck_now = randi_range(0, _MOST_LUCK)
+	_last_moods.append(ForestDealer.deal(luck_now, from).mood)
+	if _last_moods.size() >= _MOODS.size():
+		_last_moods.pop_front()
+	return luck_now
+
+
+## The seed that was asked for, or -1.
 func _pick_luck() -> int:
 	var luck_now: int = next_seed
 	next_seed = -1
@@ -58,7 +77,7 @@ func _pick_luck() -> int:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("seed="):
 			return int(argument.trim_prefix("seed="))
-	return randi_range(0, _MOST_LUCK)
+	return -1
 
 
 func _place_open() -> void:
@@ -105,9 +124,11 @@ func _place_people() -> void:
 
 
 ## Trees grow on the spots that hold nothing, and the ground is worn on the
-## others.
+## others. A few glades are thin.
 func _open_spots() -> void:
-	(_level.get_node("Trees") as ForestTrees).open_spots = plan.open_spots
+	var trees: ForestTrees = _level.get_node("Trees")
+	trees.open_spots = plan.open_spots
+	trees.glades = plan.glades
 	var ground_node: ForestGround = _level.get_node("Ground")
 	var air: ForestAir = _level.get_node("Air")
 	var worn: ImageTexture = _wear(ground_node.paths.get_image())

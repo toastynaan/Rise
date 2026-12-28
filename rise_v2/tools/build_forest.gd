@@ -16,6 +16,7 @@ extends "res://tools/scene_builder.gd"
 const Layout: GDScript = preload("res://tools/forest_layout.gd")
 const Lines: GDScript = preload("res://tools/forest_lines.gd")
 const Hills: GDScript = preload("res://tools/forest_hills.gd")
+const Views: GDScript = preload("res://tools/forest_views.gd")
 const RunBuilder: GDScript = preload("res://tools/forest_run.gd")
 
 const OUTPUT_PATH: String = "res://scenes/floors/forest.tscn"
@@ -293,6 +294,7 @@ func _add_trees() -> void:
 			var place: Vector3 = Vector3((floorf(x / CELL) + 0.5) * CELL, 0.0, (floorf(z / CELL) + 0.5) * CELL)
 			if _dice.randf() < _TREE_CHANCE and _is_free(place):
 				places.append(Vector3(place.x, size, place.z))
+	places = Views.open(places, _ground)
 	var trees: Node = _add_scripted(Node3D.new(), "Trees", "res://scripts/forest/forest_trees.gd")
 	trees.set("places", places)
 	trees.set("ground", _ground)

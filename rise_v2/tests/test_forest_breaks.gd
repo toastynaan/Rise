@@ -22,6 +22,7 @@ func _run_tests() -> void:
 	await frames(100)
 	spawner.target_count = 0
 	silence_abilities()
+	await _test_slide_into_boulder()
 	await _test_boulder()
 	await _test_ruins()
 	await _test_rooms()
@@ -59,6 +60,32 @@ func _test_boulder() -> void:
 			await frames(60)
 	check("it comes to an end", _crushed > 0, "%d crushed" % _crushed)
 	await clear_horde()
+
+
+## The way a new player will find out: a short slide down the arrival hill.
+func _test_slide_into_boulder() -> void:
+	section("Sliding into a boulder")
+	var boulder: RollingBoulder = null
+	for n in range(2, ForestDealer.BOULDERS + 1):
+		var other: RollingBoulder = arena.get_node("Boulder%d" % n)
+		if other.global_position.z > 80.0 and absf(other.global_position.x) < 30.0:
+			boulder = other
+	var way: Vector3 = horde.nav.ground.get_normal(boulder.global_position).slide(Vector3.UP).normalized()
+	await place(horde.nav.ground.put(boulder.global_position - way * 13.0) + Vector3.UP * 0.1)
+	(player.get_node("CameraPivot") as CameraRig).set_look_angles(atan2(-way.x, -way.z), 0.0)
+	Input.action_press("move_forward")
+	await frames(15)
+	player.slide.press()
+	var least: float = 99.0
+	for n in 90:
+		await physics_frame
+		if n > 10:
+			least = minf(least, player.get_horizontal_speed())
+	player.slide.release()
+	release_all()
+	check("it rolls", boulder == null or not is_instance_valid(boulder) or boulder.is_rolling)
+	check("and the slide goes on", least > 6.0, "never under %.1f m/s" % least)
+	await frames(60)
 
 
 func _test_ruins() -> void:
