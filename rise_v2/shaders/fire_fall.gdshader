@@ -3,6 +3,8 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
+#include "res://shaders/paint.gdshaderinc"
+
 uniform vec3 deep_color : source_color = vec3(0.8, 0.1, 0.015);
 uniform vec3 mid_color : source_color = vec3(1.0, 0.38, 0.05);
 uniform vec3 core_color : source_color = vec3(1.0, 0.86, 0.5);
@@ -36,13 +38,12 @@ void fragment() {
 	// Splashes up where it meets the floor.
 	float splash = smoothstep(0.78, 1.0, down);
 	float body = 0.44 - 0.2 * down + splash * 0.4;
-	float sides = smoothstep(0.0, 0.16, UV.x) * smoothstep(1.0, 0.84, UV.x);
-	float fire = smoothstep(0.42, 1.0, wave + body * 0.62 - 0.05) * sides;
-	fire *= smoothstep(reach + 0.02, reach - 0.12, down) * smoothstep(1.0, 0.985, down);
-	fire *= opacity * mix(0.1, 1.0, smoothstep(2.5, 9.0, length(VERTEX)));
-	vec3 color = mix(deep_color, mid_color, smoothstep(0.1, 0.65, fire));
-	color = mix(color, core_color, smoothstep(0.7, 1.0, fire) * 0.7);
-	ALBEDO = color * fire * 0.62;
-	ALPHA = clamp(fire * 0.55, 0.0, 0.75);
+	float heat = (wave + body * 0.7 - 0.5) * 2.1;
+	heat -= 1.0 - smoothstep(0.0, 0.16, UV.x) * smoothstep(1.0, 0.84, UV.x);
+	heat -= smoothstep(reach - 0.14, reach + 0.02, down) * 1.2 + (1.0 - opacity);
+	heat -= (1.0 - smoothstep(2.5, 9.0, length(VERTEX))) * 0.7;
+	vec4 done = paint(heat, deep_color * 0.2, deep_color, mid_color, core_color * 1.15);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

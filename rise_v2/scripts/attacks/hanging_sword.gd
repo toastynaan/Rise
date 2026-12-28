@@ -24,8 +24,6 @@ const _RAISED_TILT: float = 0.85
 ## its flat toward the floor. It turns onto its edge as it falls.
 const _HANG_TURN: float = 0.75
 const _RAISED_TURN: float = 0.2
-const _STEEL: Color = Color(0.46, 0.48, 0.55)
-const _GOLD: Color = Color(1.0, 0.68, 0.3)
 const _FOLLOW: float = 7.0
 ## The pommel lands this far in front of the player.
 const _GAP: float = 0.7
@@ -64,14 +62,7 @@ func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_direction = player.get_facing_direction()
 	_sword = SwordMesh.make_steel()
-	var steel: StandardMaterial3D = StandardMaterial3D.new()
-	steel.albedo_color = _STEEL
-	steel.metallic = 0.2
-	steel.roughness = 0.5
-	steel.emission_enabled = true
-	steel.emission = _GOLD
-	steel.emission_energy_multiplier = 0.22
-	_sword.material_override = steel
+	_sword.material_override = SwordMesh.make_material(Schools.School.FORCE, 0.3)
 	var size: float = length / _MESH_LENGTH
 	_sword.position.z = -_MESH_POMMEL * size
 	add_child(_sword)
@@ -165,7 +156,7 @@ func _leave_scar(start: Vector3, end: Vector3) -> void:
 	Level.of(self).add_child(scar)
 	scar.global_transform = Transform3D(Basis.looking_at(_direction).scaled_local(Vector3(_SCAR_WIDTH, 0.03, length * 1.05)), (start + end) * 0.5 - Vector3.UP * 0.08)
 	var tween: Tween = scar.create_tween()
-	tween.tween_property(scar.material_override, "albedo_color:a", 0.0, _SCAR_TIME)
+	tween.tween_property(scar.material_override, "shader_parameter/power", 0.0, _SCAR_TIME)
 	tween.tween_callback(scar.queue_free)
 
 

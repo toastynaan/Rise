@@ -1,7 +1,9 @@
 shader_type spatial;
 // The light that shows through a Ruptured body: thin glowing cracks laid
 // over its chest. INSTANCE_CUSTOM.x = seed, y = strength.
-render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec4 tint : source_color = vec4(0.4, 0.72, 1.0, 1.0);
 uniform vec4 pale : source_color = vec4(0.92, 0.98, 1.0, 1.0);
@@ -30,8 +32,10 @@ void fragment() {
 			if (d < first) { second = first; first = d; } else if (d < second) { second = d; }
 		}
 	}
-	float crack = 1.0 - smoothstep(0.03, 0.14, second - first);
-	float beat = 0.75 + 0.25 * sin(TIME * 7.0 + custom.x * 20.0);
-	ALBEDO = mix(tint.rgb, pale.rgb, crack);
-	ALPHA = clamp(crack * beat * custom.y, 0.0, 1.0);
+	float beat = 0.85 + 0.25 * sin(TIME * 7.0 + custom.x * 20.0);
+	float heat = (1.0 - (second - first) / 0.17) * beat * clamp(custom.y * 1.2, 0.0, 1.1);
+	vec4 done = paint(heat, tint.rgb * 0.08, tint.rgb * 0.45, tint.rgb, pale.rgb * 1.25);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

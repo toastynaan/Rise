@@ -2,7 +2,9 @@
 // around the player. It is a circle that stretches into a wedge. The shape
 // is the same as in electric_field.gd.
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 // Half the width of the square, in meters.
 uniform float size = 12.0;
@@ -31,12 +33,17 @@ void fragment() {
 	float wedge = max(max(-ahead, ahead - far), abs(place.x) - (radius * 0.35 + ahead * 0.3));
 	float edge = stretch > 0.05 ? min(circle, wedge) : circle;
 	float beat = floor(TIME * 9.0);
-	float wobble = (noise(place * 2.3 + beat * 3.1) - 0.5) * 0.35;
-	float line = smoothstep(0.075, 0.0, abs(edge + 0.12 + wobble));
-	float glow = smoothstep(0.7, 0.0, abs(edge + 0.12)) * step(edge, 0.0);
-	// Thin currents that crawl inside.
+	float wobble = (noise(place * 2.3 + beat * 3.1) - 0.5) * 0.42;
+	// A jagged fence of current, and thin currents that crawl inside.
+	float heat = 1.12 - abs(edge + 0.14 + wobble) / 0.15;
 	float web = abs(noise(place * 1.5 + vec2(beat * 0.37, -beat * 0.21)) - 0.5);
-	float crawl = smoothstep(0.022, 0.0, web) * step(edge, 0.0) * step(0.55, noise(place * 0.8 - beat));
-	ALBEDO = mix(tint, vec3(1.0, 0.97, 0.85), line * 0.5);
-	ALPHA = clamp(line * 0.42 + glow * 0.07 + crawl * 0.24 + 0.025 * step(edge, 0.0), 0.0, 1.0);
+	float crawl = (1.0 - web / 0.045) * step(edge, 0.0) * step(0.52, noise(place * 0.8 - beat));
+	heat = max(heat, crawl * 0.8);
+	vec4 done = paint(heat, vec3(0.03, 0.02, 0.14), vec3(0.15, 0.12, 0.8), tint, vec3(1.0, 0.98, 0.82) * 1.3);
+	// The charged floor is a shade cooler than the rest.
+	float bed = hard(0.0, -edge) * 0.1 * (0.6 + 0.4 * noise(place * 0.9 + TIME * 0.4));
+	done += vec4(vec3(0.2, 0.18, 0.6) * bed, bed) * (1.0 - done.a);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

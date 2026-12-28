@@ -88,7 +88,7 @@ func _drive(blade: Blade) -> void:
 	var place: Vector3 = blade.foe.get_position() + Vector3.UP * _get_height(blade)
 	blade.foe.strike(blade.hit, blade.way)
 	LightningBolts.draw(self, place + Vector3.UP * _SKY - blade.way * 0.5, place - blade.way * 0.7, 0.42, 0.2, 0.3)
-	SlashFlash.along(Level.of(self), place, blade.way + Vector3.DOWN * 0.3, 3.4, 0.09)
+	SlashFlash.along(Level.of(self), place, blade.way + Vector3.DOWN * 0.3, 3.4, 0.09, Schools.School.LIGHTNING)
 	SteelSparks.fire(self, place, blade.way)
 	Sfx.play(&"slash", -6.0)
 

@@ -41,6 +41,6 @@ func _cut_piece(from: Vector3, to: Vector3) -> void:
 	if way.length() < 0.05:
 		return
 	_cuts.strip(self, from, to, _HALF_WIDTH, hit, way.normalized())
-	SlashFlash.along(Level.of(self), (from + to) * 0.5 + _HEIGHT, to - from, way.length() * 2.2, 0.1)
+	SlashFlash.along(Level.of(self), (from + to) * 0.5 + _HEIGHT, to - from, way.length() * 2.2, 0.1, Schools.School.KI)
 	if _next % 4 == 0:
 		SteelSparks.fire(self, to, -way.normalized())

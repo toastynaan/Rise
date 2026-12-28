@@ -39,7 +39,7 @@ var _way: Vector3
 var _body: MeshInstance3D
 var _look: ShaderMaterial
 var _lines: Array[MeshInstance3D] = []
-var _line_look: StandardMaterial3D
+var _line_look: ShaderMaterial
 
 
 func appear(place: Vector3, facing: Vector3) -> void:
@@ -51,10 +51,7 @@ func appear(place: Vector3, facing: Vector3) -> void:
 	_look = _body.material_override
 	WaitingSwordsman.paint(_look)
 	add_child(_body)
-	_line_look = StandardMaterial3D.new()
-	_line_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_line_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_line_look.albedo_color = Color(0.75, 0.84, 1.0, 0.6)
+	_line_look = ForceLook.glow(0.8, Schools.School.BLADE)
 	for n in 2:
 		var line: MeshInstance3D = SoulLook.show(SlashFlash.get_line_mesh(), _line_look)
 		line.top_level = true
@@ -133,9 +130,9 @@ func _cut() -> void:
 	var level: Node = Level.of(self)
 	var middle: Vector3 = (_from + _player_from) * 0.5
 	var length: float = _from.distance_to(_player_from)
-	SlashFlash.along(level, middle + _CHEST, way, length * 1.1, 0.16)
+	SlashFlash.along(level, middle + _CHEST, way, length * 1.1, 0.16, Schools.School.KI)
 	for side: float in [-1.0, 1.0]:
-		SlashFlash.along(level, middle + Vector3.UP * 0.6 + way.cross(Vector3.UP) * half_width * side * 0.7, way, length, 0.07)
+		SlashFlash.along(level, middle + Vector3.UP * 0.6 + way.cross(Vector3.UP) * half_width * side * 0.7, way, length, 0.07, Schools.School.KI)
 	SearingEdgeRule.leave(self, _from + Vector3.UP, _player_from + Vector3.UP, hit)
 	ability.player.offense.report_cut(way, ability)
 	GameEvents.camera_shake_requested.emit(0.35)
@@ -164,7 +161,7 @@ func _fade_out() -> void:
 	set_physics_process(false)
 	var tween: Tween = create_tween()
 	tween.tween_property(_look, "shader_parameter/single_strength", 0.0, _FADE).from(1.0)
-	tween.parallel().tween_property(_line_look, "albedo_color:a", 0.0, _FADE)
+	tween.parallel().tween_property(_line_look, "shader_parameter/power", 0.0, _FADE)
 	if _phase == Phase.PASSED:
 		tween.parallel().tween_property(self, "global_position", global_position + _way * _RUN_ON, _FADE)
 	tween.tween_callback(queue_free)

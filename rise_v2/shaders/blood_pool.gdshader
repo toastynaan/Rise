@@ -2,10 +2,12 @@ shader_type spatial;
 // A pool of blood seen from above, on a flat square from -1 to 1. Its edge
 // creeps in and out and slow waves run over it.
 // Used by CrimsonPoolZone.
-render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
-uniform vec3 deep : source_color = vec3(0.1, 0.0, 0.003);
-uniform vec3 bright : source_color = vec3(0.4, 0.006, 0.014);
+#include "res://shaders/paint.gdshaderinc"
+
+uniform vec3 deep : source_color = vec3(0.42, 0.0, 0.035);
+uniform vec3 bright : source_color = vec3(0.8, 0.03, 0.08);
 uniform float opacity = 1.0;
 // Above 0 the surface turns in toward the middle, like a drain.
 uniform float churn = 0.0;
@@ -30,18 +32,23 @@ void fragment() {
 	float radius = length(p);
 	vec2 around = normalize(p + vec2(0.0001));
 	float edge = 0.86 + 0.12 * noise(around * 2.6 + TIME * 0.25) - 0.05 * noise(around * 9.0 - TIME * 0.4);
-	float body = smoothstep(edge, edge - 0.05, radius);
+	// It dries up from its edge.
+	edge *= mix(0.35, 1.0, clamp(opacity, 0.0, 1.0));
 	float turn = churn * (1.0 - radius) * 3.0 + churn * TIME * 0.8;
 	p = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * p;
 	float here = height(p);
-	vec2 slope = vec2(height(p + vec2(0.03, 0.0)) - here, height(p + vec2(0.0, 0.03)) - here);
-	float rings = 0.5 + 0.5 * sin(radius * 26.0 + TIME * 3.0);
-	// The lip of the pool is thin, so it is brighter there.
-	float lip = smoothstep(edge - 0.2, edge - 0.03, radius);
-	ALBEDO = mix(deep, bright, clamp(here * 0.55 + lip * 0.45 + rings * churn * 0.3, 0.0, 1.0));
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(slope.x, 0.0, slope.y, 0.0)).xyz * -7.0);
-	ROUGHNESS = 0.2;
-	SPECULAR = 0.7;
-	EMISSION = bright * (lip * 0.12 + smoothstep(0.6, 0.8, here) * 0.12);
-	ALPHA = body * opacity * 0.95;
+	float rings = 0.5 + 0.5 * sin(radius * 26.0 + TIME * 3.0 + here * 6.0);
+	float wave = here + (rings - 0.5) * churn * 0.35;
+	// Flat red, darker in its folds, with a wet glint on the crests and along
+	// the lip that turns to the light.
+	vec3 color = mix(deep * 0.45, deep, hard(0.36, wave));
+	color = mix(color, bright, hard(0.55, wave));
+	float glint = hard(0.71, wave) * hard(0.35, noise(p * 7.0 - TIME * 0.2));
+	float lip = hard(edge - 0.1, radius) * (1.0 - hard(edge - 0.055, radius)) * hard(0.0, around.x * -0.6 - around.y);
+	color = mix(color, mix(bright, vec3(1.0, 0.75, 0.7), 0.55) * 1.2, max(glint, lip));
+	color = mix(color, deep * 0.16, hard(edge - 0.04, radius));
+	float alpha = (1.0 - hard(edge, radius)) * hard(0.02, opacity) * 0.96;
+	ALBEDO = color * alpha;
+	ALPHA = alpha;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

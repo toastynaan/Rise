@@ -4,7 +4,8 @@ extends Node3D
 ##
 ##   SoulFx.ring(self, place, 3.0)          a ring that runs outward
 ##   SoulFx.implode(self, place, 3.0)       a ring that runs inward
-##   SoulFx.tear(self, place, yaw)          a soul is ripped up out of a body
+##   SoulFx.tear(self, place, yaw, kind)    a soul is ripped up out of a body
+##                                          of that BodyKind
 ##   SoulFx.bite(self, place, size)         something bit a tough enemy
 ##   SoulFx.sweep(self, place, way, 6.5)    a scythe goes round. `turn` in
 ##                                          radians, `seconds` for one sweep
@@ -21,7 +22,6 @@ const _TEAR_TIME: float = 0.5
 const _TEAR_RISE: float = 1.5
 const _LIGHTS: int = 3
 const _LIGHTS_PER_SECOND: float = 3.0
-const _RING_SHADER: Shader = preload("res://shaders/force_ring.gdshader")
 const _SWEEP_SHADER: Shader = preload("res://shaders/soul_sweep.gdshader")
 
 var _rings: Array[MeshInstance3D] = []
@@ -30,8 +30,8 @@ var _lights: Array[OmniLight3D] = []
 var _tweens: Dictionary = {}
 var _next: Dictionary = {}
 var _light_wait: float = 0.0
-var _tears: MultiMesh
-## Each one is [place, yaw, age].
+var _tears: BodyOverlay
+## Each one is [place, yaw, age, BodyKind].
 var _tear_list: Array[Array] = []
 
 
@@ -43,10 +43,10 @@ static func implode(source: Node, at: Vector3, radius: float) -> void:
 	_find(source)._show_ring(at, radius, true)
 
 
-static func tear(source: Node, at: Vector3, yaw: float) -> void:
+static func tear(source: Node, at: Vector3, yaw: float, kind: BodyKind = BodyKind.plain()) -> void:
 	var fx: SoulFx = _find(source)
 	if fx._tear_list.size() < _TEARS:
-		fx._tear_list.append([at, yaw, 0.0])
+		fx._tear_list.append([at, yaw, 0.0, kind])
 
 
 static func bite(source: Node, at: Vector3, size: float) -> void:
@@ -80,13 +80,11 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var visual: MeshInstance3D = _add_flat(plane, _RING_SHADER)
-		var material: ShaderMaterial = visual.material_override
-		material.set_shader_parameter("tint", SoulLook.TINT)
-		material.set_shader_parameter("core_color", Vector3(0.88, 1.0, 0.95))
-		_rings.append(visual)
+		_rings.append(_add_flat(plane, SchoolPaint.ring(Schools.School.SOUL)))
 	for n in _SWEEPS:
-		_sweeps.append(_add_flat(plane, _SWEEP_SHADER))
+		var sweep_look: ShaderMaterial = ShaderMaterial.new()
+		sweep_look.shader = _SWEEP_SHADER
+		_sweeps.append(_add_flat(plane, sweep_look))
 	for n in _LIGHTS:
 		var light: OmniLight3D = OmniLight3D.new()
 		light.light_color = Color(0.5, 1.0, 0.8)
@@ -98,7 +96,7 @@ func _ready() -> void:
 	ghost.set_shader_parameter("body", 0.14)
 	ghost.set_shader_parameter("outline", 0.75)
 	ghost.set_shader_parameter("fray", Vector2(0.6, 1.3))
-	_tears = PooledBatch.add_to(self, MannequinMesh.build(MannequinSpec.UPPER_PARTS), ghost, _TEARS, false)
+	_tears = BodyOverlay.make(self, MannequinSpec.UPPER_PARTS, ghost, _TEARS)
 
 
 func _process(delta: float) -> void:
@@ -107,7 +105,7 @@ func _process(delta: float) -> void:
 		_tear_list[n][2] += delta / _TEAR_TIME
 		if _tear_list[n][2] >= 1.0:
 			_tear_list.remove_at(n)
-	_tears.visible_instance_count = _tear_list.size()
+	_tears.begin()
 	# Many at once are fainter, so that they do not hide the crowd.
 	var most: float = minf(1.0, 5.0 / sqrt(_tear_list.size() + 1.0))
 	for n in _tear_list.size():
@@ -115,24 +113,25 @@ func _process(delta: float) -> void:
 		var rise: float = _TEAR_RISE * (1.0 - (1.0 - age) * (1.0 - age))
 		# It stretches as it is pulled out.
 		var shape: Basis = Basis(Vector3.UP, _tear_list[n][1]) * Basis.from_scale(Vector3(1.0 - age * 0.55, 1.0 + age * 0.7, 1.0 - age * 0.55))
-		_tears.set_instance_transform(n, Transform3D(shape, (_tear_list[n][0] as Vector3) + Vector3.UP * rise))
-		_tears.set_instance_custom_data(n, Color(fmod(n * 0.37, 1.0), (1.0 - age * age) * most, 1.5, 0.0))
+		var at: Transform3D = Transform3D(shape, (_tear_list[n][0] as Vector3) + Vector3.UP * rise)
+		_tears.add(_tear_list[n][3], at, Color(fmod(n * 0.37, 1.0), (1.0 - age * age) * most, 1.5, 0.0))
+	_tears.finish()
 
 
 func _show_ring(at: Vector3, radius: float, is_inward: bool) -> void:
 	var visual: MeshInstance3D = _take(_rings)
 	visual.global_position = at + Vector3.UP * 0.15
 	visual.scale = Vector3(radius, 1.0, radius) * 1.06
-	visual.rotation.y = randf() * TAU
+	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
+	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
 	var from: float = 0.0
 	var to: float = 1.0
 	if is_inward:
 		from = 0.75
 		to = 0.0
-	material.set_shader_parameter("progress", from)
-	# A wide one is fainter, or it covers the floor in light.
-	material.set_shader_parameter("strength", clampf(1.4 / sqrt(radius), 0.22, 0.75))
+	# A wide one is thinner, or it covers the floor in light.
+	SchoolPaint.start_ring(material, radius, clampf(1.9 / sqrt(radius), 0.45, 1.0))
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", to, _RING_TIME).from(from).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(visual.hide)
@@ -165,9 +164,7 @@ func _show_light(at: Vector3, reach: float) -> void:
 	tween.tween_callback(light.hide)
 
 
-func _add_flat(plane: PlaneMesh, shader: Shader) -> MeshInstance3D:
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = shader
+func _add_flat(plane: PlaneMesh, material: ShaderMaterial) -> MeshInstance3D:
 	var visual: MeshInstance3D = SoulLook.show(plane, material)
 	visual.visible = false
 	add_child(visual)

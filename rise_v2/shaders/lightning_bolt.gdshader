@@ -7,7 +7,9 @@
 // INSTANCE_CUSTOM  x = when it started, y = how long it lasts, z = seed,
 //                  w = width of the glow in meters
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 // The clock of LightningBolts, in seconds.
 uniform float now = 0.0;
@@ -50,7 +52,7 @@ void vertex() {
 	float own = hash(seed + branch * 3.7);
 	vec3 place;
 	vec3 next;
-	float width = INSTANCE_CUSTOM.w * 0.5;
+	float width = INSTANCE_CUSTOM.w * 0.66;
 	if (branch < 0.5) {
 		place = bolt_path(t, MODEL_MATRIX, size, seed, beat);
 		next = bolt_path(t + 0.02, MODEL_MATRIX, size, seed, beat);
@@ -90,10 +92,15 @@ void vertex() {
 
 void fragment() {
 	float a = abs(across);
-	float core = 1.0 - smoothstep(0.08, 0.24, a);
-	float halo = pow(max(1.0 - a, 0.0), 2.4);
-	// The core cools to the colour of the glow as it dies.
-	vec3 heart = mix(tint, vec3(1.0, 1.0, 0.95), smoothstep(0.25, 0.8, hot));
-	ALBEDO = tint * halo * 0.5 + heart * core * 1.25;
-	ALPHA = clamp(light, 0.0, 1.0);
+	// Yellow alone is lost on grass. A violet dark holds the bolt together.
+	float heat = (1.0 - a) * mix(0.45, 1.0, clamp(light * 1.4, 0.0, 1.0));
+	heat *= step(0.02, light);
+	vec3 dark = mix(vec3(0.035, 0.02, 0.16), tint * 0.12, 0.25);
+	vec3 rim = mix(vec3(0.16, 0.12, 0.85), tint, 0.18);
+	vec3 heart = mix(tint, vec3(1.0, 0.98, 0.8), smoothstep(0.2, 0.6, hot)) * 1.35;
+	vec4 done = paint(heat, dark, rim, tint, heart);
+	done *= clamp(light * 3.0, 0.0, 1.0);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

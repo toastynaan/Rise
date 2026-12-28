@@ -143,7 +143,7 @@ func _send(from: Vector3, way: Vector3, length: float) -> void:
 	Level.of(player).add_child(wave)
 	wave.launch(from + _HEIGHT, way, make_hit(_WORTH))
 	_add_edge(wave)
-	SlashFlash.along(Level.of(player), from + _ABOVE + way * length * 0.5, way, length, 0.1)
+	SlashFlash.along(Level.of(player), from + _ABOVE + way * length * 0.5, way, length, 0.1, Schools.School.KI)
 
 
 ## A steep crescent that shows above the heads of the crowd.

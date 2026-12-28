@@ -36,6 +36,12 @@ func _ready() -> void:
 	look.basis = Basis(Quaternion(Vector3.UP, direction))
 	look.position = _HEIGHT - direction * 1.3
 	add_child(look)
+	var size: Vector2 = Vector2(0.4, 5.0)
+	if is_small:
+		size = Vector2(0.24, 3.0)
+	var trail: MeshInstance3D = ShotTrail.make(Schools.School.LIGHTNING, size.x, size.y)
+	trail.transform = SoulLook.aim(_HEIGHT, direction, trail.scale)
+	add_child(trail)
 
 
 func _physics_process(delta: float) -> void:

@@ -10,12 +10,12 @@ const _CORD: float = 0.09
 
 var rule: OutOfBodyRule
 
-var _batch: MultiMesh
+var _bodies: BodyOverlay
 var _time: float = 0.0
 
 
 func get_count() -> int:
-	return _batch.visible_instance_count
+	return _bodies.get_count()
 
 
 func _ready() -> void:
@@ -26,7 +26,7 @@ func _ready() -> void:
 	ghost.set_shader_parameter("fray", Vector2(-0.1, 0.6))
 	ghost.set_shader_parameter("leg_swing", 0.4)
 	ghost.set_shader_parameter("near_fade", Vector2(2.0, 5.0))
-	_batch = PooledBatch.add_to(self, MannequinMesh.build(MannequinSpec.ALL_PARTS), ghost, OutOfBodyRule.MOST, false)
+	_bodies = BodyOverlay.make(self, MannequinSpec.ALL_PARTS, ghost, OutOfBodyRule.MOST)
 
 
 func _physics_process(_delta: float) -> void:
@@ -39,10 +39,8 @@ func _physics_process(_delta: float) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var fraction: float = Engine.get_physics_interpolation_fraction()
-	var shown: int = 0
+	_bodies.begin()
 	for soul in rule.souls:
-		if shown >= OutOfBodyRule.MOST:
-			break
 		var number: int = absi(soul.foe.get_key())
 		var place: Vector3 = soul.before.lerp(soul.place, fraction)
 		# It faces the one who struck it, and trails behind its own back.
@@ -55,7 +53,5 @@ func _process(delta: float) -> void:
 		var lean: float = _LEAN * clampf((soul.place - soul.before).length() / 0.12, 0.25, 1.0)
 		var shape: Basis = facing * Basis(Vector3.RIGHT, lean) * Basis.from_scale(Vector3.ONE * soul.size)
 		var bob: float = _LIFT + 0.08 * sin(_time * 4.0 + number)
-		_batch.set_instance_transform(shown, Transform3D(shape, place + Vector3.UP * bob * soul.size))
-		_batch.set_instance_custom_data(shown, Color(fmod(number * 0.137, 1.0), minf(soul.age * 8.0, 1.0), _time * 9.0 + number, 0.0))
-		shown += 1
-	_batch.visible_instance_count = shown
+		_bodies.add(soul.body, Transform3D(shape, place + Vector3.UP * bob * soul.size), Color(fmod(number * 0.137, 1.0), minf(soul.age * 8.0, 1.0), _time * 9.0 + number, 0.0))
+	_bodies.finish()

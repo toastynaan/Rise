@@ -4,7 +4,9 @@
 //                  z = 0 for rime, 1 for ice, 2 for snow,
 //                  w = how far it has grown (0 to 1)
 shader_type spatial;
-render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 varying flat vec4 custom;
 varying vec2 place;
@@ -46,32 +48,43 @@ void fragment() {
 	float reach = length(at) / max(custom.w, 0.01);
 	vec2 spot = place + custom.x * 13.0;
 	float rough = noise(spot * 1.9) * 0.6 + noise(spot * 6.0) * 0.4;
-	float inside = 1.0 - smoothstep(0.72, 0.98, reach + (rough - 0.5) * 0.36);
-	float border = 1.0 - smoothstep(0.0, 0.07, cells(spot * 1.1));
+	float crystal = cells(spot * 1.1);
 	vec2 bent = spot + vec2(rough, noise(spot * 3.0 + 9.0)) * 0.5;
-	float needle = (1.0 - smoothstep(0.0, 0.3, cells(bent * vec2(5.5, 2.4)))) * smoothstep(0.25, 0.7, rough);
+	float needle = 1.0 - cells(bent * vec2(5.5, 2.4)) / 0.3;
+	// The rim stands out in points, as frost grows.
+	float border = reach + (rough - 0.5) * 0.3 - cells(at * 5.0 + custom.x) * 0.16;
+	float inside = hard(0.0, 0.84 - border) * step(0.01, custom.w);
+	float rim = hard(0.0, border - 0.7);
+	vec3 ink = vec3(0.045, 0.16, 0.33);
+	vec3 deep = vec3(0.12, 0.42, 0.68);
+	vec3 mid = vec3(0.42, 0.78, 0.95);
+	vec3 white = vec3(0.92, 0.985, 1.0);
 	vec3 color;
 	float solid;
 	if (custom.z < 0.5) {
-		color = mix(vec3(0.10, 0.22, 0.31), vec3(0.36, 0.52, 0.61), needle);
-		solid = 0.2 + needle * 0.3 + rough * 0.18;
-		ROUGHNESS = 0.45;
+		// Rime: a thin veil with needles in it.
+		float lines = hard(0.45, needle * smoothstep(0.3, 0.6, rough) + 0.1);
+		color = mix(mid, white, max(lines, rim));
+		solid = mix(0.34, 0.85, max(lines, rim * 0.8));
 	} else if (custom.z < 1.5) {
-		color = mix(vec3(0.014, 0.045, 0.07), vec3(0.05, 0.12, 0.16), rough);
-		color = mix(color, vec3(0.24, 0.38, 0.45), border * 0.6);
-		solid = 0.72 + border * 0.2;
-		// Rime along the rim.
-		float rim = smoothstep(0.55, 0.85, reach + (rough - 0.5) * 0.3);
-		color = mix(color, vec3(0.36, 0.50, 0.58), rim * (0.35 + needle * 0.5));
-		ROUGHNESS = mix(0.05, 0.4, rim);
+		// Ice: dark plates with pale cracks and a long gleam.
+		float crack = 1.0 - hard(0.045, crystal);
+		color = mix(deep, mix(deep, mid, 0.6), hard(0.5, noise(spot * 0.9)));
+		float gleam = hard(0.8, sin((spot.x + spot.y * 0.6) * 1.5) * 0.5 + 0.5) * step(0.35, rough);
+		color = mix(color, mid, max(gleam, rim));
+		color = mix(color, white, max(crack, rim * hard(0.5, needle)));
+		solid = 0.86;
 	} else {
+		// Snow: white with blue hollows.
 		float drift = noise(spot * 1.2) * 0.6 + noise(spot * 4.0) * 0.4;
-		color = mix(vec3(0.08, 0.12, 0.17), vec3(0.24, 0.30, 0.35), drift);
-		solid = 0.95;
-		ROUGHNESS = 0.95;
+		color = mix(mix(mid, white, 0.45), white, hard(0.42, drift));
+		solid = 0.96;
 	}
-	ALBEDO = color;
-	SPECULAR = 0.5;
-	EMISSION = color * 0.05;
-	ALPHA = inside * solid * custom.y;
+	// An ink line where the frost ends.
+	color = mix(color, ink, hard(0.0, border - 0.81));
+	float alpha = inside * solid * clamp(custom.y, 0.0, 1.0);
+	vec4 done = vec4(color * alpha, alpha);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

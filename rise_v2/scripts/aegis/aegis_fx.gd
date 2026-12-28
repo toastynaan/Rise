@@ -16,7 +16,6 @@ const _STAMPS: int = 14
 const _STREAKS: int = 14
 const _MOST_PIECES: int = 96
 const _GRAVITY: float = 16.0
-const _RING_SHADER: Shader = preload("res://shaders/ki_ring.gdshader")
 
 
 class Piece:
@@ -68,12 +67,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for n in _RINGS:
-		var look: ShaderMaterial = ShaderMaterial.new()
-		look.shader = _RING_SHADER
-		look.set_shader_parameter("progress", 0.0)
-		look.set_shader_parameter("tint", AegisLook.TINT)
-		look.set_shader_parameter("pale", AegisLook.PALE)
-		_rings.append(_add(AegisLook.plane(), look))
+		_rings.append(_add(AegisLook.plane(), SchoolPaint.ring(Schools.School.AEGIS)))
 	for n in _STAMPS:
 		_stamps.append(_add(AegisLook.kite(), AegisLook.light()))
 	for n in _STREAKS:
@@ -103,7 +97,8 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	var visual: MeshInstance3D = _take(_rings)
 	visual.global_transform = Transform3D(Basis.from_scale(Vector3(radius, 1.0, radius) * 1.07), at + Vector3.UP * 0.15)
 	var look: ShaderMaterial = visual.material_override
-	look.set_shader_parameter("strength", clampf(1.9 / sqrt(radius), 0.35, 1.0))
+	SchoolPaint.start_ring(look, radius, clampf(2.2 / sqrt(radius), 0.5, 1.0))
+	GroundTilt.lay(visual)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(look, "shader_parameter/progress", 1.0, 0.24 + radius * 0.02).from(0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(visual.hide)

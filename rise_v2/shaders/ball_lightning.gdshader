@@ -2,7 +2,9 @@
 // through it, and all of it clears away in front of the camera. Used by
 // BallLook.
 shader_type spatial;
-render_mode unshaded, blend_add, cull_back, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 tint : source_color = vec3(1.0, 0.8, 0.25);
 uniform vec3 deep : source_color = vec3(0.35, 0.45, 1.0);
@@ -29,13 +31,21 @@ void vertex() {
 }
 
 void fragment() {
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
+	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float beat = floor(TIME * 10.0);
 	vec3 at = normalize(local) * 2.6;
 	float web = abs(noise(at + vec3(beat * 0.71, TIME, beat * 0.37)) - 0.5);
 	float fine = abs(noise(at * 2.2 - vec3(beat * 0.3, beat * 0.9, 0.0)) - 0.5);
-	float vein = smoothstep(0.045, 0.0, web) + 0.5 * smoothstep(0.05, 0.0, fine);
-	float heart = pow(clamp(dot(NORMAL, VIEW), 0.0, 1.0), 9.0);
-	ALBEDO = mix(deep, tint, clamp(rim * 0.4 + vein + heart, 0.0, 1.0)) + vec3(0.5) * vein * vein;
-	ALPHA = clamp(rim * 0.5 + vein * 0.75 + heart * 0.55, 0.0, 1.0) * mix(0.45, 1.0, charge) * smoothstep(1.5, 4.5, length(VERTEX));
+	float vein = max(1.25 - web / 0.085, 0.8 - fine / 0.06);
+	float heart = (facing - 0.86) * 9.0;
+	float shell = 0.66 - abs(facing - 0.2) * 2.6;
+	float heat = max(max(vein, heart), shell) * mix(0.6, 1.05, charge);
+	heat -= (1.0 - smoothstep(1.0, 2.6, length(VERTEX))) * 0.7;
+	vec4 done = paint(heat, deep * 0.12, deep, tint, vec3(1.0, 0.98, 0.85) * 1.35);
+	// The inside is dark violet glass, or the ball is lost on bright ground.
+	float glass = mix(0.35, 0.62, charge) * smoothstep(1.0, 2.6, length(VERTEX));
+	done += vec4(vec3(0.05, 0.025, 0.2) * glass, glass) * (1.0 - done.a);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

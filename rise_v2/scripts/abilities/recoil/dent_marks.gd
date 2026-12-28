@@ -10,8 +10,8 @@ const _GLOW_SPEED: float = 9.0
 var player: PlayerController
 
 var _marks: Array[MeshInstance3D] = []
-var _dim: StandardMaterial3D = ForceLook.glow(_DIM)
-var _bright: StandardMaterial3D = ForceLook.glow(1.0)
+var _dim: ShaderMaterial = ForceLook.glow(_DIM)
+var _bright: ShaderMaterial = ForceLook.glow(1.0)
 var _age: float = 0.0
 
 
@@ -44,4 +44,4 @@ func show_dents(ways: PackedVector3Array, may_launch: bool) -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
-	_bright.albedo_color.a = 0.75 + 0.25 * sin(_age * _GLOW_SPEED)
+	_bright.set_shader_parameter("power", 0.8 + 0.25 * sin(_age * _GLOW_SPEED))

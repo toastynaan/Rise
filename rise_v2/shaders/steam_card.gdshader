@@ -3,11 +3,13 @@
 // INSTANCE_CUSTOM  x = seed, y = age from 0 to 1, z = how thick it is,
 //                  w = 1 for a streak
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform, fog_disabled;
 
-uniform vec3 thin_color : source_color = vec3(0.42, 0.47, 0.52);
-uniform vec3 thick_color : source_color = vec3(0.72, 0.76, 0.79);
-uniform float opacity = 0.3;
+#include "res://shaders/paint.gdshaderinc"
+
+uniform vec3 thin_color : source_color = vec3(0.5, 0.62, 0.72);
+uniform vec3 thick_color : source_color = vec3(0.86, 0.93, 0.97);
+uniform float opacity = 0.36;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest;
 
 varying flat vec4 custom;
@@ -47,15 +49,21 @@ void fragment() {
 		q = vec2(p.x, p.y * 0.8 + custom.y * 2.0);
 	}
 	float curl = noise(q * 4.0 + seed) * 0.6 + noise(q * 9.0 - seed + custom.y * 1.5) * 0.4;
-	float round_shape = 1.0 - smoothstep(0.12, 0.5, length(p) + (0.5 - curl) * 0.28);
-	float body = round_shape * smoothstep(0.1 + custom.y * 0.45, 0.75 + custom.y * 0.3, curl + round_shape * 0.55);
-	float fade = smoothstep(0.0, 0.12, custom.y) * (1.0 - smoothstep(0.45, 1.0, custom.y));
+	// It billows, then holes open in it until it is gone.
+	float body = 0.36 - length(p) + (curl - 0.5) * 0.3 - custom.y * custom.y * (0.1 + 0.5 * curl);
+	body -= (1.0 - smoothstep(0.0, 0.12, custom.y)) * 0.3;
+	float cover = hard(0.0, body);
+	float lit = hard(0.05, body + p.y * -0.25 + (curl - 0.5) * 0.25);
 	// Soft where it meets the floor and the bodies in it.
 	float depth = texture(depth_texture, SCREEN_UV).r;
 	vec4 behind = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
-	float gap = VERTEX.z - behind.z / behind.w;
-	float soft = clamp(gap / 0.7, 0.0, 1.0);
+	float soft = clamp((VERTEX.z - behind.z / behind.w) / 0.5, 0.0, 1.0);
 	float near = smoothstep(2.5, 6.5, -VERTEX.z);
-	ALBEDO = mix(thin_color, thick_color, body * custom.z);
-	ALPHA = clamp(body * fade * soft * near * custom.z * opacity * (1.0 + custom.w * 1.2), 0.0, 1.0);
+	float alpha = clamp(cover * soft * near * custom.z * opacity * (1.9 + custom.w), 0.0, 0.85);
+	float glint = hard(0.17, body + p.y * -0.3 + (curl - 0.5) * 0.2);
+	vec3 color = mix(thin_color * 0.8, thick_color, lit);
+	vec4 done = vec4(mix(color, vec3(1.12), glint) * alpha, alpha);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

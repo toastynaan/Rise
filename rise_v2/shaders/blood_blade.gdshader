@@ -1,7 +1,9 @@
 shader_type spatial;
 // The guillotine: blood that runs down into a bright edge. Its top is
 // ragged and still flowing. Used by CrimsonShapes.
-render_mode cull_disabled;
+render_mode unshaded, cull_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.1, 0.0, 0.004);
 uniform vec3 bright : source_color = vec3(0.62, 0.012, 0.025);
@@ -31,10 +33,12 @@ void fragment() {
 	if (up > top) {
 		discard;
 	}
+	// Flat strands of blood that run down into a white-hot edge.
 	float run = 0.5 + 0.5 * sin(place.y * 5.0 + TIME * 14.0 + strand * 20.0);
-	float hot = exp(-up * 9.0);
-	ALBEDO = mix(deep, bright, clamp(strand * 0.6 + run * 0.25, 0.0, 1.0));
-	ROUGHNESS = 0.14;
-	SPECULAR = 0.8;
-	EMISSION = bright * (0.12 + 0.35 * strand * run) + edge * hot * 0.55;
+	float flow = strand * 0.75 + run * 0.35;
+	vec3 color = mix(deep * 1.8, bright * 0.75, hard(0.36, flow));
+	color = mix(color, bright * 1.25, hard(0.62, flow));
+	color = mix(color, edge, 1.0 - hard(0.16, up + (strand - 0.5) * 0.08));
+	color = mix(color, vec3(1.0, 0.82, 0.74) * 1.3, 1.0 - hard(0.055, up));
+	ALBEDO = mix(color, deep * 0.3, hard(top - 0.05, up));
 }

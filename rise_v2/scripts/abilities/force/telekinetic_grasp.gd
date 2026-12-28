@@ -167,7 +167,8 @@ func _throw(horde: HordeSim, index: int, target: Vector3, damage: float, radius:
 		_throw_hail(horde, index, target, damage, radius)
 	else:
 		horde.bodies.force.hurl(index, target, damage, radius, definition.id)
-	ForceFx.beam(self, global_position + Vector3.UP * 1.3, start + Vector3.UP, 0.05)
+	ForceFx.beam(self, global_position + Vector3.UP * 1.3, start + Vector3.UP, 0.14)
+	ImpactFx.pop(self, start + Vector3.UP, Schools.School.FORCE, 0.9, false)
 
 
 ## Sets a body alight and lobs it high. An ember flies the same arc and

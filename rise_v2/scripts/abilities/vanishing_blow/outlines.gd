@@ -27,6 +27,7 @@ class Outline:
 	var place: Vector3
 	var yaw: float
 	var size: float
+	var body: BodyKind
 	var wait: float = GONE_TIME
 	## Does not count toward the limit.
 	var is_free: bool = false
@@ -67,7 +68,9 @@ func take(index: int, is_free: bool = false) -> bool:
 	var outline: Outline = Outline.new()
 	outline.place = RiftSpots.on_floor(_horde, agents.positions[index])
 	outline.yaw = agents.yaws[index]
-	outline.size = _horde.enemy_types[agents.type_ids[index]].body_scale
+	var type: EnemyType = _horde.enemy_types[agents.type_ids[index]]
+	outline.size = type.body_scale
+	outline.body = BodyKind.of(type)
 	outline.is_free = is_free
 	outline.store = RiftStore.new(_horde)
 	if not outline.store.take(index):

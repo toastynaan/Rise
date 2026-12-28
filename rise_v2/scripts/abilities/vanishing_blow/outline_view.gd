@@ -11,7 +11,7 @@ const _FLARE_TIME: float = 0.35
 
 var outlines: Outlines
 
-var _batch: MultiMesh
+var _bodies: BodyOverlay
 
 
 func _ready() -> void:
@@ -24,16 +24,15 @@ func _ready() -> void:
 	ghost.set_shader_parameter("fray", Vector2(-0.4, 0.1))
 	ghost.set_shader_parameter("arm_swing", 0.8)
 	ghost.set_shader_parameter("leg_swing", 0.4)
-	_batch = PooledBatch.add_to(self, MannequinMesh.build(MannequinSpec.ALL_PARTS), ghost, _CAPACITY, false)
+	_bodies = BodyOverlay.make(self, MannequinSpec.ALL_PARTS, ghost, _CAPACITY)
 
 
 func _process(_delta: float) -> void:
-	var shown: int = mini(outlines.all.size(), _CAPACITY)
-	for n in shown:
+	_bodies.begin()
+	for n in outlines.all.size():
 		var outline: Outlines.Outline = outlines.all[n]
 		var flare: float = clampf(1.0 - outline.wait / _FLARE_TIME, 0.0, 1.0)
 		var size: float = outline.size * (1.0 + 0.12 * flare)
 		var shape: Basis = Basis(Vector3.UP, outline.yaw) * Basis.from_scale(Vector3.ONE * size)
-		_batch.set_instance_transform(n, Transform3D(shape, outline.place))
-		_batch.set_instance_custom_data(n, Color(fmod(n * 0.37, 1.0), 0.62 + 0.38 * flare, n * 1.7, 0.0))
-	_batch.visible_instance_count = shown
+		_bodies.add(outline.body, Transform3D(shape, outline.place), Color(fmod(n * 0.37, 1.0), 0.62 + 0.38 * flare, n * 1.7, 0.0))
+	_bodies.finish()

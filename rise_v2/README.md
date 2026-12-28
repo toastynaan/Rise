@@ -59,7 +59,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/enemies/` | Bosses, which are real nodes: the Seal Warden, Knight, Archer, Mage, and how they deal damage |
 | `scripts/adventurers/` | Parties of rivals: when they come, where they go, whom they fight |
 | `scripts/army/` | The player's summons |
-| `scripts/mannequin/` | Bodies: the placeholder dummy, and `BodyKind` for enemies with a body of their own |
+| `scripts/mannequin/` | Bodies: the placeholder dummy, `BodyKind` for enemies with a body of their own, and `BodyOverlay` to lay a look over them |
 | `scripts/gore/`, `scripts/destruction/` | Ragdolls, slicing, blood. Breakable walls and chunks |
 | `scripts/abilities/` | The ability framework, one folder per school and per Fusion, `common/` and `merged/` |
 | `scripts/attacks/` | What abilities launch: waves, bolts, zones, beams |
@@ -71,7 +71,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/run/` | One floor's run: clock, pacing, packs, chests, exit, floor plans, what is carried on |
 | `scripts/forest/`, `scripts/places/` | The forest and its shuffle. Shrines, graves, forge, gates, keys, the world map |
 | `scripts/combat/` | Hits, statuses, health, the damage log |
-| `scripts/feedback/`, `scripts/ui/` | Visual feedback only. HUD and menus, built in code with `UiKit` |
+| `scripts/feedback/`, `scripts/ui/` | Visual feedback only, see [How attacks are painted](#how-attacks-are-painted). HUD and menus, built in code with `UiKit` |
 | `scripts/world/` | Sloping ground, the yard, the training arena |
 | `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Ascent` (which floor, and the build carried down) |
 | `resources/` | All data: abilities, classes, enemies and their `bodies/`, floors, forest, fusions, player, summons, trophies |
@@ -124,6 +124,22 @@ A swarm enemy is not a node. It is a row of numbers in `HordeAgents`. One loop m
 2. It builds a `HitInfo` with `make_hit()`, which adds every bonus the player has. `make_lasting_hit()` is for damage over time.
 3. It passes the hit to `Hits`, which reaches the swarm and bosses alike. No physics areas are used.
 4. The hit carries its `source`, so `DamageLog` knows what each move dealt, and a status if the ability has one.
+
+### How attacks are painted
+
+A shader works out one number for each point, its *heat*, and `paint()` in `shaders/paint.gdshaderinc` turns it into flat bands: ink, deep, middle, core. Fading takes heat away. `SchoolPaint` holds the four paints of each school.
+
+| To show | Call |
+|---|---|
+| The mark of a hit | Nothing. `HordeDamage` and `BigEnemy` call `ImpactFx` for every hit |
+| That mark without a hit | `ImpactFx.pop(self, place, school, size)` |
+| A straight cut, or a sweep | `SlashFlash.along(...)`, `BladeArc.spawn(...)`. Both take a school |
+| A wave over the ground | `SchoolPaint.ring(school)` and `SchoolPaint.start_ring(...)` |
+| Cracks or a scar in the ground | `GroundMarks.crack(...)`, `GroundMarks.scar(...)` |
+| What a shot leaves behind it | `ShotTrail.make(...)`, or `make_batch()` for many shots |
+| Wind with snow in it | `SnowWind` |
+| Something that glows | `ForceLook.glow(power, school)`, not a glowing `StandardMaterial3D` |
+| A soul, cracks or an outline on an enemy | `BodyOverlay`. It has the shape of that enemy's body |
 
 ### A build
 
@@ -208,6 +224,8 @@ Nothing warns you about most of these.
 **Looks**
 - Never add a flash of light of your own. `LightningFx.flash()` has the shared limit, so that the screen never strobes.
 - `UiKit.DANGER` means "this can kill you" and nothing else.
+- Do not fade a spell with alpha. It turns into the colour of the grass, and red turns orange. Take heat away in the shader.
+- Instance colours of a `MultiMesh`, and the `COLOR` of a particle, reach the shader in linear light, not as you typed them.
 - Keep fire low or away from the player. It must not stand between them and the camera.
 
 ## Levels
@@ -271,6 +289,7 @@ tests/run_bot.sh hellfire              # a bot plays one floor and reports
 tests/run_bot.sh blade 10 "" kite 3    # the same over all three floors
 tests/run_shots.sh out=/some/dir abilities=cleave:2 crowd=150   # pictures of a build
 tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses    # pictures of a body
+tests/run_gallery.sh out=/some/dir moves=cleave:3 skills=mage:3  # eight moments of each attack
 ```
 
 A test's name is its file: `movement` is `tests/test_movement.gd`, and its opening comment says what it covers. Every school and every Fusion has one of its own. `grave_tide` fails at the moment.

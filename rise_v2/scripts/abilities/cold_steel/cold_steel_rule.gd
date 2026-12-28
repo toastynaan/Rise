@@ -133,4 +133,4 @@ func _show_white(place: Vector3) -> void:
 
 func _show_kill(place: Vector3, direction: Vector3) -> void:
 	var side: Vector3 = direction.cross(Vector3.UP) + Vector3.UP * randf_range(-0.4, 0.4)
-	SlashFlash.along(Level.of(self), place + Vector3.UP * 1.1, side, 3.0, 0.08)
+	SlashFlash.along(Level.of(self), place + Vector3.UP * 1.1, side, 3.0, 0.08, Schools.School.FROST)

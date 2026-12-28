@@ -1,0 +1,33 @@
+#!/bin/sh
+# Films attacks and saves one sheet of eight moments for each.
+#   tests/run_gallery.sh out=/some/dir moves=fireball:0,fireball:3:1,cleave:3:0:f fusions=deathblade
+#   tests/run_gallery.sh out=/some/dir skills=pyromancer:3,pyromancer:3:2
+# Options, each as name=value:
+#   moves    id:tier:form, separated by commas. A last :f takes the form of a
+#            Fusion that is named in fusions=
+#   skills   class:tier. A last :2 films the Shift skill. with= gives moves too
+#   level=arena   on grey stone instead of in the forest. at=x:z sets the place
+#   crowd (26)    health (4)    settle (8 ticks before it may fire)
+#   yaw (0)  pitch (-22)  zoom (1.5)  hold (1 tick on the skill button)
+#   pin=0    lets the player move, for skills that carry them
+#   wait (130)  the most ticks a move may take to fire
+#   run      ticks the player runs before the film. warm: ticks before a skill
+#   again    presses the skill twice, this many ticks apart, and films the second
+#   with=    more moves for the build, separated by commas
+# Moves and skills that need one of these have it in HABITS and SKILL_HABITS
+# in tests/test_gallery.gd. The window is off the screen.
+GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+LIMIT="${LIMIT:-240}"
+cd "$(dirname "$0")/.." || exit 1
+log_file="$(mktemp)"
+[ -n "$SKIP_IMPORT" ] || "$GODOT" --headless --import > /dev/null 2>&1
+"$GODOT" --fixed-fps 60 --disable-vsync --audio-driver Dummy --position 4000,4000 -s tests/run_test.gd -- gallery "$@" > "$log_file" 2>&1 &
+godot_pid=$!
+waited=0
+while kill -0 "$godot_pid" 2> /dev/null && [ "$waited" -lt "$LIMIT" ]; do
+	sleep 1
+	waited=$((waited + 1))
+done
+kill "$godot_pid" 2> /dev/null && echo "TIMED OUT"
+grep -E "INFO|ERROR|at: .*\.gd|\.gdshader" "$log_file" | sort | uniq -c | sort -rn | head -40
+rm -f "$log_file"

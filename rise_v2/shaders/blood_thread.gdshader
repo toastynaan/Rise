@@ -7,7 +7,9 @@ shader_type spatial;
 // Per thread: INSTANCE_CUSTOM x = strain (1 just struck, 0 slack), y = how
 //             far it sags in meters, z = its phase, w = opacity.
 // Used by BloodThreads.
-render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled, world_vertex_coords;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, shadows_disabled, fog_disabled, cull_back, world_vertex_coords;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.24, 0.0, 0.008);
 uniform vec3 bright : source_color = vec3(0.95, 0.05, 0.05);
@@ -30,6 +32,10 @@ void fragment() {
 	float bead = 1.0 - smoothstep(0.0, 0.16, abs(along - (1.0 - strain) * 1.3));
 	float lit = clamp(strain * 0.55 + bead * step(0.01, strain), 0.0, 1.0);
 	float ends = smoothstep(0.0, 0.08, along) * smoothstep(1.0, 0.93, along);
-	ALBEDO = mix(deep, bright, clamp(lit + opacity * 0.6, 0.0, 1.0));
-	ALPHA = clamp(opacity + lit * 0.7, 0.0, 1.0) * ends;
+	float core = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
+	float heat = (core * 0.8 + lit * 0.45) * clamp(opacity * 1.6 + lit * 0.7, 0.0, 1.0) * ends;
+	vec4 done = paint(heat, deep * 0.25, deep * 1.6, bright * vec3(0.8, 0.6, 0.6), vec3(1.0, 0.5, 0.42) * 1.1);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

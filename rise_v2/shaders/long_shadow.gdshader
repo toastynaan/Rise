@@ -2,7 +2,9 @@
 // at its edge. Used by ShadowStrip. The plane runs from the feet (UV.y = 1)
 // to the head (UV.y = 0).
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 seam : source_color = vec3(0.36, 0.95, 0.7);
 uniform vec3 violet : source_color = vec3(0.16, 0.05, 0.3);
@@ -26,9 +28,18 @@ void fragment() {
 	d = min(d, bar(p, vec2(0.12, 0.0), vec2(0.11, 0.8), 0.1));
 	d = min(d, bar(p, vec2(-0.36, 0.75), vec2(-0.27, 1.4), 0.075));
 	d = min(d, bar(p, vec2(0.36, 0.75), vec2(0.27, 1.4), 0.075));
-	float inside = 1.0 - smoothstep(-0.03, 0.012, d);
-	float edge = smoothstep(-0.03, -0.004, d) * (1.0 - smoothstep(0.0, 0.014, d)) * (0.45 + 0.3 * sin(p.y * 7.0 - TIME * 4.0));
-	float haze = (1.0 - smoothstep(0.0, 0.16, d)) * 0.35;
-	ALBEDO = mix(mix(violet * 0.12, violet, haze), seam, edge * 0.85);
-	ALPHA = clamp(inside * 0.84 + edge * 0.5 + haze * 0.6, 0.0, 0.92) * strength * smoothstep(0.0, 0.12, p.y);
+	// Smoke licks out of the outline. Inside is one flat dark with a line of
+	// soul light along its border.
+	float lick = (paint_noise(vec2(p.x * 9.0, p.y * 6.0 - TIME * 2.4)) - 0.4) * 0.12;
+	float left = strength * smoothstep(0.0, 0.12, p.y);
+	float haze = hard(0.0, lick - d) * left;
+	float inside = hard(0.0, -d - 0.005) * left;
+	float edge = hard(0.0, 0.012 - abs(d + 0.018)) * step(0.35, fract(p.y * 1.6 - TIME * 0.7)) * left;
+	vec3 color = mix(violet, violet * 0.1, inside);
+	color = mix(color, seam * 1.15, edge);
+	float alpha = clamp(max(haze * 0.6, max(inside * 0.93, edge)), 0.0, 1.0);
+	vec4 done = vec4(color * alpha, alpha);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

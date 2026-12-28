@@ -22,7 +22,6 @@ const _PRINTS: int = 6
 const _STREAKS: int = 16
 const _FLASHES: int = 3
 const _PRINT_TIME: float = 5.0
-const _RING_SHADER: Shader = preload("res://shaders/ki_ring.gdshader")
 
 var _arms: Array[GhostArm] = []
 var _rings: Array[MeshInstance3D] = []
@@ -60,6 +59,7 @@ static func burst(source: Node, place: Vector3, radius: float, way: Vector3, len
 	var fx: KiFx = _find(source)
 	if way == Vector3.ZERO:
 		fx._show_ring(place, radius, PI, Vector3.FORWARD, KiLook.TINT, 0.32)
+		GroundMarks.crack(source, place, radius * 0.6, Schools.School.KI)
 	else:
 		fx._show_ring(place, length, 0.62, way, KiLook.TINT, 0.32)
 	if fx._light_limit.count() < 3:
@@ -100,9 +100,7 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = _RING_SHADER
-		_rings.append(_add(plane, material))
+		_rings.append(_add(plane, SchoolPaint.ring(Schools.School.KI)))
 	for n in _PALMS:
 		_palms.append(_add(KiLook.palm(), KiLook.ghost(0.5)))
 	for n in _PRINTS:
@@ -125,10 +123,9 @@ func _show_ring(at: Vector3, radius: float, half_angle: float, way: Vector3, col
 		way = Vector3.FORWARD
 	visual.global_transform = SoulLook.aim(at + Vector3.UP * 0.15, way, Vector3(radius, 1.0, radius) * 1.07)
 	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("tint", color)
-	material.set_shader_parameter("half_angle", half_angle + 0.1)
-	material.set_shader_parameter("progress", 0.0)
-	material.set_shader_parameter("strength", clampf(1.7 / sqrt(radius), 0.25, 0.9))
+	material.set_shader_parameter("mid", color)
+	SchoolPaint.start_ring(material, radius, clampf(2.1 / sqrt(radius), 0.5, 1.0), half_angle)
+	GroundTilt.lay(visual)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, seconds).from(0.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(visual.hide)

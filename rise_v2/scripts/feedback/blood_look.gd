@@ -49,8 +49,9 @@ static func get_drop() -> SphereMesh:
 static func make_lance() -> Node3D:
 	var lance: Node3D = Node3D.new()
 	var material: ShaderMaterial = liquid(0.012, 0.0, 0.3)
-	lance.add_child(_make_cone(0.1, 1.0, -0.5, -1.0, material))
-	lance.add_child(_make_cone(0.1, 1.5, 0.75, 1.0, material))
+	lance.add_child(_make_cone(0.13, 1.1, -0.55, -1.0, material))
+	lance.add_child(_make_cone(0.13, 1.5, 0.75, 1.0, material))
+	lance.add_child(ShotTrail.make(Schools.School.BLOOD, 0.34, 3.4))
 	return lance
 
 

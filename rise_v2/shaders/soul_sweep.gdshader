@@ -1,7 +1,9 @@
 // The path of a scythe, on a flat square from -1 to 1: a bright edge that
 // runs round and a thin wake that fades behind it. Used by SoulSweep.
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.2, 0.72, 0.54);
 uniform vec3 pale : source_color = vec3(0.88, 1.0, 0.95);
@@ -18,14 +20,16 @@ void fragment() {
 	angle = mod(angle, 6.2831853);
 	float head = progress * (turn + 1.6);
 	float behind = head - angle;
-	// It fades in where it starts, so that no straight edge is seen there.
-	float is_cut = smoothstep(0.0, 0.05, behind) * smoothstep(turn, turn - 0.2, angle) * smoothstep(0.0, 0.8, angle);
-	float wake = is_cut * exp(-behind * 1.5);
-	float edge = is_cut * exp(-behind * 14.0);
-	// A crescent: widest at the rim.
-	float inner = mix(0.74, 0.42, exp(-behind * 2.0));
-	float blade = smoothstep(inner, 0.93, reach) * smoothstep(1.0, 0.965, reach);
-	float rim = smoothstep(0.88, 0.955, reach) * smoothstep(1.0, 0.97, reach);
-	ALBEDO = mix(deep, pale, clamp(edge + rim * wake, 0.0, 1.0));
-	ALPHA = clamp((blade * wake * 0.45 + rim * wake * 0.8 + edge * blade * 0.9) * strength, 0.0, 1.0);
+	float is_cut = step(0.0, behind) * step(angle, turn);
+	// A crescent of brush strokes: widest just behind the blade.
+	float bristle = paint_noise(vec2(reach * 26.0, angle * 0.9)) * 0.6 + paint_noise(vec2(reach * 60.0, angle * 1.7)) * 0.4;
+	float width = mix(0.05, 0.46, smoothstep(0.0, 0.25, behind) * exp(-behind * 1.1)) * smoothstep(0.0, 0.7, angle);
+	float inward = (0.985 - reach) / max(width, 0.001);
+	float heat = min(inward * 8.0, 1.25 - inward * (0.75 + 0.7 * bristle));
+	heat = min(heat, 1.3 - behind * 0.42) * is_cut * step(reach, 0.985);
+	heat -= (1.0 - strength) * (0.4 + 1.1 * bristle);
+	vec4 done = paint(heat, deep * 0.12, deep * 0.6, mix(deep, pale, 0.45), pale * 1.25);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

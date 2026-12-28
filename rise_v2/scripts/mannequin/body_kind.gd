@@ -134,6 +134,8 @@ func make_shape(part: int, body_scale: float) -> Shape3D:
 func make_material() -> ShaderMaterial:
 	_read()
 	var material: ShaderMaterial = ShaderMaterial.new()
+	material.set_shader_parameter("hit_mids", SchoolPaint.to_linear(SchoolPaint.MID))
+	material.set_shader_parameter("hit_cores", SchoolPaint.to_linear(SchoolPaint.CORE))
 	if is_plain():
 		material.shader = _PLAIN_SHADER
 		return material

@@ -17,7 +17,6 @@ const _MISSED_SHARE: float = 0.5
 const _TOUCHING: float = 1.0
 const _CHEST: Vector3 = Vector3(0.0, 1.05, 0.0)
 const _MOST_LINES: int = 10
-const _RING_COLOR: Color = Color(0.78, 0.86, 1.0, 0.5)
 
 ## The way and length of the last cut. For tests.
 var last_way: Vector3 = Vector3.ZERO
@@ -113,11 +112,11 @@ func _strike(way: Vector3, share: float) -> void:
 		foe.strike(hit, offset.normalized() if offset.length() > 0.05 else way)
 		if lines < _MOST_LINES:
 			lines += 1
-			SlashFlash.along(level, place + _CHEST, offset.cross(Vector3.UP) + Vector3.UP * 0.1, 2.0)
+			SlashFlash.along(level, place + _CHEST, offset.cross(Vector3.UP) + Vector3.UP * 0.1, 2.0, SlashFlash.THICKNESS, Schools.School.KI)
 	var side: Vector3 = way.cross(Vector3.UP)
 	for step: float in [1.0, 0.72, 0.45]:
-		BladeArc.spawn(level, here + _CHEST, way, side, radius * step, PI)
-	SlashFlash.along(level, here + _CHEST + way * 0.8, side, radius * 1.6, 0.12)
+		BladeArc.spawn(level, here + _CHEST, way, side, radius * step, PI, Schools.School.KI)
+	SlashFlash.along(level, here + _CHEST + way * 0.8, side, radius * 1.6, 0.12, Schools.School.KI)
 	player.offense.report_cut(way)
 	player.health.block_damage_for(_GRACE)
 	GameEvents.camera_shake_requested.emit(0.5)
@@ -133,10 +132,7 @@ func _show_ring() -> void:
 	shape.outer_radius = radius
 	shape.rings = 64
 	shape.ring_segments = 4
-	var look: StandardMaterial3D = StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.albedo_color = _RING_COLOR
+	var look: ShaderMaterial = ForceLook.glow(0.8, Schools.School.BLADE)
 	_ring = SoulLook.show(shape, look)
 	Level.of(self).add_child(_ring)
 	_ring.global_position = player.global_position + Vector3.UP * 0.1

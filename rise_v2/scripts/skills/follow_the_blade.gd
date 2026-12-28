@@ -239,7 +239,7 @@ func _show_cut(radius: float) -> void:
 	var level: Node = Level.of(self)
 	for n in 3:
 		var way: Vector3 = _way.rotated(Vector3.UP, (n - 1) * 1.05)
-		SlashFlash.along(level, _place + _HEIGHT + Vector3.UP * 0.12 * n, way + Vector3.UP * randf_range(-0.08, 0.08), radius * 2.0, 0.14)
+		SlashFlash.along(level, _place + _HEIGHT + Vector3.UP * 0.12 * n, way + Vector3.UP * randf_range(-0.08, 0.08), radius * 2.0, 0.14, Schools.School.LIGHTNING)
 	LightningFx.burst(self, _place, radius)
 	SteelSparks.glint(self, _place + _HEIGHT * 1.4, 2.0, 7.0)
 	GameEvents.camera_shake_requested.emit(0.4)

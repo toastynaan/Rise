@@ -6,6 +6,8 @@
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
+#include "res://shaders/paint.gdshaderinc"
+
 uniform vec3 deep_color : source_color = vec3(0.75, 0.1, 0.02);
 uniform vec3 mid_color : source_color = vec3(1.0, 0.4, 0.06);
 uniform vec3 core_color : source_color = vec3(1.0, 0.85, 0.45);
@@ -36,37 +38,37 @@ void vertex() {
 void fragment() {
 	float height = 1.0 - UV.y;
 	float seed = custom.x;
-	float heat = custom.y;
+	float power = custom.y;
 	float time = TIME * 1.7 + seed * 3.0;
 	float low = noise(vec2(UV.x * 3.0 + seed * 9.0, height * 2.2 - time));
 	float fine = noise(vec2(UV.x * 7.0 - seed * 5.0, height * 5.0 - time * 1.9));
 	float wave = low * 0.65 + fine * 0.35;
 	float x = (UV.x - 0.5) * 2.0 - custom.z * height * height;
 	x += (low - 0.5) * 1.5 * height;
-	float width = 0.75 * smoothstep(-0.1, 0.22, height) * pow(1.0 - height * 0.92, 1.4) * (0.55 + 0.9 * noise(vec2(UV.x * 4.0 + seed * 23.0, time * 0.8)));
-	float body = 1.0 - smoothstep(width * 0.25, width + 0.12, abs(x));
-	body *= 1.0 - smoothstep(0.45, 1.0, height + (0.55 - wave) * 0.6);
-	float fire = smoothstep(0.12, 0.75, body * (0.45 + wave)) * smoothstep(0.0, 0.3, height + 0.04 - 0.35 * x * x);
-	fire *= clamp(heat, 0.0, 1.0);
-	float core = smoothstep(0.55, 1.0, fire) * (1.0 - height);
-	vec3 color = mix(deep_color, mid_color, smoothstep(0.1, 0.6, fire));
-	color = mix(color, core_color, core * 0.8) * (1.0 + 0.35 * max(heat - 1.0, 0.0));
+	float width = 0.8 * smoothstep(-0.12, 0.2, height) * pow(1.0 - height * 0.92, 1.3) * (0.6 + 0.85 * noise(vec2(UV.x * 4.0 + seed * 23.0, time * 0.8)));
+	float heat = 1.0 - abs(x) / max(width, 0.001);
+	heat = heat * (0.62 + 0.75 * wave) - max(height - 0.35, 0.0) * (1.5 - wave);
+	heat = min(heat, 1.12 - height * 0.9);
+	heat -= (1.0 - clamp(power, 0.0, 1.0)) * 0.85;
+	float card = min(UV.x, 1.0 - UV.x) * 12.0;
+	heat *= clamp(card, 0.0, 1.0);
+	vec4 done = paint(heat, deep_color * 0.2, deep_color, mid_color, core_color * (1.0 + 0.3 * max(power - 1.0, 0.0)));
 
+	// Sparks that leave the flame, small and square like the rest.
 	float spark = 0.0;
 	for (int n = 0; n < 3; n++) {
 		float own = hash(vec2(seed * 31.0, float(n)));
 		float rise = fract(TIME * (0.45 + own * 0.5) + own * 7.0);
 		vec2 place = vec2(0.5 + (own - 0.5) * 0.7 + sin(rise * 9.0 + own * 20.0) * 0.07, 0.2 + rise * 0.8);
-		spark += (1.0 - smoothstep(0.012, 0.03, distance(vec2(UV.x, height), place))) * (1.0 - rise);
+		vec2 away = abs(vec2(UV.x, height) - place);
+		spark = max(spark, hard(0.0, 0.03 * (1.0 - rise) - away.x - away.y));
 	}
-	spark *= clamp(heat * 1.4, 0.0, 1.0);
-
-	// Thin smoke above the tip.
-	float smoke = custom.w * smoothstep(0.45, 0.7, height) * (1.0 - smoothstep(0.75, 1.0, height));
-	smoke *= (1.0 - smoothstep(0.1, 0.5, abs(x))) * smoothstep(0.4, 0.8, low) * 0.3;
-
-	float cover = clamp(fire * 0.62 + smoke, 0.0, 0.9);
-	ALBEDO = color * fire * 0.95 + mid_color * 1.7 * spark + vec3(0.02) * smoke;
-	ALPHA = clamp(cover + spark * 0.4, 0.0, 1.0);
+	spark *= step(0.2, power);
+	done = mix(done, vec4(mid_color * 1.35, 1.0), spark * (1.0 - done.a));
+	// A curl of smoke above the tip.
+	float smoke = custom.w * hard(0.55, low) * step(0.5, height) * (1.0 - height) * step(abs(x), 0.32);
+	done = mix(done, vec4(vec3(0.035, 0.03, 0.035) * 0.5, 0.5), smoke * (1.0 - done.a));
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;
 }

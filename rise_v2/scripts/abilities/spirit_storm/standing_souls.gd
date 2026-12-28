@@ -29,7 +29,7 @@ var all: Array[StandingSoul] = []
 
 var _next_id: int = 1
 var _time: float = 0.0
-var _batch: MultiMesh
+var _bodies: BodyOverlay
 var _nav: NavGrid
 
 
@@ -45,6 +45,8 @@ func add(place: Vector3, yaw: float, size: float, death: DeathInfo) -> StandingS
 	soul.size = size
 	soul.left = STAND_TIME
 	soul.death = death
+	if death != null:
+		soul.body = BodyKind.of(death.type)
 	all.append(soul)
 	return soul
 
@@ -72,7 +74,7 @@ func send_home(soul: StandingSoul) -> void:
 		soul.death.position = soul.place
 		pay.call(soul.death)
 	else:
-		SoulFx.tear(self, soul.place, soul.yaw)
+		SoulFx.tear(self, soul.place, soul.yaw, soul.body)
 
 
 func take(soul: StandingSoul) -> void:
@@ -103,7 +105,7 @@ func _ready() -> void:
 	ghost.set_shader_parameter("outline", 0.9)
 	ghost.set_shader_parameter("fray", Vector2(0.05, 0.7))
 	ghost.set_shader_parameter("leg_swing", 0.6)
-	_batch = PooledBatch.add_to(self, MannequinMesh.build(MannequinSpec.ALL_PARTS), ghost, MOST, false)
+	_bodies = BodyOverlay.make(self, MannequinSpec.ALL_PARTS, ghost, MOST)
 
 
 func _physics_process(delta: float) -> void:
@@ -162,6 +164,7 @@ func _chest(soul: StandingSoul) -> Vector3:
 func _process(delta: float) -> void:
 	_time += delta
 	var fraction: float = Engine.get_physics_interpolation_fraction()
+	_bodies.begin()
 	for n in all.size():
 		var soul: StandingSoul = all[n]
 		var size: float = soul.size
@@ -173,7 +176,7 @@ func _process(delta: float) -> void:
 		var sway: Vector3 = Vector3(0.0, _LIFT + 0.05 * sin(_time * 2.4 + soul.id), 0.0)
 		# A current through it pulls it straight for a moment.
 		var shape: Vector3 = Vector3(1.0 - soul.glow * 0.12, 1.0 + soul.glow * 0.14, 1.0 - soul.glow * 0.12) * size
-		_batch.set_instance_transform(n, Transform3D(Basis(Vector3.UP, soul.yaw) * Basis.from_scale(shape), soul.before.lerp(soul.place, fraction) + sway))
+		var at: Transform3D = Transform3D(Basis(Vector3.UP, soul.yaw) * Basis.from_scale(shape), soul.before.lerp(soul.place, fraction) + sway)
 		var walk: float = _time * 11.0 if soul.is_walking() else 0.0
-		_batch.set_instance_custom_data(n, Color(fmod(soul.id * 0.137, 1.0), strength * (1.0 + soul.glow * 1.1), walk, 0.0))
-	_batch.visible_instance_count = all.size()
+		_bodies.add(soul.body, at, Color(fmod(soul.id * 0.137, 1.0), strength * (1.0 + soul.glow * 1.1), walk, 0.0))
+	_bodies.finish()

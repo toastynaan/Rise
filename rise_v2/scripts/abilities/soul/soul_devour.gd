@@ -175,12 +175,12 @@ func _is_boss_near(marks: MarkRules, reach: float) -> bool:
 
 
 func _show(bodies: PackedVector3Array, reach: float) -> void:
+	SoulFx.implode(self, global_position, reach)
 	if bodies.is_empty():
 		return
-	SoulFx.implode(self, global_position, reach)
 	var threads: SoulThreads = SoulThreads.of(self)
 	for n in mini(bodies.size(), _MOST_DRAGGED):
-		threads.flash(global_position + Vector3.UP, bodies[n] + Vector3.UP * 0.8, 0.1, 0.22)
+		threads.flash(global_position + Vector3.UP, bodies[n] + Vector3.UP * 0.8, 0.17, 0.26)
 	if bodies.size() >= 6:
 		SoulFx.flash(self, global_position, 8.0)
 		GameEvents.camera_shake_requested.emit(0.2)

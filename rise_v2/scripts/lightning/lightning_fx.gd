@@ -25,7 +25,6 @@ const _RING_TIME: float = 0.3
 const _EMITTERS: int = 16
 const _SPARKS_PER_SECOND: float = 30.0
 const _SKY: float = 15.0
-const _RING_SHADER: Shader = preload("res://shaders/force_ring.gdshader")
 const _LIGHT_COLOR: Color = Color(1.0, 0.93, 0.68)
 
 var _rings: Array[MeshInstance3D] = []
@@ -94,13 +93,9 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = _RING_SHADER
-		material.set_shader_parameter("tint", Color(0.95, 0.68, 0.14))
-		material.set_shader_parameter("core_color", Vector3(1.0, 0.95, 0.7))
 		var visual: MeshInstance3D = MeshInstance3D.new()
 		visual.mesh = plane
-		visual.material_override = material
+		visual.material_override = SchoolPaint.ring(Schools.School.LIGHTNING)
 		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		visual.visible = false
 		add_child(visual)
@@ -142,9 +137,10 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	_next_ring = (_next_ring + 1) % _RINGS
 	visual.global_position = at + Vector3.UP * 0.13
 	visual.scale = Vector3(radius, 1.0, radius) * 1.06
-	visual.rotation.y = randf() * TAU
+	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
+	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("progress", 0.0)
+	SchoolPaint.start_ring(material, radius)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, _RING_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(visual.hide)
@@ -183,10 +179,10 @@ func _make_emitter() -> GPUParticles3D:
 	process.scale_max = 1.2
 	process.scale_curve = FrostLook.shrink_over_life()
 	var spark: BoxMesh = BoxMesh.new()
-	spark.size = Vector3(0.018, 0.2, 0.018)
+	spark.size = Vector3(0.032, 0.26, 0.032)
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.9, 0.5)
+	material.albedo_color = SchoolPaint.MID[Schools.School.LIGHTNING]
 	spark.material = material
 	var emitter: GPUParticles3D = GPUParticles3D.new()
 	emitter.process_material = process

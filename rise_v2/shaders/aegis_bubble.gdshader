@@ -1,7 +1,9 @@
 shader_type spatial;
 // The player's barrier: a thin bright outline, clear in the middle. Cracks
 // grow as it wears down, and the side that was struck lights up.
-render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 deep : source_color = vec3(0.95, 0.66, 0.24);
 uniform vec3 pale : source_color = vec3(1.0, 0.96, 0.82);
@@ -23,7 +25,7 @@ void vertex() {
 }
 
 void fragment() {
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.2);
+	float away = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	vec2 p = vec2(atan(rest.x, rest.z) * 2.2, rest.y * 3.0) * 1.5;
 	vec2 base = floor(p);
 	float first = 8.0;
@@ -35,8 +37,18 @@ void fragment() {
 			if (d < first) { second = first; first = d; } else if (d < second) { second = d; }
 		}
 	}
-	float crack = (1.0 - smoothstep(0.02, 0.07, second - first)) * smoothstep(0.75, 0.15, share);
-	float struck = smoothstep(0.55, 1.0, dot(rest, normalize(hit_way))) * hit_light;
-	ALBEDO = mix(deep, pale, clamp(rim + struck + crack * 0.5, 0.0, 1.0));
-	ALPHA = clamp(rim * 0.62 + crack * (0.16 + rim * 0.5) + struck * 0.42, 0.0, 0.8) * strength;
+	float plate = second - first;
+	float struck = smoothstep(0.5, 1.0, dot(rest, normalize(hit_way))) * hit_light;
+	float worn = smoothstep(0.8, 0.15, share);
+	// A thin hard outline. Where a blow lands, the plates light up.
+	float rim = 1.05 - abs(away - 0.78) / 0.13;
+	float seam = 1.0 - plate / 0.09;
+	float heat = max(rim, seam * clamp(struck * 1.4 + worn * 0.55 * smoothstep(0.15, 0.6, away), 0.0, 1.1));
+	heat = heat * strength;
+	vec4 done = paint(heat, vec3(0.3, 0.16, 0.015), deep * 0.75, mix(deep, pale, 0.35), pale * 1.2);
+	float glass = (hard(0.45, away) * 0.1 + hard(0.35, struck) * 0.3) * strength;
+	done += vec4(mix(deep, pale, 0.5) * glass, glass) * (1.0 - done.a);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

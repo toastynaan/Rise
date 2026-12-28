@@ -12,7 +12,6 @@ const _SPOKES: int = 11
 const _FLOOR_SPOKES: int = 9
 const _PANE: float = 1.9
 const _WIDTH: float = 0.035
-const _COLOR: Color = Color(0.8, 0.66, 1.0, 0.8)
 
 var _tool: SurfaceTool = SurfaceTool.new()
 
@@ -33,11 +32,7 @@ func _build(reach: float, width: float) -> void:
 	_build_pane()
 	_build_floor(reach, width)
 	mesh = _tool.commit()
-	var look: StandardMaterial3D = StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.cull_mode = BaseMaterial3D.CULL_DISABLED
-	look.albedo_color = _COLOR
+	var look: ShaderMaterial = ForceLook.glow(1.0, Schools.School.VOID)
 	material_override = look
 
 
@@ -90,7 +85,7 @@ func _add_line(from: Vector3, to: Vector3, width: float, normal: Vector3) -> voi
 
 func _fade(seconds: float) -> void:
 	var tween: Tween = create_tween()
-	tween.tween_property(material_override, "albedo_color:a", 0.28, 0.35)
+	tween.tween_property(material_override, "shader_parameter/power", 0.5, 0.35)
 	tween.tween_interval(maxf(seconds - 0.65, 0.1))
-	tween.tween_property(material_override, "albedo_color:a", 0.0, 0.3)
+	tween.tween_property(material_override, "shader_parameter/power", 0.1, 0.3)
 	tween.tween_callback(queue_free)

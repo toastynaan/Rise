@@ -51,7 +51,7 @@ func cross(from: Vector3, reach: float, skip: Dictionary) -> Vector3:
 	if takes > 0:
 		for soul in path:
 			_rule.souls.take(soul)
-			SoulFx.tear(_rule, soul.place, soul.yaw)
+			SoulFx.tear(_rule, soul.place, soul.yaw, soul.body)
 			_taken.append(soul)
 	return at
 

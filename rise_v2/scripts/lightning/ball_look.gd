@@ -4,7 +4,9 @@ extends Node3D
 ## floor. Visual only.
 
 const _SHADER: Shader = preload("res://shaders/ball_lightning.gdshader")
-const _GAP: float = 0.13
+const _GAP: float = 0.1
+## It looks larger than what it touches, or it is lost in a crowd.
+const _SHOWN: float = 1.3
 
 var _ball: MeshInstance3D
 var _material: ShaderMaterial = ShaderMaterial.new()
@@ -32,7 +34,7 @@ func _ready() -> void:
 
 func show_ball(radius: float, charge: float, delta: float) -> void:
 	var pulse: float = 1.0 + 0.05 * sin(Time.get_ticks_msec() * 0.012)
-	_ball.scale = Vector3.ONE * radius * pulse
+	_ball.scale = Vector3.ONE * radius * _SHOWN * pulse
 	_light.omni_range = 2.5 + radius * 4.0
 	_material.set_shader_parameter("charge", charge)
 	_wait -= delta
@@ -40,5 +42,5 @@ func show_ball(radius: float, charge: float, delta: float) -> void:
 		return
 	_wait = _GAP
 	var out: Vector3 = Vector3(randf_range(-1.0, 1.0), randf_range(-0.5, 0.8), randf_range(-1.0, 1.0)).normalized()
-	var foot: Vector3 = global_position + out * radius * 2.0
-	LightningBolts.draw(self, global_position + out * radius * 0.9, foot, 0.12, 0.13, 0.2)
+	var foot: Vector3 = global_position + out * radius * 2.7
+	LightningBolts.draw(self, global_position + out * radius * 0.9, foot, 0.22, 0.13, 0.4)

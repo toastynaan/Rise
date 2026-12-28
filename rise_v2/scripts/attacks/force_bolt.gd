@@ -150,17 +150,15 @@ func _start_bulldozer() -> bool:
 
 ## A bright seed in a ball of bent air, with a tapered trail.
 func _add_visual() -> void:
-	# A small bright core inside a dimmer glow, so the edge is soft.
-	for layer: Vector2 in [Vector2(0.18, 0.9), Vector2(0.3, 0.35), Vector2(0.45, 0.2)]:
-		var core: SphereMesh = SphereMesh.new()
-		core.radius = visual_radius * layer.x
-		core.height = visual_radius * layer.x * 2.0
-		add_child(ForceLook.make_visual(core, ForceLook.glow(layer.y)))
+	var core: SphereMesh = SphereMesh.new()
+	core.radius = visual_radius * 0.6
+	core.height = visual_radius * 1.2
+	add_child(ForceLook.make_visual(core, ForceLook.glow(1.0)))
 	var ball: SphereMesh = SphereMesh.new()
 	ball.radius = visual_radius * 1.1
 	ball.height = visual_radius * 2.2
 	add_child(ForceLook.make_visual(ball, ForceLook.air(0.07, 0.9)))
-	add_child(ForceLook.make_trail(visual_radius * 0.8, 1.6 + visual_radius * 3.0))
+	add_child(ShotTrail.make(Schools.School.FORCE, visual_radius * 1.1, 2.4 + visual_radius * 3.0))
 	_face()
 
 

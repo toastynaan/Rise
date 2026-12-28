@@ -130,4 +130,4 @@ func _share(hit: HitInfo) -> void:
 	if count > 0:
 		shared_count += 1
 		var lift: Vector3 = Vector3.UP * randf_range(0.7, 1.4)
-		SlashFlash.along(Level.of(self), (_front + _back) * 0.5 + lift, _back - _front, _front.distance_to(_back) + 2.0, 0.07)
+		SlashFlash.along(Level.of(self), (_front + _back) * 0.5 + lift, _back - _front, _front.distance_to(_back) + 2.0, 0.07, Schools.School.VOID)

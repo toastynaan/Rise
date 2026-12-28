@@ -1,7 +1,9 @@
 // A crack in the floor with violet light inside. `reach` runs from 0 to 1
 // as it opens along the sheet. Used by GraveCrack.
 shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(0.6, 0.28, 1.0);
 uniform float length_m = 5.0;
@@ -25,10 +27,12 @@ void fragment() {
 	float middle = jag(meters * 1.6) * 0.4 + jag(meters * 4.3) * 0.16;
 	float across = abs((UV.x * 2.0 - 1.0) - middle);
 	float taper = smoothstep(0.0, 0.05, along) * smoothstep(1.0, 0.92, along) * step(along, reach);
-	float width = (0.1 + 0.09 * jag(meters * 3.0)) * taper * (0.35 + 0.65 * fade);
-	float gap = 1.0 - smoothstep(width * 0.75, width, across);
-	float core = 1.0 - smoothstep(0.0, width * 0.7, across);
-	float glow = exp(-across * 6.0) * taper;
-	ALBEDO = mix(color * 0.9, vec3(0.95, 0.85, 1.0), core * 0.75 * fade) * (gap * core * fade + glow * 0.8);
-	ALPHA = clamp(max(gap, glow * 0.6) * fade, 0.0, 1.0) * step(0.001, taper);
+	float width = (0.3 + 0.2 * jag(meters * 3.0)) * taper * (0.35 + 0.65 * fade) + 0.0005;
+	// Black lips, and light from below that dies down first.
+	float heat = (1.0 - across / width) * mix(0.55, 1.35, fade);
+	vec4 done = paint(heat, vec3(0.012, 0.005, 0.03), color * 0.3, color, vec3(0.95, 0.86, 1.0) * 1.2);
+	done *= clamp(fade * 2.0, 0.0, 1.0);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

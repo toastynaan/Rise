@@ -24,7 +24,6 @@ const _RING_TIME: float = 0.4
 const _STREAM_TIME: float = 0.28
 const _DROP_TIME: float = 0.55
 const _LIGHT_TIME: float = 0.25
-const _RING_SHADER: Shader = preload("res://shaders/blood_ring.gdshader")
 const _STREAM_SHADER: Shader = preload("res://shaders/blood_stream.gdshader")
 
 var _rings: Array[MeshInstance3D] = []
@@ -96,7 +95,7 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		_rings.append(_add_visual(plane, _make_material(_RING_SHADER)))
+		_rings.append(_add_visual(plane, SchoolPaint.ring(Schools.School.BLOOD)))
 	var rod: CylinderMesh = CylinderMesh.new()
 	rod.top_radius = 1.0
 	rod.bottom_radius = 0.3
@@ -177,7 +176,7 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
 	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("progress", 0.0)
+	SchoolPaint.start_ring(material, radius)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, _RING_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(visual.hide)

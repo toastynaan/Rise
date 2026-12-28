@@ -16,7 +16,6 @@ const _LINES_LEFT: int = 5
 const _VERDICT_RANGE: float = 40.0
 const _VERDICT_FLASHES: int = 30
 const _HIT_STOP: float = 0.08
-const _MARK_COLOR: Color = Color(0.75, 0.7, 1.0)
 
 var _marker: MeshInstance3D
 ## Counts down from the release to the cuts landing. 0 when none is due.
@@ -123,9 +122,7 @@ func _add_marker() -> void:
 	torus.outer_radius = 1.0
 	torus.rings = 48
 	torus.ring_segments = 5
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = _MARK_COLOR
+	var material: ShaderMaterial = ForceLook.glow(0.9, Schools.School.BLADE)
 	torus.material = material
 	_marker = MeshInstance3D.new()
 	_marker.mesh = torus

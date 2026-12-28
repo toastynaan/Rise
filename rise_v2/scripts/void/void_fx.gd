@@ -19,7 +19,6 @@ const _MARK_TIME: float = 0.3
 const _MARK_SIZE: Vector2 = Vector2(0.55, 1.15)
 const _THREADS: int = 48
 const _THREAD_TIME: float = 0.22
-const _RING_SHADER: Shader = preload("res://shaders/force_ring.gdshader")
 const _MARK_SHADER: Shader = preload("res://shaders/void_mark.gdshader")
 
 var _rings: Array[MeshInstance3D] = []
@@ -82,11 +81,7 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = _RING_SHADER
-		material.set_shader_parameter("tint", VoidLook.TINT)
-		material.set_shader_parameter("core_color", Vector3(1.0, 0.85, 1.0))
-		var visual: MeshInstance3D = ForceLook.make_visual(plane, material)
+		var visual: MeshInstance3D = ForceLook.make_visual(plane, SchoolPaint.ring(Schools.School.VOID))
 		visual.visible = false
 		add_child(visual)
 		_rings.append(visual)
@@ -149,11 +144,14 @@ func _show_ring(at: Vector3, radius: float, is_inward: bool) -> void:
 	_next_ring = (_next_ring + 1) % _RINGS
 	visual.global_position = at + Vector3.UP * 0.14
 	visual.scale = Vector3(radius, 1.0, radius) * 1.06
-	visual.rotation.y = randf() * TAU
+	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
+	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
 	var from: float = 0.72 if is_inward else 0.0
-	material.set_shader_parameter("progress", from)
-	material.set_shader_parameter("strength", 0.9 if is_inward else 0.6)
+	var strength: float = 0.7
+	if is_inward:
+		strength = 1.0
+	SchoolPaint.start_ring(material, radius, strength)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 0.0 if is_inward else 1.0, _RING_TIME).from(from).set_ease(Tween.EASE_IN if is_inward else Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(visual.hide)

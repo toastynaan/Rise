@@ -102,8 +102,8 @@ func _show_cut() -> void:
 		for n in _ARC_STEPS:
 			var angle: float = start + sweep * (n + 0.5) / _ARC_STEPS
 			var out: Vector3 = Vector3(cos(angle), 0.0, sin(angle))
-			SlashFlash.along(level, middle + out * reach, out.cross(Vector3.UP), sweep * reach / _ARC_STEPS * 1.2, 0.035)
-	BladeArc.spawn(level, middle, way, way.cross(Vector3.UP), 4.0, sweep * 0.95)
+			SlashFlash.along(level, middle + out * reach, out.cross(Vector3.UP), sweep * reach / _ARC_STEPS * 1.2, 0.035, Schools.School.FROST)
+	BladeArc.spawn(level, middle, way, way.cross(Vector3.UP), 4.0, sweep * 0.95, Schools.School.FROST)
 	SearingEdgeRule.leave_arc(self, middle, radius * 0.55, start, sweep, freeze_hit)
 	if is_instance_valid(player):
 		player.offense.report_cut(way)

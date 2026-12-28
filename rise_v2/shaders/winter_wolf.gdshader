@@ -10,6 +10,8 @@
 shader_type spatial;
 render_mode cull_back;
 
+#include "res://shaders/paint.gdshaderinc"
+
 uniform vec3 fur : source_color = vec3(0.64, 0.74, 0.88);
 uniform vec3 shade : source_color = vec3(0.2, 0.31, 0.5);
 uniform vec3 dark : source_color = vec3(0.07, 0.1, 0.16);
@@ -81,10 +83,10 @@ void fragment() {
 	if (hash(floor(rest * 46.0) + 3.0) >= pose.x) {
 		discard;
 	}
-	float under = smoothstep(0.7, 1.45, rest.y);
-	vec3 color = mix(shade, fur, clamp(0.25 + 0.75 * under, 0.0, 1.0)) * (0.82 + 0.25 * grain);
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
-	vec3 shine = light * rim * 0.22 + color * 0.05;
+	float under = hard(1.05, rest.y + (grain - 0.5) * 0.35) * 0.65 + hard(1.3, rest.y + (grain - 0.5) * 0.3) * 0.35;
+	vec3 color = mix(shade, fur, clamp(0.25 + 0.75 * under, 0.0, 1.0)) ;
+	float rim = hard(0.62, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0));
+	vec3 shine = light * rim * 0.4 + color * 0.12;
 	if (mark.y > 0.75) {
 		color = light;
 		shine = light * 3.0;

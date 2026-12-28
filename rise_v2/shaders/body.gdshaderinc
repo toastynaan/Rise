@@ -13,7 +13,8 @@
 //                    the dead) + 2 x the blow (0 to 63: the arm goes up until
 //                    32, then comes down) + 128 x a number of its own, so
 //                    that it keeps its spots
-//                    z = hit flash (0 to 1)
+//                    z = hit flash (0 to 1) + 2 x the paint of the school
+//                    that hit (its number + 1, or 0 for none)
 //                    w = missing limbs (a bit mask,
 //                    one bit per MannequinSpec.Part, then four bits for
 //                    the open armor sides of heavy enemies, see ArmorSides,
@@ -50,6 +51,9 @@ uniform float flinch = 0.0;
 // their own middle. See MannequinMesh.
 uniform vec3 piece_origin = vec3(0.0);
 uniform vec3 flash_color : source_color = vec3(1.0, 0.86, 0.72);
+// The middle and core paint of every school. See SchoolPaint.
+uniform vec3 hit_mids[11];
+uniform vec3 hit_cores[11];
 uniform vec3 blood_color : source_color = vec3(0.38, 0.008, 0.014);
 uniform vec3 opening_color : source_color = vec3(0.5, 0.035, 0.025);
 uniform vec3 rim_color : source_color = vec3(0.55, 0.66, 0.9);
@@ -61,6 +65,7 @@ uniform vec3 ice_pale : source_color = vec3(0.48, 0.74, 0.88);
 uniform bool use_single_tint = false;
 uniform vec3 single_tint : source_color = vec3(0.8, 0.8, 0.8);
 uniform float single_flash = 0.0;
+uniform int single_flash_school = 0;
 uniform float single_blood = 0.0;
 uniform int single_missing = 0;
 
@@ -72,6 +77,7 @@ uniform float lit_strength = 0.75;
 #endif
 
 varying float flash;
+varying flat int flash_school;
 varying float is_head;
 varying float blood;
 varying vec3 rest;
@@ -165,7 +171,8 @@ vec3 get_way_out(int part, vec3 point) {
 
 void vertex() {
 	int part = int(UV2.x + 0.5);
-	flash = INSTANCE_CUSTOM.z;
+	flash = mod(INSTANCE_CUSTOM.z, 2.0);
+	flash_school = int(INSTANCE_CUSTOM.z * 0.5);
 	blood = COLOR.a;
 	missing = int(round(INSTANCE_CUSTOM.w));
 	float number = floor(INSTANCE_CUSTOM.y / 128.0);
@@ -173,6 +180,7 @@ void vertex() {
 	seed = number > 0.0 ? number * 0.65 : fract(float(INSTANCE_ID) * 0.37) * 20.0;
 	if (use_single_tint) {
 		flash = single_flash;
+		flash_school = single_flash_school;
 		blood = single_blood;
 		missing = single_missing;
 	}
@@ -244,8 +252,18 @@ void fragment() {
 
 	float bare = opening();
 	wound = max(wound, bare);
-	ALBEDO = mix(mix(tint, blood_color, wound), flash_color, flash * 0.6);
-	ALBEDO = mix(ALBEDO, opening_color, bare * 0.8 * (1.0 - flash));
+	// A hit lights the whole body for an instant, in the paint of its school.
+	// Then the light shrinks to the edge. A crowd that is hit at once stays a
+	// crowd that way, and does not turn into one white shape.
+	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	float lit = step(0.01, flash) * (1.0 - smoothstep(flash * 0.82 - 0.04, flash * 0.82 + 0.02, facing));
+	vec3 light = flash_color;
+	if (flash_school > 0) {
+		// Two flat tones, so that the body keeps its shape.
+		light = mix(hit_mids[flash_school - 1] * 0.62, hit_cores[flash_school - 1], smoothstep(0.5, 0.56, facing + flash * 0.3 - 0.1));
+	}
+	ALBEDO = mix(mix(tint, blood_color, wound), light, lit * 0.8);
+	ALBEDO = mix(ALBEDO, opening_color, bare * 0.8 * (1.0 - lit));
 	ROUGHNESS = mix(0.85, 0.25, wound);
 	SPECULAR = mix(0.3, 0.6, wound);
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
@@ -255,7 +273,7 @@ void fragment() {
 	// What the moon does not reach is nearly ink.
 	AO = ink_ambient;
 #endif
-	EMISSION = opening_color * bare * 0.3 + flash_color * flash * 0.3 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
+	EMISSION = opening_color * bare * 0.3 + light * lit * 0.32 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
 
 	// A burning body turns to coal from the outside in. Embers glow in the
 	// cracks.
@@ -266,7 +284,7 @@ void fragment() {
 		float breath = 0.55 + 0.45 * sin(TIME * 4.0 + seed * 3.0 + rest.y * 5.0);
 		ALBEDO = mix(ALBEDO, vec3(0.018, 0.014, 0.012), coal * 0.95);
 		ROUGHNESS = mix(ROUGHNESS, 0.95, coal);
-		EMISSION = mix(EMISSION, vec3(0.0), coal * (1.0 - flash));
+		EMISSION = mix(EMISSION, vec3(0.0), coal * (1.0 - lit));
 		EMISSION += vec3(1.0, 0.24, 0.03) * (vein * coal * breath * 1.5 + (1.0 - coal) * 0.12 + rim * 0.5);
 	}
 
@@ -283,7 +301,7 @@ void fragment() {
 		ALBEDO = mix(mix(ALBEDO, ice, cover * smoothstep(0.1, 0.75, iced)), ice_pale, cover * 0.12);
 		ROUGHNESS = mix(ROUGHNESS, 0.12 + 0.3 * rime, cover);
 		SPECULAR = mix(SPECULAR, 0.85, cover);
-		EMISSION = mix(EMISSION, ice * 0.06 + ice_pale * edge * 0.28, cover) + flash_color * flash * 0.3;
+		EMISSION = mix(EMISSION, ice * 0.06 + ice_pale * edge * 0.28, cover) + light * lit * 0.3;
 		if (cracked > 0.0) {
 			float line = abs(noise(rest * 4.5 + seed) - 0.5);
 			line = min(line, abs(noise(rest * 9.0 + seed * 1.7) - 0.5) * 1.6);
@@ -300,12 +318,12 @@ void fragment() {
 		EMISSION += soul_color * rim * 0.75;
 	}
 	if (faded > 0.0) {
-		float light = dot(ALBEDO, vec3(0.3, 0.55, 0.15));
-		float ash = 0.07 + 0.09 * noise(rest * 11.0 + seed) + light * 0.1;
+		float gray = dot(ALBEDO, vec3(0.3, 0.55, 0.15));
+		float ash = 0.07 + 0.09 * noise(rest * 11.0 + seed) + gray * 0.1;
 		ALBEDO = mix(ALBEDO, vec3(ash * 0.88, ash, ash * 1.04), faded * 0.94);
 		ROUGHNESS = mix(ROUGHNESS, 1.0, faded);
 		SPECULAR = mix(SPECULAR, 0.05, faded);
-		EMISSION = mix(EMISSION, EMISSION * 0.25, faded) + vec3(0.012, 0.016, 0.017) * faded + soul_color * rim * 0.12 * faded + flash_color * flash * 0.25;
+		EMISSION = mix(EMISSION, EMISSION * 0.25, faded) + vec3(0.012, 0.016, 0.017) * faded + soul_color * rim * 0.12 * faded + light * lit * 0.25;
 	}
 #ifdef OUTLINE
 	// Only for the pictures of tests/run_looks.sh.

@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 	var type_ids: PackedInt32Array = agents.type_ids
 	var phases: PackedFloat32Array = agents.walk_phases
 	var flashes: PackedFloat32Array = agents.flash_times
+	var flash_schools: PackedInt32Array = agents.flash_schools
 	var status_flags: PackedInt32Array = agents.status_flags
 	var tilts: PackedFloat32Array = agents.tilts
 	var missing: PackedInt32Array = agents.missing
@@ -167,7 +168,7 @@ func _process(delta: float) -> void:
 		# Custom data: walk phase, blow and number, hit flash, missing limbs.
 		buffer[offset + 16] = phase
 		buffer[offset + 17] = 1.0 + 2.0 * floorf(strike * 63.0) + 128.0 * (serials[i] % 31 + 1)
-		buffer[offset + 18] = clampf(flashes[i] / MannequinSpec.FLASH_TIME, 0.0, 1.0)
+		buffer[offset + 18] = clampf(flashes[i] / MannequinSpec.FLASH_TIME, 0.0, 1.0) + 2.0 * flash_schools[i]
 		buffer[offset + 19] = float(missing[i] | burnt | ice_looks[i] | soul_looks[i])
 
 	for batch in _batches.size():

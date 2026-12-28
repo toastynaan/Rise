@@ -50,7 +50,7 @@ static func copy(army: ArmySim, summon: Summon, cutter: Ability, target: Vector3
 			_cross(army, summon, way, hit, cutter)
 		&"cleave":
 			_cut(army, summon.position, way, _CHOP_REACH, _CHOP_HALF_WIDTH, hit)
-			BladeArc.spawn(Level.of(army), summon.position + Vector3.UP * 1.2 + way * 0.6, way, Vector3.DOWN, 1.9)
+			BladeArc.spawn(Level.of(army), summon.position + Vector3.UP * 1.2 + way * 0.6, way, Vector3.DOWN, 1.9, 2.6, Schools.School.NECROMANCY)
 		_:
 			_cut(army, summon.position, way, _SWEEP_REACH, _SWEEP_HALF_WIDTH, hit)
 			_show_sweep(army, summon, way)

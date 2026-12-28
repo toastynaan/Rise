@@ -19,7 +19,7 @@ const _MOST_PER_TICK: int = 2
 const _MOST_PER_SECOND: float = 30.0
 const _LIGHTS: int = 3
 const _GLINT_TIME: float = 0.16
-const _SPARK_COLOR: Color = Color(1.0, 0.86, 0.62)
+const _SPARK_COLOR: Color = Color(1.0, 0.78, 0.36)
 const _GLINT_COLOR: Color = Color(0.72, 0.82, 1.0)
 
 var _emitters: Array[GPUParticles3D] = []
@@ -101,7 +101,7 @@ func _glint(at: Vector3, energy: float, reach: float) -> void:
 
 func _make_spark_mesh() -> Mesh:
 	var spark: BoxMesh = BoxMesh.new()
-	spark.size = Vector3(0.013, 0.2, 0.013)
+	spark.size = Vector3(0.024, 0.24, 0.024)
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = _SPARK_COLOR

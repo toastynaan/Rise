@@ -86,13 +86,13 @@ static func make_spark_mesh(size: float) -> QuadMesh:
 	return spark
 
 
-## A soft round dot, white in the middle.
+## A round dot with a hard border, white in the middle and red outside.
 static func _get_dot() -> GradientTexture2D:
 	if _dot == null:
 		_dot = GradientTexture2D.new()
 		_dot.gradient = Gradient.new()
-		_dot.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1.0, 1.0, 1.0, 0.0)])
-		_dot.gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		_dot.gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(0.8, 0.2, 0.05, 0.9), Color(0.8, 0.2, 0.05, 0.0)])
+		_dot.gradient.offsets = PackedFloat32Array([0.0, 0.5, 0.62, 0.8])
 		_dot.fill = GradientTexture2D.FILL_RADIAL
 		_dot.fill_from = Vector2(0.5, 0.5)
 		_dot.fill_to = Vector2(1.0, 0.5)

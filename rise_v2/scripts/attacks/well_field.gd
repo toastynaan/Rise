@@ -68,9 +68,8 @@ func _add_visual() -> void:
 	torus.outer_radius = 1.0
 	torus.rings = 40
 	torus.ring_segments = 5
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
+	var material: ShaderMaterial = ForceLook.glow(0.8)
+	SchoolPaint.fill_with(material, color)
 	torus.material = material
 	_ring = MeshInstance3D.new()
 	_ring.mesh = torus
@@ -81,11 +80,8 @@ func _add_visual() -> void:
 	var core: SphereMesh = SphereMesh.new()
 	core.radius = 0.6
 	core.height = 1.2
-	var core_material: StandardMaterial3D = StandardMaterial3D.new()
-	core_material.albedo_color = Color(0.05, 0.04, 0.08)
-	core_material.emission_enabled = true
-	core_material.emission = color
-	core_material.emission_energy_multiplier = 0.5
+	var core_material: ShaderMaterial = ForceLook.glow(1.0)
+	SchoolPaint.fill_with(core_material, color)
 	core.material = core_material
 	var core_visual: MeshInstance3D = MeshInstance3D.new()
 	core_visual.mesh = core

@@ -44,7 +44,7 @@ func _play(from: Vector3, to: Vector3) -> void:
 	tween.tween_property(seam.material_override, "shader_parameter/shut", 1.0, _SHUT_TIME)
 	tween.tween_property(seam.material_override, "shader_parameter/fade", 0.0, 0.1)
 	tween.tween_callback(queue_free)
-	SlashFlash.along(Level.of(self), middle + Vector3.UP * 1.1, way, length, 0.16)
+	SlashFlash.along(Level.of(self), middle + Vector3.UP * 1.1, way, length, 0.16, Schools.School.VOID)
 	_add_streaks(middle, way)
 	_add_crack(length)
 

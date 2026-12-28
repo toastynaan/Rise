@@ -12,7 +12,6 @@ extends RefCounted
 ## Visual only.
 
 const EDGE: Color = Color(1.0, 0.15, 0.13)
-const _TAIL: Color = Color(0.5, 0.01, 0.03)
 const _SIDES: int = 6
 const _BLADE_SHADER: Shader = preload("res://shaders/blood_blade.gdshader")
 ## Depth of the guillotine at its top, in meters. The edge is sharp.
@@ -56,9 +55,7 @@ static func make_guillotine(width: float, height: float) -> Node3D:
 
 
 static func tint_arc(arc: BladeArc) -> void:
-	var material: ShaderMaterial = arc.material_override
-	material.set_shader_parameter("color", EDGE)
-	material.set_shader_parameter("tail_color", _TAIL)
+	arc.paint(Schools.School.BLOOD)
 
 
 static func get_edge_material() -> StandardMaterial3D:

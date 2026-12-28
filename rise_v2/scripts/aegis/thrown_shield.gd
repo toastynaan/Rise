@@ -44,6 +44,8 @@ var _time: float = 0.0
 var _struck: Dictionary = {}
 var _carried: Array[int] = []
 var _visual: MeshInstance3D
+var _trail: MeshInstance3D
+var _last_place: Vector3
 var _horde: HordeSim
 
 
@@ -55,6 +57,9 @@ func fly(from: Vector3, way: Vector3) -> void:
 	_foe = null if is_great else first
 	_visual = SoulLook.show(AegisLook.tower() if is_great else AegisLook.kite(), AegisLook.light())
 	add_child(_visual)
+	_last_place = global_position
+	_trail = ShotTrail.make(Schools.School.AEGIS, 0.5 * size, 2.6)
+	add_child(_trail)
 	if wheel != null:
 		wheel.show_on(self, size * (1.8 if is_great else 1.0))
 	_place_visual()
@@ -198,7 +203,17 @@ func _go_back(from: Vector3, delta: float) -> void:
 		AegisFx.stamp(self, foe.get_position(), flat, 0.6 * size)
 
 
+## The stroke behind it lies along the way it has just come.
+func _place_trail() -> void:
+	var way: Vector3 = global_position - _last_place
+	_last_place = global_position
+	_trail.visible = way.length_squared() > 0.0001
+	if _trail.visible:
+		_trail.global_transform = SoulLook.aim(global_position, way.normalized(), _trail.scale)
+
+
 func _place_visual() -> void:
+	_place_trail()
 	AegisLook.clear_view(_visual, size * (1.8 if is_great else 1.0))
 	if is_great:
 		_visual.global_transform = SoulLook.aim(global_position, _way, Vector3(3.6, 1.9, 1.9) * size)

@@ -211,7 +211,8 @@ func _charge() -> void:
 	_charge_left = _CHARGE_TIME
 	_host_count = 0
 	for summon: Summon in _places:
-		if summon.is_up() and army.summons.has(summon) and not summon.is_led:
+		# The skill that called them may be gone by now, with a change of class.
+		if _make_hit.is_valid() and summon.is_up() and army.summons.has(summon) and not summon.is_led:
 			_send(summon, origin)
 	_release()
 	_ring = []

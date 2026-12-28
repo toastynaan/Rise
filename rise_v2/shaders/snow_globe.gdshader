@@ -1,7 +1,9 @@
 // A ball of thin clear ice: a frosted rim, cracks that glow, and see-through
 // in the middle. Used by SnowGlobe.
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 tint : source_color = vec3(0.62, 0.85, 1.0);
 // 0 whole, 1 about to break.
@@ -29,12 +31,19 @@ void vertex() {
 
 void fragment() {
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float rim = pow(1.0 - facing, 2.2);
 	float frost = noise(rest * 7.0) * 0.6 + noise(rest * 19.0) * 0.4;
-	float foot = smoothstep(0.1, -0.7, rest.y);
-	float vein = 1.0 - smoothstep(0.0, 0.035, abs(noise(rest * 4.5) - 0.5));
-	float shown = vein * smoothstep(1.0 - cracks, 1.15 - cracks, noise(rest * 2.0) + cracks * 0.25);
-	float gleam = pow(clamp(dot(NORMAL, normalize(vec3(-0.4, 0.7, 0.6))), 0.0, 1.0), 28.0);
-	ALBEDO = mix(tint * (0.45 + 0.55 * frost), vec3(0.95, 1.0, 1.0), clamp(shown + gleam, 0.0, 1.0));
-	ALPHA = opacity * clamp(0.07 + rim * (0.35 + 0.5 * frost) + foot * frost * 0.35 + shown * 0.8 + gleam * 0.7, 0.0, 0.9);
+	float vein = 1.0 - abs(noise(rest * 4.5) - 0.5) / 0.05;
+	float shown = vein * step(1.0 - cracks, noise(rest * 2.0) + cracks * 0.25);
+	// A window of clear glass: a hard rim with frost that grows in from it, and
+	// two painted gleams.
+	float rim = 1.15 - facing / (0.34 + (frost - 0.5) * 0.5);
+	float gleam = dot(NORMAL, normalize(vec3(-0.45, 0.55, 0.7)));
+	float shine = max(hard(0.965, gleam), hard(0.93, gleam) * step(gleam, 0.945)) * 0.95;
+	float heat = max(max(rim, shown), shine) - (1.0 - opacity) * 0.9;
+	vec4 done = paint(heat, vec3(0.045, 0.16, 0.33), tint * 0.45, tint, vec3(0.95, 1.0, 1.0) * 1.15);
+	float glass = (0.08 + hard(0.0, -0.35 - rest.y + (frost - 0.5) * 0.5) * 0.5) * opacity;
+	done += vec4(vec3(0.85, 0.95, 1.0) * glass, glass) * (1.0 - done.a);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

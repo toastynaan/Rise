@@ -2,7 +2,9 @@
 // outward with a soft trail behind it, and a glow in the middle that dies
 // down. `age` goes from 0 to 1. Used by GraveFlash.
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 color : source_color = vec3(0.6, 0.28, 1.0);
 uniform float age = 0.0;
@@ -25,13 +27,16 @@ void fragment() {
 	float r = length(p);
 	float turn = atan(p.y, p.x);
 	float front = 1.0 - pow(1.0 - age, 3.0);
-	float ragged = (noise(vec2(turn * 4.0 + seed, age * 3.0)) - 0.5) * 0.1;
+	float ragged = (noise(vec2(turn * 4.0 + seed, age * 3.0)) - 0.5) * 0.16;
 	float behind = front * 0.92 - r + ragged;
-	float ring = smoothstep(-0.03, 0.02, behind) * exp(-max(behind, 0.0) * 11.0);
-	float cracks = pow(noise(vec2(turn * 7.0 + seed, r * 2.0)), 3.0) * smoothstep(front, 0.0, r);
-	float middle = exp(-r * r * 9.0) * (1.0 - age);
-	float fade = 1.0 - smoothstep(0.45, 1.0, age);
-	float light = (ring * 1.1 + cracks * 1.3) * fade + middle * 0.9;
-	ALBEDO = mix(color, vec3(1.0, 0.92, 1.0), clamp(ring * fade * 0.6 + middle * 0.5, 0.0, 0.7));
-	ALPHA = clamp(light * strength, 0.0, 1.0);
+	float fade = 1.0 - smoothstep(0.4, 1.0, age);
+	float ring = step(0.0, behind) * (1.15 - behind / (0.04 + 0.16 * fade));
+	float claws = pow(noise(vec2(turn * 7.0 + seed, r * 2.0)), 2.0) * step(0.0, behind) * smoothstep(0.0, 0.3, r) * 1.3;
+	float middle = 1.1 - r / max(0.34 * (1.0 - age), 0.001);
+	float heat = max(max(ring, claws * fade), middle) * clamp(strength, 0.0, 1.2);
+	heat -= (1.0 - fade) * 0.8;
+	vec4 done = paint(heat, color * 0.08, color * 0.42, color, vec3(1.0, 0.92, 1.0) * 1.2);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

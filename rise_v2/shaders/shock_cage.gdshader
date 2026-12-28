@@ -3,7 +3,9 @@
 // INSTANCE_CUSTOM  x = seed, y = strength (0 to 1), z = 1 for a numb body:
 //                  colder, thicker and restless
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+
+#include "res://shaders/paint.gdshaderinc"
 
 uniform vec3 warm : source_color = vec3(1.0, 0.86, 0.3);
 uniform vec3 cold : source_color = vec3(0.5, 0.72, 1.0);
@@ -31,7 +33,7 @@ float zigzag(vec2 uv, float lane, float beat) {
 
 void fragment() {
 	float beat = floor(TIME * (6.0 + custom.z * 7.0) + custom.x * 9.0);
-	float light = 0.0;
+	float heat = 0.0;
 	for (int n = 0; n < 3; n++) {
 		float lane = float(n) + custom.x * 7.0;
 		// Each current shows only part of the time, on part of the body.
@@ -40,10 +42,13 @@ void fragment() {
 		float window = smoothstep(low, low + 0.1, UV.y) * (1.0 - smoothstep(low + 0.35, low + 0.5, UV.y));
 		window = mix(window, 1.0, custom.z * 0.6);
 		float away = zigzag(UV, lane, beat);
-		light += is_on * window * (smoothstep(0.015, 0.003, away) + 0.25 * smoothstep(0.06, 0.0, away));
+		heat = max(heat, is_on * window * (1.2 - away / 0.028));
 	}
+	heat *= smoothstep(0.0, 0.08, UV.y) * smoothstep(1.0, 0.9, UV.y);
+	heat -= (1.0 - custom.y) * 0.7;
 	vec3 glow = mix(warm, cold, custom.z);
-	light *= smoothstep(0.0, 0.08, UV.y) * smoothstep(1.0, 0.9, UV.y);
-	ALBEDO = mix(glow, vec3(1.0), smoothstep(0.7, 1.4, light) * 0.6);
-	ALPHA = clamp(light * custom.y, 0.0, 1.0);
+	vec4 done = paint(heat, vec3(0.03, 0.02, 0.15), vec3(0.16, 0.13, 0.85), glow, vec3(1.0, 1.0, 0.92) * 1.3);
+	ALBEDO = done.rgb;
+	ALPHA = done.a;
+	PREMUL_ALPHA_FACTOR = 1.0;
 }

@@ -51,7 +51,7 @@ func get_target() -> Vector3:
 	if struck_by == null or not struck_by.is_alive():
 		return Vector3.INF
 	is_on_tough = struck_by.get_boss() != null or HordeSim.find(_owner).is_agent_heavy(struck_by.get_index())
-	SlashFlash.along(Level.of(_owner), (_owner.global_position + struck_by.get_position()) * 0.5 + Vector3.UP, struck_by.get_position() - _owner.global_position + Vector3.FORWARD * 0.001, _owner.global_position.distance_to(struck_by.get_position()), 0.07)
+	SlashFlash.along(Level.of(_owner), (_owner.global_position + struck_by.get_position()) * 0.5 + Vector3.UP, struck_by.get_position() - _owner.global_position + Vector3.FORWARD * 0.001, _owner.global_position.distance_to(struck_by.get_position()), 0.07, Schools.School.AEGIS)
 	return struck_by.get_position()
 
 
