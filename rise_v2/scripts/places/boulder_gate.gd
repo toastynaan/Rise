@@ -9,12 +9,8 @@ var _rock: MeshInstance3D
 
 func _build() -> void:
 	add_block(_SIZE)
-	var shape: SphereMesh = SphereMesh.new()
-	shape.radius = 3.0
-	shape.height = 5.2
-	shape.radial_segments = 9
-	shape.rings = 5
-	_rock = add_part(shape, Vector3.UP * 1.9, ForestLook.get_rock())
+	_rock = add_part(RockShapes.get_lump(0.8), Vector3.UP * 1.9, ForestLook.get_rock())
+	_rock.scale = Vector3(6.8, 5.8, 5.6)
 
 
 func _open() -> void:

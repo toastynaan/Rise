@@ -64,6 +64,8 @@ func _pick_luck() -> int:
 func _place_open() -> void:
 	for place: String in plan.places:
 		_put(place, plan.places[place])
+		if place in ForestDealer.CHESTS:
+			_put(place + "Arch", plan.places[place])
 
 
 func _place_rooms() -> void:

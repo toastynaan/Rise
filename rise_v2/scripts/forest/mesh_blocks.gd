@@ -48,6 +48,28 @@ func add_drum(foot: Vector3, low_radius: float, high_radius: float, height: floa
 	_add_face(low, Vector3.DOWN)
 
 
+## A round beam from one place to another, as thick as the two radii say.
+func add_limb(from: Vector3, to: Vector3, from_radius: float, to_radius: float, sides: int = 6) -> void:
+	var way: Vector3 = (to - from).normalized()
+	var turn: Basis = Basis(Quaternion(Vector3.UP, way))
+	var low: Array[Vector3] = []
+	var high: Array[Vector3] = []
+	for n in sides:
+		var out: Vector3 = turn * Vector3(cos(TAU * n / sides), 0.0, sin(TAU * n / sides))
+		low.append(from + out * from_radius)
+		high.append(to + out * to_radius)
+	for n in sides:
+		var next: int = (n + 1) % sides
+		_add_face([low[n], low[next], high[next], high[n]] as Array[Vector3], (low[n] + low[next]) * 0.5 - from)
+	_add_face(high, way)
+
+
+## Limbs one after the other. `radii` has one entry for each point.
+func add_curve(points: Array[Vector3], radii: Array[float], sides: int = 6) -> void:
+	for n in points.size() - 1:
+		add_limb(points[n], points[n + 1], radii[n], radii[n + 1], sides)
+
+
 func make() -> ArrayMesh:
 	_tool.generate_normals()
 	return _tool.commit()

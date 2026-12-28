@@ -256,6 +256,7 @@ func _add_open_places() -> void:
 	heart.set("wakes_with", _root.get_node("CryptGrave"))
 	for n in 4:
 		_add_chest("Chest%d" % (n + 1), Vector3.ZERO)
+		_place(_add_scripted(Node3D.new(), "Chest%dArch" % (n + 1), "res://scripts/places/chest_arch.gd"), Vector3.ZERO)
 
 
 ## The best spot on the map, for one great chest.
@@ -266,6 +267,11 @@ func _add_tables() -> void:
 		table.set("size", Layout.TABLE_SIZE)
 	_add_chest("GreatChest", tables[-1])
 	(_root.get_node("GreatChest") as Node3D).position.y += Layout.TABLE_SIZE.y
+	var arch: Node3D = _place(_add_scripted(Node3D.new(), "GreatChestArch", "res://scripts/places/chest_arch.gd"), tables[-1])
+	arch.position.y += Layout.TABLE_SIZE.y
+	arch.set("is_great", true)
+	# Seen face on by whoever comes over the tables.
+	arch.rotation.y = atan2(tables[-2].x - tables[-1].x, tables[-2].z - tables[-1].z)
 
 
 ## ForestDeal puts them on their spots.

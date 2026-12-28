@@ -31,6 +31,8 @@ void vertex() {
 	size *= step(RIVER_HALF_WIDTH + 0.4, river_gap(at));
 	size *= step(max(abs(at.x), abs(at.y)), 117.0);
 	size *= smoothstep(grouping, grouping + 0.18, flat_noise(at * 0.16 + 40.0));
+	// No blade right in front of the camera.
+	size *= smoothstep(1.5, 4.0, length(at - CAMERA_POSITION_WORLD.xz));
 	shade = fract(sin(dot(home, vec2(12.9, 78.2))) * 4375.5);
 	up = UV.y;
 	vec3 local = mat3(MODEL_MATRIX) * VERTEX * size * mix(0.65, 1.3, shade);

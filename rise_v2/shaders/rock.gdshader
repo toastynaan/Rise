@@ -20,10 +20,12 @@ instance uniform vec3 chunk_offset = vec3(0.0);
 varying vec3 place;
 varying vec3 own_place;
 varying vec3 facing;
+varying vec3 own_facing;
 
 void vertex() {
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	own_place = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz)) + chunk_offset;
+	own_facing = abs(NORMAL);
 	facing = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
@@ -53,7 +55,7 @@ void fragment() {
 	float ragged = flat_noise(place.xz * 0.9 + place.y * 0.6) - 0.5;
 	color = mix(color, moss_color, moss * flat_step(0.80, facing.y + ragged * 0.45));
 	if (cracks > 0.0) {
-		vec3 side = abs(facing);
+		vec3 side = own_facing;
 		vec2 wall = own_place.xy;
 		if (side.x > side.z && side.x > side.y) {
 			wall = own_place.zy;
