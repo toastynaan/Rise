@@ -62,6 +62,8 @@ var wounds: Wounds
 var lost: LostEnemies
 ## Blows with a wind-up, whose turn it is to strike, and blows that miss.
 var strikes: HordeStrikes
+## What the swarm says.
+var voices: HordeVoices
 ## How fast time passes for the swarm. 1 is normal.
 var tempo: float = 1.0
 ## Solid bodies the swarm walks around: the player's summons.
@@ -94,6 +96,9 @@ func _ready() -> void:
 	lost = LostEnemies.new(self)
 	strikes = HordeStrikes.new(self)
 	_stragglers = HordeStragglers.new(self)
+	voices = HordeVoices.new()
+	voices.name = "Voices"
+	add_child(voices)
 	nav.changed.connect(_on_nav_changed)
 
 

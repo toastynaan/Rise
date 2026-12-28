@@ -13,6 +13,8 @@ extends Node3D
 ## world and with wall chunks, and the player kicks them aside. They do not
 ## hit each other or the swarm. A blast throws them again: see push().
 ##
+## It takes the shape of whoever died, from their BodyKind.
+##
 ## Limbs the enemy had already lost are left out. A red stump shows at
 ## every open joint, and a body that has been cut leaves a trail of blood.
 
@@ -24,6 +26,8 @@ const _TRAIL_GAP: float = 0.09
 const _TRAIL_TIME: float = 1.6
 ## A cut body starts a pool of blood at this age, in seconds.
 const _POOL_AGE: float = 1.3
+## How much blood is on the skin of the dead, from 0 to 1.
+const _BLOODY: float = 0.35
 const _PART_MASS: float = 4.0
 ## Joints twist around their own X axis. This turns that axis to point up.
 const _TWIST_UP: Basis = Basis(Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0))
@@ -38,6 +42,7 @@ var age: float = 0.0
 
 var _active: bool = false
 var _body_scale: float = 0.0
+var _kind: BodyKind
 var _bodies: Array[RigidBody3D] = []
 var _colliders: Array[CollisionShape3D] = []
 var _meshes: Array[MeshInstance3D] = []
@@ -47,7 +52,9 @@ var _stumps: Array[MeshInstance3D] = []
 var _is_cut: bool = false
 var _trail_wait: float = 0.0
 var _gore: DeathDirector
+## What the mannequin is painted with, and other bodies, by BodyKind.
 var _material: StandardMaterial3D = StandardMaterial3D.new()
+var _painted: Dictionary = {}
 
 
 func _ready() -> void:
@@ -88,15 +95,15 @@ func activate(death: DeathInfo, cut_seams: Array[int]) -> void:
 	age = 0.0
 	visible = true
 	set_physics_process(true)
-	_material.albedo_color = death.tint.lerp(_BLOOD, 0.1)
 	_is_cut = not cut_seams.is_empty() or death.missing != 0
-	_resize(death.body_scale)
+	_take_shape(BodyKind.of(death.type), death.body_scale)
+	_paint(death.tint)
 	var facing: Basis = Basis(Vector3.UP, death.yaw)
 	var is_cut: bool = not cut_seams.is_empty()
 
 	for part in MannequinSpec.PART_COUNT:
 		var body: RigidBody3D = _bodies[part]
-		var offset: Vector3 = MannequinSpec.PART_CENTERS[part] * death.body_scale
+		var offset: Vector3 = _kind.get_center(part) * death.body_scale
 		body.global_transform = Transform3D(facing, death.position + facing * offset)
 		body.reset_physics_interpolation()
 		body.collision_layer = _RAGDOLL_LAYER
@@ -114,13 +121,13 @@ func activate(death: DeathInfo, cut_seams: Array[int]) -> void:
 
 	for seam in MannequinSpec.SEAM_COUNT:
 		var joint: ConeTwistJoint3D = _joints[seam]
-		var anchor: Vector3 = MannequinSpec.SEAM_ANCHORS[seam] * death.body_scale
+		var anchor: Vector3 = _kind.get_anchor(seam) * death.body_scale
 		joint.global_transform = Transform3D(facing * _TWIST_UP, death.position + facing * anchor)
 		var is_open: bool = seam in cut_seams or death.missing & (1 << MannequinSpec.SEAM_CHILDREN[seam]) != 0
 		for side in 2:
 			_stumps[seam * 2 + side].visible = is_open
 			_stumps[seam * 2 + side].scale = Vector3.ONE * death.body_scale
-			_stumps[seam * 2 + side].position = (MannequinSpec.SEAM_ANCHORS[seam] - MannequinSpec.PART_CENTERS[_get_seam_part(seam, side)]) * death.body_scale
+			_stumps[seam * 2 + side].position = (_kind.get_anchor(seam) - _kind.get_center(_get_seam_part(seam, side))) * death.body_scale
 		if is_open:
 			# A reused ragdoll may still be joined here from its last death.
 			joint.node_a = NodePath()
@@ -182,7 +189,7 @@ func _get_part_velocity(part: int, death: DeathInfo, is_cut: bool) -> Vector3:
 	var scatter: Vector3 = Vector3(randf_range(-1.0, 1.0), randf_range(0.0, 1.0), randf_range(-1.0, 1.0))
 	if not is_cut:
 		return death.velocity * randf_range(0.8, 1.2) + scatter
-	if SliceRules.is_above_cut(part, death.cut_height):
+	if SliceRules.is_above_cut(part, death.cut_height, _kind):
 		return death.velocity + Vector3.UP * 2.5 + scatter * 1.5
 	return death.velocity * 0.25 + scatter * 0.5
 
@@ -201,12 +208,31 @@ func _park() -> void:
 
 
 ## Physics bodies cannot be scaled, so a bigger enemy gets bigger shapes.
-func _resize(body_scale: float) -> void:
-	if is_equal_approx(body_scale, _body_scale):
+func _take_shape(kind: BodyKind, body_scale: float) -> void:
+	if kind == _kind and is_equal_approx(body_scale, _body_scale):
 		return
+	var is_new_kind: bool = kind != _kind
+	_kind = kind
 	_body_scale = body_scale
 	for part in MannequinSpec.PART_COUNT:
-		_colliders[part].shape = MannequinSpec.make_part_shape(part, body_scale)
+		_colliders[part].shape = kind.make_shape(part, body_scale)
+		if is_new_kind:
+			_meshes[part].mesh = MannequinMesh.build([part], kind.get_center(part), kind)
+
+
+func _paint(tint: Color) -> void:
+	var material: Material = _material
+	if _kind.is_plain():
+		_material.albedo_color = tint.lerp(_BLOOD, 0.1)
+	else:
+		if not _painted.has(_kind):
+			_painted[_kind] = _kind.make_material()
+			_painted[_kind].set_shader_parameter("use_single_tint", true)
+			_painted[_kind].set_shader_parameter("single_blood", _BLOODY)
+		material = _painted[_kind]
+		material.set_shader_parameter("single_tint", tint)
+	for mesh in _meshes:
+		mesh.material_override = material
 
 
 func _add_part(part: int) -> void:
@@ -220,8 +246,6 @@ func _add_part(part: int) -> void:
 	var collider: CollisionShape3D = CollisionShape3D.new()
 	body.add_child(collider)
 	var mesh: MeshInstance3D = MeshInstance3D.new()
-	mesh.mesh = MannequinSpec.make_part_mesh(part)
-	mesh.material_override = _material
 	body.add_child(mesh)
 
 	_bodies.append(body)

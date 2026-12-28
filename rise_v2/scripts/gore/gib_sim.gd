@@ -10,21 +10,32 @@ extends Node3D
 ## at once.
 ##
 ## A piece bounces once, comes to rest, then shrinks away.
+##
+## Each kind of body has its own batches, made by prepare() when the level
+## starts. The pieces have the shapes of whoever died. See BodyKind.
 
 signal piece_landed(position: Vector3, body_scale: float)
 ## A flying piece let a drop fall.
 signal piece_dripped(position: Vector3, body_scale: float)
 
-enum Piece { WHOLE, UPPER, LOWER, ARM, LEG, HEAD }
+## CARRIED is what the body held in its hand or wore.
+enum Piece { WHOLE, UPPER, LOWER, ARM, LEG, HEAD, CARRIED }
 
-const MANNEQUIN_SHADER: Shader = preload("res://shaders/mannequin.gdshader")
-const _PIECE_COUNT: int = 6
+const _PIECE_COUNT: int = 7
 ## Floats per piece in a MultiMesh buffer.
 const _STRIDE: int = 20
-## The middle of each piece, measured from the feet. Pieces spin around it.
-const _PIECE_ORIGINS: Array[Vector3] = [Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.35, 0.0), Vector3(0.0, 0.5, 0.0), Vector3(-0.31, 1.13, 0.0), Vector3(-0.11, 0.40, 0.0), Vector3(0.0, 1.67, 0.0)]
+## The parts of each piece, in the order of Piece. CARRIED has none.
+const _PIECE_PARTS: Array[Array] = [
+	MannequinSpec.ALL_PARTS, MannequinSpec.UPPER_PARTS, MannequinSpec.LOWER_PARTS,
+	[MannequinSpec.Part.ARM_LEFT], [MannequinSpec.Part.LEG_LEFT], [MannequinSpec.Part.HEAD],
+]
+## The middle of the first three pieces, measured from the feet. Pieces spin
+## around it. The others are single parts, which have a middle of their own.
+const _BIG_ORIGINS: Array[Vector3] = [Vector3(0.0, 0.9, 0.0), Vector3(0.0, 1.35, 0.0), Vector3(0.0, 0.5, 0.0)]
 ## How high a resting piece's middle sits above the floor.
 const _REST_HEIGHT: float = 0.2
+## How much blood is on a piece, from 0 to 1.
+const _BLOODY: float = 0.55
 
 @export var max_pieces: int = 420
 ## How fast a flying body falls, in m/s^2. Code that predicts where a body
@@ -41,7 +52,9 @@ var _velocities: PackedVector3Array = PackedVector3Array()
 var _axes: PackedVector3Array = PackedVector3Array()
 var _angles: PackedFloat32Array = PackedFloat32Array()
 var _spins: PackedFloat32Array = PackedFloat32Array()
-var _kinds: PackedInt32Array = PackedInt32Array()
+## Which batch draws the piece: the number of its body x _PIECE_COUNT + its
+## Piece.
+var _slots: PackedInt32Array = PackedInt32Array()
 var _scales: PackedFloat32Array = PackedFloat32Array()
 var _tints: PackedColorArray = PackedColorArray()
 ## Limbs the piece lacks, one bit per MannequinSpec.Part.
@@ -50,34 +63,60 @@ var _missing: PackedInt32Array = PackedInt32Array()
 var _drips: PackedFloat32Array = PackedFloat32Array()
 ## -1 while flying, 0 after the bounce, then seconds spent resting.
 var _rest_ages: PackedFloat32Array = PackedFloat32Array()
-var _instances: Array[MultiMeshInstance3D] = []
+var _bodies: Array[BodyKind] = []
+## One of each for every slot. A slot that no body needs is null.
+var _batches: Array[MultiMesh] = []
+var _origins: Array[Vector3] = []
 var _buffers: Array[PackedFloat32Array] = []
+var _written: PackedInt32Array = PackedInt32Array()
 var _nav: NavGrid
 
 
 func _ready() -> void:
-	for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _kinds, _scales, _tints, _missing, _drips, _rest_ages]:
+	for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _slots, _scales, _tints, _missing, _drips, _rest_ages]:
 		array.resize(max_pieces)
-	_add_batch(MannequinSpec.ALL_PARTS, _PIECE_ORIGINS[Piece.WHOLE])
-	_add_batch(MannequinSpec.UPPER_PARTS, _PIECE_ORIGINS[Piece.UPPER])
-	_add_batch(MannequinSpec.LOWER_PARTS, _PIECE_ORIGINS[Piece.LOWER])
-	_add_batch([MannequinSpec.Part.ARM_LEFT], _PIECE_ORIGINS[Piece.ARM])
-	_add_batch([MannequinSpec.Part.LEG_LEFT], _PIECE_ORIGINS[Piece.LEG])
-	_add_batch([MannequinSpec.Part.HEAD], _PIECE_ORIGINS[Piece.HEAD])
+	prepare(BodyKind.plain())
 
 
 func _process(delta: float) -> void:
-	var written: PackedInt32Array = PackedInt32Array([0, 0, 0, 0, 0, 0])
+	_written.fill(0)
 	var i: int = 0
 	while i < _count:
 		if _update_piece(i, delta):
-			_write_piece(i, written)
+			_write_piece(i)
 			i += 1
 		else:
 			_remove(i)
-	for kind in _PIECE_COUNT:
-		_instances[kind].multimesh.buffer = _buffers[kind]
-		_instances[kind].multimesh.visible_instance_count = written[kind]
+	for slot in _batches.size():
+		if _batches[slot] == null:
+			continue
+		if _written[slot] > 0:
+			_batches[slot].buffer = _buffers[slot]
+		_batches[slot].visible_instance_count = _written[slot]
+
+
+## Makes the batches of one kind of body. Making them takes a few
+## milliseconds, so it is done before the first one dies.
+func prepare(kind: BodyKind) -> void:
+	if kind in _bodies:
+		return
+	_bodies.append(kind)
+	for piece in Piece.CARRIED:
+		var origin: Vector3
+		if piece < _BIG_ORIGINS.size():
+			origin = _BIG_ORIGINS[piece]
+		else:
+			origin = kind.get_center(_PIECE_PARTS[piece][0])
+		var parts: Array[int] = []
+		parts.assign(_PIECE_PARTS[piece])
+		_add_batch(kind, MannequinMesh.build(parts, origin, kind), origin)
+	if kind.has_carried():
+		_add_batch(kind, MannequinMesh.build_carried(kind), kind.get_carried_center())
+	else:
+		_batches.append(null)
+		_origins.append(Vector3.ZERO)
+		_buffers.append(PackedFloat32Array())
+	_written.resize(_batches.size())
 
 
 func get_count() -> int:
@@ -89,22 +128,29 @@ func has_room(pieces: int) -> bool:
 
 
 ## Throws one piece of the body described by `death`.
-func add(kind: Piece, death: DeathInfo, velocity: Vector3) -> void:
+func add(piece: Piece, death: DeathInfo, velocity: Vector3) -> void:
 	if _count >= max_pieces:
+		return
+	var body: BodyKind = BodyKind.of(death.type)
+	prepare(body)
+	var slot: int = _bodies.find(body) * _PIECE_COUNT + piece
+	if _batches[slot] == null:
 		return
 	var i: int = _count
 	_count += 1
 	var facing: Basis = Basis(Vector3.UP, death.yaw)
-	_positions[i] = death.position + facing * (_PIECE_ORIGINS[kind] * death.body_scale)
+	_positions[i] = death.position + facing * (_origins[slot] * death.body_scale)
 	_velocities[i] = velocity
 	_axes[i] = Vector3(randf_range(-1.0, 1.0), randf_range(-0.3, 0.3), randf_range(-1.0, 1.0)).normalized()
 	_angles[i] = 0.0
 	_spins[i] = randf_range(5.0, 12.0)
-	_kinds[i] = kind
+	_slots[i] = slot
 	_scales[i] = death.body_scale
 	# MultiMesh colours need converting for display. See HordeRenderer.
 	_tints[i] = death.tint.srgb_to_linear()
 	_missing[i] = death.missing
+	if piece == Piece.CARRIED:
+		_missing[i] = 0
 	_drips[i] = randf_range(0.05, 0.15)
 	_rest_ages[i] = -1.0
 
@@ -120,7 +166,8 @@ func _update_piece(i: int, delta: float) -> bool:
 	velocity.y -= GRAVITY * delta
 	var position: Vector3 = _positions[i] + velocity * delta
 	_angles[i] += _spins[i] * delta
-	if _kinds[i] != Piece.WHOLE:
+	var piece: int = _slots[i] % _PIECE_COUNT
+	if piece != Piece.WHOLE and piece != Piece.CARRIED:
 		_drips[i] -= delta
 		if _drips[i] <= 0.0:
 			_drips[i] = 0.12
@@ -148,8 +195,8 @@ func _update_piece(i: int, delta: float) -> bool:
 	return true
 
 
-func _write_piece(i: int, written: PackedInt32Array) -> void:
-	var kind: int = _kinds[i]
+func _write_piece(i: int) -> void:
+	var slot: int = _slots[i]
 	var size: float = _scales[i]
 	var rest_age: float = _rest_ages[i]
 	if rest_age > rest_time:
@@ -157,8 +204,8 @@ func _write_piece(i: int, written: PackedInt32Array) -> void:
 	var basis: Basis = Basis(_axes[i], _angles[i]).scaled(Vector3.ONE * size)
 	var position: Vector3 = _positions[i]
 	var tint: Color = _tints[i]
-	var buffer: PackedFloat32Array = _buffers[kind]
-	var offset: int = written[kind] * _STRIDE
+	var buffer: PackedFloat32Array = _buffers[slot]
+	var offset: int = _written[slot] * _STRIDE
 	buffer[offset] = basis.x.x
 	buffer[offset + 1] = basis.y.x
 	buffer[offset + 2] = basis.z.x
@@ -174,15 +221,17 @@ func _write_piece(i: int, written: PackedInt32Array) -> void:
 	buffer[offset + 12] = tint.r
 	buffer[offset + 13] = tint.g
 	buffer[offset + 14] = tint.b
-	buffer[offset + 15] = 0.55
+	buffer[offset + 15] = _BLOODY
+	if slot % _PIECE_COUNT == Piece.CARRIED:
+		buffer[offset + 15] = 0.0
 	buffer[offset + 19] = float(_missing[i])
-	written[kind] += 1
+	_written[slot] += 1
 
 
 func _remove(i: int) -> void:
 	var last: int = _count - 1
 	if i != last:
-		for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _kinds, _scales, _tints, _missing, _drips, _rest_ages]:
+		for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _slots, _scales, _tints, _missing, _drips, _rest_ages]:
 			array[i] = array[last]
 	_count = last
 
@@ -196,24 +245,24 @@ func _get_floor_height(position: Vector3) -> float:
 	return _nav.height_at(position)
 
 
-func _add_batch(parts: Array[int], origin: Vector3) -> void:
+func _add_batch(kind: BodyKind, mesh: ArrayMesh, origin: Vector3) -> void:
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var batch: MultiMesh = MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
 	batch.use_custom_data = true
-	batch.mesh = MannequinMesh.build(parts, origin)
+	batch.mesh = mesh
 	batch.instance_count = max_pieces
 	batch.visible_instance_count = 0
 	batch.custom_aabb = AABB(Vector3(-500.0, -50.0, -500.0), Vector3(1000.0, 100.0, 1000.0))
 	instance.multimesh = batch
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = MANNEQUIN_SHADER
+	var material: ShaderMaterial = kind.make_material()
 	material.set_shader_parameter("piece_origin", origin)
 	instance.material_override = material
 	add_child(instance)
-	_instances.append(instance)
+	_batches.append(batch)
+	_origins.append(origin)
 
 	var buffer: PackedFloat32Array = PackedFloat32Array()
 	buffer.resize(max_pieces * _STRIDE)

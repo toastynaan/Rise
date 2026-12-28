@@ -6,7 +6,7 @@ extends Node3D
 ##
 ## Made in code with ShockwaveRing.spawn(). It frees itself at full size.
 
-const _COLOR: Color = Color(1.0, 0.35, 0.2, 0.75)
+const _COLOR: Color = Color(UiKit.DANGER, 0.75)
 ## How tall the ring is drawn, in meters. A jump clears it.
 const _WALL_HEIGHT: float = 0.6
 ## How thick the dangerous band is, in meters.

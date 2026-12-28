@@ -12,12 +12,18 @@ extends Resource
 @export var speed: float = 4.2
 ## How much room the enemy takes in the crowd, in meters.
 @export var radius: float = 0.35
-## Size of the body. 1 is a Crawler.
+## Size of the body. 1 is the mannequin, 1.82 m tall.
 @export var body_scale: float = 1.0
+## The shape of the body and how it moves. Empty is the mannequin.
+@export var body: BodyKind
+## The sounds it makes. Empty is silent. See HordeVoices.
+@export var voice: EnemyVoice
 ## Damage to the player per touch.
 @export var contact_damage: float = 6.0
 ## How far hits push this enemy. 1 is normal, 0.5 is half.
 @export var knockback_scale: float = 1.0
+## The colour of the mannequin. A body of its own is painted already: keep
+## this near white there.
 @export var tint: Color = Color(0.55, 0.5, 0.6)
 ## Experience dropped on death.
 @export var xp_value: int = 1
