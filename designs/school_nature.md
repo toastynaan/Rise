@@ -1,6 +1,6 @@
 # NATURE — Growth
 
-> **Not built, and older than the build system.** This is a draft of 22 December 2026 that the designer has not reviewed. Before building it, bring it up to today: grades for each move, plain passives, and classes that change moves. `../GAME.md` says how builds work now.
+> **Not built, and older than the build system.** This is a draft of 22 December 2026 that the designer has not reviewed. Before building it, bring it up to today: grades for each move, plain passives, and classes that change moves. `../GAME.md` says how builds work now. An unfinished build of it from the same day is kept outside this repo.
 
 **Status:** draft for the designer to review. Nothing here is built. The five ability names come from the roster. Everything else is new (N). All numbers are starting values.
 

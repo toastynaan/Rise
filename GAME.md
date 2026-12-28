@@ -147,10 +147,14 @@ Enemies strike only 1.4 m high. With every movement upgrade, a player who keeps 
 The Goblin was step 1 of 6. Next are the Moss Troll, the Stagling and the Sporecap, then two new roles: a shield and a shooter. The design is in [`designs/enemies.md`](designs/enemies.md). **To decide:** is the list right, and does the Warden come sooner?
 
 ### 5. How long is a run, and where does it go?
-Three floors exist and five were planned. Bots end floor 3 at level 145 to 180, and the Mythic class needs 200, so most runs never see one. **To decide:** the number of floors, the worlds after the forest (caves and crypt are proposals), and what comes after a win.
+Three floors exist and five were planned. Bots end floor 3 at level 145 to 180, and the Mythic class needs 200, so most runs never see one.
+
+**The designer wanted earlier, not built:** five floors, an endless swarm after the win, a rarity above Mythic that is very hard to reach, and three save slots. Every save starts with Fire only, and quests unlock the other schools.
+
+**To decide:** does that still hold? Which worlds come after the forest? Caves and crypt are proposals.
 
 ### 6. Which schools come next?
-Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Nature and Earth exist only as drafts: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). **To decide:** open more schools, or make the five better first?
+Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Nature and Earth are drafts that the designer has not reviewed: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). **To decide:** open more schools, or make the five better first?
 
 ### Smaller questions
 - **Danger colour:** hot magenta `#FF2E86` is in use, but not confirmed.
