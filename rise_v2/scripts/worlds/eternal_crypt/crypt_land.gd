@@ -26,22 +26,22 @@ const MOAT: float = 15.0
 const AVENUE_HALF: float = 13.0
 const TREASURY: Vector2 = Vector2(97.0, 57.0)
 const TREASURY_RADIUS: float = 10.0
-const TREASURY_HEIGHT: float = 7.4
+const TREASURY_HEIGHT: float = 5.4
 ## The pool of souls under the last jump, from end to end on the +x flank. It
 ## keeps everyone out who comes on foot.
-const POOL: Array[Vector2] = [Vector2(83.1, 61.5), Vector2(88.2, 68.7), Vector2(96.5, 71.6)]
-const POOL_HALF: float = 3.3
+const POOL: Array[Vector2] = [Vector2(83.4, 60.9), Vector2(88.1, 68.0), Vector2(96.0, 71.1)]
+const POOL_HALF: float = 2.2
 const CAUSEWAY_HALF: float = 3.2
 const RAMP_HALF: float = 5.0
 const COURT_Z: float = -76.0
 const COURT_HEIGHT: float = 2.4
 ## The causeway from the plateau to the treasury, on the +x flank. The gaps
-## come after the lips: 5, 9 and 12 m, the jumps of a run and of two slides.
+## come after the lips: 5, 9 and 6 m. The last one has no lip: it takes the speed of the slope.
 const CAUSEWAY: Array[Vector3] = [
-	Vector3(23.0, 17.0, 96.0), Vector3(36.6, 12.4, 92.7), Vector3(39.5, 12.9, 92.0),
-	Vector3(44.4, 11.9, 90.8), Vector3(56.0, 9.4, 88.0), Vector3(58.9, 9.9, 87.2),
-	Vector3(67.6, 9.0, 85.1), Vector3(74.5, 8.5, 82.8), Vector3(81.0, 7.6, 76.0), Vector3(83.0, 8.0, 73.8),
-	Vector3(91.0, 7.4, 65.0)]
+	Vector3(23.0, 17.0, 96.0), Vector3(36.6, 13.6, 92.7), Vector3(39.5, 13.8, 92.0),
+	Vector3(44.4, 13.0, 90.8), Vector3(56.0, 10.8, 88.0), Vector3(58.9, 11.0, 87.2),
+	Vector3(67.6, 10.3, 85.1), Vector3(75.0, 8.8, 81.5), Vector3(81.5, 7.3, 75.2), Vector3(86.0, 6.1, 70.4),
+	Vector3(91.0, 5.4, 65.0)]
 const _GAPS_AFTER: Array[int] = [2, 5, 9]
 ## The wide ramp on the other flank, as if it were on the +x flank too.
 const RAMP: Array[Vector3] = [
