@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		_break_things()
 	if Engine.get_physics_frames() % 7 == 0 and not _is_flying:
 		DustClouds.puff(self, global_position + Vector3.UP * 0.3, 0.9, Color(0.68, 0.58, 0.42))
-	if RiverLine.is_in(global_position, -1.0) and global_position.y < RiverLine.SURFACE - RADIUS * 0.4:
+	if _horde != null and _horde.nav.is_water_at(global_position) and global_position.y < RiverLine.SURFACE - RADIUS * 0.4:
 		_rest_in_river()
 	elif _age > _LONGEST or (_velocity.length() < _SLOWEST and not _is_flying):
 		_burst()

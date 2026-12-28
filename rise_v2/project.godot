@@ -23,6 +23,7 @@ HitStop="*res://autoload/hit_stop.gd"
 GamePause="*res://autoload/game_pause.gd"
 Codex="*res://autoload/codex.gd"
 Ascent="*res://autoload/ascent.gd"
+Descent="*res://autoload/descent.gd"
 
 [shader_globals]
 

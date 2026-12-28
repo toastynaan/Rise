@@ -72,8 +72,9 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/forest/`, `scripts/places/` | The forest and its shuffle. Shrines, graves, forge, gates, keys, the world map |
 | `scripts/combat/` | Hits, statuses, health, the damage log |
 | `scripts/feedback/`, `scripts/ui/` | Visual feedback only. HUD and menus, built in code with `UiKit` |
+| `scripts/worlds/` | The worlds of floors 2 to 6, built from a seed. See [Levels](#levels) |
 | `scripts/world/` | Sloping ground, the yard, the training arena |
-| `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Ascent` (which floor, and the build carried down) |
+| `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Ascent` (which floor, and the build carried down), `Descent` (the fade between floors) |
 | `resources/` | All data: abilities, classes, enemies and their `bodies/`, floors, forest, fusions, player, summons, trophies |
 | `tools/` | Scene builders, the forest's layout, and the sound generator |
 | `art_source/` | Blender sources, built by Python scripts. Godot ignores this folder |
@@ -223,6 +224,26 @@ The swarm reads a level through the nav grid, not through physics.
 - Things that lie flat need `GroundTilt.lay(self)`. Things that fly level need `nav.glide(place, above)`.
 - When something breaks and opens a path, tell the grid: `nav.queue_resample()`.
 - On a large map set `flow_reach` and `straggler_range` on the Horde.
+
+**The worlds below the forest** (floors 2 to 6). A world is built from a seed while the floor loads. Its scene is one node with a script. The design is in [`../designs/worlds.md`](../designs/worlds.md).
+
+| Script in `scripts/worlds/` | What it is |
+|---|---|
+| `world_floor.gd` | Base of every world: planning, placing, free ground, helpers. **Start here** |
+| `world_piece.gd` | Base of everything that can stand in a world. A piece does not know the plan, so a generator can deal it later |
+| `world_shape.gd` | The ground while it is planned: hills, ramps, pits, the map of the paths |
+| `world_mason.gd`, `break_piece.gd` | Walls, houses, towers and arches that break, and fall when what they rest on breaks |
+| `smash_field.gd` | Hundreds of small things that break at a touch, in one draw call |
+| `world_hazard.gd` | What fills the pits: water, lava or nothing |
+| `world_mood.gd`, `world_weather.gd`, `world_look.gd` | Colours, sky, haze and materials |
+| `world_run.gd` | Clock, rivals and packs |
+| `<world>/` | One folder for each world: its plan, its pieces, its own mechanics |
+
+- All luck comes from `dice`. The same seed gives the same world. Never call `randf()` while building.
+- Nodes that hang over ground where enemies walk (ceilings, roofs, bridges of light) must not be on physics layer 1, or NavGrid takes them for walls. It reads heights from 60 m above the ground.
+- Pits go down to -4.5 m. NavGrid takes all below -1 m as deep water.
+- To see one: `godot --path . -- floor=3 seed=42`, or the numbers in the pause menu.
+- To check one: `tests/run_test.gd -- worlds 3`. Pictures: `tests/run_floor_views.sh floor=3 out=/some/dir seed=42`.
 
 **The forest.** Hills, paths and trees are built ahead. Everything else is dealt out at the start of a run, so a new forest costs no loading time.
 

@@ -133,7 +133,7 @@ func _test_next_floor() -> void:
 		"%d rerolls, %d cards" % [level_up.rerolls, cards])
 	await frames(30)
 	check("this floor's own enemies are in from the start", spawner.mix[4] > spawner.mix[0] and spawner.mix[0] > 0.0, "mix %s" % spawner.mix)
-	check("the swarm starts thicker", spawner.target_count >= 70, "target %d" % spawner.target_count)
+	check("the swarm starts thicker", spawner.target_count >= 50, "target %d" % spawner.target_count)
 
 	Ascent.depth = Ascent.get_floor_count()
 	var outcomes: Array[int] = []

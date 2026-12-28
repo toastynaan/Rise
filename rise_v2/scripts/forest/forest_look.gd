@@ -18,6 +18,8 @@ const CORAL: Color = Color("f08a5c")
 ## Gold in front of a bright sky.
 const SUN_GOLD: Color = Color("ffa51f")
 
+const _CRACKS: Color = Color(0.26, 0.19, 0.15)
+
 static var _made: Dictionary = {}
 
 
@@ -104,7 +106,9 @@ static func set_mood(mood: ForestMood) -> void:
 	_paint(get_bark(), {"bark_color": mood.bark_color, "furrow_color": mood.bark_color.darkened(0.34), "moss_color": mood.meadow_color})
 	_paint(get_water(), {"water_color": mood.water_color, "shallow_color": mood.shallow_color, "gleam_color": mood.gleam_color})
 	for rock: ShaderMaterial in [get_rock(), get_cracked_rock(), get_ruin(), get_masonry()]:
-		_paint(rock, {"rock_color": mood.rock_color, "dark_color": mood.rock_dark, "moss_color": mood.moss_color})
+		_paint(rock, {"rock_color": mood.rock_color, "dark_color": mood.rock_dark, "moss_color": mood.moss_color, "crack_color": _CRACKS, "moss": 1.0})
+	# The other worlds paint the same materials. See WorldLook.
+	_paint(get_masonry(), {"moss": 0.35})
 
 
 ## Tells the plants where the player's feet are, so that they give way.

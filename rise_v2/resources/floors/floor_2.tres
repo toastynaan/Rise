@@ -7,22 +7,22 @@
 script = ExtResource("2")
 type_id = 0
 from_time = 0.0
-start_share = 0.3
-end_share = 0.14
+start_share = 0.45
+end_share = 0.2
 
 [sub_resource type="Resource" id="s1_ghoul"]
 script = ExtResource("2")
 type_id = 4
 from_time = 0.0
-start_share = 0.7
-end_share = 0.58
+start_share = 0.5
+end_share = 0.55
 
 [sub_resource type="Resource" id="s2_brute"]
 script = ExtResource("2")
 type_id = 1
 from_time = 0.0
 start_share = 0.05
-end_share = 0.06
+end_share = 0.08
 
 [sub_resource type="Resource" id="s3_ravager"]
 script = ExtResource("2")
@@ -34,25 +34,27 @@ end_share = 0.1
 [sub_resource type="Resource" id="s4_revenant"]
 script = ExtResource("2")
 type_id = 8
-from_time = 450.0
+from_time = 400.0
 start_share = 0.0
-end_share = 0.08
+end_share = 0.07
 
 [resource]
 script = ExtResource("1")
-display_name = "The Ossuary"
-start_count = 100
-peak_count = 400
-start_rate = 16.0
+display_name = "The Forgotten Kingdom"
+tagline = "Nobody has walked these streets for a thousand years."
+start_count = 60
+peak_count = 320
+ramp_time = 380.0
+start_rate = 10.0
 ramp_curve = 1.5
-peak_rate = 46.0
+peak_rate = 38.0
 spawns = Array[ExtResource("2")]([SubResource("s0_crawler"), SubResource("s1_ghoul"), SubResource("s2_brute"), SubResource("s3_ravager"), SubResource("s4_revenant")])
 growth_delay = 45.0
-health_growth = 1.16
-damage_growth = 1.12
+health_growth = 1.14
+damage_growth = 1.1
 speed_growth = 1.012
-boss_health = 10.0
-boss_damage = 1.5
-xp_scale = 1.0
+boss_health = 6.0
+boss_damage = 1.4
+xp_scale = 0.8
 new_ability_tier = 1
 rerolls_gained = 1

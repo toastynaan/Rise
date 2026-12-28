@@ -39,6 +39,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _give_power() -> void:
+	if Ascent.take_wants_build():
+		await ReadyBuild.give(_player, Ascent.depth)
 	if Ascent.depth == 1:
 		await _player.level_up.offer_first_ability()
 	else:

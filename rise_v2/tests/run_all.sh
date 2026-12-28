@@ -21,7 +21,7 @@ cd "$(dirname "$0")/.." || exit 1
 if [ "$#" -gt 0 ]; then
 	test_names="$*"
 else
-	test_names=$(ls tests/test_*.gd | sed -e 's|tests/test_||' -e 's|\.gd$||' | grep -v -e '^harness$' -e '^bench$' -e '^bot$' -e '^shots$' -e '^views$' -e '^looks')
+	test_names=$(ls tests/test_*.gd | sed -e 's|tests/test_||' -e 's|\.gd$||' | grep -v -e '^harness$' -e '^bench$' -e '^bot$' -e '^shots$' -e '^views$' -e '^looks' -e '^views$' -e '^floor_views$')
 fi
 
 # Each test is its own process, so several run side by side. Set JOBS to

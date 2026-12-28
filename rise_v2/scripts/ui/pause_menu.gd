@@ -46,6 +46,7 @@ func _build() -> void:
 	_add_button(column, "Resume", _close)
 	_add_button(column, "Restart run", GamePause.restart_level)
 	_add_button(column, "Training arena", Ascent.open_training)
+	_add_floors(column)
 	_add_button(column, "Quit", get_tree().quit)
 
 
@@ -54,3 +55,20 @@ func _add_button(column: VBoxContainer, text: String, action: Callable) -> void:
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(action)
 	column.add_child(button)
+
+
+## Straight to any floor with a ready-made build, for looking at the worlds.
+func _add_floors(column: VBoxContainer) -> void:
+	column.add_child(UiKit.label("Look at a floor, with a ready-made build", 18, UiKit.MUTED))
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	for floor_number in range(1, Ascent.get_floor_count() + 1):
+		var button: Button = UiKit.button(str(floor_number))
+		button.pressed.connect(_travel.bind(floor_number))
+		row.add_child(button)
+
+
+func _travel(floor_number: int) -> void:
+	_close()
+	Ascent.travel(floor_number)

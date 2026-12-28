@@ -55,7 +55,8 @@ func _ready() -> void:
 
 
 func _add_piece(place: Vector3) -> void:
-	if RiverLine.is_in(place):
+	var horde: HordeSim = HordeSim.find(self)
+	if horde != null and horde.nav.is_water_at(place):
 		return
 	var size: float = randf_range(0.35, 1.0)
 	var up: Vector3 = ground.get_normal(place)

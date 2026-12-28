@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FloorPlan" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/run/floor_plan.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+
+[sub_resource type="Resource" id="s0_revenant"]
+script = ExtResource("2")
+type_id = 8
+from_time = 0.0
+start_share = 0.7
+end_share = 0.55
+
+[sub_resource type="Resource" id="s1_ravager"]
+script = ExtResource("2")
+type_id = 5
+from_time = 0.0
+start_share = 0.15
+end_share = 0.2
+
+[sub_resource type="Resource" id="s2_juggernaut"]
+script = ExtResource("2")
+type_id = 9
+from_time = 0.0
+start_share = 0.08
+end_share = 0.18
+
+[resource]
+script = ExtResource("1")
+display_name = "The Astral Sanctum"
+tagline = "Beyond this, there is only the core."
+start_count = 160
+peak_count = 480
+ramp_time = 300.0
+start_rate = 22.0
+ramp_curve = 1.5
+peak_rate = 58.0
+spawns = Array[ExtResource("2")]([SubResource("s0_revenant"), SubResource("s1_ravager"), SubResource("s2_juggernaut")])
+growth_delay = 35.0
+health_growth = 1.33
+damage_growth = 1.25
+speed_growth = 1.012
+enemy_health = 3.6
+enemy_damage = 1.9
+boss_health = 85.0
+boss_damage = 3.2
+xp_scale = 0.36
+new_ability_tier = 3
+rerolls_gained = 1

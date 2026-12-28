@@ -100,10 +100,15 @@ func _break_apart(origin: Vector3, force: float) -> void:
 	if horde != null:
 		horde.nav.queue_resample(_get_world_bounds())
 	var middle: Vector3 = to_global(Vector3(0.0, size.y * 0.4, 0.0))
-	DustClouds.puff(self, middle, clampf(size.length() * 0.35, 0.6, 2.4), color.lightened(0.2))
+	DustClouds.puff(self, middle, clampf(size.length() * 0.35, 0.6, 2.4), _get_dust_color())
 	GameEvents.camera_shake_requested.emit(clampf(size.length() * 0.05, 0.05, 0.35))
 	Sfx.play(&"impact")
 	broken.emit()
+
+
+## Override for something that is not made of `color`.
+func _get_dust_color() -> Color:
+	return color.lightened(0.2)
 
 
 func _throw_pieces(origin: Vector3, force: float) -> void:

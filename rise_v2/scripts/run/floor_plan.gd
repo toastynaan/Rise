@@ -18,6 +18,8 @@ extends Resource
 ##   which is how the player sees how far they have come.
 
 @export var display_name: String = "The Crypt"
+## One line under the name, while the floor loads.
+@export var tagline: String = ""
 
 @export_group("Swarm")
 ## Enemies alive at the start of the raid, and at its thickest.
@@ -49,6 +51,11 @@ extends Resource
 @export var damage_growth: float = 1.045
 @export var speed_growth: float = 1.012
 
+## Multiplies the health and the damage of every enemy from the start, for
+## the deep floors.
+@export var enemy_health: float = 1.0
+@export var enemy_damage: float = 1.0
+
 @export_group("Bosses")
 ## Multiplies the health of adventurers and the floor guardian.
 @export var boss_health: float = 1.0
@@ -74,11 +81,11 @@ func fill_mix(mix: PackedFloat32Array, elapsed: float, floor_time: float) -> voi
 
 
 func get_health_scale(seconds: float) -> float:
-	return pow(health_growth, _get_growth_minutes(seconds))
+	return enemy_health * pow(health_growth, _get_growth_minutes(seconds))
 
 
 func get_damage_scale(seconds: float) -> float:
-	return pow(damage_growth, _get_growth_minutes(seconds))
+	return enemy_damage * pow(damage_growth, _get_growth_minutes(seconds))
 
 
 func get_speed_scale(seconds: float) -> float:

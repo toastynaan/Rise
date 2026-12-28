@@ -9,8 +9,12 @@ extends Node
 ##   Ascent.plan         the numbers for this floor
 ##   Ascent.climb(...)   leave this floor for the next
 ##
-## Floor 1 is the forest. The others use the old stone floor until their own
-## worlds are built: then change their entry in FLOORS.
+##   Ascent.travel(4)    start on floor 4 with a ready-made build
+##
+## Floor 1 is the forest. The floors below are worlds built from a seed. See
+## scripts/worlds/world_floor.gd.
+##
+## To start on another floor from a terminal: "-- floor=3 seed=42".
 
 ## Sent after the floor number went up. In the game the next floor's scene
 ## loads by itself. A test that built its level by hand swaps it here.
@@ -18,14 +22,20 @@ signal climbed(depth: int)
 
 const FLOORS: Array[String] = [
 	"res://scenes/floors/forest.tscn",
-	"res://scenes/floors/floor_01.tscn",
-	"res://scenes/floors/floor_01.tscn",
+	"res://scenes/worlds/forgotten_kingdom.tscn",
+	"res://scenes/worlds/hollow_depths.tscn",
+	"res://scenes/worlds/eternal_crypt.tscn",
+	"res://scenes/worlds/ember_realm.tscn",
+	"res://scenes/worlds/astral_sanctum.tscn",
 ]
 const TRAINING: String = "res://scenes/arenas/spike_arena.tscn"
 const _PLANS: Array[FloorPlan] = [
 	preload("res://resources/floors/floor_1.tres"),
 	preload("res://resources/floors/floor_2.tres"),
 	preload("res://resources/floors/floor_3.tres"),
+	preload("res://resources/floors/floor_4.tres"),
+	preload("res://resources/floors/floor_5.tres"),
+	preload("res://resources/floors/floor_6.tres"),
 ]
 
 var depth: int = 1
@@ -38,6 +48,14 @@ var plan: FloorPlan:
 		return _PLANS[clampi(depth, 1, _PLANS.size()) - 1]
 
 var _carried: Dictionary = {}
+## True after travel(): the player gets a build on arrival.
+var _wants_build: bool = false
+
+
+func _ready() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("floor="):
+			_start_at.call_deferred(int(argument.trim_prefix("floor=")))
 
 
 func get_floor_count() -> int:
@@ -57,6 +75,22 @@ func climb(player: PlayerController, run: RunDirector) -> void:
 	_load_floor.call_deferred()
 
 
+## Starts a new run on any floor, with random cards for the floors above it.
+## For looking at a floor, not for playing.
+func travel(to_depth: int) -> void:
+	reset()
+	depth = clampi(to_depth, 1, FLOORS.size())
+	_wants_build = depth > 1
+	_load_floor()
+
+
+## Whether the player still has to get the build of travel(). Asks once.
+func take_wants_build() -> bool:
+	var wants: bool = _wants_build
+	_wants_build = false
+	return wants
+
+
 ## True when a build is waiting to be handed back to the player.
 func has_carried() -> bool:
 	return not _carried.is_empty()
@@ -74,6 +108,7 @@ func reset() -> void:
 	total_time = 0.0
 	total_kills = 0
 	_carried = {}
+	_wants_build = false
 
 
 ## Leaves the run for the training arena. "Restart run" in the arena's
@@ -97,4 +132,11 @@ func _load_floor() -> void:
 	GamePause.reset()
 	climbed.emit(depth)
 	if get_tree().current_scene != null:
-		get_tree().change_scene_to_file(FLOORS[depth - 1])
+		Descent.go(FLOORS[depth - 1], plan)
+
+
+## Tests load their level by hand and have no current scene.
+func _start_at(to_depth: int) -> void:
+	await get_tree().process_frame
+	if get_tree().current_scene != null and to_depth > 1:
+		travel(to_depth)

@@ -208,6 +208,17 @@ func _turn(delta: float) -> void:
 		_facing.turn_toward(_move_direction, delta)
 
 
+## Throws the player, for example from a spring in the ground. The flat part
+## is added to the speed they have. The upward part replaces it.
+func launch(push: Vector3) -> void:
+	var flat: Vector3 = push.slide(Vector3.UP)
+	_run_velocity += flat
+	velocity = Vector3(velocity.x + flat.x, maxf(push.y, velocity.y), velocity.z + flat.z)
+	_last_velocity = velocity
+	if slide.is_coasting():
+		slide.carry(slide.get_flat_velocity() + flat)
+
+
 func get_horizontal_speed() -> float:
 	return Vector3(velocity.x, 0.0, velocity.z).length()
 

@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="FloorPlan" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/run/floor_plan.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/run/spawn_share.gd" id="2"]
+
+[sub_resource type="Resource" id="s0_ghoul"]
+script = ExtResource("2")
+type_id = 4
+from_time = 0.0
+start_share = 0.45
+end_share = 0.2
+
+[sub_resource type="Resource" id="s1_revenant"]
+script = ExtResource("2")
+type_id = 8
+from_time = 0.0
+start_share = 0.5
+end_share = 0.6
+
+[sub_resource type="Resource" id="s2_ravager"]
+script = ExtResource("2")
+type_id = 5
+from_time = 0.0
+start_share = 0.05
+end_share = 0.08
+
+[sub_resource type="Resource" id="s3_juggernaut"]
+script = ExtResource("2")
+type_id = 9
+from_time = 120.0
+start_share = 0.0
+end_share = 0.07
+
+[resource]
+script = ExtResource("1")
+display_name = "The Eternal Crypt"
+tagline = "They were buried with everything but peace."
+start_count = 120
+peak_count = 420
+ramp_time = 340.0
+start_rate = 16.0
+ramp_curve = 1.5
+peak_rate = 48.0
+spawns = Array[ExtResource("2")]([SubResource("s0_ghoul"), SubResource("s1_revenant"), SubResource("s2_ravager"), SubResource("s3_juggernaut")])
+growth_delay = 40.0
+health_growth = 1.22
+damage_growth = 1.16
+speed_growth = 1.012
+enemy_health = 1.8
+enemy_damage = 1.35
+boss_health = 28.0
+boss_damage = 2.2
+xp_scale = 0.5
+new_ability_tier = 2
+rerolls_gained = 1
