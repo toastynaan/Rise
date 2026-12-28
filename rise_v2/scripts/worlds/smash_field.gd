@@ -40,6 +40,10 @@ var find: int = 1
 
 var broken_count: int = 0
 
+## Where enemies fly right now, and on which tick that was found out.
+static var _thrown: PackedVector3Array = PackedVector3Array()
+static var _thrown_tick: int = -1
+
 var _stands: PackedByteArray = PackedByteArray()
 var _lookup: Dictionary = {}
 var _batches: Array[MultiMesh] = []
@@ -80,9 +84,15 @@ func _connect() -> void:
 
 
 func _check_thrown() -> void:
-	for index in _horde.query_circle(_player.global_position, 30.0):
-		if _horde.bodies.has(index, HordeBodies.Flag.FLYING):
-			_break_near(_horde.get_agent_position(index), touch, tall, Vector3.ZERO)
+	# All fields look on the same tick, so the swarm is searched only once.
+	if _thrown_tick != Engine.get_physics_frames():
+		_thrown_tick = Engine.get_physics_frames()
+		_thrown.clear()
+		for index in _horde.query_circle(_player.global_position, 30.0):
+			if _horde.bodies.has(index, HordeBodies.Flag.FLYING):
+				_thrown.append(_horde.get_agent_position(index))
+	for place in _thrown:
+		_break_near(place, touch, tall, Vector3.ZERO)
 
 
 func _break_near(place: Vector3, reach: float, height: float, push: Vector3) -> int:
