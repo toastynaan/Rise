@@ -9,14 +9,11 @@ extends RefCounted
 ## Steeper than this counts as a slope. 1 is flat ground.
 const _STEEP: float = 0.965
 const _LEVEL: float = 0.985
+## At least this share of the running speed is running.
+const _RUNNING: float = 0.9
 ## Faster than running by this much is fast, in m/s.
 const _FAST: float = 3.0
 const _FALLING: float = -2.0
-## An enemy this close below the feet is one to spring off, in meters.
-const _HEAD_REACH: float = 1.6
-const _HEAD_BELOW: float = 0.8
-## How far to each side a trunk or a wall is looked for, in meters.
-const _WALL_REACH: float = 1.7
 const _WORLD_LAYER: int = 1
 ## Nobody this close and nothing ahead: open ground, in meters.
 const _ALONE: float = 6.0
@@ -24,11 +21,13 @@ const _AHEAD: float = 9.0
 
 var _player: PlayerController
 var _walk: PlayerWalk
+var _air: AirMoves
 
 
 func _init(player: PlayerController) -> void:
 	_player = player
 	_walk = player.get_node("Walk") as PlayerWalk
+	_air = player.get_node("Tech/AirMoves") as AirMoves
 
 
 ## Standing on a slope.
@@ -46,34 +45,21 @@ func can_land_clean() -> bool:
 	return _player.slide.is_coasting() and _is_falling() and _is_fast()
 
 
-## Falling with an enemy right below.
+## Falling with a head right below.
 func can_head_hop() -> bool:
-	if not _is_falling():
-		return false
-	var horde: HordeSim = HordeSim.find(_player)
-	if horde == null:
-		return false
-	var feet: Vector3 = _player.global_position
-	for index in horde.query_circle(feet, _HEAD_REACH):
-		if feet.y - horde.get_agent_position(index).y > _HEAD_BELOW:
-			return true
-	return false
+	return _is_falling() and _air.has_head()
 
 
-## Flying past a trunk or a wall.
+## Flying at running speed or faster with a trunk or a wall in reach.
 func can_kick_off() -> bool:
-	if _player.is_on_floor() or not _is_fast():
-		return false
-	var way: Vector3 = _player.velocity.slide(Vector3.UP).normalized()
-	var side: Vector3 = way.cross(Vector3.UP) * _WALL_REACH
-	return _is_solid(side) or _is_solid(-side)
+	return _player.get_horizontal_speed() > _walk.run_speed * _RUNNING and _air.has_wall()
 
 
 ## Running over open ground with a dash to spend.
 func can_dash_slide() -> bool:
 	if not _player.is_on_floor() or _player.slide.is_sliding or _player.get_floor_normal().y < _LEVEL:
 		return false
-	if _player.get_horizontal_speed() < _walk.run_speed * 0.9 or not _has_dash():
+	if _player.get_horizontal_speed() < _walk.run_speed * _RUNNING or not _has_dash():
 		return false
 	var horde: HordeSim = HordeSim.find(_player)
 	if horde != null and not horde.query_circle(_player.global_position, _ALONE).is_empty():

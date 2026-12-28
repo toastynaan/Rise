@@ -59,6 +59,18 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 @export var air_loss: float = 0.8
 ## Faster than this a slide knocks small enemies aside.
 @export var bash_speed: float = 10.0
+## The damage of one blow at 15 m/s, for a new player. A slide strikes 30
+## times a second: an enemy alone in its way takes about four blows before it
+## is past, one in a dense crowd about two. Twice as fast hits twice as hard.
+@export var bash_damage: float = 10.0
+## Added to it for every level. Might and hit damage multiply the sum.
+@export var bash_damage_per_level: float = 0.1
+## Added for the level times the level: 1 at level 8, 126 at level 95 and 358
+## at level 160. So each level is worth more than the one before, as the
+## health of the swarm rises too. This is most of the damage from floor 2 on.
+@export var bash_damage_growth: float = 0.014
+## A Snowball makes a slide at most this many times as wide.
+@export var widest_bash: float = 2.0
 ## Faster than this a slide breaks trees and weak walls.
 @export var break_speed: float = 13.0
 
@@ -82,6 +94,33 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 ## The same for a slide fast enough to break things. Higher means fewer trees
 ## fall and more are slipped past.
 @export var fast_corner_reach: float = 0.45
+## Head hop: how high each hop in a row goes, as a share of a normal jump.
+## After the last one the player has to touch the ground. The swarm cannot
+## reach a player who hops, so a longer row makes the crowd a safe place.
+@export var head_hop_shares: Array[float] = [1.0, 0.9, 0.8, 0.7, 0.5, 0.3]
+## The feet may be this far above the head, or this far below its top, in
+## meters. A jump on level ground ends 0.2 below the top of a Crawler.
+@export var head_hop_above: float = 0.9
+@export var head_hop_below: float = 0.65
+## The head may be this far to the side of the feet, in meters, on top of how
+## wide the enemy is.
+@export var head_hop_side: float = 0.75
+## A fast player reaches this far ahead, in seconds of flight.
+@export var head_hop_look: float = 0.08
+## Kick off: how far from the body a tree or a wall may be, in meters.
+@export var kick_reach: float = 0.55
+## How high each kick before touching the ground goes, as a share of a normal
+## jump. After the last one there are no more.
+@export var kick_shares: Array[float] = [1.0, 0.8, 0.6, 0.4]
+## Kicks never lift the player higher than this above the ground they last
+## stood on, in meters. Higher up a kick only turns them.
+@export var kick_ceiling: float = 3.5
+## A kick gives back the best speed of the last moment, in seconds. That is
+## how late after hitting the wall the press may come.
+@export var kick_memory: float = 0.2
+## Steering back into the wall does not count for this long after a kick, in
+## seconds.
+@export var kick_hold: float = 0.25
 
 @export_group("Growth")
 ## Running speed from everything that lasts, at most, in m/s.

@@ -8,6 +8,7 @@ extends Node
 ##   Tech (Node)            <- this script, tells everyone when a move is done
 ##   ├── Landing (Node)     <- player_landing.gd, clean landings
 ##   ├── Corners (Node)     <- player_corners.gd, slipping past an edge
+##   ├── AirMoves (Node)    <- air_moves.gd, kicks, head hops, extra jumps
 ##   ├── Bash (Node)        <- slide_bash.gd, what a slide hits and breaks
 ##   ├── SlideLook (Node)   <- slide_look.gd, the lean and the dust of a slide
 ##   ├── Signs (Node)       <- move_signs.gd, the sound and sign of each move

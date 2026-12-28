@@ -6,7 +6,8 @@ extends RefCounted
 ##
 ## Each emitter fires away from its own up: turn it, and the burst turns too.
 
-const _DUST: Color = Color(0.48, 0.44, 0.37, 0.34)
+## Nearly grey and thin, so that it takes on the colour of any ground.
+const _DUST: Color = Color(0.45, 0.43, 0.39, 0.24)
 const _BONE: Color = Color(0.93, 0.89, 0.78, 1.0)
 const _BARK: Color = Color(0.50, 0.42, 0.33, 1.0)
 ## The inner corners of make_flat_shape() that turn five points into a plain
@@ -14,8 +15,8 @@ const _BARK: Color = Color(0.50, 0.42, 0.33, 1.0)
 const _FIVE_SIDES: float = 0.81
 ## The fire of his eyes. See RisenEyeFire. Less bright, because these flames
 ## are much bigger than the sparks there.
-const _FIRE_HOT: Color = Color(1.2, 0.44, 0.09, 1.0)
-const _FIRE_COLD: Color = Color(1.1, 0.13, 0.02, 0.0)
+const _FIRE_HOT: Color = Color(1.0, 0.22, 0.03, 1.0)
+const _FIRE_COLD: Color = Color(0.9, 0.08, 0.01, 0.0)
 
 
 ## Runs out to all sides, flat, and all at nearly one speed, so it stays a
@@ -33,8 +34,11 @@ static func make_ring_dust(speed: float, amount: int) -> GPUParticles3D:
 
 ## Out behind him, low over the ground.
 static func make_fan() -> GPUParticles3D:
-	var process: ParticleProcessMaterial = _make_process(Vector3(0.0, 0.28, 1.0), 42.0, 2.5, 6.5)
-	process.flatness = 0.65
+	var process: ParticleProcessMaterial = _make_process(Vector3(0.0, 0.2, 1.0), 65.0, 2.5, 7.5)
+	process.flatness = 0.75
+	# From under the whole body. Out of one point it would start as a ball.
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(0.45, 0.04, 0.35)
 	process.damping_min = 7.0
 	process.damping_max = 10.0
 	process.scale_min = 0.8

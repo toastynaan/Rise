@@ -23,8 +23,6 @@ const _LINES: Dictionary[int, String] = {
 	PlayerTech.Move.CLEAN_LANDING: "Press C just as you land for a push. Holding it does not count",
 	PlayerTech.Move.DASH_SLIDE: "Hold C while you dash to slide on with its speed",
 }
-## Moves the player cannot do yet. Take one out once it works.
-const _NOT_BUILT: Array[int] = [PlayerTech.Move.HEAD_HOP, PlayerTech.Move.KICK_OFF]
 
 const _SHOW_SECONDS: float = 4.5
 ## Time to rest between two different lines.
@@ -92,7 +90,7 @@ func _learn(line: int) -> void:
 
 func _offer() -> void:
 	for line in _LINES:
-		if _learned.has(line) or line in _NOT_BUILT or not _checks[line].call():
+		if _learned.has(line) or not _checks[line].call():
 			continue
 		_shown = line
 		_show_left = _SHOW_SECONDS

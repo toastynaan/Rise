@@ -1,8 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_tech.gd" id="tech"]
 [ext_resource type="Script" path="res://scripts/player/player_landing.gd" id="landing"]
 [ext_resource type="Script" path="res://scripts/player/player_corners.gd" id="corners"]
+[ext_resource type="Script" path="res://scripts/player/air_moves.gd" id="air_moves"]
 [ext_resource type="Script" path="res://scripts/player/slide_bash.gd" id="bash"]
 [ext_resource type="Script" path="res://scripts/player/slide_look.gd" id="slide_look"]
 [ext_resource type="Script" path="res://scripts/player/move_signs.gd" id="signs"]
@@ -16,6 +17,9 @@ script = ExtResource("landing")
 
 [node name="Corners" type="Node" parent="."]
 script = ExtResource("corners")
+
+[node name="AirMoves" type="Node" parent="."]
+script = ExtResource("air_moves")
 
 [node name="Bash" type="Node" parent="."]
 script = ExtResource("bash")
