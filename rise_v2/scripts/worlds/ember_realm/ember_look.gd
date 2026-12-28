@@ -31,7 +31,7 @@ static var _made: Dictionary = {}
 ## everywhere: this can break.
 static func get_fort_stone() -> ShaderMaterial:
 	var material: ShaderMaterial = WorldLook.make_stone(FORT_STONE, 0.34, 1.0)
-	material.set_shader_parameter("crack_color", Color(0.74, 0.23, 0.07))
+	material.set_shader_parameter("crack_color", Color(0.60, 0.17, 0.06))
 	material.set_shader_parameter("dark_color", Color(0.105, 0.082, 0.120))
 	return material
 
@@ -78,7 +78,7 @@ static func get_fall() -> ShaderMaterial:
 
 ## A geyser runs up, and quickly.
 static func get_spout() -> ShaderMaterial:
-	return _fetch(&"spout", _FALL, {"speed": -1.7, "streaks": 5.0, "ragged": 0.0, "open_top": 0.75, "energy": 1.25})
+	return _fetch(&"spout", _FALL, {"speed": -1.7, "streaks": 5.0, "ragged": 0.0, "open_top": 0.38, "energy": 1.25})
 
 
 ## The liquid itself. WorldHazard, the sea and every place the tide floods use

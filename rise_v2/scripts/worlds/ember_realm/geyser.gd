@@ -19,6 +19,7 @@ const _THROW_SECONDS: float = 0.35
 const _BLAST_FORCE: float = 6.0
 const _BLAST_REST: float = 2.0
 const _TALL: float = 3.0
+const _SPOUT_HEIGHT: float = 8.5
 const _ENEMY_UP: float = 14.0
 const _ENEMY_OUT: float = 4.0
 ## What the landing costs an enemy, as a share of its health.
@@ -125,6 +126,8 @@ func _show_spout(share: float) -> void:
 	var tall: float = sin(minf(share * 1.5, 1.0) * PI * 0.5)
 	var wide: float = 1.0 - pow(share, 3.0)
 	_spout.scale = Vector3(wide, maxf(tall, 0.05), wide)
+	# Its foot stays in the hole while it stretches.
+	_spout.position.y = _SPOUT_HEIGHT * 0.5 * _spout.scale.y
 
 
 func _change(state: _State) -> void:
@@ -158,9 +161,9 @@ func _build() -> void:
 	_mouth.position.y = 0.14
 	add_child(_mouth)
 	var tube: CylinderMesh = CylinderMesh.new()
-	tube.top_radius = 1.9
+	tube.top_radius = 1.6
 	tube.bottom_radius = 0.6
-	tube.height = 8.5
+	tube.height = _SPOUT_HEIGHT
 	tube.radial_segments = 11
 	tube.cap_top = false
 	tube.cap_bottom = false
@@ -169,11 +172,7 @@ func _build() -> void:
 	_spout.material_override = EmberLook.get_spout()
 	_spout.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_spout.hide()
-	# Its foot stays in the hole while it stretches.
-	var foot: Node3D = Node3D.new()
-	add_child(foot)
-	foot.add_child(_spout)
-	_spout.position.y = tube.height * 0.5
+	add_child(_spout)
 	for part: Node3D in [_mouth, _spout]:
 		part.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 

@@ -76,7 +76,7 @@ func _fill() -> void:
 	var arch: ChestArch = ChestArch.new()
 	arch.is_great = true
 	put(add(arch, "GreatArch"), isle)
-	for place: Vector2 in [Vector2(-9, 31), Vector2(-39, 16), Vector2(38, -12), Vector2(-62, -41)]:
+	for place: Vector2 in [Vector2(-9, 31), Vector2(38, -12)]:
 		var at: Vector2 = _land.at(place)
 		add_light(Vector3(at.x, 3.0, at.y), EmberLook.EMBER, 2.4, 19.0)
 	add(WorldMotes.make(Color(1.0, 0.46, 0.14), 70, Vector3(0.5, 1.3, 0.2), 0.055, 2.6, 0.9), "Embers")

@@ -85,6 +85,15 @@ static func make_crown(radius: float, height: float) -> ArrayMesh:
 	return blocks.make()
 
 
+## Narrow windows in a tower that is 1 m thick and 1 m high.
+static func get_slits() -> ArrayMesh:
+	return _fetch(&"slits", func(blocks: MeshBlocks) -> void:
+		for n in 4:
+			var way: float = TAU * (n * 2 + 0.5) / 8.0
+			var out: Vector3 = Vector3(cos(way), 0.0, sin(way))
+			blocks.add_box(out * 0.86 + Vector3.UP * 0.5, Vector3(0.16, 0.38, 0.17), Basis(Vector3.UP, -way)))
+
+
 ## Torn cloth, 1 m wide and hanging 1 m down from its origin.
 static func get_banner() -> ArrayMesh:
 	return _fetch(&"banner", func(blocks: MeshBlocks) -> void:

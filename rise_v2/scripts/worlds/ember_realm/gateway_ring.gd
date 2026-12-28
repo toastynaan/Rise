@@ -66,9 +66,7 @@ func _build_ring() -> void:
 		if n % 2 == 1 and not _LOOSE.has(n):
 			# Teeth on the outer side, like the rays of a star.
 			blocks.add_box(place + out * thick * 0.72, Vector3(1.9, 1.5, _DEEP * 0.6), turn)
-		# A rune on each stone, on both sides.
-		runes.add_box(place, Vector3(1.9, 0.28, _DEEP * 1.10), turn)
-		runes.add_box(place + turn * Vector3(0.35 * (n % 3 - 1), 0.0, 0.0), Vector3(0.28, 1.5 - 0.3 * (n % 2), _DEEP * 1.10), turn)
+		_carve(runes, n, place, turn)
 	for side: float in [-1.0, 1.0]:
 		blocks.add_drum(Vector3(side * 11.5, -1.5, 0.0), 6.6, 4.8, 6.4, 6)
 		blocks.add_drum(Vector3(side * 17.5, -1.5, 1.0), 3.6, 2.4, 4.0, 6)
@@ -86,6 +84,18 @@ func _build_ring() -> void:
 	signs.material_override = shine
 	signs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(signs)
+
+
+## A sign on a stone, seen from both sides: arrows that point into the ring, and
+## bars like the marks of a clock between them.
+func _carve(runes: MeshBlocks, n: int, place: Vector3, turn: Basis) -> void:
+	var deep: float = _DEEP * 1.10
+	if n % 3 == 0:
+		for side: float in [-1.0, 1.0]:
+			runes.add_box(place + turn * Vector3(0.0, side * 0.52, 0.0), Vector3(1.7, 0.30, deep), turn * Basis(Vector3.BACK, side * 0.62))
+		return
+	for bar in 1 + n % 3:
+		runes.add_box(place + turn * Vector3(0.7 * (bar - 0.5 * (n % 3)), 0.0, 0.0), Vector3(0.28, 1.9 - 0.5 * bar, deep), turn)
 
 
 func _build_stars() -> void:

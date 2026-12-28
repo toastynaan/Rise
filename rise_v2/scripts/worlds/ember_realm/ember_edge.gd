@@ -10,10 +10,10 @@ const _WALL_GAP: float = 3.1
 ## Rows of columns: how far out, how high at least, and how much more.
 const _ROWS: Array[Vector3] = [Vector3(115.6, 3.0, 6.0), Vector3(118.2, 9.0, 8.0), Vector3(121.4, 15.0, 11.0)]
 const _MOUTHS: Array[float] = [46.0, -36.0]
-const _MOUTH_HALF: float = 5.6
+const _MOUTH_HALF: float = 7.4
 ## Where the lava falls: how far out and how high, from the lip down.
 const _FALL: Array[Vector2] = [Vector2(120.5, 15.6), Vector2(117.6, 15.0), Vector2(116.0, 13.2), Vector2(115.2, 9.5), Vector2(114.7, 5.0), Vector2(114.3, -1.0)]
-const _FALL_HALF: Vector2 = Vector2(2.4, 4.6)
+const _FALL_HALF: Vector2 = Vector2(3.4, 4.8)
 const _SEA: float = 560.0
 const _SPIRES: int = 15
 ## Far fortresses: a place, and how large.
@@ -81,8 +81,8 @@ func _add_fall(along: float) -> void:
 	_world.add_mesh(tool.commit(), EmberLook.get_fall(), Vector3.ZERO, Vector3.ZERO, false)
 	# Dark rock behind it, or one would look out of the world.
 	var back: Array[Transform3D] = []
-	for n in 5:
-		var spot: Vector2 = _land.at(Vector2(-121.0, along + (n - 2) * 2.7))
+	for n in 7:
+		var spot: Vector2 = _land.at(Vector2(-121.6, along + (n - 3) * 2.7))
 		back.append(Transform3D(Basis.from_scale(Vector3(2.6, 27.0 + 2.0 * (n % 3), 2.6)), Vector3(spot.x, -5.0, spot.y)))
 	_world.add_batch(EmberShapes.get_hex(), EmberLook.get_bank(), back, false)
 	var light_at: Vector2 = _land.at(Vector2(-109.0, along))

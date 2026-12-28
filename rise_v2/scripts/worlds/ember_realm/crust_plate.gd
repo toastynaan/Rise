@@ -19,6 +19,9 @@ const _BLAST_FORCE: float = 14.0
 const _FALL_SECONDS: float = 0.75
 const _RISE_SECONDS: float = 1.6
 const _DEPTH: float = 3.4
+## Under a crowd it goes at once, or they would be across before it falls.
+const _CROWD_PATIENCE: float = 0.22
+const _KICK: float = 3.5
 ## Plates further from the player than this do not look for feet.
 const _AWAKE: float = 55.0
 const _LOOK_EVERY: int = 5
@@ -38,6 +41,7 @@ var returns_after: float = 16.0
 
 var _state: _State = _State.WHOLE
 var _time: float = 0.0
+var _holds: float = 0.0
 var _tilt: Vector3 = Vector3.ZERO
 var _visual: MeshInstance3D
 var _collider: CollisionShape3D
@@ -74,8 +78,8 @@ func _physics_process(delta: float) -> void:
 				_crack()
 		_State.CRACKING:
 			_visual.position = Vector3(randf_range(-0.03, 0.03), randf_range(-0.05, 0.0), randf_range(-0.03, 0.03))
-			_set_heat(minf(_time / patience, 1.0))
-			if _time >= patience:
+			_set_heat(minf(_time / _holds, 1.0))
+			if _time >= _holds:
 				_fall()
 		_State.FALLING:
 			_visual.position.y = -_DEPTH * pow(_time / _FALL_SECONDS, 2.0)
@@ -99,7 +103,9 @@ func _is_loaded() -> bool:
 	if gap.length() > _AWAKE:
 		return false
 	if _player.is_on_floor() and absf(gap.y) < 0.7 and _is_over(_player.global_position):
+		_holds = patience
 		return true
+	_holds = _CROWD_PATIENCE
 	if enemies == 0:
 		return false
 	var count: int = 0
@@ -128,9 +134,20 @@ func _fall() -> void:
 	_tilt = Vector3(randf_range(-0.6, 0.6), 0.0, randf_range(-0.6, 0.6))
 	_collider.disabled = true
 	_tell_swarm()
+	_drop_swarm()
 	Sfx.play(&"impact", -4.0)
 	GameEvents.camera_shake_requested.emit(0.12)
 	dropped.emit(self)
+
+
+## Whoever stands on it goes down with it, into the lava. That kills as surely
+## as walking into a river does.
+func _drop_swarm() -> void:
+	var agents: HordeAgents = _horde.agents
+	for index in _horde.query_circle(global_position, _get_reach()):
+		var gap: Vector3 = agents.positions[index] - global_position
+		if absf(gap.y) < 0.8 and _is_over(agents.positions[index]):
+			_horde.bodies.toss(index, gap.slide(Vector3.UP) * -1.2 + Vector3.UP * _KICK, agents.healths[index] + agents.max_healths[index], &"lava")
 
 
 func _sink() -> void:

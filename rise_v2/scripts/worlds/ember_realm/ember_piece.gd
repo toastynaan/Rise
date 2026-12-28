@@ -79,11 +79,28 @@ func add_burning_tower(world: WorldFloor, at: Vector2, tower_radius: float, heig
 	var rows: Array[BreakPiece] = world.mason.add_tower(at, tower_radius, height)
 	var top: float = tower_radius * (1.0 - 0.10 * (rows.size() - 1)) * 0.93
 	var crown: BreakPiece = world.mason.add_piece(at, Vector3(top * 2.2, height * 0.26, top * 2.2), 0.0, height - 0.3, EmberShapes.make_crown(top, height * 0.30))
-	crown.rest_on(rows[-1])
+	# Everything above a broken part comes down at once, not row after row.
+	for n in rows.size():
+		crown.rest_on(rows[n])
+		for lower in range(0, n - 1):
+			rows[n].rest_on(rows[lower])
+		if n > 0:
+			_light_windows(rows[n])
 	var foot: Vector3 = world.on_ground(at)
 	for n in 3:
 		var out: Vector2 = Vector2.from_angle(TAU * n / 3.0) * top * 0.4
 		fires.light(foot + Vector3(out.x, height + 1.0, out.y), top * 1.3, 3.6 + n * 0.9, crown)
+
+
+## Fire behind the windows. It goes out when that part of the tower breaks.
+func _light_windows(part: BreakPiece) -> void:
+	var slits: MeshInstance3D = MeshInstance3D.new()
+	slits.mesh = EmberShapes.get_slits()
+	slits.material_override = EmberLook.get_coals()
+	slits.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	slits.scale = Vector3(part.size.x / 1.8, part.size.y, part.size.x / 1.8)
+	part.add_child(slits)
+	part.broken.connect(slits.hide)
 
 
 ## The piece of a wall that stands closest to a place.

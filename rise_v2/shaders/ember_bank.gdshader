@@ -7,8 +7,8 @@ render_mode specular_disabled;
 
 #include "res://shaders/forest_light.gdshaderinc"
 
-uniform vec3 rock_color : source_color = vec3(0.30, 0.26, 0.36);
-uniform vec3 dark_color : source_color = vec3(0.10, 0.08, 0.13);
+uniform vec3 rock_color : source_color = vec3(0.285, 0.258, 0.315);
+uniform vec3 dark_color : source_color = vec3(0.105, 0.088, 0.125);
 uniform vec3 glow_color : source_color = vec3(1.0, 0.34, 0.08);
 uniform float lava_level = -0.35;
 // How high the light of the lava reaches, in meters.
