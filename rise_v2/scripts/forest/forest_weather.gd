@@ -32,6 +32,9 @@ func put_on(new_mood: ForestMood) -> void:
 	var moon: DirectionalLight3D = get_parent().get_node("Moon")
 	_set_moon(moon)
 	_set_sky(-moon.basis.z)
+	var landmark: ForestLandmark = get_parent().get_node_or_null("Landmark") as ForestLandmark
+	if landmark != null:
+		landmark.set_mood(mood)
 	_set_air((get_parent().get_node("WorldEnvironment") as WorldEnvironment).environment)
 
 

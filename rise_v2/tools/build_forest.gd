@@ -170,7 +170,9 @@ func _add_grove() -> void:
 		pillar.set("break_force", 24.0)
 	_add_scene("SealWarden", "res://scenes/enemies/seal_warden.tscn", _ground.put(Layout.GROVE))
 	_place(_add_scripted(Node3D.new(), "ExitSeal", "res://scripts/run/exit_seal.gd"), Layout.GROVE + Vector3(0.0, 0.0, -13.0))
-	_add_glow("GroveLight", _ground.put(Layout.GROVE) + Vector3.UP * 7.0, Color(1.0, 0.55, 0.3))
+	var landmark: Node3D = _place(_add_scripted(Node3D.new(), "Landmark", "res://scripts/forest/forest_landmark.gd"), Layout.LANDMARK)
+	landmark.set("way_down", _ground.put(Layout.GROVE + Vector3(0.0, 0.0, -13.0)))
+	_add_glow("GroveLight", _ground.put(Layout.GROVE) + Vector3.UP * 7.0, Color(1.0, 0.60, 0.34))
 
 
 ## The four rooms of rock, each behind something a school opens.
@@ -243,7 +245,7 @@ func _report_ground() -> void:
 func _is_free(place: Vector3) -> bool:
 	if absf(place.x) > HALF - 5.0 or absf(place.z) > HALF - 5.0 or RiverLine.is_in(place, 2.5):
 		return false
-	if _get_path_gap(place) < _PATH_WIDTH:
+	if _get_path_gap(place) < _PATH_WIDTH or Layout.hides_landmark(place):
 		return false
 	for clearing in _clearings:
 		if _get_gap(place, clearing) < clearing.w:

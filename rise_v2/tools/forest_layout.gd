@@ -3,6 +3,9 @@ extends RefCounted
 ## North is -Z. The map runs from -120 to 120 both ways. See RiverLine for
 ## the river.
 
+const _VIEW_SHARE: float = 0.42
+const _VIEW_WIDTH: float = 3.6
+
 const ARRIVAL: Vector3 = Vector3(0.0, 0.0, 98.0)
 const GROVE: Vector3 = Vector3(0.0, 0.0, -88.0)
 const GROVE_RADIUS: float = 23.0
@@ -66,6 +69,31 @@ static func get_clearings() -> Array[Vector4]:
 	for x: float in BRIDGES + [TREE_CROSSING, ICE_CROSSING]:
 		_add(result, Vector3(x, 0.0, RiverLine.get_middle(x)), 12.0)
 	return result
+
+
+## True for a tree that would stand between an open place and the landmark.
+## Far trees only hide its foot, so just the near part of each view is kept
+## free. These gaps in the trees point the way.
+static func hides_landmark(tree: Vector3) -> bool:
+	for view in get_views():
+		var way: Vector3 = LANDMARK - view
+		var length: float = way.length()
+		way /= length
+		var gap: Vector3 = tree - view
+		var along: float = gap.dot(way)
+		if along > 0.0 and along < length * _VIEW_SHARE and (gap - way * along).length() < _VIEW_WIDTH + along * 0.04:
+			return true
+	return false
+
+
+## The places from which the landmark has to be seen.
+static func get_views() -> Array[Vector3]:
+	var views: Array[Vector3] = [ARRIVAL, OPEN_GRAVE, FORGE, HEART_TREE]
+	views.append_array(SHRINES)
+	views.append_array(CHESTS)
+	for point: Vector3 in PATHS[0]:
+		views.append(point)
+	return views
 
 
 static func _add(result: Array[Vector4], place: Vector3, width: float) -> void:
