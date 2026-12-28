@@ -11,6 +11,7 @@
 #          class. away=12 stands further off
 #   kill=10  kills the nearest enemies just before the picture
 #   crowd=80  with enemies     blast=8  breaks everything within 8 m first
+#   build=fireball,cleave  fights with these moves first. fight=2  for so long
 #   breach=1  while the floor collapses   hud=1  with the interface
 #   hide   nodes to leave out, such as Hazard,Ground
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"

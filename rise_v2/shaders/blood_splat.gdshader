@@ -14,13 +14,13 @@ render_mode blend_mix, depth_draw_never, cull_back, specular_disabled;
 uniform vec3 blood_color : source_color = vec3(0.38, 0.008, 0.014);
 
 varying flat float seed;
-varying flat vec3 paint;
+varying flat vec3 pigment;
 
 void vertex() {
 	seed = INSTANCE_CUSTOM.x * 50.0;
-	paint = INSTANCE_CUSTOM.yzw;
-	if (paint.r + paint.g + paint.b <= 0.0) {
-		paint = blood_color;
+	pigment = INSTANCE_CUSTOM.yzw;
+	if (pigment.r + pigment.g + pigment.b <= 0.0) {
+		pigment = blood_color;
 	}
 }
 
@@ -37,7 +37,7 @@ void fragment() {
 	float wet = paint_noise(p * vec2(2.2, 4.2) + seed);
 	float tone = mix(0.5, 0.95, hard(0.055, inside));
 	tone = mix(tone, 1.7, hard(0.66, wet) * hard(0.12, inside));
-	ALBEDO = paint * tone;
+	ALBEDO = pigment * tone;
 	ROUGHNESS = 1.0;
 	ALPHA = hard(0.0, inside);
 }

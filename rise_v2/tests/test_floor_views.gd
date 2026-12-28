@@ -89,6 +89,10 @@ func _take(view: String, where: Array) -> void:
 		spawner.spawn_rate = 80.0
 		spawner.target_count = int(_options["crowd"])
 		await get_tree().create_timer(4.0).timeout
+	if _options.has("build"):
+		for id: String in String(_options["build"]).split(","):
+			TrainingBuild.set_ability(player, StringName(id), 2)
+		await get_tree().create_timer(float(_options.get("fight", "2"))).timeout
 	if _options.has("blast"):
 		Destruction.blast(get_tree(), at + Vector3.UP, float(_options["blast"]), 30.0)
 	if _options.has("kill"):
