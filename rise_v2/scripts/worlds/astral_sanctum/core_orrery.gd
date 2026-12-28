@@ -25,7 +25,7 @@ var _is_open: bool = false
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var missing: Array[int] = [7, 8, 9, 20, 27, 28]
-	_add(self, AstralShapes.make_ring(RADIUS, 3.6, 4.4, 52, missing), AstralLook.get_marble(), Vector3.UP * _HEIGHT)
+	_add(self, AstralShapes.make_ring(RADIUS, 3.6, 4.4, 52, missing), AstralLook.get_bright_marble(), Vector3.UP * _HEIGHT)
 	_add(self, AstralShapes.make_band(RADIUS - 2.0, 0.34, 4.9, 96, [13, 14, 15, 16, 50, 51, 52]), AstralLook.get_gold(), Vector3.UP * _HEIGHT)
 	for n in _TURNING.size():
 		_add_turning(n)
@@ -68,7 +68,7 @@ func _add_turning(n: int) -> void:
 	pivot.position = Vector3.UP * _HEIGHT
 	pivot.rotation = Vector3(0.9 * n + 0.5, 0.7 * n, 0.3)
 	add_child(pivot)
-	_add(pivot, AstralShapes.make_ring(size[0], size[1], size[2], 30 - n * 5, [3 + n]), AstralLook.get_marble(), Vector3.ZERO)
+	_add(pivot, AstralShapes.make_ring(size[0], size[1], size[2], 30 - n * 5, [3 + n]), AstralLook.get_bright_marble(), Vector3.ZERO)
 	_add(pivot, AstralShapes.make_band(size[0] - size[1] * 0.6, 0.16, size[2] * 1.15, 48), AstralLook.get_gold(), Vector3.ZERO)
 	# A planet that rides on the ring.
 	var ball: SphereMesh = SphereMesh.new()

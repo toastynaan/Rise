@@ -8,7 +8,7 @@ extends Node3D
 
 const _STEP: float = 1.25
 ## How far a bridge reaches onto the islands at its ends.
-const _OVERLAP: float = 2.2
+const _OVERLAP: float = 1.3
 const _ABOVE: float = 0.035
 const _SLAB: float = 1.75
 
@@ -92,9 +92,9 @@ func _add_slab(at: Vector2, way: Vector2, half_width: float, length: float, numb
 func _add_beam(at: Vector2, way: Vector2, half_width: float) -> void:
 	var turn: Basis = _get_basis(at, way)
 	var place: Vector3 = Vector3(at.x, shape.get_height(at), at.y)
-	_beams.append(Transform3D(turn * Basis.from_scale(Vector3(half_width * 2.0 + 0.9, 0.42, 0.7)), place - turn.y * 0.36))
+	_beams.append(Transform3D(turn * Basis.from_scale(Vector3(half_width * 2.0 + 0.7, 0.36, 0.6)), place - turn.y * 0.36))
 	for side: float in [-1.0, 1.0]:
-		_trims.append(Transform3D(turn * Basis.from_scale(Vector3(0.5, 0.62, 0.9)), place + turn * Vector3(side * (half_width + 0.3), -0.2, 0.0)))
+		_trims.append(Transform3D(turn * Basis.from_scale(Vector3(0.36, 0.46, 0.62)), place + turn * Vector3(side * (half_width + 0.3), -0.2, 0.0)))
 
 
 ## x across the way, z along it.

@@ -53,6 +53,7 @@ func _add_entries() -> void:
 func _lay_paths() -> void:
 	for bridge in chart.bridges:
 		for n in bridge.points.size() - 1:
+			_claim_mouths(IslandChart.flat(bridge.points[n]), IslandChart.flat(bridge.points[n + 1]), bridge.half_width)
 			shape.paint_line(WorldShape.PATH, IslandChart.flat(bridge.points[n]), IslandChart.flat(bridge.points[n + 1]), 1.5, 3.0)
 	for isle: IslandChart.Isle in chart.isles.values():
 		for way in isle.ways:
@@ -62,6 +63,16 @@ func _lay_paths() -> void:
 	shape.paint_disc(WorldShape.WORN, arrival, 6.0, 9.0)
 	shape.paint_disc(WorldShape.WORN, guardian_at, _ARENA - 4.0, _ARENA + 2.0)
 	shape.paint_disc(WorldShape.WORN, way_down, 6.0, 10.0)
+
+
+## Keeps the place free where a way meets an island.
+func _claim_mouths(from: Vector2, to: Vector2, half_width: float) -> void:
+	var steps: int = ceili(from.distance_to(to))
+	for n in steps:
+		var at: Vector2 = from.lerp(to, float(n) / steps)
+		var depth: float = chart.get_depth(at)
+		if depth > -1.0 and depth < 3.0:
+			claim(at, half_width + 0.8)
 
 
 func _finish_shape() -> void:

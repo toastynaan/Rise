@@ -7,7 +7,8 @@ render_mode specular_disabled, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/forest_light.gdshaderinc"
 
-uniform vec3 glass_color : source_color = vec3(0.13, 0.15, 0.36);
+uniform vec3 glass_color : source_color = vec3(0.11, 0.11, 0.26);
+uniform vec3 cloud_color : source_color = vec3(0.24, 0.17, 0.40);
 uniform vec3 line_color : source_color = vec3(0.45, 0.88, 1.0);
 uniform vec3 edge_color : source_color = vec3(0.62, 0.92, 1.0);
 
@@ -51,8 +52,8 @@ void fragment() {
 	float edge = 1.0 - flat_step(0.13, meters);
 	float inner = (1.0 - flat_step(0.045, abs(meters - 0.42)));
 	float flow = 0.72 + 0.28 * sin(UV.y * 0.8 - TIME * 2.2);
-	float tone = flat_step(0.5, flat_noise(place.xz * 0.35 + 4.0));
-	vec3 color = glass_color * mix(0.86, 1.22, tone);
+	float cloud = flat_noise(place.xz * 0.16 + 4.0) * 0.7 + flat_noise(place.xz * 0.55) * 0.3;
+	vec3 color = mix(glass_color, cloud_color, 0.5 * flat_step(0.48, cloud) + 0.5 * flat_step(0.62, cloud));
 	ALBEDO = color;
 	EMISSION = color * 0.35 + line_color * (lines * 0.32 + dots * 0.85) + edge_color * (edge * 1.05 * flow + inner * 0.22);
 	ALPHA = mix(0.80, 1.0, max(edge, dots));

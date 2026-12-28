@@ -8,6 +8,13 @@ extends RefCounted
 ## Each call is one SmashField, so give it all the places at once.
 
 
+## A marble column that falls the way it is hit.
+static func add_column(world: WorldFloor, at: Vector2, height: float = 6.0, width: float = 1.4) -> MarbleColumn:
+	var column: MarbleColumn = MarbleColumn.new()
+	column.size = Vector3(width, height, width)
+	return world.put(world.add(column, "Column"), at) as MarbleColumn
+
+
 ## Small stars over a foot of marble. Gold shows the way, cyan is only there.
 static func add_lamps(world: WorldFloor, places: Array[Vector2], color: Color = AstralLook.GOLD) -> SmashField:
 	var field: SmashField = SmashField.new()

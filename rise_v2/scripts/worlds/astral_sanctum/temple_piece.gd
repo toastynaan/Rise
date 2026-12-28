@@ -38,7 +38,7 @@ func build(world: WorldFloor, spot: Spot) -> void:
 		if n == 0 or spot.dice.randf() < 0.14:
 			continue
 		var angle: float = TAU * n / _COLUMNS - PI * 0.5
-		var column: RuinColumn = world.add_column(spot.out(cos(angle) * _OUT, sin(angle) * _OUT), _HEIGHT, 1.25)
+		var column: MarbleColumn = AstralProps.add_column(world, spot.out(cos(angle) * _OUT, sin(angle) * _OUT), _HEIGHT, 1.25)
 		if n % 3 == 0:
 			dome.rest_on(column)
 	AstralProps.add_lamps(world, [spot.out(-2.2, -8.6), spot.out(2.2, -8.6)])

@@ -74,7 +74,7 @@ func _add_arena() -> void:
 		# Open to the south, where the player comes from, and to the seal.
 		if absf(cos(angle)) < 0.35 or _world.shape.is_pit(at, 2.5):
 			continue
-		_world.add_column(at, 8.0 + 1.5 * sin(n * 2.0), 1.7)
+		AstralProps.add_column(_world, at, 8.0 + 1.5 * sin(n * 2.0), 1.7)
 	for out: float in [6.0, 12.5, 17.5]:
 		_world.add_mesh(AstralShapes.make_band(out, 0.26, 0.05, 64), AstralLook.get_gold(), _world.on_ground(middle) + Vector3.UP * 0.02, Vector3(PI * 0.5, 0.0, 0.0), false)
 
@@ -93,7 +93,7 @@ func _add_guides() -> void:
 	for isle_name: StringName in [&"arrival", &"hub"]:
 		var isle: IslandChart.Isle = _chart.isles[isle_name]
 		for side: float in [-1.0, 1.0]:
-			_world.add_column(isle.at + Vector2(side * 6.4, -isle.radius * 0.78), 7.0, 1.4)
+			AstralProps.add_column(_world, isle.at + Vector2(side * 6.4, -isle.radius * 0.78), 7.0, 1.4)
 	_world.add_chest(_chart.isles[&"hub"].at + Vector2(-_chart.side * 6.5, 15.0))
 
 
@@ -117,7 +117,7 @@ func _scatter() -> void:
 		_world.put(_world.add(stone, "HangingStone"), at)
 		_world.claim(at, 2.0)
 	for at in _world.scatter(_COLUMNS, 9.0, 1.6):
-		_world.add_column(at, _world.dice.randf_range(4.0, 7.5), 1.3)
+		AstralProps.add_column(_world, at, _world.dice.randf_range(4.0, 7.5), 1.3)
 		_world.claim(at, 1.4)
 	AstralProps.add_crystals(_world, _take(_CRYSTALS, 4.5))
 	AstralProps.add_jars(_world, _take(_JARS, 6.0))

@@ -25,6 +25,16 @@ static func get_marble(cracks: float = 0.0, masonry: float = 0.0, is_near: bool 
 	return _made[key]
 
 
+## The stone of the great ring, which has to show against the sky.
+static func get_bright_marble() -> ShaderMaterial:
+	if not _made.has("bright"):
+		var marble: ShaderMaterial = WorldLook.make_stone(Color(0.86, 0.79, 0.76), 0.35)
+		marble.set_shader_parameter("dark_color", Color(0.50, 0.42, 0.56))
+		marble.set_shader_parameter("crack_color", Color(0.90, 0.62, 0.26))
+		_made["bright"] = marble
+	return _made["bright"]
+
+
 ## The rock the islands are made of.
 static func get_island_rock() -> ShaderMaterial:
 	if not _made.has("rock"):

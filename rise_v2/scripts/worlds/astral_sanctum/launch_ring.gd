@@ -38,7 +38,7 @@ func _ready() -> void:
 	_add(_make_torus(RADIUS + 0.25, RADIUS + 0.75), AstralLook.get_marble(), Vector3.UP * 0.08).scale.y = 0.5
 	var way: Vector3 = (target - position).slide(Vector3.UP).normalized()
 	for n in 3:
-		var hoop: MeshInstance3D = _add(_make_torus(1.0, 1.12), glow, way * (1.3 + n * 1.5) + Vector3.UP * (1.8 + n * 1.5))
+		var hoop: MeshInstance3D = _add(_make_torus(1.0, 1.055), glow, way * (1.3 + n * 1.5) + Vector3.UP * (1.8 + n * 1.5))
 		hoop.basis = Basis(Quaternion(Vector3.UP, (way + Vector3.UP * (1.5 - n * 0.35)).normalized())).scaled(Vector3.ONE * (1.35 - n * 0.28))
 		hoop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_hoops.append(hoop)

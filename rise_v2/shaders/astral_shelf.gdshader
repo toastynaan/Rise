@@ -16,7 +16,8 @@ varying vec3 own;
 varying vec3 side;
 
 void vertex() {
-	own = VERTEX;
+	// The box has its middle at the origin.
+	own = VERTEX + vec3(0.0, size.y * 0.5, 0.0);
 	side = abs(NORMAL);
 }
 

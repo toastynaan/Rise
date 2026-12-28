@@ -12,8 +12,8 @@ const _SMOOTHINGS: int = 3
 ## island of 20 m.
 const _ROWS: Array[Vector2] = [
 	Vector2(1.3, -0.03), Vector2(4.5, 0.05), Vector2(8.0, 0.20), Vector2(12.5, 0.33), Vector2(18.0, 0.60), Vector2(25.0, 0.80), Vector2(33.0, 1.0)]
-const _RIM_WIDTH: float = 0.75
-const _RIM_HEIGHT: float = 0.16
+const _RIM_WIDTH: float = 0.6
+const _RIM_HEIGHT: float = 0.26
 
 var chart: IslandChart
 var rim_material: Material
@@ -145,7 +145,7 @@ func _add_rim() -> void:
 	tool.set_smooth_group(-1)
 	for edge in _edges:
 		var middle: Vector2 = (_outline[edge.x] + _outline[edge.y]) * 0.5
-		if sin(middle.x * 0.71 + middle.y * 0.37) + sin(middle.y * 1.13 - middle.x * 0.29) > 1.05 or _has_bridge(middle):
+		if sin(middle.x * 0.23 + middle.y * 0.11) + sin(middle.y * 0.31 - middle.x * 0.09) > 0.95 or _has_bridge(middle):
 			continue
 		_add_kerb(tool, _outline[edge.x], _outline[edge.y], outs[edge.x].normalized(), outs[edge.y].normalized())
 	tool.generate_normals()
@@ -154,7 +154,7 @@ func _add_rim() -> void:
 
 func _has_bridge(place: Vector2) -> bool:
 	for bridge in chart.bridges:
-		if bridge.is_on(place, 0.4):
+		if bridge.is_on(place, 1.1):
 			return true
 	return false
 

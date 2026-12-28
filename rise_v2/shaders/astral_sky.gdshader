@@ -32,8 +32,8 @@ uniform float trails = 0.0;
 uniform float meteors = 0.0;
 
 // The moon: the tangent of its half width, and how high it hangs.
-const float MOON_SIZE = 0.25;
-const float MOON_HEIGHT = 0.36;
+const float MOON_SIZE = 0.225;
+const float MOON_HEIGHT = 0.30;
 
 float hash(vec3 p) {
 	p = fract(p * 0.1031);
@@ -254,7 +254,7 @@ void sky() {
 			float curtain = noise(vec3(across * 26.0 + fold * 5.0, way.y * 0.8 - TIME * 0.5, 3.0));
 			color += shift_color * pow(curtain, 2.6) * 0.95 * lift * smoothstep(-0.35, 0.10, way.y) * smoothstep(0.85, 0.15, way.y) * (0.4 + 0.6 * fold);
 		}
-		vec3 dots = get_stars(way, 210.0, 0.085) * 0.55 + get_stars(way, 118.0, 0.030) + get_bright_stars(way);
+		vec3 dots = get_stars(way, 230.0, 0.055) * 0.5 + get_stars(way, 130.0, 0.016) + get_bright_stars(way);
 		color += dots * stars * (1.0 - trails) * (1.0 - 0.35 * nebula.a);
 		if (trails > 0.0) {
 			color += get_trails(way, to_exit) * trails;
