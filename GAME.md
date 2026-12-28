@@ -48,7 +48,7 @@ You can play a whole run: six floors, one build carried through, a win at the co
 |---|---|
 | **Floor 1, the forest** | Built. 240 m wide, 13 minutes. A warm, sunny wood of hills and valleys, up to 29 m high: you arrive on a 23 m hill, and one long hillside runs down to the river. 12 slide lines, and ramps on the open slopes. Places, ruins, boulders and the time of day change each run |
 | **Floors 2 to 6** | A first pass of each, built from a seed: see [The six floors](#the-six-floors). 240 m wide, 9 minutes each. Bots have played them, nobody else has |
-| **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools |
+| **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools. Smoothed on 28 December: slides hold the ground, ledges up to 0.5 m are stepped onto, and the camera jumps far less |
 | **The Risen** | Built and animated |
 | **Enemies** | 36 types in six roles, for six floors, each with its own body. The training arena has a button for each floor's crowd: press T |
 | **Bosses** | Six, one for each floor, each with five or six moves and a second half. The rivals are still placeholder dummies |
@@ -216,6 +216,9 @@ Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but 
 
 | Problem | Where |
 |---|---|
+| A 1 m bump right in front of the start circle slows a slide from 16 to 10 m/s | `tools/forest_hills.gd` |
+| The camera still jumps closer now and then on floor 6, about 29 times a minute in fast slides. It was 112 | `scripts/player/camera_arm.gd` |
+| Slides still lose the ground for a moment 3 to 19 times a minute, most of all on floors 1 and 3. It was 18 to 88 | `scripts/player/ground_grip.gd`, measured with `tests/run_move_probe.sh` |
 | The test `grave_tide` fails, cause unknown. It belongs to Necromancy and Force, which no run can reach today | `tests/test_grave_tide.gd` |
 | Mass Hemorrhage says three enemies and bursts four | `resources/abilities/hemorrhage.tres` |
 | The Raise Dead card says a warrior holds one enemy. It holds three | `resources/abilities/raise_dead.tres`, `resources/summons/warrior.tres` |

@@ -48,8 +48,8 @@ extends CharacterBody3D
 ## the same no matter which way the character faces.
 
 ## The feet follow ground that falls away by this much in one tick, so
-## running downhill never turns into falling.
-const _GROUND_SNAP: float = 0.35
+## running downhill or down a stair never turns into falling.
+const _GROUND_SNAP: float = 0.5
 
 ## Who moves the player in a tick.
 enum Mover { FEET, SLIDE, SKILL }
@@ -101,6 +101,7 @@ var _last_velocity: Vector3 = Vector3.ZERO
 @onready var _crowd: PlayerCrowdPush = $CrowdPush
 @onready var _landing: PlayerLanding = $Tech/Landing
 @onready var _corners: PlayerCorners = $Tech/Corners
+@onready var _steps: PlayerSteps = $Tech/Steps
 @onready var _air: AirMoves = $Tech/AirMoves
 
 
@@ -131,7 +132,14 @@ func _physics_process(delta: float) -> void:
 	_ask_crowd()
 	_choose_velocity(is_on_floor(), delta)
 	var wanted: Vector3 = _run_velocity
+	var before: Vector3 = global_position
+	var was_on_floor: bool = is_on_floor()
 	move_and_slide()
+	if _mover == Mover.SLIDE and floor_snap_length > 0.0:
+		# move_and_slide() does this by itself, but not on the way uphill.
+		apply_floor_snap()
+	if was_on_floor and is_on_floor():
+		_steps.soften(before)
 	_keep_speed(wanted, delta)
 	skills.after_move(is_on_floor())
 	_last_velocity = velocity
@@ -172,8 +180,8 @@ func _choose_velocity(on_floor: bool, delta: float) -> void:
 	velocity = _run_velocity + Vector3.UP * fall
 	if slide.is_active(velocity, on_floor, delta):
 		_mover = Mover.SLIDE
-		floor_snap_length = 0.0
 		velocity = slide.get_next_velocity(_steering, on_floor, can_jump, delta) + _push
+		floor_snap_length = slide.get_snap()
 		_run_velocity = slide.get_flat_velocity()
 	else:
 		floor_snap_length = _GROUND_SNAP
@@ -188,17 +196,34 @@ func _choose_velocity(on_floor: bool, delta: float) -> void:
 		_mover = Mover.SKILL
 		slide.step_aside()
 
+	# On foot this keeps the player from walking up a steep wall. A slide that
+	# grazes a wall would lose a third of its way in every such tick.
+	floor_block_on_wall = _mover != Mover.SLIDE
+
 
 ## Call after the body has moved. Works out what the walls have left of the
 ## speed, for the next tick.
 func _keep_speed(wanted: Vector3, delta: float) -> void:
-	_run_velocity = Vector3(velocity.x - _push.x, 0.0, velocity.z - _push.z)
-	if _mover != Mover.SKILL:
+	var push: Vector3 = _get_push_left()
+	_run_velocity = Vector3(velocity.x - push.x, 0.0, velocity.z - push.z)
+	_corners.is_square_hit = false
+	if _mover != Mover.SKILL and _steps.climb(wanted):
+		_run_velocity = wanted
+	elif _mover != Mover.SKILL:
 		_run_velocity = _corners.get_past(wanted, _run_velocity, delta)
 	_landing.after_move(delta)
 	if _mover == Mover.SLIDE:
 		slide.after_move(_run_velocity, _corners.is_square_hit)
 		_run_velocity = slide.get_flat_velocity()
+
+
+## The crowd's push without what a wall has stopped of it. Taking that off the
+## velocity too would throw the player away from the wall.
+func _get_push_left() -> Vector3:
+	if not is_on_wall():
+		return _push
+	var wall: Vector3 = get_wall_normal().slide(Vector3.UP).normalized()
+	return _push - wall * minf(_push.dot(wall), 0.0)
 
 
 func _turn(delta: float) -> void:

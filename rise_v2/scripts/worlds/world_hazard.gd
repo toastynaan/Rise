@@ -106,7 +106,7 @@ func _drown(index: int) -> void:
 
 
 func _check_player(delta: float) -> void:
-	if _player == null:
+	if _player == null or CarryBack.is_on(_player):
 		return
 	_grace -= delta
 	var place: Vector3 = _player.global_position
@@ -136,11 +136,7 @@ func _put_back() -> void:
 	if _grace <= 0.0:
 		_hurt()
 	_grace = _GRACE_SECONDS
-	_player.global_position = _dry_place + Vector3.UP * 0.2
-	_player.velocity = Vector3.ZERO
-	# Or a fast slide would carry them straight back in.
-	_player.slide.cancel()
-	_player.reset_physics_interpolation()
+	CarryBack.start(_player, _dry_place + Vector3.UP * 0.1)
 
 
 func _hurt() -> void:

@@ -4,6 +4,8 @@ extends "res://tests/test_harness.gd"
 
 const LEVEL: String = "res://scenes/floors/forest.tscn"
 const TOP: Vector3 = Vector3(-1.0, 0.0, 88.0)
+## Where the player arrives. From here it is level toward +Z.
+const LEVEL_GROUND: Vector3 = Vector3(0.0, 0.0, 98.0)
 
 var ground: GroundHeights
 
@@ -50,9 +52,19 @@ func _test_downhill() -> void:
 	player.slide.press()
 	var top_speed: float = 0.0
 	var dropped: float = player.global_position.y
+	var in_air: int = 0
+	var blips: int = 0
 	for n in 240:
 		await physics_frame
 		top_speed = maxf(top_speed, player.slide.get_speed())
+		if not player.is_on_floor():
+			in_air += 1
+			continue
+		# A real jump over a rise takes longer.
+		if in_air > 0 and in_air < 10:
+			blips += 1
+		in_air = 0
+	check("a slide keeps its hold on rough ground", blips < 3, "lost it %d times" % blips)
 	check("a long slope more than doubles the speed", top_speed > player.get_node("Walk").run_speed * 2.0, "%.1f m/s after %.1f m down" % [top_speed, dropped - player.global_position.y])
 	var seconds: float = await _get_seconds_to_normal()
 	check("the speed is gone again a few seconds later", seconds < 8.0, "%.1f s" % seconds)
@@ -62,8 +74,7 @@ func _test_downhill() -> void:
 
 func _test_flat() -> void:
 	section("Sliding on the flat")
-	# A stretch by the west bank, level for 20 m.
-	await _stand(Vector3(0.0, 0.0, 98.0))
+	await _stand(LEVEL_GROUND)
 	Input.action_press("move_back")
 	await frames(20)
 	player.slide.press()
@@ -129,11 +140,11 @@ func _find_free_tree(trees: ForestTrees) -> int:
 
 func _test_swarm() -> void:
 	section("Through the swarm")
-	await _stand(TOP + Vector3(0.0, 0.0, 4.0))
+	await _stand(LEVEL_GROUND)
 	for n in 6:
-		horde.spawn(0, player.global_position + Vector3(0.4 * (n % 3 - 1), 0.0, -4.0 - n))
+		horde.spawn(0, player.global_position + Vector3(0.4 * (n % 3 - 1), 0.0, 4.0 + n))
 	await frames(3)
-	_slide_at(Vector3(0.0, 0.0, -16.0))
+	_slide_at(Vector3(0.0, 0.0, 16.0))
 	await frames(45)
 	check("a fast slide goes through small enemies", player.slide.get_speed() > 9.0, "%.1f m/s left" % player.slide.get_speed())
 	player.slide.release()

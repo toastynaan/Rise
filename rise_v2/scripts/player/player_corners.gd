@@ -60,7 +60,9 @@ func get_past(wanted: Vector3, left: Vector3, delta: float) -> Vector3:
 	if is_shallow:
 		return _go_on(along * speed)
 	is_square_hit = true
-	return left
+	# On foot the move has done this already, but not in a slide. See
+	# floor_block_on_wall in PlayerController.
+	return _go_on(left - wall * minf(left.dot(wall), 0.0))
 
 
 ## Everyone who reads the player's velocity sees the speed that was kept.

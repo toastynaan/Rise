@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/player/player_facing.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/player/the_risen.tscn" id="4"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/player/camera_arm.gd" id="arm"]
 [ext_resource type="Script" path="res://scripts/feedback/camera_shake.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/player/player_walk.gd" id="7"]
 [ext_resource type="Script" path="res://scripts/player/player_jump.gd" id="8"]
@@ -50,12 +51,10 @@
 radius = 0.4
 height = 1.8
 
-[sub_resource type="SphereShape3D" id="camera_shape"]
-radius = 0.25
-
 [node name="Player" type="CharacterBody3D" groups=["player"]]
 collision_layer = 2
 collision_mask = 33
+wall_min_slide_angle = 0.0
 script = ExtResource("1")
 ability_pool = ExtResource("30")
 
@@ -74,12 +73,10 @@ script = ExtResource("3")
 [node name="CameraPivot" type="Node3D" parent="."]
 script = ExtResource("5")
 
-[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
-collision_mask = 1
-shape = SubResource("camera_shape")
-spring_length = 6.5
+[node name="Arm" type="Node3D" parent="CameraPivot"]
+script = ExtResource("arm")
 
-[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/Arm"]
 fov = 70.0
 far = 300.0
 script = ExtResource("6")

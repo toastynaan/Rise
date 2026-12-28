@@ -51,3 +51,18 @@ func _build() -> void:
 		stone.position = Vector3(cos(angle), 0.0, sin(angle)) * (_RADIUS + 1.0)
 		stone.rotation = Vector3(0.12 * sin(n * 1.7), -angle, 0.2 * cos(n * 2.9))
 		add_child(stone)
+		stone.add_child(_make_solid(size))
+
+
+## Without it the player runs through the stones, and the camera does not see
+## that they hide the player.
+func _make_solid(size: Vector3) -> StaticBody3D:
+	var shape: CylinderShape3D = CylinderShape3D.new()
+	shape.radius = size.x * 0.5
+	shape.height = size.y
+	var collider: CollisionShape3D = CollisionShape3D.new()
+	collider.shape = shape
+	collider.position.y = size.y * 0.5
+	var body: StaticBody3D = StaticBody3D.new()
+	body.add_child(collider)
+	return body

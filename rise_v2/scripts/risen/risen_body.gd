@@ -21,6 +21,9 @@ extends Node3D
 ##
 ## In the skeleton's own space he faces +Z and his left is +X.
 
+const _CATCH_UP: float = 16.0
+const _MOST_BEHIND: float = 0.7
+
 ## Null when he stands somewhere without a player around him.
 var player: PlayerController
 
@@ -30,6 +33,9 @@ var motion: RisenMotion
 var feet: RisenFeet
 var gaze: RisenGaze
 var look: RisenLook
+
+## From where he is seen to where the player is, in the world, in meters.
+var _behind: Vector3 = Vector3.ZERO
 
 
 ## The parts below ask for these in their _ready(), which runs before the one
@@ -64,7 +70,21 @@ static func of(node: Node) -> RisenBody:
 	return node as RisenBody
 
 
-func _process(_delta: float) -> void:
-	# PlayerSlide tilts VisualRoot, for the ghosts that copy it. His own
-	# slide is a clip, so he stays level.
+## The player has just been put this much further, onto a step. He catches up
+## with it softly instead of jumping there.
+func catch_up(way: Vector3) -> void:
+	_behind = (_behind + way).limit_length(_MOST_BEHIND)
+	_stay_behind()
+
+
+func _physics_process(delta: float) -> void:
+	# SlideLook tilts VisualRoot, for the ghosts that copy it. His own slide is
+	# a clip, so he stays level.
 	rotation.x = -(get_parent() as Node3D).rotation.x
+	if _behind != Vector3.ZERO:
+		_behind = (_behind * exp(-_CATCH_UP * delta)).move_toward(Vector3.ZERO, 0.05 * delta)
+		_stay_behind()
+
+
+func _stay_behind() -> void:
+	position = (get_parent() as Node3D).global_basis.inverse() * -_behind

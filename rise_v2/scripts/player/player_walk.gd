@@ -26,4 +26,6 @@ func get_next_velocity(current: Vector3, direction: Vector3, on_floor: bool, del
 		rate = _feel.air_acceleration
 	elif direction.is_zero_approx():
 		rate = _feel.ground_deceleration
+	# A faster player starts, turns and stops in the same time as a slow one.
+	rate *= maxf(run_speed / _feel.run_speed, 1.0)
 	return current.move_toward(direction * run_speed, rate * delta)

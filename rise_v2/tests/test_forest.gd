@@ -84,7 +84,8 @@ func _test_river() -> void:
 	health.invulnerable = false
 	var before: float = health.get_current_health()
 	player.global_position = Vector3(20.0, -1.5, RiverLine.get_middle(20.0))
-	await frames(5)
+	# The way back is an arc and takes a moment.
+	await frames(60)
 	check("the player is washed back and hurt", player.global_position.distance_to(bank) < 2.5 and health.get_current_health() < before,
 		"%s, %.0f health" % [player.global_position, health.get_current_health()])
 	health.heal(1000.0)
@@ -92,7 +93,12 @@ func _test_river() -> void:
 	await frames(30)
 	player.slide.press()
 	player.slide.carry(Vector3.FORWARD.rotated(Vector3.UP, 1.0) * 14.0)
-	await frames(90)
+	for tick in 200:
+		await physics_frame
+		if CarryBack.is_on(player):
+			break
+	player.slide.release()
+	await frames(60)
 	var lost: float = 1.0 - health.get_ratio()
 	check("sliding in costs no more than walking in", lost > 0.05 and lost < 0.15, "%.0f%% lost" % (lost * 100.0))
 	player.slide.release()

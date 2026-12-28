@@ -191,6 +191,8 @@ func _fall_on(foe: int, from_ground: bool = true) -> float:
 	_jump()
 	await physics_frame
 	await physics_frame
+	# An unused press still waits, and would hop off the next enemy that comes.
+	_jumping._buffer_left = 0.0
 	var speed: float = maxf(player.velocity.y, 0.0)
 	if speed > 0.0:
 		speed += _feel.gravity / Engine.physics_ticks_per_second

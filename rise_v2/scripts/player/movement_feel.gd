@@ -21,6 +21,9 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 @export var ground_deceleration: float = 55.0
 ## Steering while in the air. High values give strong air control.
 @export var air_acceleration: float = 35.0
+## Whatever stands this high or lower is stepped onto without a stop, in
+## meters. The swarm walks up the same steps. See NavGrid.
+@export var step_height: float = 0.5
 
 @export_group("Jumping")
 ## How high a jump goes, in meters.
@@ -28,9 +31,9 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 @export var gravity: float = 28.0
 @export var max_fall_speed: float = 45.0
 ## A jump still works this long after running off an edge, in seconds.
-@export var coyote_time: float = 0.1
+@export var coyote_time: float = 0.13
 ## A jump pressed this long before landing still happens, in seconds.
-@export var buffer_time: float = 0.12
+@export var buffer_time: float = 0.15
 ## The soft peak: while jump is held and the player rises or falls slower
 ## than this, in m/s, gravity is weaker.
 @export var peak_speed: float = 1.2
@@ -44,8 +47,11 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 @export var friction: float = 2.4
 ## Grows with the square of the speed. It sets the top speed of a long slope.
 @export var air_drag: float = 0.011
-## Slower than this a slide cannot start, or ends.
+## Slower than this a slide cannot start.
 @export var least_speed: float = 3.0
+## A slide ends below this share of running speed. The player is on their feet
+## again before it turns into a crawl.
+@export_range(0.0, 1.0) var end_share: float = 0.6
 ## A little speed for dropping into a slide at a run.
 @export var first_push: float = 1.6
 ## How fast the direction can turn, in radians a second. Less at high speed.
@@ -55,6 +61,10 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 ## After a slide: lost every second on foot, in m/s, until the player only
 ## runs.
 @export var foot_loss: float = 15.0
+## After a slide: how fast the player turns on foot, in radians a second, and
+## what steering back or letting go of the keys takes off every second, in m/s.
+@export var foot_turn_rate: float = 9.0
+@export var foot_brake: float = 40.0
 ## After a slide: lost every second in the air, in m/s.
 @export var air_loss: float = 0.8
 ## Faster than this a slide knocks small enemies aside.

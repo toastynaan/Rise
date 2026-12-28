@@ -102,15 +102,26 @@ Forest (tools/build_forest.gd)
 
 Player (scenes/player/player.tscn)
 ├── Input, Walk, Jump, Slide, CrowdPush, Health, Death
-├── Tech                 player_tech.tscn: Landing, Corners, AirMoves, Footing, Bash,
-│                        SchoolSlides, SlideLook, Signs, Hum
+├── Tech                 player_tech.tscn: Landing, Corners, Steps, AirMoves, Footing,
+│                        Bash, SchoolSlides, SlideLook, Signs, Hum
 ├── VisualRoot/Body      the Risen
-├── CameraPivot
+├── CameraPivot/Arm      the arm keeps the camera out of walls
 ├── Stats, Traits, Offense, Impacts, Effects, StatusTraits, DamageLog
 ├── <School>Rules, Blood, Barrier        one node per school with rules of its own
 ├── Experience, LevelUp, Classes, Fusions, Passives, Trophies, Rewards, Souls
 └── Abilities, Skills    one child per move the player owns
 ```
+
+### How the player moves
+
+`PlayerController` asks Walk, Slide or a skill for the velocity, moves the body once, and then repairs what the move has spoiled:
+
+- `GroundGrip` keeps a slide on the ground over the edges between the 1.5 m pieces it is made of. It lets go where the ground really falls away.
+- `PlayerSteps` steps onto things up to 0.5 m high, the same as the swarm. The body moves at once, and the model follows softly.
+- `PlayerCorners` slips past trunks and corners. Only a square hit stops the player.
+- `CarryBack` brings the player back from water or a pit in an arc. Never set their position for that: a jump of the view feels like a bug.
+
+Whatever moves or tilts the player or his model belongs in `_physics_process`. The engine smooths between two ticks, and a change from `_process` makes it shake. The camera is the exception: it follows in `_process`, the same at every frame rate.
 
 ### The swarm
 
@@ -301,6 +312,9 @@ Then rebuild with `godot --headless -s tools/build_forest.gd`, and run `tests/ru
 | `friction` | 2.4 | How soon a slide on flat ground ends |
 | `landing_loss` | 0.15 | How much of the speed above running each landing takes |
 | `clean_landing_push` | 2.0 | What a well-timed landing gives, in m/s |
+| `coyote_time`, `buffer_time` | 0.13, 0.15 | How late or early a jump may be pressed, in seconds |
+| `foot_turn_rate`, `foot_brake` | 9, 40 | How sharply the player turns and stops on foot after a slide |
+| `step_height` | 0.5 | What is stepped onto without a stop, in meters. Keep it equal to the swarm's |
 
 **The rest**
 
@@ -325,6 +339,7 @@ Then rebuild with `godot --headless -s tools/build_forest.gd`, and run `tests/ru
 tests/run_all.sh movement horde        # only the areas you changed
 JOBS=8 tests/run_all.sh                # all of them, eight at a time
 tests/run_bench.sh 400 window "" forest   # frame rate, in a window
+tests/run_move_probe.sh 1 3            # counts what is not smooth on floors 1 and 3: stops, lost ground, camera jumps
 tests/run_bot.sh hellfire              # a bot plays one floor and reports
 tests/run_bot.sh blade 10 "" kite 6    # the same over all six floors
 tests/run_shots.sh out=/some/dir abilities=cleave:2 crowd=150   # pictures of a build

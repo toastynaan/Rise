@@ -2,8 +2,8 @@
 # Runs headless test files.
 #   tests/run_all.sh                runs every tests/test_*.gd file
 #   tests/run_all.sh horde gore     runs only test_horde.gd and test_gore.gd
-# The benchmark and the balance bot are not tests. Run them with
-# tests/run_bench.sh and tests/run_bot.sh.
+# The benchmark, the balance bot and the movement probe are not tests. Run
+# them with tests/run_bench.sh, tests/run_bot.sh and tests/run_move_probe.sh.
 # Run only the areas you changed. Set GODOT to use a different Godot binary.
 #
 # Each test has a time limit because a script error makes Godot hang
@@ -21,7 +21,7 @@ cd "$(dirname "$0")/.." || exit 1
 if [ "$#" -gt 0 ]; then
 	test_names="$*"
 else
-	test_names=$(ls tests/test_*.gd | sed -e 's|tests/test_||' -e 's|\.gd$||' | grep -v -e '^harness$' -e '^bench$' -e '^bot$' -e '^shots$' -e '^views$' -e '^gallery$' -e '^looks' -e '^floor_views$')
+	test_names=$(ls tests/test_*.gd | sed -e 's|tests/test_||' -e 's|\.gd$||' | grep -v -e '^harness$' -e '^bench$' -e '^bot$' -e '^shots$' -e '^views$' -e '^gallery$' -e '^looks' -e '^floor_views$' -e '^move_probe$')
 fi
 
 # Each test is its own process, so several run side by side. Set JOBS to

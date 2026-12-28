@@ -26,6 +26,10 @@ func _run_tests() -> void:
 	await _test_hopping()
 	await _test_chain()
 	await _test_corners()
+	await _test_steps()
+	await _test_held_slide()
+	await _test_wall_slide()
+	_test_camera()
 	await _test_cards()
 	await _test_falling_out()
 
@@ -175,6 +179,92 @@ func _hit_trunk(offset: float, speed: float) -> Vector2:
 	var result: Vector2 = Vector2(player.get_horizontal_speed(), place.z - player.global_position.z)
 	trunk.queue_free()
 	return result
+
+
+func _test_steps() -> void:
+	section("Low things")
+	for height: float in [0.2, 0.45]:
+		var run: Vector2 = await _run_over(height, RUN_SPEED)
+		check("%.2f m is stepped onto at a run" % height, run.y > 1.0 and run.x > RUN_SPEED - 0.5, "at least %.1f m/s" % run.x)
+		# A slide loses 2 m/s in this time by itself.
+		var fast: Vector2 = await _run_over(height, 12.0)
+		check("and in a slide", fast.y > 1.0 and fast.x > 9.5, "at least %.1f m/s" % fast.x)
+	var wall: Vector2 = await _run_over(0.7, RUN_SPEED)
+	check("0.7 m is a wall", wall.y < 0.0)
+
+
+## Runs at a long block of this height. The lowest speed on the way, and how
+## far past its edge the player is after half a second.
+func _run_over(height: float, speed: float) -> Vector2:
+	await _run_up(speed)
+	var edge: float = player.global_position.z - 1.5
+	var block: Node3D = _add_body(Vector3(0.0, FLOOR_Y + height * 0.5, edge - 10.0), _make_box(Vector3(30.0, height, 20.0)))
+	var least: float = INF
+	for tick in 30:
+		await physics_frame
+		least = minf(least, player.get_horizontal_speed())
+	block.queue_free()
+	return Vector2(least, edge - player.global_position.z)
+
+
+func _test_held_slide() -> void:
+	section("The slide key held down on the flat")
+	await _run_up(0.0)
+	player.slide.press()
+	await frames(240)
+	var starts: int = 0
+	var was_sliding: bool = player.slide.is_sliding
+	for tick in 120:
+		await physics_frame
+		if player.slide.is_sliding and not was_sliding:
+			starts += 1
+		was_sliding = player.slide.is_sliding
+	check("the slide runs out once, and the player runs on", starts == 0 and player.get_horizontal_speed() > RUN_SPEED - 0.1, "%d new starts, %.1f m/s" % [starts, player.get_horizontal_speed()])
+	player.slide.release()
+
+
+## The slope presses the player into the wall all the time.
+func _test_wall_slide() -> void:
+	section("Sliding along a wall at the foot of a slope")
+	var slope: Node3D = _add_body(Vector3(0.0, FLOOR_Y + 1.0, 300.0), _make_box(Vector3(40.0, 1.0, 600.0)))
+	slope.rotation.z = -deg_to_rad(15.0)
+	var wall: Node3D = _add_body(Vector3(4.0, FLOOR_Y + 5.0, 300.0), _make_box(Vector3(1.0, 10.0, 600.0)))
+	await _run_up(0.0)
+	player.global_position.y += 3.5
+	await frames(20)
+	player.slide.press()
+	player.slide.carry(Vector3.FORWARD * 15.0)
+	await frames(40)
+	var last_speed: float = 0.0
+	var worst: float = 0.0
+	for tick in 60:
+		var before: Vector3 = player.global_position
+		await physics_frame
+		var speed: float = (player.global_position - before).slide(Vector3.UP).length() * 60.0
+		if tick > 0:
+			worst = maxf(worst, absf(speed - last_speed))
+		last_speed = speed
+	check("the speed never jumps", worst < 0.6 and last_speed > 8.0, "at most %.2f m/s in a tick, %.1f m/s left" % [worst, last_speed])
+	player.slide.release()
+	slope.queue_free()
+	wall.queue_free()
+
+
+## At 20 m/s, with frames that take 8 to 33 ms.
+func _test_camera() -> void:
+	section("The camera at an uneven frame rate")
+	var rig: CameraRig = player.get_node("CameraPivot")
+	var goal: float = 0.0
+	var place: float = 0.0
+	var lags: Array[float] = []
+	for frame in 200:
+		var delta: float = [0.008, 0.017, 0.008, 0.033][frame % 4]
+		var before: float = goal
+		goal += 20.0 * delta
+		place = rig._chase(place, before, goal, rig.follow_speed, delta)
+		if frame > 100:
+			lags.append(goal - place)
+	check("it trails by the same distance in every frame", lags.max() - lags.min() < 0.01, "%.2f to %.2f m" % [lags.min(), lags.max()])
 
 
 func _test_cards() -> void:

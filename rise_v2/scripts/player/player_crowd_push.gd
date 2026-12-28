@@ -10,6 +10,10 @@ extends Node
 ## player and works out two things: a push away from them, and a slowdown.
 ## PlayerController applies both. Being surrounded then pins the player.
 ##
+## Enemies come and go around the player in every tick. Both follow what is
+## there a little late, so the crowd feels like a soft weight and not like a
+## row of kicks.
+##
 ## Enemies well above or below the player are ignored, so jumping over a
 ## thin line of them works.
 ##
@@ -27,6 +31,9 @@ extends Node
 @export var slow_per_enemy: float = 0.1
 ## The slowdown never goes below this share of run speed.
 @export var min_speed_factor: float = 0.45
+## How quickly the push and the slowdown follow the crowd. Higher is quicker and
+## rougher.
+@export var softness_pace: float = 12.0
 ## Enemies further than this above or below the player are ignored.
 @export var height_reach: float = 1.2
 
@@ -48,12 +55,12 @@ var _speed_factor: float = 1.0
 
 ## Call once per physics tick with the player's position.
 func update(position: Vector3) -> void:
-	_push = Vector3.ZERO
 	_pull = _next_pull
 	_next_pull = Vector3.ZERO
-	_speed_factor = 1.0
 	var horde: HordeSim = HordeSim.find(self)
 	if horde == null or is_ignored or not ignored_by.is_empty():
+		_push = Vector3.ZERO
+		_speed_factor = 1.0
 		return
 
 	var push: Vector3 = Vector3.ZERO
@@ -75,8 +82,9 @@ func update(position: Vector3) -> void:
 		push += away / distance * (reach - distance) / reach
 		touching += 1
 
-	_push = (push * push_speed).limit_length(max_push) * _stats.get_crowd_share()
-	_speed_factor = maxf(1.0 - slow_per_enemy * touching * _stats.get_crowd_share(), min_speed_factor)
+	var weight: float = 1.0 - exp(-softness_pace * get_physics_process_delta_time())
+	_push = _push.lerp((push * push_speed).limit_length(max_push) * _stats.get_crowd_share(), weight)
+	_speed_factor = lerpf(_speed_factor, maxf(1.0 - slow_per_enemy * touching * _stats.get_crowd_share(), min_speed_factor), weight)
 
 
 ## Drags the player along in the next tick, in m/s. For a dying star, and for
