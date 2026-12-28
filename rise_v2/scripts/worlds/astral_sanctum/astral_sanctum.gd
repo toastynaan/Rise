@@ -115,7 +115,7 @@ func get_views() -> Dictionary:
 		"arrival": [arrival, 0.0, -10.0],
 		"gateway": [arrival + Vector2(4.0, -2.0), 170.0, -2.0],
 		"hub": [hub.at + Vector2(0.0, 8.0), 0.0, -10.0],
-		"play": [hub.at + Vector2(-3.0, 4.0), 60.0 * chart.side, -20.0],
+		"play": [hub.at + Vector2(0.0, -4.0), 48.0 * chart.side, -14.0],
 		"comet": [high.at + Vector2(9.0 * chart.side, -7.0), -28.0 * chart.side, -14.0],
 		"high_flank": [high.at + Vector2(0.0, 12.0), 12.0 * chart.side, -14.0],
 		"low_flank": [low.at + Vector2(10.0 * chart.side, 10.0), 40.0 * chart.side, -10.0],

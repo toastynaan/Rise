@@ -17,6 +17,8 @@ var _normal_gravity: float = 0.0
 var _normal_jump: float = 0.0
 var _floating_jump: float = 0.0
 var _wait: float = 0.0
+## Kept, because it has to be put right while the level is taken away too.
+var _space: RID
 var _jump: PlayerJump
 var _feel: MovementFeel = MovementFeel.get_feel()
 
@@ -32,6 +34,7 @@ func _init() -> void:
 
 func begin() -> void:
 	_jump = player.get_node("Jump")
+	_space = player.get_world_3d().space
 	_normal_gravity = _feel.gravity
 	_feel.gravity = _normal_gravity * _PULL
 	_raise_jump(_jump.jump_height)
@@ -69,7 +72,7 @@ func _raise_jump(height: float) -> void:
 ## Bodies and rubble are real physics.
 func _set_debris_pull(share: float) -> void:
 	var normal: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-	PhysicsServer3D.area_set_param(player.get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, normal * share)
+	PhysicsServer3D.area_set_param(_space, PhysicsServer3D.AREA_PARAM_GRAVITY, normal * share)
 
 
 func _lift_some() -> void:
