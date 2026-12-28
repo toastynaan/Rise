@@ -151,7 +151,7 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 @export var ice_carry: float = 1.0
 ## Gliding helps less and less, and not at all after this long without a
 ## pause, in seconds. It is what ends a slide on ice that never ends.
-@export var ice_wears_off: float = 6.0
+@export var ice_wears_off: float = 4.3
 ## The line of ice behind a slide: how wide it is, in meters.
 @export var ice_line_width: float = 2.0
 ## How long the line lasts before it melts, in seconds.
