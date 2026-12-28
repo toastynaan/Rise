@@ -52,3 +52,13 @@ These are the eight rules of `GAME.md`, turned into work.
 - **Look:** indigo and violet night full of stars, white-gold stone, cyan magic. Land that hangs in the air.
 - **Pieces:** islands joined by bridges of light, a broken library in the air, stairs that lead nowhere, an orrery with turning rings, a hall of mirrors, a garden of floating stones, the great ring round the core.
 - **Mechanic:** the rules shift. Every so often the world changes for a while: low gravity, time slows for the swarm, islands move, portals open. The player learns to use each one.
+
+## When the `enemies` branch joins this one
+
+The two merge without a conflict, so git will not point at these. Do them in the merge commit, then delete this section.
+
+- Set `enemy_health` and `enemy_damage` to 1.0 in `floor_3.tres` to `floor_6.tres`. The new enemies already grow stronger with every floor, and both together would raise it twice.
+- Take the `type_ids` line and the `type_id` parameter out of `scripts/worlds/world_run.gd`. The packs read the `FloorCast` of the floor.
+- `spawns` in the FloorPlans no longer decides who appears. `resources/enemies/casts/floor_N.tres` does.
+- Keep `seal_warden.tscn` as the node "SealWarden". The run swaps in the floor's own boss.
+- Check `boss_health` on every floor with a bot: it multiplies 9000, or 11000 for the last boss.
