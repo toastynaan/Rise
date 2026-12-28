@@ -4,9 +4,10 @@ extends RefCounted
 ## pieces of columns, splinters. One draw call each, only for the eye.
 
 
-## Splinters of marble. `wide` is how far they stray, in meters.
-static func add_marble(world: WorldFloor, mesh: Mesh, places: Array[Transform3D], wide: float = 0.25) -> MultiMeshInstance3D:
-	return _add(world, mesh, places, {"rock_color": Color(0.66, 0.61, 0.66), "dark_color": Color(0.27, 0.23, 0.45), "circle": wide, "bob": 0.35, "spin": 0.16})
+## Splinters of marble. `wide` is how far they stray, in meters, and `spin` how
+## fast they turn.
+static func add_marble(world: WorldFloor, mesh: Mesh, places: Array[Transform3D], wide: float = 0.25, spin: float = 0.16) -> MultiMeshInstance3D:
+	return _add(world, mesh, places, {"rock_color": Color(0.66, 0.61, 0.66), "dark_color": Color(0.27, 0.23, 0.45), "circle": wide, "bob": minf(0.35, wide * 2.0), "spin": spin})
 
 
 static func add_books(world: WorldFloor, places: Array[Transform3D]) -> MultiMeshInstance3D:

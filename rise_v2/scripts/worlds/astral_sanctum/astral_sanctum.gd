@@ -107,17 +107,20 @@ func _add_goal() -> void:
 
 
 func get_views() -> Dictionary:
-	var hub: IslandChart.Isle = chart.isles[&"hub"]
-	var high: IslandChart.Isle = chart.isles[&"high_near"]
-	var low: IslandChart.Isle = chart.isles[&"low_far"]
-	var prize: IslandChart.Isle = chart.isles[&"prize"]
+	var hub: Vector2 = chart.isles[&"hub"].at
+	var comet: Array[Vector3] = chart.comet.points
 	return {
 		"arrival": [arrival, 0.0, -10.0],
 		"gateway": [arrival + Vector2(4.0, -2.0), 170.0, -2.0],
-		"hub": [hub.at + Vector2(0.0, 8.0), 0.0, -10.0],
-		"play": [hub.at + Vector2(0.0, -4.0), 48.0 * chart.side, -14.0],
-		"comet": [high.at + Vector2(9.0 * chart.side, -7.0), -28.0 * chart.side, -14.0],
-		"high_flank": [high.at + Vector2(0.0, 12.0), 12.0 * chart.side, -14.0],
-		"low_flank": [low.at + Vector2(10.0 * chart.side, 10.0), 40.0 * chart.side, -10.0],
-		"prize": [prize.at + Vector2(0.0, 5.0), -30.0 * chart.side, -6.0],
+		"hub": [hub + Vector2(0.0, 8.0), 0.0, -10.0],
+		"play": [hub + Vector2(0.0, -4.0), 48.0 * chart.side, -14.0],
+		"comet": _look(IslandChart.flat(comet[0].lerp(comet[1], 0.45)), IslandChart.flat(comet[2]), -12.0),
+		"high_flank": _look(chart.isles[&"high_far"].at, way_down, -8.0),
+		"low_flank": _look(chart.isles[&"low_near"].at, way_down, -8.0),
+		"bridge": _look(Vector2(0.0, 4.0), way_down, -4.0),
 		"goal": [guardian_at + Vector2(0.0, 27.0), 0.0, 4.0]}
+
+
+## A view from one place to another, `pitch` in degrees.
+func _look(from: Vector2, to: Vector2, pitch: float) -> Array:
+	return [from, rad_to_deg(atan2(from.x - to.x, from.y - to.y)), pitch]

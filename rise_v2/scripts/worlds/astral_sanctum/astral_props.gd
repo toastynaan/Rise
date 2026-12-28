@@ -93,6 +93,25 @@ static func add_blooms(world: WorldFloor, places: Array[Vector2]) -> SmashField:
 	return _finish(world, field, places, Vector2(0.9, 1.7), "Blooms")
 
 
+## Star moss that stands up in tufts, with a spark on some blades. Only for the
+## eye: nobody notices whether so small a thing breaks.
+static func add_tufts(world: WorldFloor, places: Array[Vector2]) -> void:
+	var blades: MeshBlocks = MeshBlocks.new()
+	var sparks: MeshBlocks = MeshBlocks.new()
+	for n in 7:
+		var out: Vector3 = Vector3(cos(n * 2.4), 0.0, sin(n * 2.4)) * (0.05 + 0.045 * n)
+		var tip: Vector3 = out * 1.9 + Vector3.UP * (0.24 + 0.05 * ((n * 3) % 5))
+		blades.add_limb(out + Vector3.DOWN * 0.06, tip, 0.045, 0.004, 3)
+		if n % 3 == 0:
+			sparks.add_drum(tip, 0.028, 0.028, 0.05, 4)
+	var spots: Array[Transform3D] = []
+	for at in places:
+		var own: float = 0.5 + 0.5 * sin(at.x * 12.9 + at.y * 78.2)
+		spots.append(Transform3D(Basis(Vector3.UP, own * TAU).scaled(Vector3.ONE * lerpf(0.9, 2.1, own)), world.on_ground(at)))
+	world.add_batch(blades.make(), AstralLook.get_leaf(), spots, false)
+	world.add_batch(sparks.make(), AstralLook.get_glow(AstralLook.CYAN, 0.9), spots, false)
+
+
 static func _make_lamp_star() -> ArrayMesh:
 	var tool: SurfaceTool = SurfaceTool.new()
 	for turn: float in [0.0, PI * 0.5]:

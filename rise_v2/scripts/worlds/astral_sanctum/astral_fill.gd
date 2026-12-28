@@ -9,6 +9,7 @@ const _CRYSTALS: int = 60
 const _JARS: int = 34
 const _COLUMNS: int = 12
 const _STONES: int = 6
+const _TUFTS: int = 620
 const _LAMP_GAP: float = 6.5
 const _ARENA_COLUMNS: int = 12
 const _ARENA: float = 20.6
@@ -29,6 +30,7 @@ func fill() -> void:
 	_add_arena()
 	_add_guides()
 	_add_prize()
+	HangingRuins.new(_world, _chart).add()
 	_scatter()
 
 
@@ -122,6 +124,7 @@ func _scatter() -> void:
 	AstralProps.add_crystals(_world, _take(_CRYSTALS, 4.5))
 	AstralProps.add_jars(_world, _take(_JARS, 6.0))
 	AstralProps.add_blooms(_world, _take(_BLOOMS, 2.6))
+	AstralProps.add_tufts(_world, _take(_TUFTS, 1.1))
 
 
 func _take(count: int, gap: float) -> Array[Vector2]:

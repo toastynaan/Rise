@@ -42,7 +42,7 @@ void fragment() {
 			dots = max(dots, get_line(at, star, star + 0.0001, 0.045 + 0.04 * flat_hash(own + 3.0), pixel));
 			// Each star reaches for one neighbour, or for none.
 			float pick = flat_hash(own + 11.0);
-			vec2 next = own + (pick < 0.5 ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
+			vec2 next = own + mix(vec2(1.0, 0.0), vec2(0.0, 1.0), step(0.5, pick));
 			if (pick > 0.15) {
 				lines = max(lines, get_line(at, star, get_star(next), 0.012, pixel));
 			}
@@ -52,10 +52,21 @@ void fragment() {
 	float edge = 1.0 - flat_step(0.13, meters);
 	float inner = (1.0 - flat_step(0.045, abs(meters - 0.42)));
 	float flow = 0.72 + 0.28 * sin(UV.y * 0.8 - TIME * 2.2);
-	float cloud = flat_noise(place.xz * 0.16 + 4.0) * 0.7 + flat_noise(place.xz * 0.55) * 0.3;
+	// What is deep in the glass moves with the eye.
+	vec3 eye = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+	vec2 deep = place.xz - eye.xz / max(abs(eye.y), 0.22) * 1.6;
+	float cloud = flat_noise(deep * 0.16 + 4.0) * 0.7 + flat_noise(deep * 0.55) * 0.3;
+	vec2 dust = deep * 1.7;
+	float dust_own = flat_hash(floor(dust) + 17.0);
+	vec2 dust_at = fract(dust) - 0.3 - 0.4 * vec2(dust_own, flat_hash(floor(dust) + 5.0));
+	float dust_pixel = max(fwidth(deep.x), fwidth(deep.y)) * 1.7;
+	float sparks = step(0.62, dust_own) * (1.0 - smoothstep(0.05, 0.05 + dust_pixel, length(dust_at))) * (0.6 + 0.4 * sin(TIME * 2.0 + dust_own * 60.0));
+	sparks *= 1.0 - smoothstep(0.2, 0.7, dust_pixel);
 	vec3 color = mix(glass_color, cloud_color, 0.5 * flat_step(0.48, cloud) + 0.5 * flat_step(0.62, cloud));
+	// Low over the glass one sees more of the sky in it.
+	color = mix(color, cloud_color * 1.25, 0.5 * flat_step(0.72, 1.0 - abs(dot(NORMAL, VIEW))));
 	ALBEDO = color;
-	EMISSION = color * 0.35 + line_color * (lines * 0.32 + dots * 0.85) + edge_color * (edge * 1.05 * flow + inner * 0.22);
+	EMISSION = color * 0.35 + line_color * sparks * 0.5 + line_color * (lines * 0.32 + dots * 0.85) + edge_color * (edge * 1.05 * flow + inner * 0.22);
 	ALPHA = mix(0.80, 1.0, max(edge, dots));
 	ROUGHNESS = 1.0;
 	sun_share = 0.8;
