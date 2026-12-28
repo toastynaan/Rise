@@ -1,7 +1,7 @@
 class_name Telegraph
 extends Node3D
-## A shape on the ground that warns where an attack will land: red for a
-## boss's attack, another colour for one of the player's own.
+## A shape on the ground that warns where an attack will land: the danger
+## colour for an enemy's attack, another one for the player's own.
 ##
 ## Made in code with Telegraph.circle() or Telegraph.line(). A darker
 ## inner shape grows to fill the outline. When it is full the attack
@@ -9,7 +9,7 @@ extends Node3D
 ##
 ## Visual only. The attacker's own script deals the damage.
 
-const _COLOR: Color = Color(1.0, 0.16, 0.1)
+const _COLOR: Color = UiKit.DANGER
 const _HEIGHT: float = 0.08
 
 
