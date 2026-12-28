@@ -123,6 +123,7 @@ static func _light_ways(crypt: EternalCrypt) -> void:
 
 ## What lies about between the plots, and the balls of stone above the slopes.
 static func _strew(crypt: EternalCrypt) -> void:
+	FamilyGraves.build(crypt)
 	var kinds: Array[CryptProps.Kind] = [CryptProps.Kind.STONE, CryptProps.Kind.CROSS, CryptProps.Kind.NEEDLE, CryptProps.Kind.URN, CryptProps.Kind.BONES, CryptProps.Kind.SKULLS]
 	for at in crypt.scatter(190, 5.0, 0.9):
 		crypt.props.add(kinds[crypt.dice.randi_range(0, kinds.size() - 1)], at, crypt.dice.randf_range(-0.3, 0.3), crypt.dice)

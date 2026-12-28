@@ -31,9 +31,9 @@ const _PLOTS_NORTH: Array[Vector3] = [
 const _KING_ROWS: Array[float] = [41.0, 27.0, 13.0, -36.0, -49.0]
 const _KING_X: float = 11.0
 ## Lanes from the avenue to the walls.
-const _LANES: Array[float] = [44.0, 2.0, -24.0, -54.0, -84.0]
+const LANES: Array[float] = [44.0, 2.0, -24.0, -54.0, -84.0]
 ## Bridges over the canal, on each side.
-const _BRIDGES: Array[float] = [33.0, 72.0, 104.0]
+const BRIDGES: Array[float] = [33.0, 72.0, 104.0]
 
 var crypt_mood: CryptMood
 var land: CryptLand = CryptLand.new()
@@ -87,18 +87,18 @@ func _claim_ways() -> void:
 	shape.paint_line(WorldShape.PATH, Vector2(0.0, 108.0), Vector2(0.0, -104.0), 5.0, 6.4)
 	shape.paint_disc(WorldShape.PATH, Vector2(0.0, CryptLand.CANAL_Z), 8.0, 10.0)
 	shape.paint_disc(WorldShape.PATH, guardian_at, 15.0, 18.0)
-	for z: float in _LANES:
+	for z: float in LANES:
 		shape.paint_line(WorldShape.PATH, Vector2(-112.0, z), Vector2(112.0, z), 0.9, 2.8)
 
 
 ## On each side of the avenue one bridge has fallen, and leaves a jump.
 func _open_bridges() -> void:
 	for flank: float in [-1.0, 1.0]:
-		var fallen: int = dice.randi_range(0, _BRIDGES.size() - 1)
-		for n in _BRIDGES.size():
+		var fallen: int = dice.randi_range(0, BRIDGES.size() - 1)
+		for n in BRIDGES.size():
 			if n != fallen:
-				land.add_bridge(shape, _BRIDGES[n] * flank, 2.4)
-				shape.paint_line(WorldShape.PATH, Vector2(_BRIDGES[n] * flank, 0.0), Vector2(_BRIDGES[n] * flank, -21.0), 1.6, 3.2)
+				land.add_bridge(shape, BRIDGES[n] * flank, 2.4)
+				shape.paint_line(WorldShape.PATH, Vector2(BRIDGES[n] * flank, 0.0), Vector2(BRIDGES[n] * flank, -21.0), 1.6, 3.2)
 
 
 func _line_avenue() -> void:
