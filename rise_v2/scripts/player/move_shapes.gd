@@ -102,7 +102,7 @@ func show_kick(place: Vector3, off: Vector3) -> void:
 	_fire(_chips, place + off * 0.1, wall)
 
 
-## Extra jump: a puff of the fire in his eyes, under his feet.
+## Extra jump: a puff of fire under his feet.
 func show_fire(place: Vector3) -> void:
 	_fire(_fires, place, Basis.IDENTITY)
 

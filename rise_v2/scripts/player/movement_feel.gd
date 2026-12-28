@@ -108,7 +108,7 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 ## several short landings count together.
 @export var head_hop_rest: float = 0.3
 ## The feet may be this far above the head, or this far below its top, in
-## meters. A jump on level ground ends 0.2 below the top of a Crawler.
+## meters. A jump on level ground ends close to the top of a small enemy.
 @export var head_hop_above: float = 0.9
 @export var head_hop_below: float = 0.65
 ## The head may be this far to the side of the feet, in meters, on top of how

@@ -22,6 +22,12 @@ const _LONGEST_SLIDE: float = 2.0
 const _SHUT_IN_PATIENCE: float = 5.0
 ## An enemy strikes a player this far above or below its feet, in meters.
 const _REACH: float = 1.4
+## And only from this close to the edge of the ground it can stand on, flat, in
+## meters. The middle of a wide rock is out of reach.
+const _ARM: float = 0.7
+## Under a roof the swarm's ground is the roof, this far above the feet or more,
+## in meters. What is open there says little, so the edge does not count.
+const _ROOF: float = 1.0
 ## Open ground is looked for in this many cells to each side.
 const _SEARCH: int = 12
 ## Further below the swarm's ground than this is out of the level, in meters.
@@ -92,7 +98,7 @@ func _stand(delta: float) -> void:
 	_start_over()
 	_shut_in_time = 0.0
 	_note_wait -= delta
-	if _note_wait <= 0.0:
+	if _note_wait <= 0.0 and _horde.nav.is_walkable_at(_player.global_position):
 		_note_wait = _NOTE_EVERY
 		_good_place = _new_place
 		_new_place = _player.global_position
@@ -163,12 +169,23 @@ func _is_hunted() -> bool:
 ## True if an enemy can stand near enough to strike.
 func _is_in_reach(place: Vector3) -> bool:
 	var nav: NavGrid = _horde.nav
+	var is_covered: bool = nav.height_at(place) > place.y + _ROOF
 	for x in range(-1, 2):
 		for z in range(-1, 2):
 			var beside: Vector3 = place + Vector3(x, 0.0, z) * nav.cell_size
-			if nav.is_walkable_at(beside) and absf(nav.height_at(beside) - place.y) < _REACH:
+			if not nav.is_walkable_at(beside) or absf(nav.height_at(beside) - place.y) >= _REACH:
+				continue
+			if is_covered or _get_gap(beside, place) < _ARM:
 				return true
 	return false
+
+
+## How far `place` is from the edge of the cell that `beside` lies in, flat. 0
+## inside it.
+func _get_gap(beside: Vector3, place: Vector3) -> float:
+	var nav: NavGrid = _horde.nav
+	var out: Vector3 = (nav.get_cell_center(nav.cell_at(beside)) - place).abs() - Vector3.ONE * nav.cell_size * 0.5
+	return Vector2(maxf(out.x, 0.0), maxf(out.z, 0.0)).length()
 
 
 ## Flat, toward the middle of the nearest open cell. Zero if there is none.

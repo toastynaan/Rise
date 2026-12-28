@@ -6,7 +6,6 @@ extends "res://tests/test_movement.gd"
 
 ## Where the swarm of the tests stands, on the floor of the arena.
 const CROWD: Vector3 = Vector3(0.0, 0.0, 3.0)
-const HEAD: float = MannequinSpec.BODY_HEIGHT
 
 var _jumping: PlayerJump:
 	get:
@@ -183,7 +182,8 @@ func _test_early_press() -> void:
 func _fall_on(foe: int, from_ground: bool = true) -> float:
 	if from_ground:
 		await _stand_for(20)
-	player.global_position = horde.get_agent_position(foe) + Vector3.UP * (HEAD + 1.2)
+	var type: EnemyType = horde.enemy_types[horde.agents.type_ids[foe]]
+	player.global_position = horde.get_agent_position(foe) + Vector3.UP * (MannequinSpec.BODY_HEIGHT * type.body_scale + 1.2)
 	player.velocity = Vector3.ZERO
 	_moves.clear()
 	# Long enough that it is no jump off the ground any more.

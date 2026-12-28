@@ -108,13 +108,23 @@ func _test_crash() -> void:
 	section("Crashing")
 	var trees: ForestTrees = arena.get_node("Trees")
 	var before: int = trees.fallen
-	var index: int = trees.get_near(Vector3(20.0, 0.0, 70.0), 40.0)[0]
-	var foot: Vector3 = trees.get_foot(index)
+	var foot: Vector3 = trees.get_foot(_find_free_tree(trees))
 	await _stand(foot + Vector3(0.0, 0.0, 4.0))
 	_slide_at(Vector3(0.0, 0.0, -18.0))
 	await frames(30)
 	check("a fast slide goes through a tree", trees.fallen > before and player.global_position.z < foot.z, "%.1f m past it" % (foot.z - player.global_position.z))
 	player.slide.release()
+
+
+## A tree on nearly level, open ground.
+func _find_free_tree(trees: ForestTrees) -> int:
+	for index in trees.get_near(Vector3(20.0, 0.0, 70.0), 60.0):
+		var foot: Vector3 = trees.get_foot(index)
+		var start: Vector3 = foot + Vector3(0.0, 0.0, 5.0)
+		var is_level: bool = absf(horde.nav.height_at(start) - horde.nav.height_at(foot + Vector3(0.0, 0.0, -4.0))) < 1.0
+		if is_level and horde.nav.has_clear_line(start, foot + Vector3(0.0, 0.0, 2.0)):
+			return index
+	return 0
 
 
 func _test_swarm() -> void:

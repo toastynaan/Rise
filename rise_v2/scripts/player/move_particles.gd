@@ -13,8 +13,7 @@ const _BARK: Color = Color(0.50, 0.42, 0.33, 1.0)
 ## The inner corners of make_flat_shape() that turn five points into a plain
 ## shape with five sides.
 const _FIVE_SIDES: float = 0.81
-## The fire of his eyes. See RisenEyeFire. Less bright, because these flames
-## are much bigger than the sparks there.
+## The fire under an extra jump. Not brighter, because the flames are big.
 const _FIRE_HOT: Color = Color(1.0, 0.22, 0.03, 1.0)
 const _FIRE_COLD: Color = Color(0.9, 0.08, 0.01, 0.0)
 
