@@ -94,7 +94,7 @@ func _get_place(side: int, n: int, count: int, size: Vector2i) -> Vector2:
 
 func _raise(at: Vector2, turn: int, storeys: int, ruin: float, tops: Array[KingdomWall]) -> void:
 	var dice: RandomNumberGenerator = _spot.dice
-	if dice.randf() < ruin * 0.3:
+	if dice.randf() < ruin * 0.5:
 		return
 	if dice.randf() < ruin:
 		add_wall(at.x, at.y, turn, KingdomShapes.Wall.BROKEN, LOW * [0.55, 0.75, 0.9][dice.randi_range(0, 2)])

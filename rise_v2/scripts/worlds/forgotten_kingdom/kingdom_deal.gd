@@ -32,7 +32,7 @@ static func deal(world: ForgottenKingdom) -> void:
 	for quarter in quarters:
 		while not quarter.is_empty():
 			var house: HousePiece = HousePiece.new()
-			house.ruin = world.dice.randf_range(0.12, 0.42)
+			house.ruin = world.dice.randf_range(0.14, 0.46)
 			_put(world, house, quarter)
 
 

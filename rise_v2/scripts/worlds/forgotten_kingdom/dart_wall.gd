@@ -24,15 +24,29 @@ var wall: KingdomWall
 var _darts: Mesh
 
 
-## Breaks with the trap, so the mason builds it. Call before the trap is added.
-static func make_faces(wall_size: Vector3) -> Mesh:
-	var blocks: MeshBlocks = MeshBlocks.new()
+## The wall itself, for KingdomMason.add_part(). Three bronze lions with open
+## mouths look out of it towards -z, so that one sees from afar what it does.
+static func make_wall(size: Vector3) -> ArrayMesh:
+	var stone: MeshBlocks = MeshBlocks.new()
+	stone.add_box(Vector3(0.0, size.y * 0.5, 0.0), Vector3(size.x, size.y, size.z * 0.9))
+	stone.add_box(Vector3(0.0, size.y - 0.1, 0.0), Vector3(size.x + 0.2, 0.5, size.z * 1.2))
+	var bronze: MeshBlocks = MeshBlocks.new()
+	var throat: MeshBlocks = MeshBlocks.new()
+	var front: float = -size.z * 0.45
 	for n in 3:
-		var x: float = (n - 1) * wall_size.x * 0.31
-		blocks.add_box(Vector3(x, 1.75, -wall_size.z * 0.5), Vector3(0.95, 1.05, 0.5))
-		blocks.add_box(Vector3(x, 2.40, -wall_size.z * 0.55), Vector3(1.15, 0.28, 0.65))
-		blocks.add_box(Vector3(x, 1.42, -wall_size.z * 0.5 - 0.26), Vector3(0.42, 0.36, 0.12))
-	return blocks.make()
+		var x: float = (n - 1) * size.x * 0.32
+		# The mane, the brow, the nose and the jaw around the mouth.
+		bronze.add_limb(Vector3(x, 2.05, front + 0.1), Vector3(x, 2.05, front - 0.24), 0.74, 0.60, 8)
+		bronze.add_box(Vector3(x, 2.42, front - 0.34), Vector3(0.86, 0.24, 0.42))
+		bronze.add_box(Vector3(x, 2.18, front - 0.46), Vector3(0.26, 0.40, 0.40))
+		bronze.add_box(Vector3(x, 1.56, front - 0.40), Vector3(0.62, 0.18, 0.50))
+		throat.add_box(Vector3(x, 1.83, front - 0.26), Vector3(0.56, 0.40, 0.14))
+	var mesh: ArrayMesh = ArrayMesh.new()
+	var materials: Array[Material] = [KingdomLook.get_stone(), KingdomLook.get_bronze(), ForestLook.get_flat(Color(0.12, 0.07, 0.07))]
+	for blocks: MeshBlocks in [stone, bronze, throat]:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, blocks.make().surface_get_arrays(0))
+		mesh.surface_set_material(mesh.get_surface_count() - 1, materials[mesh.get_surface_count() - 1])
+	return mesh
 
 
 func _build() -> void:

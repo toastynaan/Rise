@@ -9,8 +9,8 @@ extends RefCounted
 const _KINGS: Array[float] = [22.0, 2.0, -16.0, -34.0]
 const _KING_SIDE: float = 11.5
 const _LAMPS_EVERY: float = 12.0
-const _TREES: int = 90
-const _BUSHES: int = 170
+const _TREES: int = 80
+const _BUSHES: int = 150
 ## As wide as a patch of ForestTrees and ForestBushes.
 const _SQUARE: float = 40.0
 const _TRAPS: int = 7

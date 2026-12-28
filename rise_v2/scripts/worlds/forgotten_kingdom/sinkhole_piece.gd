@@ -5,7 +5,9 @@ extends WorldPiece
 ## With `ramp` a slab of the street sticks up before it on its front side.
 
 const _RAMP_LENGTH: float = 6.5
-const _RAMP_HEIGHT: float = 1.7
+const _RAMP_HEIGHT: float = 1.25
+## From the edge of the hole to the end of the ramp.
+const _RAMP_GAP: float = 1.3
 
 var hole: float = 4.6
 var ramp: bool = false
@@ -26,8 +28,8 @@ func shape_ground(shape: WorldShape, spot: Spot) -> void:
 	shape.paint_disc(WorldShape.VEIN, spot.at, hole + 1.4, hole + 4.4)
 	if ramp:
 		var ground: float = shape.get_height(spot.at)
-		var lip: Vector2 = spot.out(0.0, -hole - 2.0)
-		var foot: Vector2 = spot.out(0.0, -hole - 2.0 - _RAMP_LENGTH)
+		var lip: Vector2 = spot.out(0.0, -hole - _RAMP_GAP)
+		var foot: Vector2 = spot.out(0.0, -hole - _RAMP_GAP - _RAMP_LENGTH)
 		shape.ramp(Vector3(foot.x, ground, foot.y), Vector3(lip.x, ground + _RAMP_HEIGHT, lip.y), 2.6, 0.4)
 
 

@@ -36,7 +36,7 @@ func _plan() -> void:
 	KingdomLand.paint(shape)
 	_claim_ways()
 	KingdomDeal.deal(self)
-	stand(SinkholePiece.new(4.4, true), Vector2(0.0, 14.0), PI)
+	stand(SinkholePiece.new(3.2, true), Vector2(0.0, 14.0), PI)
 
 
 func _claim_ways() -> void:
@@ -90,6 +90,5 @@ func get_views() -> Dictionary:
 		"aqueduct": [Vector2(37.0, 40.0), -35.0, 4.0],
 		"channel": [Vector2(46.5, 74.0), 0.0, -16.0],
 		"street": [Vector2(38.0, -26.0), 60.0, -8.0],
-		"road": [Vector2(-50.0, 62.0), -8.0, -12.0],
 		"goal": [Vector2(0.0, -44.0), 0.0, 6.0],
 		"stair": [Vector2(0.0, -89.0), 0.0, -8.0]}

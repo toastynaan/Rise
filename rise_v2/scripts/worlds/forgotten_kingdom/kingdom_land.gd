@@ -25,12 +25,12 @@ const COURT_RADIUS: float = 20.0
 
 ## The first run: down the grand stair, over the lip of the terrace, and over
 ## the hole in the avenue.
-const _GRAND: Array[Vector3] = [Vector3(0, 21, 88), Vector3(0, 13.2, 70), Vector3(0, 13.6, 66)]
-const _GRAND_LOW: Array[Vector3] = [Vector3(0, 11.4, 58), Vector3(0, 10.6, 50), Vector3(0, 3.3, 28)]
+const _GRAND: Array[Vector3] = [Vector3(0, 21, 87), Vector3(0, 13.2, 69), Vector3(0, 13.5, 66)]
+const _GRAND_LOW: Array[Vector3] = [Vector3(0, 11.4, 58.5), Vector3(0, 10.4, 49.5), Vector3(0, 3.4, 28)]
 ## The raised road. After its second and fifth point the ground drops.
 const ROAD: Array[Vector3] = [
-	Vector3(-34, 21, 90), Vector3(-42, 14.6, 69), Vector3(-43.5, 15.0, 66), Vector3(-46.5, 13.4, 56), Vector3(-49.5, 10.6, 37.5),
-	Vector3(-49.5, 10.9, 34.5), Vector3(-48, 8.4, 24), Vector3(-46.5, 6.2, 6), Vector3(-46.5, 6.5, 3), Vector3(-46.5, 4.4, -5), Vector3(-45, 3.3, -16)]
+	Vector3(-34, 21, 90), Vector3(-42, 14.6, 69), Vector3(-43.5, 15.0, 66), Vector3(-46.0, 13.4, 58.5), Vector3(-49.5, 10.6, 37.5),
+	Vector3(-49.5, 10.9, 34.5), Vector3(-48.3, 8.7, 27), Vector3(-46.5, 6.0, 6), Vector3(-46.5, 6.5, 3), Vector3(-46.5, 4.4, -5), Vector3(-45, 3.3, -16)]
 const _ROAD_GAPS: Array[int] = [2, 5, 8]
 const _ROAD_HALF: float = 4.0
 
@@ -68,15 +68,29 @@ static func _smooth_ways(land: WorldShape) -> void:
 
 ## Lips have to stay sharp, so they come after everything was smoothed.
 static func _sharpen_ways(land: WorldShape) -> void:
-	for n in ROAD.size() - 1:
-		if n in _ROAD_GAPS:
-			_cut_gap(land, ROAD[n], ROAD[n + 1], _ROAD_HALF)
-		else:
-			land.ramp(ROAD[n], ROAD[n + 1], _ROAD_HALF, 1.6)
-	for ways: Array[Vector3] in [_GRAND, _GRAND_LOW]:
-		for n in ways.size() - 1:
-			land.ramp(ways[n], ways[n + 1], 7.5, 3.0)
+	_lay_way(land, ROAD, _ROAD_HALF, 1.6)
+	for n in _ROAD_GAPS:
+		_cut_gap(land, ROAD[n], ROAD[n + 1], _ROAD_HALF)
+	for way: Array[Vector3] in [_GRAND, _GRAND_LOW]:
+		_lay_way(land, way, 7.5, 3.0)
 	_cut_gap(land, _GRAND[-1], _GRAND_LOW[0], 7.5)
+
+
+## A way that runs from south to north through `points`. The ramps of
+## WorldShape have round ends, so a short one would eat the end of the slope
+## before it. This one is exact along its whole length.
+static func _lay_way(land: WorldShape, points: Array[Vector3], half: float, edge: float) -> void:
+	for row in WorldShape.POINTS:
+		var z: float = row * WorldShape.CELL - WorldShape.HALF
+		for n in points.size() - 1:
+			if z > points[n].z or z <= points[n + 1].z and n < points.size() - 2 or z < points[n + 1].z:
+				continue
+			var middle: Vector3 = points[n].lerp(points[n + 1], inverse_lerp(points[n].z, points[n + 1].z, z))
+			for column in WorldShape.POINTS:
+				var aside: float = absf(column * WorldShape.CELL - WorldShape.HALF - middle.x) - half
+				if aside < edge:
+					var at: int = row * WorldShape.POINTS + column
+					land.heights[at] = lerpf(middle.y, land.heights[at], smoothstep(0.0, edge, aside))
 
 
 ## A drop right after a lip, with a small rise before the landing. Who flies

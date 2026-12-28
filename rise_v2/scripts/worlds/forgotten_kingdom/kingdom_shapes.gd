@@ -31,7 +31,6 @@ static func get_wall(kind: Wall, size: Vector3, side: int) -> ArrayMesh:
 static func get_roof(size: Vector3, holes: int) -> ArrayMesh:
 	return _get_made("roof %s %d" % [size, holes], func() -> ArrayMesh:
 		var tiles: MeshBlocks = MeshBlocks.new()
-		var beams: MeshBlocks = MeshBlocks.new()
 		var slope: float = atan2(size.y, size.z)
 		var turn: Basis = Basis(Vector3.RIGHT, slope)
 		var length: float = Vector2(size.y, size.z).length()
@@ -44,9 +43,10 @@ static func get_roof(size: Vector3, holes: int) -> ArrayMesh:
 				var along: float = (row + 0.5) / rows
 				var place: Vector3 = Vector3((part + 0.5) * size.x / parts - size.x * 0.5, size.y * along + 0.06 * (part % 2), size.z * (0.5 - along))
 				tiles.add_box(place, Vector3(size.x / parts * 0.985, 0.22, length / rows * 1.10), turn * Basis(Vector3.RIGHT, -0.07))
+		# The beams are of the same material, so a roof is drawn in one go.
 		for part in parts + 1:
-			beams.add_box(Vector3(part * size.x / parts - size.x * 0.5, size.y * 0.5 - 0.24, 0.0), Vector3(0.2, 0.26, length), turn)
-		return _join([[tiles.make(), KingdomLook.get_roof()], [beams.make(), ForestLook.get_flat(KingdomLook.WOOD)]]))
+			tiles.add_box(Vector3(part * size.x / parts - size.x * 0.5, size.y * 0.5 - 0.24, 0.0), Vector3(0.2, 0.26, length), turn)
+		return _join([[tiles.make(), KingdomLook.get_roof()]]))
 
 
 ## The stepped end of a house, over a wall as wide as `size.x`.

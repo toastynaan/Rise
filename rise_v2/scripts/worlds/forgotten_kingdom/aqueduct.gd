@@ -17,8 +17,8 @@ const HALF: float = 3.0
 ## the lip that ends it. What lies between them has fallen.
 const PARTS: Array[Dictionary] = [
 	{"from": Vector2(88.5, 21.0), "to": Vector2(69.0, 15.2), "lip": Vector2(66.0, 15.5)},
-	{"from": Vector2(57.0, 13.9), "to": Vector2(36.0, 10.6), "lip": Vector2(33.0, 10.8)},
-	{"from": Vector2(24.0, 9.3), "to": Vector2(9.0, 7.5), "lip": Vector2(9.0, 7.5)}]
+	{"from": Vector2(57.0, 13.9), "to": Vector2(36.0, 10.0), "lip": Vector2(33.0, 10.2)},
+	{"from": Vector2(25.5, 9.0), "to": Vector2(7.5, 6.5), "lip": Vector2(7.5, 6.5)}]
 ## The cistern: its middle, half its width, and its height.
 const CISTERN: Vector2 = Vector2(46.5, -7.5)
 const CISTERN_HALF: float = 9.0
@@ -79,8 +79,8 @@ static func _build_part(world: WorldFloor, part: Dictionary) -> void:
 		_add_arches(world, blocks, part, side)
 	# The broken ends. The first part begins in the rim.
 	if from.x < 80.0:
-		_add_end(world, blocks, from.x - _SKIN * 0.5, from.y)
-	_add_end(world, blocks, lip.x + _SKIN * 0.5, lip.y)
+		_add_end(world, blocks, from.x - _SKIN * 0.5, get_height(part, from.x - _SKIN))
+	_add_end(world, blocks, lip.x + _SKIN * 0.5, get_height(part, lip.x + _SKIN))
 	world.add_mesh(blocks.make(), KingdomLook.get_firm_stone(), Vector3.ZERO)
 
 
@@ -124,6 +124,8 @@ static func _add_arches(world: WorldFloor, blocks: MeshBlocks, part: Dictionary,
 			blocks.add_box(Vector3(x, spring + sin(angle) * 2.0, z + cos(angle) * reach), Vector3(1.4, reach * PI / 7.0 * 0.98, 0.85), Basis(Vector3.RIGHT, -angle))
 
 
+## The masonry at a broken end. Its top lies as low as the channel behind it,
+## or a slide would stop at its edge.
 static func _add_end(world: WorldFloor, blocks: MeshBlocks, z: float, top: float) -> void:
 	var size: Vector3 = Vector3(HALF * 2.0 + 0.1, 12.0, _SKIN)
 	var middle: Vector3 = Vector3(X, top - 0.02 - size.y * 0.5, z)

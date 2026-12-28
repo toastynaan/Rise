@@ -14,7 +14,7 @@ enum State { READY, WARNING, RESTING }
 ## From the click to the strike. Long enough to run off the plate.
 const WARNING_SECONDS: float = 0.62
 const _REST_SECONDS: float = 2.6
-const _SINK: float = 0.10
+const _SINK: float = 0.05
 
 ## Width and depth of the plate.
 @export var plate: Vector2 = Vector2(6.0, 4.5)
