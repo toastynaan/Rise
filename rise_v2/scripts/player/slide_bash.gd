@@ -52,6 +52,14 @@ func get_reach() -> float:
 	return _REACH * _get_width()
 
 
+## The damage of one blow at this speed in m/s, before what the player's stats
+## add.
+func get_damage(speed: float) -> float:
+	var level: int = _player.experience.level
+	var damage: float = _feel.bash_damage + _feel.bash_damage_per_level * level + _feel.bash_damage_growth * level * level
+	return damage * speed / _DAMAGE_SPEED * (1.0 + snowball)
+
+
 ## Knocks small enemies out of the way. Heavy ones cost more speed.
 func hit_crowd() -> void:
 	if not is_fast_enough() or Engine.get_physics_frames() % 2 == 1:
@@ -67,7 +75,7 @@ func hit_crowd() -> void:
 	var cost: float = _schools.get_enemy_cost() / _get_width()
 	for index in horde.query_circle(place + way * 0.6, get_reach()):
 		var gap: Vector3 = horde.get_agent_position(index) - place
-		if absf(gap.y) > _HEIGHT_REACH:
+		if absf(gap.y) > _HEIGHT_REACH or _schools.is_spared(index):
 			continue
 		if horde.is_agent_heavy(index):
 			_slide.keep(pow(_KEEP_HEAVY, cost))
@@ -98,10 +106,7 @@ func _get_width() -> float:
 
 ## The blow for one enemy, at this speed in m/s.
 func _make_hit(speed: float) -> HitInfo:
-	var level: int = _player.experience.level
-	var damage: float = _feel.bash_damage + _feel.bash_damage_per_level * level + _feel.bash_damage_growth * level * level
-	damage *= speed / _DAMAGE_SPEED * (1.0 + snowball)
-	var hit: HitInfo = _player.offense.make_hit(HitInfo.Kind.BLUNT, damage, speed)
+	var hit: HitInfo = _player.offense.make_hit(HitInfo.Kind.BLUNT, get_damage(speed), speed)
 	# Might does not throw them farther. Out of the way they are struck fewer
 	# times, and a slide would get weaker with it.
 	hit.force = speed

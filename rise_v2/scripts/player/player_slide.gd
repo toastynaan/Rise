@@ -42,9 +42,7 @@ var loss_share: float = 1.0
 var _velocity: SlideVelocity = SlideVelocity.new()
 var _coasts: bool = false
 var _push_wait: float = 0.0
-## True while something else moves the player, and the speed from before it.
-var _is_aside: bool = false
-var _speed_before: float = 0.0
+var _pause: SlidePause = SlidePause.new()
 ## What happened in this tick. It is told after the body has moved, because a
 ## skill can still take the tick over.
 var _has_dashed_in: bool = false
@@ -77,7 +75,7 @@ func is_active(current: Vector3, on_floor: bool, delta: float) -> bool:
 	_has_hopped = false
 	_has_jumped_out = false
 	var is_carried: bool = _player.skills.is_skill_moving()
-	if _is_aside and not is_carried:
+	if _pause.is_on and not is_carried:
 		_come_back(current, on_floor, delta)
 	var speed: float = current.slide(Vector3.UP).length()
 	if _coasts:
@@ -139,11 +137,10 @@ func after_move(flat: Vector3, is_square: bool) -> void:
 
 ## Something else has moved the player in this tick, such as a dash.
 func step_aside() -> void:
-	if not _is_aside:
-		_is_aside = true
-		_speed_before = 0.0
-		if _coasts:
-			_speed_before = get_speed()
+	var speed: float = 0.0
+	if _coasts:
+		speed = get_speed()
+	_pause.start(speed)
 	cancel()
 
 
@@ -199,25 +196,17 @@ func _drop_in(current: Vector3) -> void:
 	_velocity.value = current
 	if get_speed() > _walk.run_speed + _DASH_MARGIN:
 		_has_dashed_in = true
-		_velocity.limit_flat(maxf(_feel.dash_slide_speed, _speed_before))
+		_velocity.limit_flat(maxf(_feel.dash_slide_speed, _pause.speed_before))
 	elif _push_wait <= 0.0:
 		_push_wait = _PUSH_PAUSE
 		push(_feel.first_push)
 
 
-## The skill is over. What is left of its speed fades as on foot, down to the
-## speed from before it. From there the player coasts on. On the ground with
-## the key held, _start() takes the skill's speed instead.
+## The skill is over. On the ground with the key held, _start() takes its speed.
 func _come_back(current: Vector3, on_floor: bool, delta: float) -> void:
-	var flat: Vector3 = current.slide(Vector3.UP)
-	var takes_over: bool = is_held and on_floor
-	if not takes_over and _speed_before > _walk.run_speed:
-		if flat.length() > _speed_before + _feel.ground_acceleration * delta:
-			return
-		flat = flat.limit_length(_speed_before)
-		if flat.length() > _walk.run_speed:
-			carry(flat)
-	_is_aside = false
+	var kept: Vector3 = _pause.end(current.slide(Vector3.UP), is_held and on_floor, _walk.run_speed, delta)
+	if kept != Vector3.ZERO:
+		carry(kept)
 
 
 func _report(move: PlayerTech.Move) -> void:

@@ -28,9 +28,8 @@ var _line: Array[IceSheet] = []
 var _last_place: Vector3 = Vector3.INF
 ## How long the last ice still carries the slide, in seconds.
 var _glide_left: float = 0.0
-## Seconds of gliding that the player has not rested from.
-var _worn: float = 0.0
 var _feel: MovementFeel = MovementFeel.get_feel()
+var _wear: SlideWear = SlideWear.new(_feel.ice_wears_off)
 
 
 func get_news() -> String:
@@ -50,15 +49,13 @@ func slide(_delta: float) -> void:
 func get_loss_share() -> float:
 	if not _is_gliding():
 		return 1.0
-	return lerpf(_feel.ice_loss, 1.0, _worn / _feel.ice_wears_off)
+	return lerpf(1.0, _feel.ice_loss, _wear.get_share())
 
 
 func _physics_process(delta: float) -> void:
+	_wear.step(_is_gliding(), delta)
 	if _is_gliding():
 		_glide_left -= delta
-		_worn = minf(_worn + delta, _feel.ice_wears_off)
-	else:
-		_worn = maxf(_worn - delta, 0.0)
 	if not player.slide.is_sliding:
 		_last_place = Vector3.INF
 		_glide_left = 0.0

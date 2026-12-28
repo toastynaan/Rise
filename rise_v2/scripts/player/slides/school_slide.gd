@@ -28,6 +28,11 @@ func jump_out() -> void:
 	pass
 
 
+## True if the slide goes past the enemy at `index` without a blow.
+func is_spared(_index: int) -> bool:
+	return false
+
+
 ## The slide is about to strike the enemy at `index`, up to 30 times a second
 ## while it is in reach. `hit` is for this enemy alone: change it here.
 func before_blow(_hit: HitInfo, _index: int) -> void:

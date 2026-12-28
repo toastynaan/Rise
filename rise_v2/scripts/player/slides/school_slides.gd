@@ -10,9 +10,14 @@ extends Node
 ## PlayerSlide and SlideBash ask here and know no school. A new school needs
 ## a script that extends SchoolSlide and a line in _KINDS.
 
-## The order in which they change a blow.
+## The order in which they act. Force comes after Blade: it throws what the
+## cut leaves. Fire comes after Frost: its flames lie on the ice.
 const _KINDS: Dictionary[int, GDScript] = {
 	Schools.School.FROST: preload("res://scripts/player/slides/frost_slide.gd"),
+	Schools.School.FIRE: preload("res://scripts/player/slides/fire_slide.gd"),
+	Schools.School.BLOOD: preload("res://scripts/player/slides/blood_slide.gd"),
+	Schools.School.BLADE: preload("res://scripts/player/slides/blade_slide.gd"),
+	Schools.School.FORCE: preload("res://scripts/player/slides/force_slide.gd"),
 }
 
 var _active: Dictionary[int, SchoolSlide] = {}
@@ -41,6 +46,14 @@ func slide(delta: float) -> void:
 func jump_out() -> void:
 	for school in _active:
 		_active[school].jump_out()
+
+
+## True if the slide must not strike the enemy at `index`.
+func is_spared(index: int) -> bool:
+	for school in _active:
+		if _active[school].is_spared(index):
+			return true
+	return false
 
 
 ## Call before the slide strikes the enemy at `index`.

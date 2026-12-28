@@ -153,6 +153,37 @@ const _PATH: String = "res://resources/player/movement_feel.tres"
 ## The own line counts as ice only after this long, in seconds. It keeps a
 ## slide from gliding on the ice it lays in the same moment.
 @export var ice_moment: float = 0.4
+## Fire: how wide the trail of flames is, in meters.
+@export var fire_trail_width: float = 1.3
+## How long each flame burns, in seconds. It sets how long the trail is.
+@export var fire_trail_time: float = 1.4
+## What the flames deal twice a second, as a share of one blow of the slide.
+@export var fire_trail_share: float = 0.3
+## Jumping out bursts after this much sliding on the ground, in seconds.
+@export var fire_burst_after: float = 0.8
+@export var fire_burst_radius: float = 2.6
+## The damage of the burst, in blows of the slide.
+@export var fire_burst_share: float = 2.0
+## Blood: the speed one enemy gives, and one that is heavy, in m/s.
+@export var blood_gift: float = 0.5
+@export var blood_gift_heavy: float = 0.25
+## Enemies give nothing to someone this fast, in m/s.
+@export var blood_top_speed: float = 20.0
+## The same enemy gives again after this long, in seconds.
+@export var blood_pause: float = 1.5
+## Enemies give less and less, and cost speed again, after this long from one
+## to the next, in seconds. It is what ends a slide through an endless crowd.
+@export var blood_wears_off: float = 6.0
+## Blade: one cut deals and costs as much as this many blows of the slide.
+@export var blade_worth: float = 3.0
+## The same enemy is cut again after this long, in seconds.
+@export var blade_pause: float = 0.4
+## Force: how fast a struck enemy flies, times the speed of the slide.
+@export var force_throw: float = 1.2
+## The damage of its landing, as a share of the blow.
+@export var force_landing_share: float = 1.0
+## How many others one flying body knocks down in its way, at most.
+@export var force_knocks_down: int = 4
 
 @export_group("Cards")
 ## Level-up cards wait for a slide or a jump to end, this long at most, in
