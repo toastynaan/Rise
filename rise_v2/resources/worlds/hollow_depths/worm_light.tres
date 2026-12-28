@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="WorldMood" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/worlds/world_mood.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/hollow_depths_sky.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Worm Light"
+sky = ExtResource("2")
+high_color = Color(0.04, 0.055, 0.12, 1)
+mist_color = Color(0.27, 0.43, 0.62, 1)
+far_color = Color(0.14, 0.19, 0.34, 1)
+warm_color = Color(1, 0.4, 0.2, 1)
+mist_begins = 24.0
+mist_ends = 240.0
+ridge_color = Color(0.03, 0.045, 0.1, 1)
+ridge_height = 0.62
+stars = 1.0
+sun_color = Color(0.78, 0.86, 1, 1)
+sun_energy = 0.95
+sun_height = 58.0
+sun_turn = 204.0
+ambient_color = Color(0.46, 0.52, 0.68, 1)
+ambient_energy = 0.7
+body_day = 0.08
+glow = 0.75
+saturation = 1.05
+ground_color = Color(0.19, 0.215, 0.29, 1)
+patch_color = Color(0.23, 0.265, 0.345, 1)
+pool_color = Color(0.33, 0.43, 0.52, 1)
+pool_share = 0.26
+path_color = Color(0.42, 0.41, 0.45, 1)
+worn_color = Color(0.3, 0.28, 0.34, 1)
+steep_color = Color(0.15, 0.17, 0.24, 1)
+vein_color = Color(0.4, 0.95, 0.85, 1)
+vein_shine = 1.1
+paving = 0.7
+rock_color = Color(0.24, 0.27, 0.36, 1)
+rock_dark = Color(0.08, 0.09, 0.14, 1)
+moss_color = Color(0.14, 0.36, 0.42, 1)
+moss = 0.7
+crack_color = Color(0.03, 0.03, 0.07, 1)
+leaf_deep = Color(0.04, 0.12, 0.13, 1)
+leaf_mid = Color(0.07, 0.2, 0.2, 1)
+leaf_tip = Color(0.13, 0.34, 0.32, 1)
