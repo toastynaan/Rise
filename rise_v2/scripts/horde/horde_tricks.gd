@@ -72,8 +72,10 @@ func _wait_for_it(i: int, kind: int, type: EnemyType, gap: float, player: Vector
 	var agents: HordeAgents = _sim.agents
 	var is_near: bool = gap <= type.trick_range and absf(agents.positions[i].y - player.y) < 6.0
 	var stands_off: bool = kind >= EnemyType.Trick.LOB
-	if stands_off:
-		agents.paces[i] = 0.0 if is_near else 1.0
+	if stands_off and is_near:
+		agents.paces[i] = 0.0
+	elif stands_off:
+		agents.paces[i] = 1.0
 	if not is_near or agents.trick_waits[i] > 0.0:
 		return
 	if kind == EnemyType.Trick.LUNGE and gap < _LUNGE_NEAREST or kind == EnemyType.Trick.BLINK and gap < _BLINK_NEAREST:

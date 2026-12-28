@@ -67,12 +67,12 @@ func _test_guardian_and_escape() -> void:
 	var spot: Vector3 = warden.global_position + Vector3(0.0, 0.0, 10.0)
 	await place(spot)
 	await _hold(spot, 30)
-	check("the Warden wakes when the player is near", run.get_objective_text() == "Kill the Seal Warden", run.get_objective_text())
+	check("the Warden wakes when the player is near", run.get_objective_text() == "Kill Aldren, the Rootbound", run.get_objective_text())
 	# The swarm shoves the player about, so look at the whole six seconds.
 	var start: Vector3 = warden.global_position
 	var furthest: float = 0.0
 	var saw_ring: bool = false
-	for n in 36:
+	for n in 90:
 		await _hold(spot, 10)
 		furthest = maxf(furthest, warden.global_position.distance_to(start))
 		for child in arena.get_children():
@@ -121,7 +121,8 @@ func _test_next_floor() -> void:
 		and player.experience.level == 7 and player.experience.current_xp == 3,
 		"%d abilities, level %d" % [player.loadout.get_abilities().size(), player.experience.level])
 	check("the floor starts in its core room", run.phase == RunDirector.Phase.CORE_ROOM)
-	var warden: BigEnemy = arena.get_node("SealWarden")
+	var warden: BigEnemy = get_tree().get_first_node_in_group(RunDirector.GUARDIAN_GROUP)
+	check("it is this floor's own guardian", warden.display_name.begins_with("Halvard"), warden.display_name)
 	check("the guardian is tougher", warden.health.max_health > 9000.0 * 3.0, "%.0f health" % warden.health.max_health)
 	var rerolls: int = level_up.rerolls
 	await place(arena.get_node("Core").global_position + Vector3(0.0, 0.0, 2.0))

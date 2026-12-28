@@ -76,9 +76,10 @@ static func _get_bundle(look: StringName, variant: int) -> MultiMesh:
 			var out: Vector3 = Vector3.ZERO
 			if n > 0:
 				out = Vector3.RIGHT.rotated(Vector3.UP, TAU * n / 6.0 + randf() * 0.6)
-			var tall: float = LOOKS[look][3] * randf_range(0.55, 1.0) * (1.0 if n == 0 else 0.75)
+			var tall: float = LOOKS[look][3] * randf_range(0.55, 1.0)
 			var lean: Basis = Basis.IDENTITY
 			if n > 0:
+				tall *= 0.75
 				lean = Basis(Vector3.UP.cross(out).normalized(), float(LOOKS[look][4]) * randf_range(0.6, 1.3))
 			var shape: Basis = lean * Basis.from_scale(Vector3(1.0, tall, 1.0))
 			bundle.set_instance_transform(n, Transform3D(shape, out * randf_range(0.35, 0.7) + shape.y * 0.5))

@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/big_enemy.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/mannequin/mannequin_display.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/enemies/bosses/boss_rig.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/enemies/warden_ai.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/enemies/bosses/aldren_ai.gd" id="4"]
+[ext_resource type="Resource" path="res://resources/enemies/bosses/aldren.tres" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 1.3
@@ -13,11 +14,14 @@ height = 5.0
 collision_layer = 16
 collision_mask = 33
 script = ExtResource("1")
-display_name = "Seal Warden"
+display_name = "Aldren, the Rootbound"
+title = "Keeper of the First Seal"
 radius = 1.5
 body_scale = 2.8
-tint = Color(0.5, 0.36, 0.2, 1)
+tint = Color(1, 1, 1, 1)
 xp_value = 400
+personal_space = 1.6
+turn_speed = 200.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
@@ -25,6 +29,7 @@ shape = SubResource("shape")
 
 [node name="Body" type="MeshInstance3D" parent="."]
 script = ExtResource("2")
+look = ExtResource("5")
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3")
@@ -32,3 +37,7 @@ max_health = 9000.0
 
 [node name="AI" type="Node" parent="."]
 script = ExtResource("4")
+move_speed = 3.4
+gap_least = 0.9
+gap_most = 1.8
+wakes_with = &"knight_wakes"

@@ -1,0 +1,274 @@
+[gd_resource type="Resource" script_class="BossLook" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bosses/boss_look.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemies/bosses/vharoth.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+poses = {
+&"idle": {
+&"chest": Vector3(2.0, 0.0, 0.0),
+&"neck_1": Vector3(8.0, 0.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-6.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0)
+},
+&"asleep": {
+&"chest": Vector3(-6.0, 0.0, 0.0),
+&"neck_1": Vector3(-34.0, 20.0, 0.0),
+&"neck_2": Vector3(-34.0, 24.0, 0.0),
+&"neck_3": Vector3(-10.0, 24.0, 0.0),
+&"head": Vector3(6.0, 10.0, 0.0),
+&"arm_right": Vector3(20.0, 0.0, 10.0),
+&"arm_left": Vector3(20.0, 0.0, -10.0),
+&"fore_right": Vector3(-28.0, 0.0, 0.0),
+&"fore_left": Vector3(-28.0, 0.0, 0.0),
+&"leg_right": Vector3(34.0, 0.0, 10.0),
+&"leg_left": Vector3(34.0, 0.0, -10.0),
+&"shin_right": Vector3(-50.0, 0.0, 0.0),
+&"shin_left": Vector3(-50.0, 0.0, 0.0),
+&"tail_1": Vector3(0.0, 24.0, 0.0),
+&"tail_2": Vector3(0.0, 28.0, 0.0),
+&"tail_3": Vector3(0.0, 28.0, 0.0),
+&"move": Vector3(0.0, -0.34, 0.0)
+},
+&"roar": {
+&"pelvis": Vector3(6.0, 0.0, 0.0),
+&"chest": Vector3(12.0, 0.0, 0.0),
+&"neck_1": Vector3(18.0, 0.0, 0.0),
+&"neck_2": Vector3(16.0, 0.0, 0.0),
+&"neck_3": Vector3(4.0, 0.0, 0.0),
+&"head": Vector3(4.0, 0.0, 0.0),
+&"jaw": Vector3(-44.0, 0.0, 0.0),
+&"arm_right": Vector3(0.0, 0.0, 22.0),
+&"arm_left": Vector3(0.0, 0.0, -22.0),
+&"wing_right": Vector3(0.0, 0.0, -60.0),
+&"wing_left": Vector3(0.0, 0.0, 60.0)
+},
+&"breath_raise": {
+&"chest": Vector3(8.0, 0.0, 0.0),
+&"neck_1": Vector3(30.0, 0.0, 0.0),
+&"neck_2": Vector3(28.0, 0.0, 0.0),
+&"neck_3": Vector3(-6.0, 0.0, 0.0),
+&"head": Vector3(-20.0, 0.0, 0.0),
+&"jaw": Vector3(-14.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0)
+},
+&"breath": {
+&"chest": Vector3(-4.0, 0.0, 0.0),
+&"neck_1": Vector3(-20.0, 0.0, 0.0),
+&"neck_2": Vector3(-24.0, 0.0, 0.0),
+&"neck_3": Vector3(-14.0, 0.0, 0.0),
+&"head": Vector3(8.0, 0.0, 0.0),
+&"jaw": Vector3(-42.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.05, -0.08)
+},
+&"right_raise": {
+&"chest": Vector3(8.0, -12.0, -16.0),
+&"neck_1": Vector3(10.0, -14.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-24.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"arm_right": Vector3(60.0, 0.0, 36.0),
+&"fore_right": Vector3(30.0, 0.0, 20.0),
+&"wing_right": Vector3(0.0, 0.0, -70.0)
+},
+&"right_hit": {
+&"chest": Vector3(-10.0, 14.0, 12.0),
+&"neck_1": Vector3(6.0, 8.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-34.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"arm_right": Vector3(26.0, 0.0, 4.0),
+&"fore_right": Vector3(-10.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.1, -0.1)
+},
+&"left_raise": {
+&"chest": Vector3(8.0, 12.0, 16.0),
+&"neck_1": Vector3(10.0, 14.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-24.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"arm_left": Vector3(60.0, 0.0, -36.0),
+&"fore_left": Vector3(30.0, 0.0, -20.0),
+&"wing_left": Vector3(0.0, 0.0, 70.0)
+},
+&"left_hit": {
+&"chest": Vector3(-10.0, -14.0, -12.0),
+&"neck_1": Vector3(6.0, -8.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-34.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"arm_left": Vector3(26.0, 0.0, -4.0),
+&"fore_left": Vector3(-10.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.1, -0.1)
+},
+&"tail_raise": {
+&"chest": Vector3(2.0, 0.0, 0.0),
+&"neck_1": Vector3(8.0, 20.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-6.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, -22.0, 0.0),
+&"tail_3": Vector3(4.0, -24.0, 0.0),
+&"pelvis": Vector3(0.0, -34.0, 0.0),
+&"tail_1": Vector3(6.0, -20.0, 0.0),
+&"tail_4": Vector3(0.0, -20.0, 0.0),
+&"move": Vector3(0.0, -0.1, 0.0)
+},
+&"tail_hit": {
+&"chest": Vector3(2.0, 0.0, 0.0),
+&"neck_1": Vector3(8.0, -20.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-6.0, 0.0, 0.0),
+&"tail_2": Vector3(-4.0, 28.0, 0.0),
+&"tail_3": Vector3(0.0, 28.0, 0.0),
+&"pelvis": Vector3(0.0, 200.0, 0.0),
+&"tail_1": Vector3(-4.0, 26.0, 0.0),
+&"tail_4": Vector3(0.0, 24.0, 0.0),
+&"move": Vector3(0.0, -0.14, 0.0)
+},
+&"crouch": {
+&"chest": Vector3(-6.0, 0.0, 0.0),
+&"neck_1": Vector3(-6.0, 0.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-6.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"arm_right": Vector3(18.0, 0.0, 10.0),
+&"arm_left": Vector3(18.0, 0.0, -10.0),
+&"fore_right": Vector3(-30.0, 0.0, 0.0),
+&"fore_left": Vector3(-30.0, 0.0, 0.0),
+&"leg_right": Vector3(30.0, 0.0, 8.0),
+&"leg_left": Vector3(30.0, 0.0, -8.0),
+&"shin_right": Vector3(-44.0, 0.0, 0.0),
+&"shin_left": Vector3(-44.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.24, 0.0)
+},
+&"wings_up": {
+&"pelvis": Vector3(14.0, 0.0, 0.0),
+&"neck_1": Vector3(-14.0, 0.0, 0.0),
+&"neck_2": Vector3(-14.0, 0.0, 0.0),
+&"neck_3": Vector3(-14.0, 0.0, 0.0),
+&"head": Vector3(-4.0, 0.0, 0.0),
+&"jaw": Vector3(-16.0, 0.0, 0.0),
+&"arm_right": Vector3(0.0, 0.0, 26.0),
+&"arm_left": Vector3(0.0, 0.0, -26.0),
+&"fore_right": Vector3(0.0, 0.0, 92.0),
+&"fore_left": Vector3(0.0, 0.0, -92.0),
+&"wing_right": Vector3(0.0, 0.0, -186.0),
+&"wing_left": Vector3(0.0, 0.0, 186.0),
+&"leg_right": Vector3(-50.0, 0.0, 0.0),
+&"leg_left": Vector3(-50.0, 0.0, 0.0),
+&"shin_right": Vector3(-40.0, 0.0, 0.0),
+&"shin_left": Vector3(-40.0, 0.0, 0.0),
+&"move": Vector3(0.0, 1.35, 0.0)
+},
+&"wings_down": {
+&"pelvis": Vector3(10.0, 0.0, 0.0),
+&"neck_1": Vector3(-14.0, 0.0, 0.0),
+&"neck_2": Vector3(-14.0, 0.0, 0.0),
+&"neck_3": Vector3(-14.0, 0.0, 0.0),
+&"head": Vector3(-4.0, 0.0, 0.0),
+&"jaw": Vector3(-16.0, 0.0, 0.0),
+&"arm_right": Vector3(0.0, 0.0, -34.0),
+&"arm_left": Vector3(0.0, 0.0, 34.0),
+&"fore_right": Vector3(0.0, 0.0, 72.0),
+&"fore_left": Vector3(0.0, 0.0, -72.0),
+&"wing_right": Vector3(0.0, 0.0, -152.0),
+&"wing_left": Vector3(0.0, 0.0, 152.0),
+&"leg_right": Vector3(-50.0, 0.0, 0.0),
+&"leg_left": Vector3(-50.0, 0.0, 0.0),
+&"shin_right": Vector3(-40.0, 0.0, 0.0),
+&"shin_left": Vector3(-40.0, 0.0, 0.0),
+&"move": Vector3(0.0, 1.6, 0.0)
+},
+&"land": {
+&"chest": Vector3(-12.0, 0.0, 0.0),
+&"neck_1": Vector3(-6.0, 0.0, 0.0),
+&"neck_2": Vector3(-10.0, 0.0, 0.0),
+&"neck_3": Vector3(-16.0, 0.0, 0.0),
+&"head": Vector3(-2.0, 0.0, 0.0),
+&"jaw": Vector3(-40.0, 0.0, 0.0),
+&"tail_2": Vector3(4.0, 0.0, 0.0),
+&"tail_3": Vector3(4.0, 0.0, 0.0),
+&"arm_right": Vector3(20.0, 0.0, 16.0),
+&"arm_left": Vector3(20.0, 0.0, -16.0),
+&"fore_right": Vector3(-26.0, 0.0, 0.0),
+&"fore_left": Vector3(-26.0, 0.0, 0.0),
+&"leg_right": Vector3(30.0, 0.0, 10.0),
+&"leg_left": Vector3(30.0, 0.0, -10.0),
+&"shin_right": Vector3(-46.0, 0.0, 0.0),
+&"shin_left": Vector3(-46.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.24, 0.0)
+},
+&"stagger": {
+&"chest": Vector3(-10.0, 0.0, 8.0),
+&"neck_1": Vector3(-30.0, 14.0, 0.0),
+&"neck_2": Vector3(-24.0, 10.0, 0.0),
+&"neck_3": Vector3(-10.0, 0.0, 0.0),
+&"head": Vector3(-10.0, 0.0, 14.0),
+&"jaw": Vector3(-26.0, 0.0, 0.0),
+&"arm_right": Vector3(24.0, 0.0, 10.0),
+&"arm_left": Vector3(24.0, 0.0, -10.0),
+&"fore_right": Vector3(-34.0, 0.0, 0.0),
+&"fore_left": Vector3(-34.0, 0.0, 0.0),
+&"leg_right": Vector3(32.0, 0.0, 10.0),
+&"leg_left": Vector3(32.0, 0.0, -10.0),
+&"shin_right": Vector3(-46.0, 0.0, 0.0),
+&"shin_left": Vector3(-46.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.3, 0.0)
+},
+&"dead": {
+&"pelvis": Vector3(0.0, 0.0, 10.0),
+&"chest": Vector3(-12.0, 0.0, 8.0),
+&"neck_1": Vector3(-44.0, 10.0, 0.0),
+&"neck_2": Vector3(-34.0, 12.0, 0.0),
+&"neck_3": Vector3(-6.0, 0.0, 0.0),
+&"head": Vector3(0.0, 0.0, 18.0),
+&"jaw": Vector3(-34.0, 0.0, 0.0),
+&"arm_right": Vector3(20.0, 0.0, 34.0),
+&"arm_left": Vector3(20.0, 0.0, -34.0),
+&"fore_right": Vector3(-30.0, 0.0, 30.0),
+&"fore_left": Vector3(-30.0, 0.0, -30.0),
+&"leg_right": Vector3(44.0, 0.0, 20.0),
+&"leg_left": Vector3(44.0, 0.0, -20.0),
+&"shin_right": Vector3(-56.0, 0.0, 0.0),
+&"shin_left": Vector3(-56.0, 0.0, 0.0),
+&"move": Vector3(0.0, -0.48, 0.0)
+}
+}
+loose = {&"tail_1": 0.2, &"tail_2": 0.35, &"tail_3": 0.45, &"tail_4": 0.6}
+glow = 1.3
+second_glow = 2.8
+on_fours = true
+stride_angle = 20.0
+stride_length = 1.8
+knee_angle = 30.0
+sway = 3.0
+bob = 0.05
+blood = Color(1.0, 0.45, 0.12, 1)

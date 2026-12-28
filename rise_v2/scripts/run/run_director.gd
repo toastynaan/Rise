@@ -113,13 +113,15 @@ func escape() -> void:
 func get_objective_text() -> String:
 	if phase == Phase.CORE_ROOM:
 		return "Take a power"
-	var text: String = "Find the Seal Warden. It guards the way down."
+	var text: String = "Find the one who holds the seal. The way down is behind them."
+	if _guardian != null:
+		text = "Find %s. The way down is behind them." % _guardian.display_name
 	if _guardian_is_dead and Ascent.is_last_floor():
 		text = "The dungeon core is open. Take it."
 	elif _guardian_is_dead:
 		text = "The way down is open. Go deeper."
 	elif _guardian_is_awake:
-		text = "Kill the Seal Warden"
+		text = "Kill %s" % _guardian.display_name
 	if phase == Phase.BREACH:
 		return "THE FLOOR IS COLLAPSING  ·  " + text
 	return text
@@ -150,13 +152,28 @@ func _connect() -> void:
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
 		horde.agent_killed.connect(_on_agent_killed)
-	_guardian = get_tree().get_first_node_in_group(GUARDIAN_GROUP) as BigEnemy
+	_guardian = _place_guardian()
 	if _guardian != null:
 		_guardian.died.connect(_on_guardian_died)
 		_guardian.health.set_max_health(_guardian.health.max_health * Ascent.plan.boss_health)
 		_guardian.health.heal(_guardian.health.max_health)
 	if Ascent.has_carried():
 		_arrive()
+
+
+## The boss of this floor, from its FloorCast. It takes the place of the one
+## that stands in the level.
+func _place_guardian() -> BigEnemy:
+	var placed: BigEnemy = get_tree().get_first_node_in_group(GUARDIAN_GROUP) as BigEnemy
+	var wanted: PackedScene = FloorCast.current().guardian
+	if placed == null or wanted == null or placed.scene_file_path == wanted.resource_path:
+		return placed
+	var boss: BigEnemy = wanted.instantiate() as BigEnemy
+	placed.remove_from_group(GUARDIAN_GROUP)
+	placed.add_sibling(boss)
+	boss.global_transform = placed.global_transform
+	placed.queue_free()
+	return boss
 
 
 ## The player has come down from the floor above. Hands their build back.

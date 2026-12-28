@@ -3,7 +3,7 @@ extends Node3D
 ## A shape on the ground that warns where an attack will land: the danger
 ## colour for an enemy's attack, another one for the player's own.
 ##
-## Made in code with Telegraph.circle() or Telegraph.line(). A darker
+## Made in code with Telegraph.circle(), Telegraph.line() or Telegraph.arc(). A darker
 ## inner shape grows to fill the outline. When it is full the attack
 ## lands, and the telegraph frees itself.
 ##
@@ -60,3 +60,23 @@ func _add_layer(shape: Mesh, color: Color) -> MeshInstance3D:
 	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(layer)
 	return layer
+
+
+## Warns of a swing: a slice of a circle, `half_angle` radians to each side.
+static func arc(level: Node, center: Vector3, direction: Vector3, radius: float, half_angle: float, seconds: float) -> Telegraph:
+	var points: PackedVector3Array = PackedVector3Array()
+	var steps: int = maxi(ceili(half_angle * 12.0), 4)
+	for n in steps:
+		var from: float = lerpf(-half_angle, half_angle, float(n) / steps)
+		var to: float = lerpf(-half_angle, half_angle, float(n + 1) / steps)
+		points.append_array([Vector3.ZERO, Vector3.FORWARD.rotated(Vector3.UP, from) * radius, Vector3.FORWARD.rotated(Vector3.UP, to) * radius])
+	var normals: PackedVector3Array = PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(Vector3.UP)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var slice: ArrayMesh = ArrayMesh.new()
+	slice.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return _spawn(level, center, slice, atan2(-direction.x, -direction.z), seconds, Vector3(0.05, 1.0, 0.05), _COLOR)

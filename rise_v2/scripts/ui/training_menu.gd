@@ -20,7 +20,12 @@ const _BOSSES: Dictionary = {
 	"Knight": "res://scenes/enemies/knight.tscn",
 	"Archer": "res://scenes/enemies/archer.tscn",
 	"Mage": "res://scenes/enemies/mage.tscn",
-	"Seal Warden": "res://scenes/enemies/seal_warden.tscn",
+	"1 Aldren": "res://scenes/enemies/seal_warden.tscn",
+	"2 Halvard": "res://scenes/enemies/throne_king.tscn",
+	"3 Ghorrad": "res://scenes/enemies/vein_eater.tscn",
+	"4 Veyra": "res://scenes/enemies/bell_saint.tscn",
+	"5 Vharoth": "res://scenes/enemies/ashen_wyrm.tscn",
+	"6 First Risen": "res://scenes/enemies/first_risen.tscn",
 }
 
 var _player: PlayerController

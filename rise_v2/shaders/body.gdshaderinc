@@ -171,11 +171,18 @@ vec3 get_way_out(int part, vec3 point) {
 }
 
 void vertex() {
+#ifdef RIG
+	// BossRig turns the joints of a boss. A joint only brings its glow.
+	int code = 1;
+	int part = 1;
+	glow = 1.0 - UV.y;
+#else
 	int code = int(UV2.x + 0.5);
 	int part = code;
 	if (code == 7) { part = 4; }
 	if (code == 8) { part = 1; }
 	glow = floor(UV2.y) / 15.0;
+#endif
 	flash = INSTANCE_CUSTOM.z;
 	blood = COLOR.a;
 	missing = int(round(INSTANCE_CUSTOM.w));
@@ -196,7 +203,9 @@ void vertex() {
 	is_head = float(part == 2);
 	rest = VERTEX + piece_origin;
 
+#ifndef RIG
 	move_body(part, float(code == 7), fract(UV2.y), INSTANCE_CUSTOM.x, mod(INSTANCE_CUSTOM.y, 2.0), strike, flash, VERTEX, NORMAL);
+#endif
 	// Thick ice makes the body lumpy.
 	vec3 swell = NORMAL;
 #ifdef INK

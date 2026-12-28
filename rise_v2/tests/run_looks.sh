@@ -3,12 +3,13 @@
 # in tests/test_looks.gd.
 #   tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses
 # sheet=deaths cuts them apart in the forest: tests/test_looks_deaths.gd.
+# sheet=bosses shows the six bosses in their poses: tests/test_looks_bosses.gd.
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 cd "$(dirname "$0")/.." || exit 1
 [ -n "$SKIP_IMPORT" ] || "$GODOT" --headless --import > /dev/null 2>&1
 log_file="$(mktemp)"
 name=looks
-case " $* " in *" sheet=deaths "*) name=looks_deaths ;; esac
+case " $* " in *" sheet=deaths "*) name=looks_deaths ;; *" sheet=bosses "*) name=looks_bosses ;; esac
 "$GODOT" -s tests/run_test.gd -- "$name" "$@" > "$log_file" 2>&1 &
 godot_pid=$!
 waited=0
