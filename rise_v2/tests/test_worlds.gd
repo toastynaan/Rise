@@ -65,6 +65,7 @@ func _check_world(depth: int, luck: int) -> void:
 	check("most places can be walked to", hidden.size() <= _MOST_HIDDEN, "hidden: %s" % ", ".join(hidden))
 	info("places %d, chests %d, breakables %d, lights %d, nodes %d" % [WorldMap.find(arena).places.size(), get_tree().get_node_count_in_group(Chest.GROUP),
 		get_tree().get_node_count_in_group(BreakableWall.WALL_GROUP), arena.find_children("*", "OmniLight3D", true, false).size(), arena.find_children("*", "", true, false).size()])
+	await _check_fall(world)
 	(arena.get_node("Run") as RunDirector).start_raid()
 	await frames(300)
 	check("the swarm comes", horde.get_count() > 0, "%d alive" % horde.get_count())
@@ -75,6 +76,23 @@ func _check_world(depth: int, luck: int) -> void:
 	check("things along the way break", broken > 5, "%d broke" % broken)
 	arena.free()
 	await frames(2)
+
+
+## Falls in, and once more right after coming back.
+func _check_fall(world: WorldFloor) -> void:
+	var hazard: WorldHazard = world.get_node_or_null("Hazard") as WorldHazard
+	if hazard == null or hazard.kind == WorldHazard.Kind.LAVA:
+		return
+	player.health.invulnerable = false
+	await frames(30)
+	var before: float = player.health.get_current_health()
+	var dry: Vector3 = player.global_position
+	for fall in 2:
+		player.global_position.y = hazard.surface - 1.0
+		await frames(20)
+	player.health.invulnerable = true
+	var lost: float = (before - player.health.get_current_health()) / player.health.max_health
+	check("a fall costs its share once", absf(lost - hazard.harm_share) < 0.02 and player.global_position.distance_to(dry) < 6.0, "lost %.0f%%" % (lost * 100.0))
 
 
 func _is_way(paths: WorldPaths, from: Vector3, to: Vector3) -> bool:

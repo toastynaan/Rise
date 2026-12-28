@@ -12,6 +12,11 @@ extends Node3D
 enum Kind { WATER, LAVA, VOID }
 
 const _NOTE_EVERY: float = 0.25
+## Ground this close to a pit is not a safe place to come back to: a player who
+## still holds forward would fall again at once.
+const _SAFE_MARGIN: float = 2.5
+## Falling again this soon after coming back costs nothing.
+const _GRACE_SECONDS: float = 2.0
 ## Drowned enemies that turn water fully red.
 const _REDDEST: float = 120.0
 const _BOUNCE: float = 14.0
@@ -32,6 +37,7 @@ var _player: PlayerController
 var _horde: HordeSim
 var _dry_place: Vector3 = Vector3.INF
 var _wait: float = 0.0
+var _grace: float = 0.0
 var _bounces: int = 0
 var _node: MeshInstance3D
 
@@ -86,6 +92,7 @@ func _drown(index: int) -> void:
 func _check_player(delta: float) -> void:
 	if _player == null:
 		return
+	_grace -= delta
 	var place: Vector3 = _player.global_position
 	if place.y < surface - 0.3 and _dry_place.is_finite():
 		if kind == Kind.LAVA and _bounces < _MOST_BOUNCES:
@@ -96,8 +103,9 @@ func _check_player(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0 and _player.is_on_floor() and _horde.nav.is_walkable_at(place):
 		_wait = _NOTE_EVERY
-		_dry_place = place
 		_bounces = 0
+		if not _dry_place.is_finite() or not shape.is_pit(Vector2(place.x, place.z), _SAFE_MARGIN):
+			_dry_place = place
 
 
 func _bounce() -> void:
@@ -109,7 +117,9 @@ func _bounce() -> void:
 
 func _put_back() -> void:
 	_bounces = 0
-	_hurt()
+	if _grace <= 0.0:
+		_hurt()
+	_grace = _GRACE_SECONDS
 	_player.global_position = _dry_place + Vector3.UP * 0.2
 	_player.velocity = Vector3.ZERO
 	# Or a fast slide would carry them straight back in.
