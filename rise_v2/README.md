@@ -90,6 +90,8 @@ Forest (tools/build_forest.gd)
 ├── Deal                 forest/forest_dealer.gd. First: decides what stands where, from the seed
 ├── WorldMap, WorldPaths what there is to find, and where rivals walk
 ├── Ground, River, Air, Weather, Trees, Rocks, Props, Cliffs
+├── Growth, Bushes       grass and flowers around the camera, bushes at trees and rocks
+├── Bridge-84, Bridge90  forest/stone_bridge.gd
 ├── Landmark, SealWarden, ExitSeal       the goal, in the north
 ├── places, gates, chests, Boulder1-10, Ruin1-5, GreatRock1-8, WeakWall1-4
 ├── Horde, Gore, Army, XpOrbs            the same in every level
@@ -180,7 +182,7 @@ A Fusion's rule is in `scripts/abilities/<fusion>/<fusion>_rule.gd`, for most of
 
 **A sound.** Add it to `tools/make_sounds.py`. `movement_sounds()` stays last, because it sets its own seed. A real `.wav` with the same name in `assets/audio/` replaces a made one.
 
-**A floor.** Add its scene to `FLOORS` and its `FloorPlan` to `_PLANS` in `autoload/ascent.gd`.
+**A floor.** Add its scene to `FLOORS` and its `FloorPlan` to `_PLANS` in `autoload/ascent.gd`. Enemies are painted for dark floors. A floor in daylight sets the global shader parameter `body_day` to 1, as `ForestWeather` does, and back to 0 when it is left.
 
 ## Rules that are easy to break
 
@@ -231,6 +233,9 @@ The swarm reads a level through the nav grid, not through physics.
 | Slide lines and their gaps | `tools/forest_lines.gd`. `GAPS` holds the jump distances: 5, 9 and 12 m |
 | What breaks | `tools/forest_breakables.gd` |
 | Who arrives when | `tools/forest_run.gd` |
+| Bushes and ferns | `tools/forest_undergrowth.gd` |
+| Colours, sun and haze | the three files in `resources/forest/moods/`. `scripts/forest/forest_mood.gd` holds the defaults |
+| Which flowers grow, and how many | `PLANTS` in `scripts/forest/forest_growth.gd` |
 | The dealing | `scripts/forest/forest_dealer.gd` |
 
 Then rebuild with `godot --headless -s tools/build_forest.gd`, and run `tests/run_all.sh forest forest_deal slide_lines`. After landing from one gap, 18 m/s is about 16.4, so never put two 12 m gaps in a row on flat ground.
@@ -271,6 +276,7 @@ tests/run_bot.sh hellfire              # a bot plays one floor and reports
 tests/run_bot.sh blade 10 "" kite 3    # the same over all three floors
 tests/run_shots.sh out=/some/dir abilities=cleave:2 crowd=150   # pictures of a build
 tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses    # pictures of a body
+tests/run_views.sh out=/some/dir seed=42 mood=golden_morning    # the forest from nine fixed places
 ```
 
 A test's name is its file: `movement` is `tests/test_movement.gd`, and its opening comment says what it covers. Every school and every Fusion has one of its own. `grave_tide` fails at the moment.

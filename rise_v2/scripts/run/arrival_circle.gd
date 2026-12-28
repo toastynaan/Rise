@@ -6,6 +6,8 @@ extends CoreAltar
 
 const _RADIUS: float = 6.0
 const _STONES: int = 9
+## This one is gone: it would stand between the camera and the player.
+const _MISSING: int = 2
 ## The flash of the teleport fades before the question comes.
 const _WAIT_SECONDS: float = 1.2
 
@@ -39,13 +41,13 @@ func _build() -> void:
 	_orb.position = Vector3.UP * 0.02
 	_orb.scale.y = 0.15
 	for n in _STONES:
+		if n == _MISSING:
+			continue
 		var angle: float = TAU * n / _STONES
 		var stone: MeshInstance3D = MeshInstance3D.new()
-		var box: BoxMesh = BoxMesh.new()
-		# Some have fallen.
-		box.size = Vector3(1.0, 2.0 + 1.6 * absf(sin(n * 2.3)), 0.7)
-		stone.mesh = box
+		var size: Vector3 = Vector3(1.15, 2.2 + 1.7 * absf(sin(n * 2.3)), 0.9)
+		stone.mesh = RuinShapes.make_stone(size)
 		stone.material_override = ForestLook.get_rock()
-		stone.position = Vector3(cos(angle), 0.0, sin(angle)) * (_RADIUS + 1.0) + Vector3.UP * box.size.y * 0.42
+		stone.position = Vector3(cos(angle), 0.0, sin(angle)) * (_RADIUS + 1.0)
 		stone.rotation = Vector3(0.12 * sin(n * 1.7), -angle, 0.2 * cos(n * 2.9))
 		add_child(stone)

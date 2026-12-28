@@ -16,9 +16,9 @@ extends Node
 
 const GROUP: String = "forest_deal"
 const _MOODS: Array[String] = [
-	"res://resources/forest/moods/teal_mist.tres",
-	"res://resources/forest/moods/violet_dusk.tres",
-	"res://resources/forest/moods/pale_moon.tres"]
+	"res://resources/forest/moods/clear_noon.tres",
+	"res://resources/forest/moods/golden_morning.tres",
+	"res://resources/forest/moods/deep_summer.tres"]
 const _MOST_LUCK: int = 999999
 
 ## The seed of the next forest, or -1 for any.
@@ -129,11 +129,11 @@ func _open_spots() -> void:
 	var trees: ForestTrees = _level.get_node("Trees")
 	trees.open_spots = plan.open_spots
 	trees.glades = plan.glades
+	(_level.get_node("Bushes") as ForestBushes).open_spots = plan.open_spots
 	var ground_node: ForestGround = _level.get_node("Ground")
-	var air: ForestAir = _level.get_node("Air")
 	var worn: ImageTexture = _wear(ground_node.paths.get_image())
 	ground_node.paths = worn
-	air.paths = worn
+	(_level.get_node("Growth") as ForestGrowth).paths = worn
 
 
 func _wear(image: Image) -> ImageTexture:

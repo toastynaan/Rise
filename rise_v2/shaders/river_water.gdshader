@@ -1,14 +1,14 @@
-// The river: dark, fast water with flat shapes of light on it and foam along
-// the banks. It turns red as the swarm drowns in it. Used by River. UV.x
+// The river: clear blue, fast water with flat shapes of light on it and foam
+// along the banks. It turns red as the swarm drowns in it. Used by River. UV.x
 // runs along the river in meters and UV.y goes from bank to bank, 0 to 1.
 shader_type spatial;
 render_mode depth_draw_opaque, cull_disabled, specular_disabled;
 
 #include "res://shaders/forest_light.gdshaderinc"
 
-uniform vec3 water_color : source_color = vec3(0.05, 0.15, 0.22);
-uniform vec3 shallow_color : source_color = vec3(0.10, 0.30, 0.36);
-uniform vec3 gleam_color : source_color = vec3(0.45, 0.80, 0.82);
+uniform vec3 water_color : source_color = vec3(0.10, 0.44, 0.56);
+uniform vec3 shallow_color : source_color = vec3(0.28, 0.68, 0.70);
+uniform vec3 gleam_color : source_color = vec3(0.90, 0.98, 0.95);
 uniform vec3 blood_color : source_color = vec3(0.40, 0.02, 0.03);
 uniform float blood : hint_range(0.0, 1.0) = 0.0;
 
@@ -26,7 +26,7 @@ void fragment() {
 	ALBEDO = mix(color, gleam_color * mix(vec3(1.0), vec3(1.0, 0.35, 0.35), stain), max(gleam * 0.7, foam * 0.85));
 	EMISSION = ALBEDO * 0.10;
 	ROUGHNESS = 1.0;
-	moon_share = 1.0;
+	sun_share = 1.0;
 	light_wobble = 0.5 + (wave - 0.5) * 0.8;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 }

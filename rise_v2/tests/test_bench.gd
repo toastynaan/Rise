@@ -26,6 +26,9 @@ var _measuring: bool = false
 var _frame_times: PackedFloat32Array = PackedFloat32Array()
 var _step_total: float = 0.0
 var _army_step_total: float = 0.0
+## macOS does not draw a window that is behind another one. Then the frame
+## rate says nothing.
+var _hidden_frames: int = 0
 var _turning: bool = false
 var _screenshot_folder: String = ""
 
@@ -42,6 +45,7 @@ func _process(delta: float) -> void:
 		rig.set_look_angles(rig.get_yaw() + TURN_SPEED * delta, rig.get_pitch())
 	if _measuring:
 		_frame_times.append(delta)
+		_hidden_frames += int(not DisplayServer.window_can_draw())
 		_step_total += horde.step_msec
 		_army_step_total += army.step_msec
 		if delta > HITCH_SECONDS:
@@ -132,6 +136,8 @@ func _keep_army_full() -> void:
 
 func _report(enemy_count: int) -> void:
 	var frames_seen: int = _frame_times.size()
+	if _hidden_frames > 0:
+		info("WINDOW HIDDEN in %d of %d frames. These frame rates do not count." % [_hidden_frames, frames_seen])
 	var total: float = 0.0
 	for frame_time in _frame_times:
 		total += frame_time

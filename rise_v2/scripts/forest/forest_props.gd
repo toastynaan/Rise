@@ -1,7 +1,7 @@
 class_name ForestProps
 extends Node3D
-## The small things that break at a touch: fences, crates, gravestones and
-## giant mushrooms. The player runs right through them, a thrown enemy
+## The small things that break at a touch: fences, crates, gravestones,
+## giant mushrooms and the lanterns along the paths. The player runs right through them, a thrown enemy
 ## breaks them, and so does any blast. A mushroom also throws back everyone
 ## around it.
 ##
@@ -9,19 +9,22 @@ extends Node3D
 ## batch. What there is, is written by tools/build_forest.gd: `places` holds
 ## x, turn and z.
 
-enum Kind { FENCE, CRATE, GRAVESTONE, MUSHROOM }
+enum Kind { FENCE, CRATE, GRAVESTONE, MUSHROOM, LANTERN }
 
-const _WOOD: Color = Color(0.27, 0.20, 0.17)
-const _CRATE_WOOD: Color = Color(0.38, 0.27, 0.19)
-const _STEM: Color = Color(0.46, 0.52, 0.58)
-const _CAP: Color = Color(0.30, 0.26, 0.52)
+const _WOOD: Color = Color(0.55, 0.34, 0.21)
+const _CRATE_WOOD: Color = Color(0.72, 0.49, 0.28)
+const _STEM: Color = Color(0.95, 0.88, 0.74)
+const _CAP: Color = Color(0.93, 0.40, 0.16)
+const _STONE: Color = Color(0.76, 0.68, 0.55)
+const _DUST: Color = Color(0.78, 0.70, 0.54)
+const _SPORES: Color = Color(1.0, 0.74, 0.40)
 const _GONE: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3(0.0, -50.0, 0.0))
 const _LOOKUP: float = 4.0
 ## How close the player has to come, and how high above it they may be.
 const _TOUCH: float = 1.0
 const _TALL: float = 1.7
 const _BLAST_FORCE: float = 3.0
-const _FIND: Array[int] = [1, 3, 2, 1]
+const _FIND: Array[int] = [1, 3, 2, 1, 2]
 const _SPORE_REACH: float = 3.6
 const _SPORE_DAMAGE: float = 14.0
 const _SPORE_FORCE: float = 9.0
@@ -36,7 +39,7 @@ var broken_count: int = 0
 var _stands: PackedByteArray = PackedByteArray()
 var _slots: PackedInt32Array = PackedInt32Array()
 var _lookup: Dictionary = {}
-## For each kind, its batches. A mushroom has two.
+## For each kind, its batches. A mushroom and a lantern have two.
 var _batches: Array[Array] = []
 var _player: PlayerController
 var _horde: HordeSim
@@ -55,7 +58,8 @@ func _ready() -> void:
 		[_add_batch(Kind.FENCE, PropShapes.make_fence(), ForestLook.get_flat(_WOOD))],
 		[_add_batch(Kind.CRATE, PropShapes.make_crate(), ForestLook.get_flat(_CRATE_WOOD))],
 		[_add_batch(Kind.GRAVESTONE, PropShapes.make_gravestone(), ForestLook.get_cracked_rock())],
-		[_add_batch(Kind.MUSHROOM, PropShapes.make_mushroom_stem(), ForestLook.get_flat(_STEM)), _add_batch(Kind.MUSHROOM, PropShapes.make_mushroom_cap(), ForestLook.get_flat(_CAP))]]
+		[_add_batch(Kind.MUSHROOM, PropShapes.make_mushroom_stem(), ForestLook.get_flat(_STEM)), _add_batch(Kind.MUSHROOM, PropShapes.make_mushroom_cap(), ForestLook.get_flat(_CAP))],
+		[_add_batch(Kind.LANTERN, PropShapes.make_lantern_post(), ForestLook.get_flat(_WOOD)), _add_batch(Kind.LANTERN, PropShapes.make_lantern_light(), ForestLook.make_glow(ForestLook.GOLD, 2.2))]]
 	_connect.call_deferred()
 
 
@@ -119,11 +123,11 @@ func _break(index: int, from: Vector3, push: Vector3) -> void:
 
 
 func _throw(kind: Kind, middle: Vector3, from: Vector3, push: Vector3) -> void:
-	var material: Material = ForestLook.get_flat([_WOOD, _CRATE_WOOD, Color(0.25, 0.29, 0.36), _CAP][kind])
+	var material: Material = ForestLook.get_flat([_WOOD, _CRATE_WOOD, _STONE, _CAP, _WOOD][kind])
 	if push == Vector3.ZERO:
 		push = (middle - from).slide(Vector3.UP).normalized() * 3.0
 	RockPieces.throw(self, middle, 0.55, 3, push * 0.7, material)
-	DustClouds.puff(self, middle, 0.55, Color(0.3, 0.29, 0.28))
+	DustClouds.puff(self, middle, 0.55, _DUST)
 
 
 func _burst_spores(middle: Vector3) -> void:
@@ -134,7 +138,7 @@ func _burst_spores(middle: Vector3) -> void:
 	hit.is_secondary = true
 	hit.source = &"mushroom"
 	Hits.circle(self, middle, _SPORE_REACH, hit)
-	DustClouds.puff(self, middle, 1.7, Color(0.42, 0.40, 0.66))
+	DustClouds.puff(self, middle, 1.7, _SPORES)
 
 
 func _get_square(place: Vector3) -> Vector2i:

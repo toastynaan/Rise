@@ -3,7 +3,7 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
 
-uniform vec3 warm_color : source_color = vec3(0.96, 0.77, 0.40);
+uniform vec3 warm_color : source_color = vec3(1.0, 0.70, 0.20);
 uniform float energy = 1.6;
 
 varying float tone;

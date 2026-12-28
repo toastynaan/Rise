@@ -4,7 +4,7 @@ extends Node3D
 ## swarm under it and pushes the next tree over. After a while its crown sinks
 ## and its log stays.
 ##
-##   FallingTree.start(node, place, way)
+##   FallingTree.start(node, place, way, TreeShapes.Kind.BROAD)
 ##
 ## It never hurts the player. `finished` comes when it is gone.
 
@@ -36,17 +36,19 @@ var _lying: float = -1.0
 var _last_angle: float = PI * 0.5
 ## 1 for a tree that was felled, 2 for the one it pushed over, and so on.
 var _row: int = 1
+var _kind: TreeShapes.Kind = TreeShapes.Kind.BROAD
 var _has_pushed: bool = false
 var _trunk: MeshInstance3D
 var _crown: MeshInstance3D
 
 
-static func start(source: Node, place: Transform3D, way: Vector3, row: int = 1) -> FallingTree:
+static func start(source: Node, place: Transform3D, way: Vector3, kind: TreeShapes.Kind, row: int = 1) -> FallingTree:
 	var tree: FallingTree = FallingTree.new()
 	tree._way = way.slide(Vector3.UP).normalized()
 	if tree._way == Vector3.ZERO:
 		tree._way = Vector3.FORWARD
 	tree._row = row
+	tree._kind = kind
 	tree._size = place.basis.get_scale().y
 	tree._start = place.basis
 	tree.transform = place
@@ -56,8 +58,8 @@ static func start(source: Node, place: Transform3D, way: Vector3, row: int = 1) 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_trunk = _add_part(TreeShapes.make_trunk(), ForestLook.get_bark())
-	_crown = _add_part(TreeShapes.make_crown(), ForestLook.get_leaves())
+	_trunk = _add_part(TreeShapes.make_wood(_kind), ForestLook.get_bark())
+	_crown = _add_part(TreeShapes.make_crown(_kind), ForestLook.get_leaves(true))
 	Sfx.play(&"cleave", -8.0)
 	_find_last_angle()
 
@@ -103,7 +105,8 @@ func _land() -> void:
 	var length: float = TreeShapes.HEIGHT * _size
 	for step in 3:
 		var place: Vector3 = global_position + basis.y.normalized() * length * (0.3 + 0.32 * step)
-		DustClouds.puff(self, place, 1.8, Color(0.16, 0.2, 0.14))
+		DustClouds.puff(self, place, 1.8, Color(0.62, 0.56, 0.40))
+	LeafPuff.burst(self, global_position + basis.y.normalized() * length * 0.7, 3.0)
 	GameEvents.camera_shake_requested.emit(0.22)
 	Sfx.play(&"impact", -3.0)
 	_crush(length)

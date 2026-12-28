@@ -5,7 +5,9 @@ extends RefCounted
 
 const _BARK: Shader = preload("res://shaders/bark.gdshader")
 const _LEAVES: Shader = preload("res://shaders/leaves.gdshader")
+const _LEAVES_NEAR: Shader = preload("res://shaders/leaves_near.gdshader")
 const _ROCK: Shader = preload("res://shaders/rock.gdshader")
+const _PROP: Shader = preload("res://shaders/prop.gdshader")
 const _GROUND: Shader = preload("res://shaders/forest_ground.gdshader")
 const _GRASS: Shader = preload("res://shaders/grass.gdshader")
 const _WATER: Shader = preload("res://shaders/river_water.gdshader")
@@ -13,6 +15,8 @@ const _WATER: Shader = preload("res://shaders/river_water.gdshader")
 ## The colours the UI uses for "go here". The same as UiKit.GOLD.
 const GOLD: Color = Color("f4c566")
 const CORAL: Color = Color("f08a5c")
+## Gold in front of a bright sky.
+const SUN_GOLD: Color = Color("ffa51f")
 
 static var _made: Dictionary = {}
 
@@ -21,28 +25,56 @@ static func get_bark() -> ShaderMaterial:
 	return _make(&"bark", _BARK)
 
 
-static func get_leaves() -> ShaderMaterial:
+## Leaves that are near fade in front of the camera and give way to the
+## player. Leaves far off cost less.
+static func get_leaves(is_near: bool) -> ShaderMaterial:
+	if is_near:
+		return _make(&"leaves_near", _LEAVES_NEAR)
 	return _make(&"leaves", _LEAVES)
+
+
+## Leaves in a colour of their own that also shine, for a special tree.
+static func make_blossom(deep: Color, tip: Color, shine: float) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = _LEAVES
+	_paint(material, {"deep_color": deep, "mid_color": deep.lerp(tip, 0.5), "tip_color": tip, "shine": shine})
+	return material
 
 
 static func get_rock() -> ShaderMaterial:
 	return _make(&"rock", _ROCK)
 
 
-## Rock with the pale cracks that mean "this can break". The same on
+## Rock with the dark cracks that mean "this can break". The same on
 ## everything that breaks.
 static func get_cracked_rock() -> ShaderMaterial:
 	var material: ShaderMaterial = _make(&"cracked_rock", _ROCK)
 	material.set_shader_parameter("cracks", 1.0)
-	material.set_shader_parameter("moss", 0.5)
 	return material
 
 
-## Plain flat colour in the light of the forest, for wood and mushrooms.
+## The laid stones of the old ruins. They break, so they have cracks too.
+static func get_ruin() -> ShaderMaterial:
+	var material: ShaderMaterial = _make(&"ruin", _ROCK)
+	material.set_shader_parameter("cracks", 0.7)
+	material.set_shader_parameter("masonry", 1.0)
+	return material
+
+
+## Laid stones that nothing breaks, such as a bridge.
+static func get_masonry() -> ShaderMaterial:
+	var material: ShaderMaterial = _make(&"masonry", _ROCK)
+	material.set_shader_parameter("masonry", 1.0)
+	material.set_shader_parameter("moss", 0.35)
+	return material
+
+
+## Plain flat colour in the light of the forest, for wood and mushrooms. It
+## fades right in front of the camera.
 static func get_flat(color: Color) -> ShaderMaterial:
-	var material: ShaderMaterial = _make(StringName("flat" + color.to_html()), _ROCK)
+	var material: ShaderMaterial = _make(StringName("flat" + color.to_html()), _PROP)
 	material.set_shader_parameter("rock_color", color)
-	material.set_shader_parameter("dark_color", color.darkened(0.55))
+	material.set_shader_parameter("dark_color", color.darkened(0.45))
 	material.set_shader_parameter("moss", 0.0)
 	return material
 
@@ -51,15 +83,9 @@ static func get_ground() -> ShaderMaterial:
 	return _make(&"ground", _GROUND)
 
 
-static func get_grass() -> ShaderMaterial:
-	return _make(&"grass", _GRASS)
-
-
-static func get_flowers() -> ShaderMaterial:
-	var material: ShaderMaterial = _make(&"flowers", _GRASS)
-	material.set_shader_parameter("grouping", 0.62)
-	material.set_shader_parameter("shine", 0.5)
-	return material
+## One material for each plant, because each has a pattern of its own.
+static func get_plant(plant: StringName) -> ShaderMaterial:
+	return _make(StringName("plant_" + plant), _GRASS)
 
 
 static func get_water() -> ShaderMaterial:
@@ -68,13 +94,24 @@ static func get_water() -> ShaderMaterial:
 
 ## Gives every material the colours of a mood.
 static func set_mood(mood: ForestMood) -> void:
-	_paint(get_ground(), {"earth_color": mood.earth_color, "moss_color": mood.moss_color, "path_color": mood.path_color, "worn_color": mood.worn_color})
-	_paint(get_grass(), {"root_color": mood.grass_root, "tip_color": mood.grass_tip})
-	_paint(get_flowers(), {"root_color": mood.grass_root, "tip_color": mood.flower_color})
-	_paint(get_leaves(), {"deep_color": mood.leaf_deep, "tip_color": mood.leaf_tip})
+	var meadow: Dictionary = {"meadow_deep": mood.meadow_deep, "meadow_color": mood.meadow_color, "meadow_light": mood.meadow_light}
+	_paint(get_ground(), meadow)
+	_paint(get_ground(), {"path_color": mood.path_color, "stone_color": mood.stone_color, "worn_color": mood.worn_color, "shade_share": mood.shade_share})
+	for plant: StringName in ForestGrowth.PLANTS:
+		_paint(get_plant(plant), meadow)
+	for is_near: bool in [true, false]:
+		_paint(get_leaves(is_near), {"deep_color": mood.leaf_deep, "mid_color": mood.leaf_mid, "tip_color": mood.leaf_tip})
+	_paint(get_bark(), {"bark_color": mood.bark_color, "furrow_color": mood.bark_color.darkened(0.34), "moss_color": mood.meadow_color})
 	_paint(get_water(), {"water_color": mood.water_color, "shallow_color": mood.shallow_color, "gleam_color": mood.gleam_color})
-	for rock: ShaderMaterial in [get_rock(), get_cracked_rock()]:
-		_paint(rock, {"moss_color": mood.moss_color})
+	for rock: ShaderMaterial in [get_rock(), get_cracked_rock(), get_ruin(), get_masonry()]:
+		_paint(rock, {"rock_color": mood.rock_color, "dark_color": mood.rock_dark, "moss_color": mood.moss_color})
+
+
+## Tells the plants where the player's feet are, so that they give way.
+static func set_walker(place: Vector3) -> void:
+	get_leaves(true).set_shader_parameter("walker", place)
+	for plant: StringName in ForestGrowth.PLANTS:
+		get_plant(plant).set_shader_parameter("walker", place)
 
 
 static func _paint(material: ShaderMaterial, colors: Dictionary) -> void:
@@ -90,7 +127,7 @@ static func _make(key: StringName, shader: Shader) -> ShaderMaterial:
 	return _made[key]
 
 
-## Something that shines in the dark, such as a rune or a key.
+## Something that shines, such as a rune or a key.
 static func make_glow(color: Color, energy: float = 2.0) -> StandardMaterial3D:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.albedo_color = color

@@ -8,7 +8,8 @@ extends "res://tools/scene_builder.gd"
 ## Running it again replaces the scene. Where things can stand is in
 ## tools/forest_layout.gd, the hills are in tools/forest_hills.gd, the slide
 ## lines are in tools/forest_lines.gd, and who comes when is in
-## tools/forest_run.gd. What breaks is in tools/forest_breakables.gd.
+## tools/forest_run.gd. What breaks is in tools/forest_breakables.gd, and
+## bushes are in tools/forest_undergrowth.gd.
 ##
 ## The hills, paths and trees are built here with a fixed seed. What stands
 ## on the spots is dealt out by ForestDeal when a run starts.
@@ -23,7 +24,7 @@ const OUTPUT_PATH: String = "res://scenes/floors/forest.tscn"
 const PATHS_FILE: String = "res://resources/forest/paths.res"
 const SPOTS_FILE: String = "res://resources/forest/spots.tres"
 const HILLS_FILE: String = "res://resources/forest/hills.res"
-const FIRST_MOOD: String = "res://resources/forest/moods/teal_mist.tres"
+const FIRST_MOOD: String = "res://resources/forest/moods/clear_noon.tres"
 ## A gate that only a key opens. The same as WorldGate.KEY_ONLY, which cannot
 ## be named here: autoloads do not exist yet when this script is read.
 const _KEY_ONLY: int = -1
@@ -42,9 +43,11 @@ const _TREE_CHANCE: float = 0.86
 const _PATH_WIDTH: float = 3.2
 const _MAP_PIXELS: int = 480
 
-## tools/forest_breakables.gd. Loaded late, because what it builds needs the
-## autoloads, which do not exist yet when this script is read.
+## tools/forest_breakables.gd and tools/forest_undergrowth.gd. Loaded late,
+## because what they build needs the autoloads, which do not exist yet when
+## this script is read.
 var _breakables: GDScript
+var _undergrowth: GDScript
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _clearings: Array[Vector4] = []
 var _rocks: PackedVector3Array = PackedVector3Array()
@@ -61,6 +64,7 @@ func _build() -> void:
 	# Wait for startup to finish so autoloads exist when scenes are loaded.
 	await process_frame
 	_breakables = load("res://tools/forest_breakables.gd")
+	_undergrowth = load("res://tools/forest_undergrowth.gd")
 	_dice.seed = 20261226
 	# Trees grow on the spots too. ForestDeal takes away those it needs.
 	_clearings = Layout.get_fixed_clearings()
@@ -154,8 +158,10 @@ func _add_land() -> void:
 	ground.set("ground", _ground)
 	_add_scripted(Node3D.new(), "River", "res://scripts/forest/river.gd")
 	var air: Node = _add_scripted(Node3D.new(), "Air", "res://scripts/forest/forest_air.gd")
-	air.set("paths", paths)
 	air.set("ground", _ground)
+	var growth: Node = _add_scripted(Node3D.new(), "Growth", "res://scripts/forest/forest_growth.gd")
+	growth.set("paths", paths)
+	growth.set("ground", _ground)
 
 
 ## Red is path, green is trodden ground around a place and blue is a slide
@@ -212,10 +218,9 @@ func _add_edge() -> void:
 func _add_bridges() -> void:
 	for x in Layout.BRIDGES:
 		var middle: Vector3 = Vector3(x, 0.0, RiverLine.get_middle(x))
-		var length: float = (RiverLine.HALF_WIDTH + 2.5) * 2.0
-		_add_box("Bridge%d" % x, middle + Vector3.DOWN * 0.3, Vector3(6.0, 0.7, length), _block_material)
-		for side: float in [-1.0, 1.0]:
-			_add_box("Rail%d_%d" % [x, side], middle + Vector3(side * 3.4, 0.35, 0.0), Vector3(0.7, 1.1, length), _block_material)
+		var bridge: Node3D = _add_scripted(StaticBody3D.new(), "Bridge%d" % x, "res://scripts/forest/stone_bridge.gd")
+		bridge.position = middle
+		bridge.set("size", Vector2(6.0, (RiverLine.HALF_WIDTH + 2.5) * 2.0))
 	_add_gate("GreatTree", "tree_crossing", Vector3(Layout.TREE_CROSSING, 0.0, RiverLine.get_middle(Layout.TREE_CROSSING)), "Great Tree", Schools.School.BLADE)
 	_add_gate("FrozenRiver", "ice_crossing", Vector3(Layout.ICE_CROSSING, 0.0, RiverLine.get_middle(Layout.ICE_CROSSING)), "Slow Water", Schools.School.FROST)
 
@@ -298,6 +303,7 @@ func _add_trees() -> void:
 	var trees: Node = _add_scripted(Node3D.new(), "Trees", "res://scripts/forest/forest_trees.gd")
 	trees.set("places", places)
 	trees.set("ground", _ground)
+	_undergrowth.build(_add_scripted(Node3D.new(), "Bushes", "res://scripts/forest/forest_bushes.gd"), _ground, places, _rocks, _is_open_ground)
 	print("Trees: ", places.size(), "  rocks: ", _rocks.size())
 	_report_ground()
 
@@ -336,6 +342,14 @@ func _is_free(place: Vector3) -> bool:
 		if place.distance_to(boulder) < Layout.BOULDER_WIDTH:
 			return false
 	return not _is_on_line(place)
+
+
+## True where nothing may stand in the way of the eye: on paths, on slide
+## lines and in clearings.
+func _is_open_ground(place: Vector3) -> bool:
+	if _get_path_gap(place) < _PATH_WIDTH - 0.4 or _is_on_line(place):
+		return true
+	return _clearings.any(func(clearing: Vector4) -> bool: return clearing.w < 24.0 and _get_gap(place, clearing) < clearing.w * 0.8)
 
 
 ## On a slide line, or where it runs out.

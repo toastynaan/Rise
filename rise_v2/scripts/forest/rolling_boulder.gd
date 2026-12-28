@@ -96,7 +96,7 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_physics_frames() % 2 == 0:
 		_break_things()
 	if Engine.get_physics_frames() % 7 == 0 and not _is_flying:
-		DustClouds.puff(self, global_position + Vector3.UP * 0.3, 0.9, Color(0.2, 0.19, 0.18))
+		DustClouds.puff(self, global_position + Vector3.UP * 0.3, 0.9, Color(0.68, 0.58, 0.42))
 	if RiverLine.is_in(global_position, -1.0) and global_position.y < RiverLine.SURFACE - RADIUS * 0.4:
 		_rest_in_river()
 	elif _age > _LONGEST or (_velocity.length() < _SLOWEST and not _is_flying):
@@ -112,7 +112,7 @@ func _start(push: Vector3) -> void:
 	_velocity = push.limit_length(_FASTEST)
 	# Its own copy, because it turns red.
 	_material = ForestLook.get_cracked_rock().duplicate()
-	_rock_color = Color(0.25, 0.29, 0.36)
+	_rock_color = _material.get_shader_parameter("rock_color")
 	_ball.material_override = _material
 	if _horde != null:
 		_horde.nav.queue_resample(AABB(global_position - Vector3(RADIUS, 0.0, RADIUS), Vector3(RADIUS * 2.0, RADIUS * 2.0, RADIUS * 2.0)))
@@ -199,7 +199,7 @@ func _break_things() -> void:
 
 
 func _thud() -> void:
-	DustClouds.puff(self, global_position + Vector3.UP * 0.4, 2.2, Color(0.26, 0.25, 0.24))
+	DustClouds.puff(self, global_position + Vector3.UP * 0.4, 2.2, Color(0.70, 0.60, 0.44))
 	GameEvents.camera_shake_requested.emit(0.3)
 	Sfx.play(&"impact")
 	Crush.line(self, global_position, global_position + _velocity.normalized() * 0.1, _HALF_WIDTH + 1.5, _SHARE, &"rolling_boulder", _seen, 13.0)
@@ -209,7 +209,7 @@ func _burst() -> void:
 	crushed += Crush.line(self, global_position, global_position + _velocity.normalized() * 0.1, _BURST_REACH, _SHARE, &"rolling_boulder", _seen, 15.0)
 	RockPieces.throw(self, _get_middle(), RADIUS, 12, _velocity * 0.5)
 	ForestRemains.scatter(self, global_position, RADIUS * 4.0, 12)
-	DustClouds.puff(self, _get_middle(), 2.4, Color(0.34, 0.33, 0.32))
+	DustClouds.puff(self, _get_middle(), 2.4, Color(0.74, 0.66, 0.52))
 	GameEvents.camera_shake_requested.emit(0.4)
 	Sfx.play(&"impact")
 	_end()

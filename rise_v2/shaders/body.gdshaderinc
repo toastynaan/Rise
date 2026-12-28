@@ -65,8 +65,12 @@ uniform float single_blood = 0.0;
 uniform int single_missing = 0;
 
 #ifdef INK
-// How much of the light from all around reaches the body.
-uniform float ink_ambient = 0.45;
+// 0 on the dark floors, where shade is nearly ink, and 1 in daylight. There
+// the paint, which is mixed for the dark, is lighter too. ForestWeather sets
+// it.
+global uniform float body_day;
+const float NIGHT_SHADE = 0.45;
+const float DAY_PAINT = 2.1;
 uniform float ink_edge = 0.08;
 uniform float lit_strength = 0.75;
 #endif
@@ -227,7 +231,7 @@ void fragment() {
 	}
 #ifdef INK
 	// Flat paint. No two in a crowd are quite the same shade.
-	tint *= 0.86 + 0.28 * fract(seed * 1.7);
+	tint *= (0.86 + 0.28 * fract(seed * 1.7)) * mix(1.0, DAY_PAINT, body_day);
 #else
 	// A lighter head makes the facing direction easier to read in a crowd.
 	tint = mix(tint, tint * 1.5 + 0.08, is_head);
@@ -252,8 +256,7 @@ void fragment() {
 #ifdef INK
 	// The light on the edge is a plane with a border too.
 	rim = smoothstep(0.42, 0.46, rim) * 0.3;
-	// What the moon does not reach is nearly ink.
-	AO = ink_ambient;
+	AO = mix(NIGHT_SHADE, 1.0, body_day);
 #endif
 	EMISSION = opening_color * bare * 0.3 + flash_color * flash * 0.3 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
 

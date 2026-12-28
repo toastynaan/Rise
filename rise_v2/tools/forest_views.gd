@@ -16,9 +16,6 @@ const _RADIUS: float = 21.0
 const _ENOUGH: int = 3
 ## Closer than this the landmark is right in front of the player.
 const _NEAR: float = -75.0
-## The outline of a tree of size 1: where the crown starts and how wide it is.
-const _CROWN_FROM: float = 0.38
-const _CROWN_WIDTH: float = 2.4
 const _TRUNK_WIDTH: float = 0.4
 
 var _ground: GroundHeights
@@ -109,13 +106,12 @@ func _find_between(eye: Vector3, target: Vector3) -> PackedInt32Array:
 		var gap: Vector2 = Vector2(tree.x - eye.x, tree.z - eye.z)
 		var along: float = gap.dot(way)
 		var aside: float = absf(gap.cross(way))
-		if along < 1.0 or along > length or aside > 3.0:
+		if along < 1.0 or along > length or aside > TreeShapes.WIDEST * tree.y:
 			continue
 		var height: float = lerpf(eye.y, target.y, along / length) - _ground.get_height(tree)
-		var share: float = height / (TreeShapes.HEIGHT * tree.y)
-		var width: float = _TRUNK_WIDTH * tree.y
-		if share > _CROWN_FROM:
-			width = _CROWN_WIDTH * tree.y * (1.0 - share) / (1.0 - _CROWN_FROM)
-		if share > 0.0 and share < 1.0 and aside < width:
+		if height < 0.0 or height > TreeShapes.HEIGHT * tree.y:
+			continue
+		var width: float = maxf(_TRUNK_WIDTH, TreeShapes.get_reach(TreeShapes.kind_at(tree), height / tree.y))
+		if aside < width * tree.y:
 			found.append(n)
 	return found

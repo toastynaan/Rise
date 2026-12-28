@@ -5,7 +5,7 @@ extends BreakableWall
 ## pieces, leaves rubble, and what was under it is the player's.
 ##
 ## Its origin is the middle of its foot and `size` is the box it fills. The
-## pale cracks are the same on everything that breaks.
+## dark cracks are the same on everything that breaks.
 
 enum Shape {
 	## A great rock.
@@ -29,7 +29,7 @@ var _mesh: ArrayMesh
 
 
 func _ready() -> void:
-	color = Color(0.25, 0.29, 0.36)
+	color = Color(0.70, 0.62, 0.49)
 	_mesh = _make_mesh()
 	super()
 
@@ -40,7 +40,19 @@ func _build_chunk_meshes() -> void:
 	_visual.transform = _get_place_in_box()
 	_visual.material_override = ForestLook.get_cracked_rock()
 	add_child(_visual)
+	if shape == Shape.ARCH or shape == Shape.WALL:
+		_overgrow()
 	_visual.set_instance_shader_parameter("chunk_offset", global_position.posmod(16.0))
+
+
+## Ruins show the stones they were laid with, and ivy hangs on them.
+func _overgrow() -> void:
+	_visual.material_override = ForestLook.get_ruin()
+	var luck: int = roundi(global_position.x + global_position.z)
+	if shape == Shape.ARCH:
+		Ivy.hang_on_arch(_visual, size, luck)
+	else:
+		Ivy.hang_on_wall(_visual, size, luck)
 
 
 ## A great rock is a lump one unit wide. The other shapes are made to size.

@@ -46,7 +46,7 @@ You can play a whole run: three floors, one build carried through, a win at the 
 
 | Part | State |
 |---|---|
-| **Floor 1, the forest** | Built. 240 m wide, 13 minutes. Places, ruins, boulders and mood change each run |
+| **Floor 1, the forest** | Built. 240 m wide, 13 minutes. A warm, sunny wood. Places, ruins, boulders and the time of day change each run |
 | **Floors 2 and 3** | Playable, but both use the old grey stone level |
 | **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools |
 | **The Risen** | Built and animated |
@@ -99,6 +99,15 @@ Like Hades II, and like these three pictures. Take the ideas, never a character,
 | [Night forests](designs/style/style_02_night_forests.png) | Nearly black trees in front of bright, coloured mist |
 | [Cave with two lights](designs/style/style_03_cave_two_lights.png) | Huge simple shapes. Cold light far away, warm light where you should go |
 
+**The first floor is warm and inviting.** The designer chose four more pictures for it. The dark look above is for the floors below.
+
+| Picture | What to take from it |
+|---|---|
+| [Wood with a bridge](designs/style/style_04_warm_wood_bridge.jpg) | Late sun, stone bridge, wooden lanterns, tan rocks with moss on top |
+| [Lime glade](designs/style/style_05_lime_glade.jpg) | Bright greens, cyan sky, white clouds, trees made of leaves you can see |
+| [Golden ruin](designs/style/style_06_golden_ruin.jpg) | Pale masonry with ivy, fields of flowers, orange mushrooms |
+| [Stepping stones](designs/style/style_07_stepping_stones.jpg) | Pale paths with flat stones, soft mint haze far away |
+
 These seven rules are the developer agent's reading of the pictures. The designer can change any of them.
 
 1. **Big flat shapes.** No speckle, no realistic dirt.
@@ -109,13 +118,15 @@ These seven rules are the developer agent's reading of the pictures. The designe
 6. **The player and danger are read first.** One colour means danger and nothing else.
 7. **Shadows are ink.** One dark, sharp shape. No thick outline around every enemy.
 
+In the forest, rules 2 and 3 change. By day the player and the enemies are the dark shapes, and the world behind them is bright. Gold still shows where to go. When the floor collapses, the day turns to ember and dusk.
+
 Limits: 60 frames a second with 400 enemies. Spell effects are the brightest thing after the player. Blood stays readable on the ground.
 
 Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the schools in `rise_v2/scripts/progression/schools.gd`.
 
 | World | Cold light | Warm light | Darks |
 |---|---|---|---|
-| Forest | Teal and blue mist, violet far away | Gold and coral | Blue-black |
+| Forest (day) | Cyan sky, mint haze | Sun, gold seal, lanterns | Deep leaf green, warm brown |
 | Caves (proposed) | Pale turquoise | Burning orange rock | Charcoal |
 | Crypt (proposed) | Moon-grey and green | Candle yellow | Brown-black |
 

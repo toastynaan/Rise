@@ -26,8 +26,11 @@ func _ready() -> void:
 func _build_chunk_meshes() -> void:
 	_visual = MeshInstance3D.new()
 	_visual.mesh = RuinShapes.make_column(size)
-	_visual.material_override = ForestLook.get_cracked_rock()
+	_visual.material_override = ForestLook.get_ruin()
 	add_child(_visual)
+	var luck: int = roundi(global_position.x + global_position.z)
+	if luck % 3 != 0:
+		Ivy.hang_on_column(_visual, size, luck)
 	_visual.set_instance_shader_parameter("chunk_offset", global_position.posmod(16.0))
 
 
@@ -57,7 +60,7 @@ func _land() -> void:
 		var place: Vector3 = global_position + _way * size.y * (0.25 + 0.3 * step)
 		RockPieces.throw(self, place + Vector3.UP * 0.7, size.x * 0.7, 3)
 		ForestRemains.scatter(self, place, 2.4, 4)
-		DustClouds.puff(self, place, 1.3, Color(0.3, 0.3, 0.31))
+		DustClouds.puff(self, place, 1.3, Color(0.74, 0.66, 0.52))
 	GameEvents.camera_shake_requested.emit(0.25)
 	Sfx.play(&"impact")
 	Destruction.blast(get_tree(), end - _way + Vector3.UP, 1.4, _LAND_FORCE)

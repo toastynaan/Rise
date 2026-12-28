@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ForestMood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/forest/forest_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Golden morning"
+high_color = Color(0.3451, 0.7059, 0.9176, 1)
+low_color = Color(0.8392, 0.9333, 0.9412, 1)
+cloud_color = Color(1.0000, 0.9804, 0.9255, 1)
+cloud_shade = Color(0.8118, 0.8784, 0.9176, 1)
+warm_color = Color(1.0000, 0.8235, 0.4863, 1)
+mist_color = Color(0.8745, 0.9020, 0.6745, 1)
+far_color = Color(0.7686, 0.8745, 0.7216, 1)
+sun_color = Color(1.0000, 0.8510, 0.5725, 1)
+ambient_color = Color(0.7843, 0.8000, 0.7686, 1)
+meadow_deep = Color(0.2902, 0.4902, 0.1647, 1)
+meadow_color = Color(0.4706, 0.6275, 0.1961, 1)
+meadow_light = Color(0.6902, 0.7373, 0.2824, 1)
+path_color = Color(0.8667, 0.7137, 0.4863, 1)
+stone_color = Color(0.8039, 0.7412, 0.5961, 1)
+worn_color = Color(0.7882, 0.6118, 0.3843, 1)
+rock_color = Color(0.7882, 0.7176, 0.5569, 1)
+rock_dark = Color(0.5765, 0.5255, 0.4157, 1)
+moss_color = Color(0.5176, 0.6588, 0.2275, 1)
+bark_color = Color(0.6431, 0.4078, 0.2275, 1)
+leaf_deep = Color(0.2078, 0.4000, 0.1216, 1)
+leaf_mid = Color(0.3843, 0.5882, 0.1647, 1)
+leaf_tip = Color(0.7529, 0.8118, 0.2745, 1)
+water_color = Color(0.2275, 0.5490, 0.5961, 1)
+shallow_color = Color(0.4863, 0.7529, 0.6902, 1)
+sun_height = 36.0
+sun_turn = 62.0
+sun_energy = 1.45
+cloud_share = 0.7
+mist_begins = 22.0
+mist_ends = 225.0

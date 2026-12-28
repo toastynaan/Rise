@@ -1,8 +1,8 @@
 class_name ForestLandmark
 extends Node3D
 ## The great broken ring that stands behind the Warden, over the way down.
-## The player sees it from every open place, and it is the only large warm
-## thing in the forest. A gold diamond hangs in it: the seal the Warden
+## The player sees it from every open place, in front of the clearest part of
+## the sky, and nothing else in the forest is as large. A gold diamond hangs in it: the seal the Warden
 ## guards. It never breaks.
 ##
 ## Add to the floor as a Node3D at the foot of the ring. It faces south.
@@ -38,10 +38,14 @@ func _process(delta: float) -> void:
 	_seal.rotate_y(_SEAL_TURN * delta)
 
 
-## Called by ForestWeather with the mood of this run.
-func set_mood(mood: ForestMood) -> void:
-	_stone.set_shader_parameter("warm_color", mood.warm_color)
-	_stone.set_shader_parameter("mist_color", mood.mist_color)
+## Called by ForestWeather with the mood of this run. `sun_way` points to the
+## sun.
+func set_mood(mood: ForestMood, sun_way: Vector3) -> void:
+	_stone.set_shader_parameter("stone_color", mood.rock_color.darkened(0.12))
+	_stone.set_shader_parameter("dark_color", mood.rock_dark.darkened(0.42))
+	_stone.set_shader_parameter("moss_color", mood.moss_color)
+	_stone.set_shader_parameter("mist_color", mood.mist_color.lerp(mood.high_color, 0.3))
+	_stone.set_shader_parameter("sun_way", sun_way)
 
 
 func _connect() -> void:
@@ -86,7 +90,7 @@ func _build_ring() -> void:
 
 func _build_seal() -> void:
 	_shine.shader = preload("res://shaders/landmark_light.gdshader")
-	_shine.set_shader_parameter("warm_color", ForestLook.GOLD)
+	_shine.set_shader_parameter("warm_color", ForestLook.SUN_GOLD)
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_smooth_group(-1)

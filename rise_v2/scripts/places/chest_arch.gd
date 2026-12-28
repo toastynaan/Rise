@@ -15,8 +15,9 @@ func _ready() -> void:
 		size = Vector3(5.2, 7.5, 1.2)
 	var arch: MeshInstance3D = MeshInstance3D.new()
 	arch.mesh = RuinShapes.make_arch(size)
-	arch.material_override = ForestLook.get_rock()
+	arch.material_override = ForestLook.get_masonry()
 	add_child(arch)
+	Ivy.hang_on_arch(arch, size, roundi(global_position.x))
 	if is_great:
 		_beam = LightBeam.make(ForestLook.GOLD)
 		add_child(_beam)

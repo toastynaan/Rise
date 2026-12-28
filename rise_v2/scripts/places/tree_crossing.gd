@@ -1,7 +1,8 @@
 class_name TreeCrossing
 extends RiverCrossing
-## A dead giant on the south bank. Blade cuts it through, and it falls across
-## the river and stays there as a bridge.
+## A giant with golden leaves on the south bank. Blade cuts it through, and it
+## falls across the river and stays there as a bridge. Its leaves fly off when
+## it lands, so that they do not hide the crossing.
 
 const _WIDTH: float = 4.5
 const _TOP: float = 0.4
@@ -9,8 +10,12 @@ const _FALL_SECONDS: float = 1.7
 ## The size of the trunk compared to an ordinary tree.
 const _THICKNESS: float = 5.2
 const _TALLNESS: float = 1.75
+const _CROWN_WIDTH: float = 1.7
+const _DEEP_LEAVES: Color = Color(0.72, 0.40, 0.08)
+const _LEAVES: Color = Color(1.0, 0.84, 0.28)
 
 var _trunk: MeshInstance3D
+var _crown: MeshInstance3D
 
 
 func _build() -> void:
@@ -18,6 +23,12 @@ func _build() -> void:
 	var foot: Vector3 = Vector3(0.0, 0.0, RiverLine.HALF_WIDTH + 3.6)
 	_trunk = add_part(TreeShapes.make_trunk(), foot, ForestLook.get_bark())
 	_trunk.scale = Vector3(_THICKNESS, _TALLNESS, _THICKNESS)
+	_crown = MeshInstance3D.new()
+	_crown.mesh = TreeShapes.make_crown(TreeShapes.Kind.BROAD, false)
+	_crown.material_override = ForestLook.make_blossom(_DEEP_LEAVES, _LEAVES, 0.0)
+	# The trunk is stretched. The crown on it must not be.
+	_crown.scale = Vector3(_CROWN_WIDTH / _THICKNESS, 1.0, _CROWN_WIDTH / _THICKNESS)
+	_trunk.add_child(_crown)
 	add_part(TreeShapes.make_stump(), foot, ForestLook.get_bark()).scale = Vector3(_THICKNESS * 1.1, 2.0, _THICKNESS * 1.1)
 
 
@@ -31,6 +42,9 @@ func _open() -> void:
 
 func _land() -> void:
 	lay_bridge(_WIDTH, _TOP)
+	for share: float in [0.55, 0.7, 0.85]:
+		LeafPuff.burst(self, _trunk.to_global(Vector3.UP * TreeShapes.HEIGHT * share), 3.0)
+	_crown.queue_free()
 	GameEvents.camera_shake_requested.emit(0.8)
 	Sfx.play(&"impact")
 	for n in 4:

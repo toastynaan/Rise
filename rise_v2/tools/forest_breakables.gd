@@ -45,6 +45,15 @@ const _FENCES: Array = [
 	[Vector3(28, 0, -10), Vector3(40, 0, -8)], [Vector3(-85, 0, -26), Vector3(-85, 0, -42)], [Vector3(-20, 0, -66), Vector3(-34, 0, -64)],
 	[Vector3(40, 0, -53), Vector3(48, 0, -47)]]
 
+## Lanterns: where the post stands, and which way its arm points. They follow
+## the first path to the river, and mark the bridges.
+const _LANTERNS: Array = [
+	[Vector3(4.6, 0, 88), Vector3(-1, 0, 0)], [Vector3(-8.6, 0, 68), Vector3(1, 0, 0.2)], [Vector3(2.8, 0, 47), Vector3(-1, 0, 0)],
+	[Vector3(-3.4, 0, 22), Vector3(1, 0, 0)], [Vector3(-1.8, 0, -6), Vector3(1, 0, 0)], [Vector3(-13, 0, -40), Vector3(1, 0, 0.3)],
+	[Vector3(-5, 0, -57), Vector3(1, 0, 0)], [Vector3(-90.5, 0, 14), Vector3(1, 0, 0)], [Vector3(-80, 0, -13), Vector3(-1, 0, 0)],
+	[Vector3(86, 0, 21), Vector3(1, 0, 0)], [Vector3(95.8, 0, -6), Vector3(-1, 0, 0)], [Vector3(-48, 0, 73), Vector3(0.6, 0, 1)],
+	[Vector3(47, 0, 62), Vector3(1, 0, 0.4)], [Vector3(59, 0, 32), Vector3(0.6, 0, -1)]]
+
 var _root: Node
 var _ground: GroundHeights
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -123,6 +132,9 @@ func _add_props() -> void:
 	for yard in _GRAVEYARDS:
 		for n in 10:
 			_add_prop(ForestProps.Kind.GRAVESTONE, yard + Vector3((n % 4) * 2.1 - 3.2, 0.0, floorf(n / 4.0) * 2.5 - 2.5) + Vector3(_dice.randf_range(-0.4, 0.4), 0.0, _dice.randf_range(-0.4, 0.4)), _dice.randf_range(-0.2, 0.2))
+	for lantern: Array in _LANTERNS:
+		_places.append(Vector3(lantern[0].x, atan2(-lantern[1].z, lantern[1].x), lantern[0].z))
+		_kinds.append(ForestProps.Kind.LANTERN)
 	var props: Node3D = _add(_root, Node3D.new(), "Props", "res://scripts/forest/forest_props.gd")
 	props.set("places", _places)
 	props.set("kinds", _kinds)
