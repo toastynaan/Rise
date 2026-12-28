@@ -1,0 +1,60 @@
+// The bridges of the Astral Sanctum: dark glass that holds a map of stars,
+// with a line of light along both edges. It takes shadows, so that a player
+// who jumps sees where they will land. UV.x goes from -1 to 1 across the way,
+// UV.y is meters along it, UV2.x is half the width. Used by SkyBridges.
+shader_type spatial;
+render_mode specular_disabled, cull_disabled, depth_draw_opaque;
+
+#include "res://shaders/forest_light.gdshaderinc"
+
+uniform vec3 glass_color : source_color = vec3(0.13, 0.15, 0.36);
+uniform vec3 line_color : source_color = vec3(0.45, 0.88, 1.0);
+uniform vec3 edge_color : source_color = vec3(0.62, 0.92, 1.0);
+
+varying vec3 place;
+
+void vertex() {
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+vec2 get_star(vec2 cell) {
+	return cell + 0.18 + 0.64 * vec2(flat_hash(cell), flat_hash(cell + 31.7));
+}
+
+float get_line(vec2 at, vec2 a, vec2 b, float width) {
+	vec2 way = b - a;
+	float along = clamp(dot(at - a, way) / dot(way, way), 0.0, 1.0);
+	return 1.0 - flat_step(width, length(at - a - way * along));
+}
+
+void fragment() {
+	vec2 at = place.xz * 0.34;
+	vec2 cell = floor(at);
+	float lines = 0.0;
+	float dots = 0.0;
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 own = cell + vec2(float(x), float(y));
+			vec2 star = get_star(own);
+			dots = max(dots, 1.0 - flat_step(0.045 + 0.04 * flat_hash(own + 3.0), length(at - star)));
+			// Each star reaches for one neighbour, or for none.
+			float pick = flat_hash(own + 11.0);
+			vec2 next = own + (pick < 0.5 ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
+			if (pick > 0.15) {
+				lines = max(lines, get_line(at, star, get_star(next), 0.012));
+			}
+		}
+	}
+	float meters = (1.0 - abs(UV.x)) * UV2.x;
+	float edge = 1.0 - flat_step(0.13, meters);
+	float inner = (1.0 - flat_step(0.045, abs(meters - 0.42)));
+	float flow = 0.72 + 0.28 * sin(UV.y * 0.8 - TIME * 2.2);
+	float tone = flat_step(0.5, flat_noise(place.xz * 0.35 + 4.0));
+	vec3 color = glass_color * mix(0.86, 1.22, tone);
+	ALBEDO = color;
+	EMISSION = color * 0.35 + line_color * (lines * 0.32 + dots * 0.85) + edge_color * (edge * 1.05 * flow + inner * 0.22);
+	ALPHA = mix(0.80, 1.0, max(edge, dots));
+	ROUGHNESS = 1.0;
+	sun_share = 0.8;
+	light_wobble = 0.5;
+}

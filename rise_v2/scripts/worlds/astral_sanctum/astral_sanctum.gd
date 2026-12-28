@@ -1,31 +1,76 @@
 class_name AstralSanctum
 extends WorldFloor
-## A first sketch, to be replaced.
+## Floor 6, the last one: islands that hang in the night, and the core inside
+## an immense broken ring.
+##
+## This is the plan. It deals the islands (IslandChart), then the pieces over
+## them. The pieces are the *_piece.gd files beside this one.
+
+const _MOODS: Array[String] = ["violet_hour", "drowned_stars"]
+
+var chart: IslandChart
 
 
 func _plan() -> void:
-	arrival = Vector2(0.0, 96.0)
-	guardian_at = Vector2(0.0, -76.0)
-	way_down = Vector2(0.0, -96.0)
-	entries = PackedVector2Array([Vector2(-105.0, 0.0), Vector2(105.0, 0.0), Vector2(-90.0, -100.0), Vector2(90.0, -100.0)])
-	shape.roll(3.0, 40.0, luck)
-	shape.raise(arrival, 12.0, 48.0, 12.0)
-	shape.level(guardian_at, 22.0, 10.0, 1.0)
-	shape.level(way_down, 6.0, 8.0, 1.0)
+	mood = load("res://resources/worlds/astral_sanctum/%s.tres" % _MOODS[dice.randi_range(0, 1)])
+	is_floating = true
+	hazard = WorldHazard.Kind.VOID
+	chart = IslandChart.new(dice)
+	arrival = chart.isles[&"arrival"].at
+	guardian_at = Vector2(0.0, -62.0)
+	way_down = Vector2(0.0, -92.0)
+	chart.shape_land(shape)
+	shape.level(arrival, 7.0, 5.0)
+	shape.level(guardian_at, 24.0, 8.0, chart.isles[&"goal"].height)
+	shape.level(way_down, 9.0, 6.0, chart.isles[&"goal"].height)
+	for isle_name: StringName in [&"high_far", &"high_end", &"low_far", &"low_end"]:
+		var isle: IslandChart.Isle = chart.isles[isle_name]
+		entries.append(isle.at + Vector2(signf(isle.at.x), 0.0) * (isle.radius - 6.0))
+
+
+func _finish_shape() -> void:
 	shape.smooth(4)
 	shape.limit_grade()
-	shape.dig_line(PackedVector2Array([Vector2(-120.0, 10.0), Vector2(-20.0, 0.0), Vector2(120.0, 14.0)]), 5.0)
-	shape.fill_line(Vector2(0.0, 20.0), Vector2(0.0, -20.0), 4.0)
-	shape.paint_line(WorldShape.PATH, arrival, guardian_at, 1.2, 3.4)
-	claim_line(arrival, way_down, 5.0)
-	claim(guardian_at, 22.0)
+	shape.dig(func(at: Vector2) -> bool: return not chart.is_land(at))
+
+
+func set_ground(land: WorldGround) -> void:
+	land.set_script(AstralGround)
+	var isles: AstralGround = land as Node as AstralGround
+	isles.shape = shape
+	isles.ground = ground
+	isles.is_floating = true
+	isles.side_material = AstralLook.get_island_rock()
+	isles.rim_material = AstralLook.get_marble(0.0, 1.0)
+	isles.chart = chart
 
 
 func _fill() -> void:
-	mason.add_house(Vector2(24.0, 40.0), Vector2(12.0, 10.0), 5.0, 0.4, 0.2, true)
-	mason.add_tower(Vector2(-22.0, 44.0), 3.2, 11.0)
-	mason.add_arch(Vector2(0.0, 60.0), 6.0, 7.0)
-	add_place("shrine", Vector2(30.0, -30.0), "Shrine", Color(1.0, 0.8, 0.42))
-	add_chest(Vector2(-30.0, -30.0))
-	for at in scatter(12, 14.0, 2.0):
-		add_column(at)
+	var bridges: SkyBridges = SkyBridges.new()
+	bridges.chart = chart
+	bridges.shape = shape
+	bridges.marble = AstralLook.get_marble()
+	bridges.gold = AstralLook.get_gold()
+	add(bridges, "SkyBridges")
+	var far: FarIsles = FarIsles.new()
+	far.dice = dice
+	far.mood = mood
+	add(far, "FarIsles")
+	var edge: VoidEdge = VoidEdge.new()
+	edge.shape = shape
+	add(edge, "VoidEdge")
+	add(RuleShifts.new(), "RuleShifts")
+	put(add(GatewayRing.new(), "Gateway"), arrival + Vector2(0.0, 13.0))
+	put(add(CoreOrrery.new(), "CoreOrrery"), way_down)
+	add(WorldMotes.make(AstralLook.CYAN, 50, Vector3(0.0, 0.35, 0.0), 0.05, 1.6), "Motes")
+
+
+func get_views() -> Dictionary:
+	var high: IslandChart.Isle = chart.isles[&"high_near"]
+	return {
+		"arrival": [arrival, 0.0, -10.0],
+		"back": [arrival, 180.0, -4.0],
+		"hub": [chart.isles[&"hub"].at + Vector2(0.0, 12.0), 0.0, -8.0],
+		"flank": [high.at, 180.0 + 150.0 * chart.side, -12.0],
+		"bridge": [Vector2(0.0, 8.0), 8.0, -14.0],
+		"goal": [guardian_at + Vector2(0.0, 28.0), 0.0, 6.0]}
