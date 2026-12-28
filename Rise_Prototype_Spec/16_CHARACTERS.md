@@ -118,7 +118,7 @@ After steps 2 and 3, show the designer one sheet with every finished outline in 
 |---|---|
 | `scripts/horde/`, `scripts/mannequin/`, `scripts/gore/` | `scripts/player/`, `scripts/risen/`, `art_source/the_risen*/` |
 | `scripts/enemies/`, `scenes/enemies/`, `resources/enemies/` | `scripts/ui/`, `scenes/ui/` |
-| `scripts/adventurers/`: looks and habits only | `scripts/forest/`, `scripts/places/`, `tools/build_forest.gd`, `scenes/floors/` |
+| `scripts/adventurers/`: looks and habits only | `scripts/forest/`, `scripts/places/`, `scripts/destruction/`, `tools/build_forest.gd`, `scenes/floors/`. The Doorman's door may use `WallChunk` as it is |
 | `resources/floors/`: who is in the swarm | `scripts/progression/`, `scripts/abilities/`, `scripts/classes/` |
 | `scripts/run/pack_spawns.gd`: the warning | `tools/forest_run.gd`: it needs the forest rebuilt, which only the level chat does |
 | `shaders/mannequin.gdshader`, new enemy shaders, `art_source/enemies/`, `assets/characters/enemies/`, `tools/make_sounds.py`, new sounds | `rise_v2/README.md`: put notes at the end of this file instead |

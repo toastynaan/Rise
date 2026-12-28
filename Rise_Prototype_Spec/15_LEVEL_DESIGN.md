@@ -56,7 +56,34 @@ A jump is 1.6 m high.
 - From the arrival hill, the player sees that landmark and at least one place on the way to it.
 - Paths, gaps in the trees, slopes and light all lean towards what matters.
 
-### 5. A different forest each run (rule 3)
+### 5. A forest that breaks (rules 6 and 8)
+Destruction is part of what makes Rise its own game. Today only the trees and the Warden's four pillars break in the forest. The rocks never do.
+
+**The feeling:** early on you break fences. By the end the forest shows where you have been.
+
+| Force | What breaks | Today |
+|---|---|---|
+| A touch | Fences, crates, gravestones, giant mushrooms | `SmashProp` does this, but the forest has none |
+| 9 | Trees | Works |
+| 14 | Ruined walls, arches and columns. A fast slide goes through them | `BreakableWall` does this, but the forest has none |
+| 24 | Boulders, great rocks, the grove's pillars. Strong attacks only | Only the pillars |
+| 40 (new) | The rock walls around the rooms, standing stones | Nothing reaches it. The highest fixed force in the attacks is 30. Kept for godlike builds, which a later chat will give the force |
+
+**Breaking something always pays,** in one of three ways: it crushes enemies, opens a shortcut, or uncovers a find.
+
+- **Rolling boulders.** Eight to twelve loose boulders stand on hilltops and at the start of slide lines. A strong hit or a fast slide sets one rolling. It follows the slope, flattens the swarm, breaks trees and ruins, and bursts at the end. `scripts/trophies/rolling_skull.gd` shows how a rolling body can work.
+- **Falling trees take others with them.** A tree that lands on another can fell it, up to four in a row. The limit of 14 falling trees stays.
+- **Ruins.** A few groups of old arches and columns, as in the first picture of doc 14. A column falls the way it was hit, onto whoever stands there.
+- **The four rock rooms are dead ends today.** Give each a weak wall at the back. From inside it breaks easily, so there is always a second way out. From outside it takes force 24, so a school or a key stays the early way in.
+
+**Rules**
+- What can break looks like it: pale cracks, the same on everything.
+- It never hurts the player.
+- It never blocks a path, and the swarm's map is told each time (`nav.queue_resample`).
+- The main paths and the landmark never break.
+- Stumps and flat rubble stay until the floor ends. Flying chunks stay within `WallChunk.MAX_LIVE`.
+
+### 6. A different forest each run (rule 3)
 Hills, river and landmark stay. What stands on them changes.
 - Shrines, graves, forge, altar, Heart Tree, chests and entry points are dealt out at the start of a run over fixed, hand-checked spots. Have about twice as many spots as places.
 - The four rock rooms swap what is inside them and which school opens them.
@@ -71,8 +98,9 @@ Trees, paths and the swarm's map are built ahead of time today (`tools/build_for
 1. The look, on one part of the map: from the arrival hill to the river. Show the designer pictures before going on.
 2. The landmark and the guiding light.
 3. Slide lines, ramps and ledges.
-4. Outlines of the places.
-5. The shuffle.
+4. Breaking things. Start with one rolling boulder and show it to the designer.
+5. Outlines of the places.
+6. The shuffle.
 
 ## Files
 
@@ -80,7 +108,7 @@ Trees, paths and the swarm's map are built ahead of time today (`tools/build_for
 |---|---|
 | `tools/build_forest.gd`, `forest_layout.gd`, `forest_hills.gd` | `scripts/player/`, `scripts/risen/` |
 | `scenes/floors/forest.tscn` (only through the build tool) | `scripts/ui/` and `scenes/ui/` |
-| `scripts/forest/`, `scripts/places/` | `scripts/horde/`, `scripts/enemies/`, `scripts/mannequin/` |
+| `scripts/forest/`, `scripts/places/`, `scripts/destruction/`, `scenes/props/` | `scripts/horde/`, `scripts/enemies/`, `scripts/mannequin/`, `scripts/gore/` |
 | `resources/forest/` | `scripts/progression/`, `scripts/abilities/` |
 | Forest shaders: ground, grass, leaves, bark, rock, river, light beam | `rise_v2/README.md`: put notes at the end of this file instead |
 
@@ -95,8 +123,31 @@ If the work needs a change in the right-hand column, write it under "Notes" belo
 - Three runs in a row feel like three different forests.
 - A new player with the small map hidden drifts to the Warden's grove.
 - Moving from the arrival hill to the river is fun with no enemies on the map. The designer decides.
-- 400 enemies still run at 60 fps or better.
-- `tests/run_all.sh forest slide run` passes. Run others only if their area changed.
+- Rolling a boulder into a crowd is worth going out of your way for. The designer decides.
+- After a big fight, you can see from the ground where it happened.
+- 400 enemies still run at 60 fps or better, also while a boulder rolls and trees fall.
+- `tests/run_all.sh forest slide run gore` passes. The gore tests cover breakable walls. Run others only if their area changed.
+
+## Checked against the research
+
+"What makes roguelikes work, and what it means for Rise" (27 December 2026) has a chapter on levels. What this spec does with it:
+
+| Idea | Here |
+|---|---|
+| Build by hand, then shuffle, as Risk of Rain 2 and Dead Cells do | Section 6 |
+| Loops, never dead ends | The paths already loop. The rock rooms get a second way out (section 5) |
+| Two heights wherever there is a fight | The hills. **The Warden's grove is flat:** add ledges around its edge |
+| A landmark seen from anywhere | Section 4 |
+| No school is ever required | Gates open with a school or a key |
+| Breaking things pays: loot, a shortcut or a crushed enemy | Section 5 |
+| Main routes stay solid | Section 5 |
+| Calm ground with little contrast | Doc 14, rule 6 |
+| One rule of movement for each floor | The forest is slopes and sliding. Later worlds get their own |
+| One loud chest moment on each floor | Keep the best spot on the map for one great chest. What it holds is for a later spec |
+
+**Left out on purpose:**
+- **Small walled rooms on a graph.** They stop a slide, and a horde needs open ground.
+- **"Small discoveries only".** That came from Hades, which goes from room to room. Here, crossing the map is the fun.
 
 ## Later, not in this chat
 
