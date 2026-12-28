@@ -1,14 +1,14 @@
 class_name MannequinMesh
 extends RefCounted
-## Builds one mesh out of several mannequin parts.
+## Builds one mesh out of several parts of a body.
 ##
-## The horde draws every enemy with a single batched mesh, so the seven
-## parts are merged into one. Each vertex remembers which part it belongs
-## to (stored in UV2.x). The mannequin shader uses that to swing the arms
-## and legs.
+## The horde draws every enemy of a kind with a single batched mesh, so the
+## seven parts are merged into one. Each vertex remembers which part it
+## belongs to (stored in UV2.x) and how loosely it hangs (UV2.y). The body
+## shader uses that to swing the arms, the legs and the ears.
 ##
-## Used by HordeRenderer (whole body), GibSim (whole body and halves) and
-## MannequinDisplay (the player's placeholder body).
+## Used by HordeRenderer (whole body), GibSim (whole body and pieces),
+## Ragdoll (single parts) and MannequinDisplay (bosses).
 
 ## Meshes built so far. Building one takes about 11 ms, too long in a fight.
 static var _built: Dictionary = {}
@@ -17,42 +17,69 @@ static var _built: Dictionary = {}
 ## Merges the given parts (MannequinSpec.Part values) into one mesh.
 ## `origin` is subtracted from every vertex. Pass the middle of the piece
 ## to get a mesh that tumbles around its own centre.
+## `kind` is whose parts they are. Null is the plain mannequin.
+## `with_carried` adds what the body carries, for one that is alive.
 ## The same mesh is handed out again, so do not change it.
-static func build(parts: Array[int], origin: Vector3 = Vector3.ZERO) -> ArrayMesh:
-	var key: Array = [parts.duplicate(), origin]
+static func build(parts: Array[int], origin: Vector3 = Vector3.ZERO, kind: BodyKind = null, with_carried: bool = false) -> ArrayMesh:
+	if kind == null:
+		kind = BodyKind.plain()
+	var key: Array = [kind, parts.duplicate(), origin, with_carried]
 	if not _built.has(key):
-		_built[key] = _merge(parts, origin)
+		var merger: Merger = Merger.new()
+		for part in parts:
+			merger.add(kind.get_surface(part), part, kind.get_center(part) - origin)
+		if with_carried and kind.has_carried():
+			merger.add(kind.get_carried_surface(), kind.carried_by, kind.get_carried_center() - origin)
+		_built[key] = merger.finish()
 	return _built[key]
 
 
-static func _merge(parts: Array[int], origin: Vector3) -> ArrayMesh:
-	var vertices: PackedVector3Array = PackedVector3Array()
-	var normals: PackedVector3Array = PackedVector3Array()
-	var part_ids: PackedVector2Array = PackedVector2Array()
-	var indices: PackedInt32Array = PackedInt32Array()
+## What a body carries, alone and around its own middle.
+static func build_carried(kind: BodyKind) -> ArrayMesh:
+	var key: Array = [kind, "carried"]
+	if not _built.has(key):
+		var merger: Merger = Merger.new()
+		merger.add(kind.get_carried_surface(), MannequinSpec.Part.PELVIS, Vector3.ZERO)
+		_built[key] = merger.finish()
+	return _built[key]
 
-	for part in parts:
-		var source: Array = MannequinSpec.make_part_mesh(part).get_mesh_arrays()
-		var source_vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
-		var source_normals: PackedVector3Array = source[Mesh.ARRAY_NORMAL]
-		var source_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
-		var first_vertex: int = vertices.size()
-		var offset: Vector3 = MannequinSpec.PART_CENTERS[part] - origin
 
-		for vertex_index in source_vertices.size():
-			vertices.append(source_vertices[vertex_index] + offset)
-			normals.append(source_normals[vertex_index])
-			part_ids.append(Vector2(float(part), 0.0))
-		for index in source_indices:
-			indices.append(first_vertex + index)
+## Collects the surfaces of several parts into one.
+class Merger:
+	var _vertices: PackedVector3Array = PackedVector3Array()
+	var _normals: PackedVector3Array = PackedVector3Array()
+	var _colors: PackedColorArray = PackedColorArray()
+	var _part_ids: PackedVector2Array = PackedVector2Array()
+	var _indices: PackedInt32Array = PackedInt32Array()
 
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV2] = part_ids
-	arrays[Mesh.ARRAY_INDEX] = indices
+	func add(source: Array, part: int, offset: Vector3) -> void:
+		var first_vertex: int = _vertices.size()
+		var vertices: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
+		var looseness: PackedVector2Array = PackedVector2Array()
+		# Only a painted body has colours. Its first UV says how loosely a
+		# point hangs. On the mannequin that UV means nothing.
+		if source[Mesh.ARRAY_COLOR] != null:
+			_colors.append_array(source[Mesh.ARRAY_COLOR])
+			looseness = source[Mesh.ARRAY_TEX_UV]
+		for index in vertices.size():
+			_vertices.append(vertices[index] + offset)
+			var loose: float = 0.0
+			if not looseness.is_empty():
+				loose = looseness[index].x
+			_part_ids.append(Vector2(float(part), loose))
+		_normals.append_array(source[Mesh.ARRAY_NORMAL])
+		for index: int in source[Mesh.ARRAY_INDEX]:
+			_indices.append(first_vertex + index)
 
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	func finish() -> ArrayMesh:
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = _vertices
+		arrays[Mesh.ARRAY_NORMAL] = _normals
+		arrays[Mesh.ARRAY_TEX_UV2] = _part_ids
+		arrays[Mesh.ARRAY_INDEX] = _indices
+		if not _colors.is_empty():
+			arrays[Mesh.ARRAY_COLOR] = _colors
+		var mesh: ArrayMesh = ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		return mesh

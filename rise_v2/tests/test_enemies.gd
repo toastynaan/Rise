@@ -6,10 +6,44 @@ const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
 
 
 func _run_tests() -> void:
+	await _test_goblin()
 	await _test_volatile()
 	await _test_archer()
 	await _test_mage()
 	await _test_chest()
+
+
+func _test_goblin() -> void:
+	section("Goblin")
+	var here: Vector3 = Vector3(0.0, 0.0, 3.0)
+	await place(here)
+	horde.spawn(0, Vector3(0.0, 0.0, -3.0))
+	horde.agents.healths[0] = TOUGH
+	var renderer: HordeRenderer = horde.get_node("Renderer")
+	var arm: float = 0.0
+	var arm_before_blow: float = -1.0
+	for n in 240:
+		await physics_frame
+		player.global_position = here
+		if horde.agents.attack_cooldowns[0] > 0.0:
+			arm_before_blow = arm
+			break
+		arm = renderer.get_strike(0, horde.get_agent_position(0), here)
+	check("its arm is up when the blow lands", arm_before_blow > 0.4, "%.2f of 0.5" % arm_before_blow)
+	check("then the arm comes down", renderer.get_strike(0, horde.get_agent_position(0), here) >= 0.5)
+	await clear_horde()
+
+	var voice: EnemyVoice = horde.enemy_types[0].voice
+	spawn_ring(30, here, 9.0)
+	await frames(12)
+	check("a crowd is counted", horde.voices.get_near(0) == 30, "%d near" % horde.voices.get_near(0))
+	check("and chatters more than one alone", HordeVoices.get_gap(voice, 30) < HordeVoices.get_gap(voice, 1) * 0.3, "every %.2f s, alone every %.2f s" % [HordeVoices.get_gap(voice, 30), HordeVoices.get_gap(voice, 1)])
+	var missing: Array[StringName] = []
+	for sound: StringName in voice.chatter + voice.yelps + voice.squeals:
+		if not ResourceLoader.exists("res://assets/audio/%s.wav" % sound):
+			missing.append(sound)
+	check("all its sounds exist", missing.is_empty(), str(missing))
+	await clear_horde()
 
 
 func _test_volatile() -> void:

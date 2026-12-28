@@ -542,6 +542,7 @@ func _lose(index: int, part: int, direction: Vector3) -> void:
 	limb.yaw = agents.yaws[index]
 	limb.body_scale = type.body_scale
 	limb.tint = type.tint
+	limb.type = type
 	limb.velocity = direction * randf_range(2.0, 5.0) + Vector3(randf_range(-2.0, 2.0), randf_range(3.0, 6.0), randf_range(-2.0, 2.0))
 	_gore.show_lost_limb(limb, part)
 

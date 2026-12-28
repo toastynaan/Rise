@@ -111,6 +111,8 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 			return
 	_record(hit_info.source, health_before - maxf(health, 0.0))
 	if health > 0.0:
+		if not is_lick:
+			_sim.voices.yelp(index)
 		var push: float = hit_info.force * _KNOCKBACK_SHARE * type.knockback_scale
 		agents.healths[index] = health
 		agents.knock_x[index] += direction.x * push

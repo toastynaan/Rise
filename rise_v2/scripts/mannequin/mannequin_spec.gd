@@ -1,10 +1,11 @@
 class_name MannequinSpec
 extends RefCounted
-## The shape of the placeholder enemy body: seven parts and six seams.
+## What every enemy body has, seven parts and six seams, and the shape of the
+## placeholder mannequin.
 ##
-## This is the single description of the mannequin. The batched horde mesh
-## (MannequinMesh), the ragdolls (Ragdoll) and the slicing rules
-## (SliceRules) all read from here, so they always match.
+## Bodies with a shape of their own are described by a BodyKind, which has the
+## same parts and seams. The mannequin is what a body is without one. Many
+## ability effects draw it on purpose.
 ##
 ## All positions are in meters, measured from the feet, for a body of
 ## scale 1 standing upright and facing -Z.
@@ -90,10 +91,9 @@ static func make_part_mesh(part: int) -> PrimitiveMesh:
 	return capsule
 
 
-## A collision shape for one part, for a body of the given scale.
-static func make_part_shape(part: int, body_scale: float) -> Shape3D:
-	var size: Vector3 = PART_SIZES[part] * body_scale
-	match PART_SHAPES[part]:
+## A collision shape of the given kind and size. See PART_SIZES.
+static func make_shape(shape: Shape, size: Vector3) -> Shape3D:
+	match shape:
 		Shape.BOX:
 			var box: BoxShape3D = BoxShape3D.new()
 			box.size = size

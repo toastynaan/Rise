@@ -65,6 +65,8 @@ func _connect_to_horde() -> void:
 	var horde: HordeSim = HordeSim.find(self)
 	if horde != null:
 		horde.agent_killed.connect(_on_agent_killed)
+		for type in horde.enemy_types:
+			gibs.prepare(BodyKind.of(type))
 
 
 ## Shows a death that was held back, for example of a body that flew on.
@@ -78,20 +80,26 @@ func _on_agent_killed(death: DeathInfo) -> void:
 	if death.iced and IceShatter.show_death(self, death):
 		cheap_deaths += 1
 		return
+	var kind: BodyKind = BodyKind.of(death.type)
+	var is_burst: bool = death.overkill >= burst_overkill * kind.toughness
+	# A thrown body must land where it was aimed.
+	if not death.thrown:
+		death.velocity *= kind.flight
 	var chest: Vector3 = death.position + Vector3.UP * 1.1 * death.body_scale
 	bursts.fire(chest, death.velocity, death.body_scale)
 	splats.add(death.position, randf_range(0.8, 1.4) * death.body_scale)
 	Sfx.play(&"kill", -8.0)
 	_spray_wall(chest, death.velocity, death.body_scale)
-	if death.overkill >= burst_overkill:
+	if is_burst:
 		bursts.fire(chest, Vector3.UP * 2.0, death.body_scale * 1.6)
 		splats.add(death.position + _random_offset(0.7), randf_range(1.4, 2.2) * death.body_scale)
 
+	_drop_carried(death, kind)
 	if death.pins and WallPins.try_pin(self, ragdolls, death):
 		full_deaths += 1
-	elif _try_full(death):
+	elif _try_full(death, is_burst):
 		full_deaths += 1
-	elif _try_cheap(death):
+	elif _try_cheap(death, is_burst):
 		cheap_deaths += 1
 	else:
 		minimal_deaths += 1
@@ -109,6 +117,9 @@ func show_lost_limb(limb: DeathInfo, part: int) -> void:
 	elif part == MannequinSpec.Part.HEAD:
 		piece = GibSim.Piece.HEAD
 	gibs.add(piece, limb, limb.velocity)
+	var kind: BodyKind = BodyKind.of(limb.type)
+	if part == kind.carried_by:
+		_drop_carried(limb, kind)
 
 
 ## A body was driven into the wall nearest to `position`.
@@ -140,7 +151,7 @@ func show_summon_death(death: DeathInfo) -> void:
 		gibs.add(GibSim.Piece.WHOLE, death, death.velocity)
 
 
-func _try_full(death: DeathInfo) -> bool:
+func _try_full(death: DeathInfo, is_burst: bool) -> bool:
 	# A thrown body must follow its exact arc, which only the cheap tier does.
 	if death.thrown:
 		return false
@@ -153,14 +164,14 @@ func _try_full(death: DeathInfo) -> bool:
 	var seams: Array[int] = []
 	if death.kind == HitInfo.Kind.CUT:
 		seams = SliceRules.seams_for(death.cut_height, death.cut_diagonal)
-	if death.overkill >= burst_overkill:
+	if is_burst:
 		seams.assign(range(MannequinSpec.SEAM_COUNT))
 	ragdoll.activate(death, seams)
 	return true
 
 
-func _try_cheap(death: DeathInfo) -> bool:
-	if death.kind != HitInfo.Kind.CUT:
+func _try_cheap(death: DeathInfo, is_burst: bool) -> bool:
+	if death.kind != HitInfo.Kind.CUT and not (is_burst and gibs.has_room(2)):
 		if not gibs.has_room(1):
 			return false
 		gibs.add(GibSim.Piece.WHOLE, death, death.velocity)
@@ -172,6 +183,14 @@ func _try_cheap(death: DeathInfo) -> bool:
 	gibs.add(GibSim.Piece.UPPER, death, death.velocity + pop)
 	gibs.add(GibSim.Piece.LOWER, death, death.velocity * 0.3 - _random_offset(0.8))
 	return true
+
+
+## What the body carried flies off by itself, higher than the body.
+func _drop_carried(death: DeathInfo, kind: BodyKind) -> void:
+	if not kind.has_carried() or death.missing & (1 << kind.carried_by) != 0:
+		return
+	if gibs.has_room(3) and _is_near_camera(death.position):
+		gibs.add(GibSim.Piece.CARRIED, death, death.velocity * randf_range(0.5, 0.9) + Vector3.UP * randf_range(3.0, 6.0) + _random_offset(2.0))
 
 
 ## Puts blood on a wall within reach of the spray.

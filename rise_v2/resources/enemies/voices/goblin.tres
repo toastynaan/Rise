@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="EnemyVoice" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/horde/enemy_voice.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chatter = Array[StringName]([&"goblin_chatter_1", &"goblin_chatter_2", &"goblin_chatter_3", &"goblin_chatter_4", &"goblin_giggle"])
+yelps = Array[StringName]([&"goblin_yelp_1", &"goblin_yelp_2"])
+squeals = Array[StringName]([&"goblin_squeal_1", &"goblin_squeal_2"])

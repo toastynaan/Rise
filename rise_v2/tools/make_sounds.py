@@ -72,6 +72,52 @@ def gain(samples, amount):
     return [s * amount for s in samples]
 
 
+def buzz(points, length, roughness=0.02):
+    """The raw sound of a throat. `points` is [(share of the time, hz), ...]."""
+    out, phase, wobble = [], 0.0, 0.0
+    count = int(RATE * length)
+    for i in range(count):
+        wobble = wobble * 0.995 + random.uniform(-1.0, 1.0) * roughness
+        phase += _between(points, i / count) * (1.0 + wobble) / RATE
+        out.append(2.0 * (phase % 1.0) - 1.0)
+    return out
+
+
+def mouth(samples, vowels, width=130.0):
+    """Shapes a buzz into vowels. `vowels` is [(share, low hz, high hz), ...]."""
+    out = [0.0] * len(samples)
+    for which, loud in ((1, 1.0), (2, 0.7)):
+        points = [(vowel[0], vowel[which]) for vowel in vowels]
+        one, two = 0.0, 0.0
+        decay = math.exp(-math.pi * width / RATE)
+        for i, s in enumerate(samples):
+            hz = _between(points, i / len(samples))
+            now = s * (1.0 - decay) + 2.0 * decay * math.cos(math.tau * hz / RATE) * one - decay * decay * two
+            two, one = one, now
+            out[i] += now * loud
+    return out
+
+
+def _between(points, share):
+    for (a, low), (b, high) in zip(points, points[1:]):
+        if share <= b:
+            return low + (high - low) * (share - a) / max(b - a, 0.0001)
+    return points[-1][1]
+
+
+def babble(syllables, base_hz, gap=0.03):
+    """Quick syllables, each (seconds, pitch, low hz, high hz). They start with
+    a click of the tongue."""
+    out = []
+    for length, pitch, low, high in syllables:
+        hz = base_hz * pitch
+        voice = buzz([(0.0, hz * 0.9), (0.35, hz * 1.12), (1.0, hz * 0.8)], length)
+        voice = shaped(mouth(voice, [(0.0, low * 0.7, high * 0.85), (0.4, low, high), (1.0, low * 0.8, high)]), attack=0.012, curve=0.9)
+        click = gain(shaped(lowpass(noise(0.018), 0.15), attack=0.001, curve=2.0), 0.12)
+        out += mix(voice, click) + [0.0] * int(RATE * gap * random.uniform(0.4, 1.6))
+    return out
+
+
 def save(name, samples, volume=0.8):
     peak = max(abs(s) for s in samples) or 1.0
     data = b"".join(struct.pack("<h", int(s / peak * volume * 32767)) for s in samples)
@@ -109,6 +155,17 @@ def main():
     save("pickup", shaped(tone(0.07, 1300, 1900), curve=2.0), 0.35)
     save("level_up", shaped(mix(tone(0.5, 520, 525), gain(tone(0.5, 780, 790), 0.7), gain(tone(0.5, 1040, 1060), 0.5)), attack=0.01, curve=1.6), 0.7)
     save("ui_pick", shaped(tone(0.09, 700, 1000), curve=2.0), 0.5)
+    # Goblins: small throats that never shut up.
+    ah, eh, ih, oh, uh = (850, 1700), (620, 2100), (420, 2500), (560, 1150), (680, 1350)
+    save("goblin_chatter_1", babble([(0.08, 1.0, *ah), (0.07, 1.25, *ih), (0.11, 0.85, *uh)], 330), 0.6)
+    save("goblin_chatter_2", babble([(0.06, 1.3, *ih), (0.06, 1.2, *eh), (0.06, 1.35, *ih), (0.13, 0.9, *ah)], 310), 0.6)
+    save("goblin_chatter_3", babble([(0.12, 0.8, *oh), (0.07, 1.15, *eh)], 300), 0.6)
+    save("goblin_chatter_4", babble([(0.07, 0.95, *uh), (0.09, 1.4, *eh), (0.06, 1.0, *uh), (0.07, 1.1, *ah), (0.12, 0.75, *oh)], 340), 0.6)
+    save("goblin_giggle", babble([(0.055, 1.5 - n * 0.09, *eh) for n in range(6)], 370, gap=0.035), 0.55)
+    save("goblin_yelp_1", shaped(mouth(buzz([(0.0, 420), (0.25, 760), (1.0, 430)], 0.15), [(0.0, 600, 1900), (0.3, 900, 1900), (1.0, 600, 1500)]), curve=1.2), 0.6)
+    save("goblin_yelp_2", shaped(mouth(buzz([(0.0, 520), (0.2, 640), (1.0, 330)], 0.12), [(0.0, 700, 2200), (1.0, 500, 1300)]), curve=1.2), 0.6)
+    save("goblin_squeal_1", shaped(mouth(buzz([(0.0, 520), (0.2, 980), (0.55, 900), (1.0, 360)], 0.34, 0.05), [(0.0, 700, 2100), (0.3, 1000, 2300), (1.0, 500, 1200)]), curve=1.3), 0.6)
+    save("goblin_squeal_2", shaped(mouth(buzz([(0.0, 700), (0.15, 860), (1.0, 250)], 0.27, 0.05), [(0.0, 900, 2000), (1.0, 420, 1000)]), curve=1.2), 0.6)
     print("Wrote", len(os.listdir(OUT)), "files to", os.path.normpath(OUT))
 
 

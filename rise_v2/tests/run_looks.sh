@@ -1,0 +1,21 @@
+#!/bin/sh
+# Takes a picture of enemy bodies in a small window. The options are explained
+# in tests/test_looks.gd.
+#   tests/run_looks.sh out=/some/dir enemies=crawler sheet=poses
+# sheet=deaths cuts them apart in the forest: tests/test_looks_deaths.gd.
+GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
+cd "$(dirname "$0")/.." || exit 1
+[ -n "$SKIP_IMPORT" ] || "$GODOT" --headless --import > /dev/null 2>&1
+log_file="$(mktemp)"
+name=looks
+case " $* " in *" sheet=deaths "*) name=looks_deaths ;; esac
+"$GODOT" -s tests/run_test.gd -- "$name" "$@" > "$log_file" 2>&1 &
+godot_pid=$!
+waited=0
+while kill -0 "$godot_pid" 2> /dev/null && [ "$waited" -lt 30 ]; do
+	sleep 1
+	waited=$((waited + 1))
+done
+kill "$godot_pid" 2> /dev/null && echo "TIMED OUT"
+grep -E "INFO|ERROR|at: .*\.gd" "$log_file" | grep -v "leaked at exit" | sort | uniq -c | head -30
+rm -f "$log_file"

@@ -39,8 +39,8 @@ static func seams_for(cut_height: float, diagonal: bool) -> Array[int]:
 
 ## True when a body part sits above the cut. Parts above are thrown off.
 ## Parts below mostly drop where they stand.
-static func is_above_cut(part: int, cut_height: float) -> bool:
-	return MannequinSpec.PART_CENTERS[part].y / MannequinSpec.BODY_HEIGHT > cut_height
+static func is_above_cut(part: int, cut_height: float, kind: BodyKind) -> bool:
+	return kind.get_center(part).y / MannequinSpec.BODY_HEIGHT > cut_height
 
 
 ## A random cut height for an attack that does not aim its cuts.
