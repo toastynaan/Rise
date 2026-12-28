@@ -8,9 +8,11 @@ extends RefCounted
 
 ## The least height worth a block.
 const _LEAST: float = 1.9
-const _GAP: float = 2.3
+const _GAP: float = 2.15
 const _KINDS: int = 4
 const _MOST_RISE: float = 1.2
+## How far a block stands back into the cliff.
+const _INTO: float = 0.35
 
 
 static func build(world: WorldFloor) -> void:
@@ -28,7 +30,7 @@ static func build(world: WorldFloor) -> void:
 		if high - low < _LEAST:
 			continue
 		taken[Vector2i((at / _GAP).floor())] = at
-		batches[world.dice.randi_range(0, _KINDS - 1)].append(_get_block(world, at + up * 0.75, high, low))
+		batches[world.dice.randi_range(0, _KINDS - 1)].append(_get_block(world, at + up * _INTO, high, low))
 	for kind in _KINDS:
 		if not batches[kind].is_empty():
 			world.add_batch(CaveShapes.get_face(kind), ForestLook.get_rock(), batches[kind])
