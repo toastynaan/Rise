@@ -1,2 +1,9 @@
 # macOS
 .DS_Store
+
+# Godot
+.godot/
+*.translation
+
+# Python
+__pycache__/

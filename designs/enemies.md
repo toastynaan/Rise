@@ -53,7 +53,7 @@ Someone who learned the first five fights knows the last one.
 
 **A second blow is never faster than a person can answer.** Every follow-up has its own mark, at least 0.6 seconds long.
 
-The moves are described at the top of each boss's script in `../rise_v2/scripts/enemies/bosses/`.
+The moves are described at the top of each boss's script in `../scripts/enemies/bosses/`.
 
 **Still open:** what the player gains when a boss falls. See `../GAME.md`, "What is a floor for?".
 
@@ -75,7 +75,7 @@ Knight, Archer and Mage are fights with personality and loot. There is no race a
 5. **Dull and dark, with one bright detail.** The hero and danger come first.
 6. **Small movements.** Each has its own walk, a wind-up before it hurts, and a reaction to being hit.
 
-How to make a body or a boss is in `../rise_v2/README.md`, under "Adding things".
+How to make a body or a boss is in `../README.md`, under "Adding things".
 
 ## To judge in play
 

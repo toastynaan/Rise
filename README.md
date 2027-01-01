@@ -1,6 +1,6 @@
 # Rise: the Godot project
 
-Godot 4.8, typed GDScript. **What the game is, where it stands and what comes next is in [`../GAME.md`](../GAME.md).** This page is for building it.
+Godot 4.8, typed GDScript. **What the game is, where it stands and what comes next is in [`GAME.md`](GAME.md).** This page is for building it.
 
 - [Run it](#run-it)
 - [Controls](#controls)
@@ -79,6 +79,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `resources/` | All data: abilities, classes, enemies and their `bodies/`, floors, forest, fusions, player, summons, trophies |
 | `tools/` | Scene builders, the forest's layout, and the sound generators |
 | `art_source/` | Blender sources, built by Python scripts. Godot ignores this folder |
+| `designs/` | What is planned and not built yet, and the style pictures. Godot ignores this folder |
 | `tests/` | Tests, benchmark, balance bot, picture tools |
 
 ## How it fits together
@@ -266,7 +267,7 @@ The swarm reads a level through the nav grid, not through physics.
 - When something breaks and opens a path, tell the grid: `nav.queue_resample()`.
 - On a large map set `flow_reach` and `straggler_range` on the Horde.
 
-**The worlds below the forest** (floors 2 to 6). A world is built from a seed while the floor loads. Its scene is one node with a script. The design is in [`../designs/worlds.md`](../designs/worlds.md).
+**The worlds below the forest** (floors 2 to 6). A world is built from a seed while the floor loads. Its scene is one node with a script. The design is in [`designs/worlds.md`](designs/worlds.md).
 
 | Script in `scripts/worlds/` | What it is |
 |---|---|
@@ -376,4 +377,4 @@ A test's name is its file: `movement` is `tests/test_movement.gd`, and its openi
 - Data lives in `resources/`, not in code.
 - Scripts in `scripts/horde/` are hot loops. They avoid calls per enemy on purpose.
 - Work that runs beside other work gets its own git worktree and branch.
-- Change this page and `../GAME.md` in the same commit as what they describe.
+- Change this page and `GAME.md` in the same commit as what they describe.

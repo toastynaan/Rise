@@ -2,7 +2,7 @@
 
 **Date:** 28 December 2026. This is the one page to read before any discussion about Rise. It replaces every older spec.
 
-- How the project is built and how to change it: [`rise_v2/README.md`](rise_v2/README.md)
+- How the project is built and how to change it: [`README.md`](README.md)
 - Designs that are not built yet: [`designs/`](designs/)
 
 Keep this page true. When something is decided or built, change it here in the same commit.
@@ -150,7 +150,7 @@ In the forest, rules 2 and 3 change. By day the player and the enemies are the d
 
 Limits: 60 frames a second with 400 enemies. Spell effects are the brightest thing after the player. Blood stays readable on the ground.
 
-Colours live in the code: the interface in `rise_v2/scripts/ui/ui_kit.gd`, the schools on cards and menus in `rise_v2/scripts/progression/schools.gd`, and their paints in `rise_v2/scripts/feedback/school_paint.gd`.
+Colours live in the code: the interface in `scripts/ui/ui_kit.gd`, the schools on cards and menus in `scripts/progression/schools.gd`, and their paints in `scripts/feedback/school_paint.gd`.
 
 | World | Cold light | Warm light | Darks |
 |---|---|---|---|

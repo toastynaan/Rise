@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Rise"
-config/description="Third-person horde-survival roguelite. See ../GAME.md for where the game stands."
+config/description="Third-person horde-survival roguelite. See GAME.md for where the game stands."
 run/main_scene="res://scenes/floors/forest.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
@@ -24,13 +24,6 @@ GamePause="*res://autoload/game_pause.gd"
 Codex="*res://autoload/codex.gd"
 Ascent="*res://autoload/ascent.gd"
 Descent="*res://autoload/descent.gd"
-
-[shader_globals]
-
-body_day={
-"type": "float",
-"value": 0.0
-}
 
 [display]
 
@@ -390,3 +383,10 @@ training_menu={
 
 3d/physics_engine="Jolt Physics"
 common/physics_interpolation=true
+
+[shader_globals]
+
+body_day={
+"type": "float",
+"value": 0.0
+}
