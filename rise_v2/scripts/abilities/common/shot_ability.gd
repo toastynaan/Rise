@@ -25,6 +25,10 @@ const _GROUP_RADIUS: float = 3.5
 const _MAX_FAN: float = 2.6
 
 
+## What the volley is aimed at. Set before _launch() is called.
+var _target: Vector3 = Targeting.NONE
+
+
 ## Extra projectiles are bolts of the same volley.
 func adds_projectiles() -> bool:
 	return true
@@ -52,7 +56,8 @@ func _activate() -> bool:
 	target = Portals.aim(self, target)
 	if not Targeting.found(target):
 		return false
-	var direction: Vector3 = _flat_direction_to(target)
+	_target = _aim_ahead(target)
+	var direction: Vector3 = _flat_direction_to(_target)
 	if direction == Vector3.ZERO:
 		return false
 	var spread: float = minf(value("spread", 0.16), _MAX_FAN / bolts)
@@ -74,7 +79,33 @@ func _get_damage() -> float:
 	return value("damage")
 
 
+## Override to aim where the target will be when the bolt arrives.
+func _aim_ahead(target: Vector3) -> Vector3:
+	return target
+
+
+## Flies it straight at the height of the target. Call after its launch().
+func _aim_bolt(bolt: BoltShot, direction: Vector3) -> void:
+	if Targeting.found(_target):
+		bolt.aim_at(_get_over_floor(_get_landing(direction), _BOLT_HEIGHT))
+
+
+## Every bolt of a fan flies as far as the one in its middle.
+func _get_landing(direction: Vector3) -> Vector3:
+	var place: Vector3 = global_position + direction * (_target - global_position).slide(Vector3.UP).length()
+	place.y = _target.y
+	return place
+
+
+func _get_over_floor(place: Vector3, height: float) -> Vector3:
+	var horde: HordeSim = HordeSim.find(self)
+	if horde != null and horde.nav.is_walkable_at(place):
+		place.y = horde.nav.height_at(place)
+	return place + Vector3.UP * height
+
+
 func _launch_at(target: Vector3) -> void:
+	_target = target
 	var direction: Vector3 = _flat_direction_to(target)
 	if direction != Vector3.ZERO:
 		_launch(direction)
@@ -91,6 +122,7 @@ func _launch(direction: Vector3) -> void:
 	Level.of(self).add_child(bolt)
 	var hit: HitInfo = make_hit(HitInfo.Kind.BLUNT, _get_damage(), value("force", 9.0))
 	bolt.launch(global_position + Vector3.UP * _BOLT_HEIGHT, direction, hit)
+	_aim_bolt(bolt, direction)
 
 
 func _flat_direction_to(target: Vector3) -> Vector3:

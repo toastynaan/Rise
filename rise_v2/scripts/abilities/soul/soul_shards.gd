@@ -68,6 +68,7 @@ func _launch(direction: Vector3) -> void:
 	shard.tear_share = value("tear")
 	Level.of(self).add_child(shard)
 	shard.launch(global_position + Vector3.UP * _BOLT_HEIGHT, direction, make_hit(HitInfo.Kind.BLUNT, _get_damage(), value("force", 3.0)))
+	_aim_bolt(shard, direction)
 
 
 func _make_torch() -> TorchShard:

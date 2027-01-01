@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schools/fire/fireball/fireball_preview.gd" id="script"]
+
+[sub_resource type="Environment" id="sky"]
+resource_local_to_scene = true
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.55
+glow_hdr_threshold = 1.1
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+resource_local_to_scene = true
+specular_mode = 2
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(80, 80)
+
+[sub_resource type="WorldBoundaryShape3D" id="ground"]
+
+[node name="FireballPreview" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.35, 0.49, 0, 0.81, 0.58, -0.6, -0.47, 0.65, 0, 8, 0)
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Look" type="MeshInstance3D" parent="Floor"]
+material_override = SubResource("grass")
+mesh = SubResource("plane")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("ground")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 55.0

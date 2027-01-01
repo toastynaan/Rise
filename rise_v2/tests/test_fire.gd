@@ -14,6 +14,7 @@ const BURNING: int = Status.Kind.BURNING
 func _run_tests() -> void:
 	await _test_tiers()
 	await _test_floor()
+	await _test_flight()
 	await _test_fireball()
 	await _test_nova_and_inferno()
 	await _test_pillar()
@@ -80,6 +81,70 @@ func _test_floor() -> void:
 	check("for how long", burn.get_seconds(0) > 0.3 and burn.get_seconds(0) < 0.7, "%.2f s" % burn.get_seconds(0))
 	burn.put_out(0)
 	check("a body can be put out", not burn.is_burning(0) and burn.get_seconds(0) == 0.0)
+
+
+## The Fireball is thrown: it flies in an arc, at the nearest, and bursts on
+## what it really touches.
+func _test_flight() -> void:
+	section("Fireball in flight")
+	await _reset()
+	await _hold_crowd(OPEN_GROUND + Vector3(12.0, 0.0, 0.0), 8, 0.8)
+	var nearest: int = spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -10.0))
+	horde.bodies.hold(nearest, 9.0)
+	await frames(2)
+	var shot: FireShot = await _throw_fireball()
+	var start: float = shot.global_position.y
+	check("it flies at the nearest, not at the thickest group", shot.get_direction().z < -0.9)
+	var top: float = start
+	var steepest: float = 0.0
+	while is_instance_valid(shot) and not shot.is_queued_for_deletion():
+		top = maxf(top, shot.global_position.y)
+		steepest = minf(steepest, shot.get_velocity().y)
+		await physics_frame
+	check("it rises and comes down again", top > start + 0.5 and steepest < -2.0, "%.1f m up, %.1f m/s down" % [top - start, -steepest])
+	check("it burns whom it was thrown at", horde.get_agent_health(nearest) < TOUGH)
+
+	await _reset()
+	var hits: int = 0
+	for n in 6:
+		await clear_horde()
+		var runner: int = spawn_tough(OPEN_GROUND + Vector3(-5.0 + 2.0 * n, 0.0, -9.0))
+		await frames(20)
+		shot = await _throw_fireball()
+		await _wait_for(func() -> bool: return get_tree().get_nodes_in_group(FireShot.GROUP).is_empty(), 180)
+		if horde.get_agent_health(runner) < TOUGH:
+			hits += 1
+	check("it hits enemies that are running", hits >= 5, "%d of 6" % hits)
+
+	await _reset()
+	var wall: StaticBody3D = StaticBody3D.new()
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(4.0, 6.0, 0.3)
+	wall.add_child(shape)
+	arena.add_child(wall)
+	wall.global_position = OPEN_GROUND + Vector3(0.0, 3.0, -4.0)
+	var behind: int = spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -8.0))
+	horde.bodies.hold(behind, 9.0)
+	await frames(3)
+	shot = await _throw_fireball()
+	var last: Vector3 = Vector3.ZERO
+	while is_instance_valid(shot) and not shot.is_queued_for_deletion():
+		await physics_frame
+		if is_instance_valid(shot):
+			last = shot.global_position
+	check("it bursts on a wall in its way", absf(last.z - wall.global_position.z) < 0.6 and is_equal_approx(horde.get_agent_health(behind), TOUGH), "%.1f m from the wall" % absf(last.z - wall.global_position.z))
+	wall.queue_free()
+
+
+## Lets the player throw one and returns it.
+func _throw_fireball() -> FireShot:
+	remove_abilities()
+	var ability: Ability = TrainingBuild.set_ability(player, &"fireball", 0, 0, 1)
+	ability.set("_cooldown_left", 0.01)
+	await _wait_for(func() -> bool: return not get_tree().get_nodes_in_group(FireShot.GROUP).is_empty(), 30)
+	silence_abilities()
+	return get_tree().get_first_node_in_group(FireShot.GROUP) as FireShot
 
 
 func _test_fireball() -> void:

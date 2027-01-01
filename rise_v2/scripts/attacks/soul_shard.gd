@@ -56,8 +56,10 @@ func _fly_on() -> void:
 	bursts += 1
 	var way: Vector3 = RiftSpots.flat(_horde.agents.positions[best] - global_position)
 	if way.length_squared() > 0.01:
+		_set_rise(0.0)
 		rotate_y(_direction.signed_angle_to(way.normalized(), Vector3.UP))
 		_direction = way.normalized()
+		aim_at(_horde.agents.positions[best] + Vector3.UP)
 	max_distance = maxf(max_distance, _travelled + _SEEK_REACH + 2.0)
 
 

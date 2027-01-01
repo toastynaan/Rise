@@ -30,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	_travelled += speed * delta
 	if _horde == null:
 		return
-	if not _horde.nav.is_walkable_at(global_position):
+	if _has_reached_wall():
 		_burst()
 		if bounces <= 0:
 			queue_free()
@@ -124,12 +124,15 @@ func _find_target() -> int:
 func _bounce() -> void:
 	var target: Vector3 = Targeting.nearest(self, global_position, _SEARCH_RANGE)
 	var direction: Vector3 = -_direction
+	_set_rise(0.0)
 	if Targeting.found(target):
 		direction = target - global_position
 		direction.y = 0.0
 	if direction.length_squared() > 0.01:
 		_direction = direction.normalized()
 	_face()
+	if Targeting.found(target):
+		aim_at(target + Vector3.UP)
 	_next_burst_at = _travelled
 	max_distance = _travelled + _SEARCH_RANGE
 	ForceFx.beam(self, global_position, global_position + _direction * 2.0, 0.12)

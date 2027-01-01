@@ -61,6 +61,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/army/` | The player's summons |
 | `scripts/mannequin/` | Bodies: the placeholder dummy, `BodyKind` for enemies with a body of their own, and `BodyOverlay` to lay a look over them |
 | `scripts/gore/`, `scripts/destruction/` | Ragdolls, slicing, blood. Breakable walls and chunks |
+| `schools/` | **One folder for each move, with all its parts.** Start with [schools/README.md](schools/README.md). Only the Fireball is there so far. The others are still in the folders below |
 | `scripts/abilities/` | The ability framework, one folder per school and per Fusion, `common/` and `merged/` |
 | `scripts/attacks/` | What abilities launch: waves, bolts, zones, beams |
 | `scripts/skills/` | Skills fired by hand, and movement skills |
@@ -193,7 +194,7 @@ A Fusion's rule is in `scripts/abilities/<fusion>/<fusion>_rule.gd`, for most of
 
 ## Adding things
 
-**An ability.** Try it first as data on a script in `scripts/abilities/common/`. Otherwise extend `Ability` and override `_activate()`. Make a `.tres` with `base_values` (starting numbers), `upgrades` (what cards raise), `milestones` (tier steps and forms) and `grades`. Add it to `resources/abilities/ability_pool.tres`. Cards and menus find it there.
+**An ability.** New moves get a folder of their own in `schools/`. [schools/README.md](schools/README.md) says how. Try it first as data on a script in `scripts/abilities/common/`. Otherwise extend `Ability` and override `_activate()`. Make a `.tres` with `base_values` (starting numbers), `upgrades` (what cards raise), `milestones` (tier steps and forms) and `grades`. Add it to `resources/abilities/ability_pool.tres`. Cards and menus find it there.
 
 **A Fusion.** It passes four questions: Can you describe it in one sentence? Does it change how the player moves or what they wait for? Could neither school do it alone? Does it have a limit?
 
@@ -250,6 +251,8 @@ Nothing warns you about most of these.
 - Do not fade a spell with alpha. It turns into the colour of the grass, and red turns orange. Take heat away in the shader.
 - Instance colours of a `MultiMesh`, and the `COLOR` of a particle, reach the shader in linear light, not as you typed them.
 - Keep fire low or away from the player. It must not stand between them and the camera.
+- A shot never keeps its height over the ground, or it rides up hills. `BoltShot` flies straight (`aim_at()`) or in an arc (`FireShot.lob_to()`) and bursts on what it touches.
+- What a projectile sheds belongs to the world, not to the projectile. A trail that is its child turns with it like a stick. See `FireballTrail`.
 
 ## Levels
 

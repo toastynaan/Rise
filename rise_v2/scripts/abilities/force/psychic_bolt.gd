@@ -40,3 +40,4 @@ func _launch(direction: Vector3) -> void:
 	hit.lift = _LIFT
 	hit.impact_damage = hit.damage * _IMPACT_SHARE
 	bolt.launch(global_position + Vector3.UP * _BOLT_HEIGHT, direction, hit)
+	_aim_bolt(bolt, direction)

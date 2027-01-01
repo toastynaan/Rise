@@ -199,7 +199,7 @@ func _bring_crowd() -> void:
 	var ahead: Vector3 = -(player.get_node("CameraPivot") as CameraRig).get_flat_basis().z
 	for n in count:
 		var way: Vector3 = ahead.rotated(Vector3.UP, randf_range(-1.15, 1.15))
-		var spot: Vector3 = middle + way * randf_range(4.0, 14.0)
+		var spot: Vector3 = middle + way * randf_range(float(_read("near", "4")), 14.0)
 		spot.y = horde.nav.height_at(spot)
 		horde.spawn(0, spot)
 	await _draw_frames(int(_read("settle", "8")))
@@ -212,7 +212,22 @@ func _draw_frames(count: int) -> void:
 		RenderingServer.force_draw(false, 1.0 / 60.0)
 
 
+## With film=, every tick becomes a picture, and run_gallery.sh makes a video
+## of them.
+func _save_video(entry: String) -> void:
+	var folder: String = _read("out", "/tmp").path_join(entry.replace(":", "_") + "_frames")
+	DirAccess.make_dir_recursive_absolute(folder)
+	for n in int(float(_read("film", "0")) * 60.0):
+		await _draw_frames(1)
+		if n % 2 == 0:
+			get_viewport().get_texture().get_image().save_jpg(folder.path_join("%04d.jpg" % (n / 2)), 0.92)
+	info("%s  %d alive" % [entry, horde.get_count()])
+
+
 func _film(entry: String) -> void:
+	if _read("film", "") != "":
+		await _save_video(entry)
+		return
 	var size: Vector2i = Vector2i(480, 270)
 	var rows: int = ceili(float(MOMENTS.size()) / COLUMNS)
 	var sheet: Image = Image.create(size.x * COLUMNS, size.y * rows, false, Image.FORMAT_RGB8)

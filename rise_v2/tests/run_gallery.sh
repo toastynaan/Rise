@@ -7,12 +7,14 @@
 #            Fusion that is named in fusions=
 #   skills   class:tier. A last :2 films the Shift skill. with= gives moves too
 #   level=arena   on grey stone instead of in the forest. at=x:z sets the place
+#   near (4)      how close the crowd stands, in meters
 #   crowd (26)    health (4)    settle (8 ticks before it may fire)
 #   yaw (0)  pitch (-22)  zoom (1.5)  hold (1 tick on the skill button)
 #   pin=0    lets the player move, for skills that carry them
 #   wait (130)  the most ticks a move may take to fire
 #   run      ticks the player runs before the film. warm: ticks before a skill
 #   again    presses the skill twice, this many ticks apart, and films the second
+#   film=4   a video of this many seconds in place of a sheet. Needs ffmpeg
 #   with=    more moves for the build, separated by commas
 # Moves and skills that need one of these have it in HABITS and SKILL_HABITS
 # in tests/test_gallery.gd. The window is off the screen.
@@ -31,3 +33,12 @@ done
 kill "$godot_pid" 2> /dev/null && echo "TIMED OUT"
 grep -E "INFO|ERROR|at: .*\.gd|\.gdshader" "$log_file" | sort | uniq -c | sort -rn | head -40
 rm -f "$log_file"
+# film= left a folder of pictures for each move.
+for option in "$@"; do
+	case "$option" in out=*) out="${option#out=}" ;; esac
+done
+for folder in "$out"/*_frames; do
+	[ -d "$folder" ] || continue
+	ffmpeg -y -loglevel error -framerate 30 -i "$folder/%04d.jpg" -pix_fmt yuv420p -crf 20 "${folder%_frames}.mp4" &&
+		rm -f "$folder"/[0-9]*.jpg && rmdir "$folder"
+done

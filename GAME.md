@@ -54,7 +54,7 @@ You can play a whole run: six floors, one build carried through, a win at the co
 | **Bosses** | Six, one for each floor, each with five or six moves and a second half. The rivals are still placeholder dummies |
 | **Schools** | 11 built, with a Fusion for all 55 pairs. **Only Fire, Frost, Blood, Blade and Force appear in a run** |
 | **Classes** | 85, over six rarities. The first comes at level 10 |
-| **Looks of the attacks** | One painted style for all 11 schools, the 5 merged moves, the 55 Fusions and the class skills. Every hit leaves a mark in the shape of its school |
+| **Looks of the attacks** | One painted style for all 11 schools, the 5 merged moves, the 55 Fusions and the class skills. Every hit leaves a mark in the shape of its school. **The Fireball is the first move of a new round:** a comet of cracked, glowing plates that is thrown in an arc at the nearest enemy and bursts on whatever it touches. The rest of Fire follows, one move at a time |
 | **Finds** | 12 simple passives, 20 trophies, shrines, graves, a forge, an altar, the Heart Tree |
 | **HUD and menus** | Built in the new art style |
 | **Sound** | Every sound is made by a script. No music |
