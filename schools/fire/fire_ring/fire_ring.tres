@@ -1,0 +1,131 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/fire_ring/fire_ring.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Ring size"
+amount = 0.4
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 11
+
+[sub_resource type="Resource" id="u_stands"]
+script = ExtResource("up")
+stat = "stands"
+label = "Ring stays"
+amount = 0.3
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="m_flying_torches"]
+script = ExtResource("ms")
+id = &"flying_torches"
+tier = 1
+title = "Flying Torches"
+text = "Bodies that the opening burst kills are thrown, and burn what they land on."
+assign = {"throws_dead": 1.0}
+
+[sub_resource type="Resource" id="m_second_sun"]
+script = ExtResource("ms")
+id = &"second_sun"
+tier = 2
+title = "Second Sun"
+text = "A second ring burns around the first and turns the other way."
+assign = {"pulses": 2.0}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_backdraft"]
+script = ExtResource("ms")
+id = &"backdraft"
+tier = 2
+title = "Backdraft"
+text = "The ring hits 40% harder, and its opening burst throws enemies through the air."
+scale = {"force": 1.6, "damage": 1.4}
+assign = {"throws": 1.0}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_fire_spin"]
+script = ExtResource("ms")
+id = &"fire_spin"
+tier = 3
+title = "Fire Spin"
+text = "Three whips of flame reach out of the ring and sweep around you."
+assign = {"arms": 3.0}
+
+[sub_resource type="Resource" id="m_colosseum"]
+script = ExtResource("ms")
+id = &"colosseum"
+tier = 4
+title = "Colosseum"
+text = "When the ring has burned out, it falls outward and burns everyone within twice its reach."
+assign = {"falls": 1.0}
+
+[sub_resource type="Resource" id="m_bloodflame_nova"]
+script = ExtResource("ms")
+id = &"bloodflame_nova"
+tier = 3
+fusion = &"hellfire"
+title = "Bloodflame Nova"
+text = "Enemies the ring kills spill burning blood where they fall. It sets off the Bleeding of all who stand in it."
+assign = {"spills_fire": 1.0}
+
+[sub_resource type="Resource" id="m_whiteout"]
+script = ExtResource("ms")
+id = &"whiteout"
+tier = 3
+fusion = &"thermal_shock"
+mixes = true
+title = "Whiteout"
+text = "The ring turns every Chilled or Frozen enemy it crosses into steam. A normal one left below 35% health boils away."
+assign = {"whiteout": 1.0}
+scale = {"damage": 1.8}
+
+[sub_resource type="Resource" id="m_coiled_dragon"]
+script = ExtResource("ms")
+id = &"coiled_dragon"
+tier = 3
+fusion = &"dragon_fist"
+title = "Coiled Dragon"
+text = "The ring does not fade. It coils around you as a dragon of fire until your next heavy blow, then goes out along the punch."
+assign = {"coils": 1.0}
+
+[sub_resource type="Resource" id="m_crown_of_dawn"]
+script = ExtResource("ms")
+id = &"crown_of_dawn"
+tier = 3
+fusion = &"divine_flame"
+title = "Crown of Dawn"
+text = "The ring stops at its edge and comes back to you. Each enemy it burns on the way back adds heat to your barrier."
+assign = {"dawn": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"fire_ring"
+display_name = "Fire Ring"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 2])
+status = 0
+summary = "A ring of fire bursts from you when enemies are close. Then it stays, and turns around you."
+base_values = {"damage": 9.0, "cooldown": 3.6, "radius": 2.8, "stands": 2.2, "force": 9.0, "status_time": 3.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_stands"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_flying_torches"), SubResource("m_second_sun"), SubResource("m_backdraft"), SubResource("m_fire_spin"), SubResource("m_colosseum"), SubResource("m_bloodflame_nova"), SubResource("m_whiteout"), SubResource("m_coiled_dragon"), SubResource("m_crown_of_dawn")])

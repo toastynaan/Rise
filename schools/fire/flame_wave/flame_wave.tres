@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/flame_wave/flame_wave.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Wave size"
+amount = 0.2
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Speed and reach"
+amount = 1.2
+max_steps = 6
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="m_hot_ground"]
+script = ExtResource("ms")
+id = &"hot_ground"
+tier = 1
+title = "Hot Ground"
+text = "The ground it rolled over keeps burning for two seconds."
+assign = {"ground": 2.0}
+
+[sub_resource type="Resource" id="m_wildfront"]
+script = ExtResource("ms")
+id = &"wildfront"
+tier = 2
+title = "Wildfront"
+text = "Every enemy it burns makes the wave wider, up to twice as wide."
+assign = {"widens": 1.0}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_backwash"]
+script = ExtResource("ms")
+id = &"backwash"
+tier = 2
+title = "Backwash"
+text = "At its end the wave turns around and rolls back to you."
+assign = {"returns": 1.0}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_second_wave"]
+script = ExtResource("ms")
+id = &"second_wave"
+tier = 3
+title = "Second Wave"
+text = "Another wave follows right behind the first."
+assign = {"waves": 2.0}
+
+[sub_resource type="Resource" id="m_breakers"]
+script = ExtResource("ms")
+id = &"breakers"
+tier = 4
+title = "Breakers"
+text = "Three waves close in on the nearest enemy from all sides and crash together."
+assign = {"breakers": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"flame_wave"
+display_name = "Flame Wave"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 2])
+status = 0
+summary = "A wave of fire erupts out of the ground toward the nearest enemy. It grows as it goes, and pushes them along."
+base_values = {"damage": 8.5, "cooldown": 2.4, "speed": 13.0, "time": 0.62, "width": 1.5, "force": 7.0, "waves": 1.0, "status_time": 3.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_width"), SubResource("u_speed"), SubResource("u_damage"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_hot_ground"), SubResource("m_wildfront"), SubResource("m_backwash"), SubResource("m_second_wave"), SubResource("m_breakers")])

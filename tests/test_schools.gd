@@ -8,7 +8,7 @@ const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
 const FAR_AWAY: Vector3 = Vector3(9.0, 0.0, 3.0)
 ## Every automatic ability of the six schools.
 const ABILITIES: Array[StringName] = [
-	&"fireball", &"flame_nova", &"inferno", &"ice_shards", &"frost_nova", &"glacier_breaker",
+	&"fireball", &"fire_ring", &"burning_ground", &"ice_shards", &"frost_nova", &"glacier_breaker",
 	&"lightning_bolt", &"chain_lightning", &"thunderstorm", &"void_orb", &"spatial_collapse",
 	&"rift_prison", &"soul_drain", &"soul_shards", &"soul_devour", &"electric_field", &"null_field",
 	&"spirit_spiral", &"flurry", &"palm_strike", &"spirit_fists"]
@@ -183,6 +183,33 @@ func _test_cards() -> void:
 			if school != Schools.School.FIRE and school != Schools.School.FROST and school != Schools.School.LIGHTNING:
 				strays += 1
 	check("with three schools held, no card comes from a fourth", strays == 0, "%d cards from other schools" % strays)
+	await _test_one_school()
+
+
+## The switch for testing one school. See CardDealer.only_school.
+func _test_one_school() -> void:
+	await _reset()
+	remove_abilities()
+	CardDealer.only_school = Schools.School.FIRE
+	var first: Dictionary = {}
+	var later: Dictionary = {}
+	var strays: int = 0
+	var fewest: int = 3
+	for n in 40:
+		var options: Array[ChoiceOption] = level_up.dealer.deal_first_abilities(3)
+		fewest = mini(fewest, options.size())
+		for option in options:
+			first[(option.payload as AbilityDefinition).id] = true
+	give(&"fireball")
+	for n in 60:
+		for option in level_up.dealer.deal(3) + level_up.dealer.deal_new_schools(3) + level_up.dealer.deal_treasure(3):
+			var definition: AbilityDefinition = option.payload as AbilityDefinition
+			later[definition.id] = true
+			if definition.school != Schools.School.FIRE or definition.fusion != &"":
+				strays += 1
+	CardDealer.only_school = -1
+	check("with only Fire switched on, the first offer has three Fire moves", fewest == 3 and first.has(&"flame_wave") and first.has(&"flame_trail"), str(first.keys()))
+	check("and every later card and altar is Fire too", strays == 0 and later.size() >= 5, "%d others, %s" % [strays, later.keys()])
 
 
 func _reset() -> void:

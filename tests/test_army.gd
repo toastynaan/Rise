@@ -99,7 +99,9 @@ func _test_classes() -> void:
 
 	# Deathblade: warriors copy the slash.
 	player.traits.add(&"deathblade")
-	_spawn_group(Vector3(0.0, 0.0, -9.0))
+	_spawn_group(OPEN_GROUND + Vector3(0.0, 0.0, -4.0))
+	# One that the warriors cannot kill before the player strikes.
+	spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -2.0))
 	give(&"severing_slash")
 	for n in 30:
 		await frames(4)

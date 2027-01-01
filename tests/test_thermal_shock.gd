@@ -134,7 +134,7 @@ func _test_whiteout() -> void:
 		horde.agents.healths[index] = TOUGH * 0.3
 		if n < 4:
 			horde.status.apply(index, CHILLED, 20.0, 0.3)
-	TrainingBuild.set_ability(player, &"flame_nova", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"fire_ring", 3, 0, 0, true)
 	await _wait_for(func() -> bool: return horde.get_count() == 2, 200)
 	check("the Chilled boil away and the others do not", horde.get_count() == 2, "%d left" % horde.get_count())
 	check("they leave steam", clouds.all.size() >= 2, "%d clouds" % clouds.all.size())
@@ -164,7 +164,7 @@ func _test_frostfire() -> void:
 	await _reset()
 	for n in 6:
 		_spawn_still(SPOT + Vector3.FORWARD.rotated(Vector3.UP, n) * 0.9)
-	TrainingBuild.set_ability(player, &"inferno", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"burning_ground", 3, 0, 0, true)
 	var seen: Dictionary = {}
 	var before: int = rule.burst_count
 	for n in 300:

@@ -3,8 +3,8 @@ extends "res://tests/test_harness.gd"
 ## let them combine. Run with: tests/run_all.sh abilities
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
-const RUNNING_MOVES: Array[StringName] = [&"cinder_trail", &"phantom_blades", &"debris_storm", &"blizzard"]
-const PRESSING_MOVES: Array[StringName] = [&"flame_nova", &"frost_nova", &"kinetic_explosion", &"blood_rite"]
+const RUNNING_MOVES: Array[StringName] = [&"flame_trail", &"phantom_blades", &"debris_storm", &"blizzard"]
+const PRESSING_MOVES: Array[StringName] = [&"fire_ring", &"frost_nova", &"kinetic_explosion", &"blood_rite", &"fire_mine"]
 const FIRST_SCHOOLS: Array[int] = [Schools.School.FIRE, Schools.School.FROST, Schools.School.BLOOD, Schools.School.BLADE, Schools.School.FORCE]
 
 
@@ -21,14 +21,8 @@ func _run_tests() -> void:
 func _test_blade() -> void:
 	section("Blade abilities")
 	await _reset()
-	_spawn_row(8, Vector3(0.0, 0.0, -4.0), Vector3(0.0, 0.0, -1.0))
+	# test_blade_moves.gd looks at the slash itself.
 	give(&"severing_slash")
-	await frames(75)
-	var killed: int = 8 - horde.get_count()
-	check("a new Severing Slash cuts one enemy per wave", killed == 1, "%d killed by the first wave" % killed)
-	raise(&"severing_slash", "pierce", 2)
-	await frames(78)
-	check("two more enemies cut after two upgrades", 8 - horde.get_count() == 4, "%d killed by two waves" % (8 - horde.get_count()))
 	var slash: Ability = player.loadout.get_abilities()[0]
 	slash.set_tier(AbilityTier.Tier.LEGENDARY)
 	check("at Legendary it cuts everything and breakable walls", slash.value("pierce") > 100.0 and slash.value("cuts_walls") == 1.0)

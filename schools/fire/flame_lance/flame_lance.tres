@@ -1,0 +1,101 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/flame_lance/flame_lance.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.2
+max_steps = 14
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width of its line"
+amount = 0.1
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.2
+max_steps = 5
+
+[sub_resource type="Resource" id="u_lances"]
+script = ExtResource("up")
+stat = "lances"
+label = "Lances"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="m_seared_line"]
+script = ExtResource("ms")
+id = &"seared_line"
+tier = 1
+title = "Seared Line"
+text = "The ground under its flight burns for two seconds."
+assign = {"sears": 2.0}
+
+[sub_resource type="Resource" id="m_skewer"]
+script = ExtResource("ms")
+id = &"skewer"
+tier = 2
+title = "Skewer"
+text = "It throws light enemies along its line, into those behind them."
+assign = {"skewers": 1.0}
+grades = Array[int]([2, 2, 2])
+
+[sub_resource type="Resource" id="m_white_point"]
+script = ExtResource("ms")
+id = &"white_point"
+tier = 2
+title = "White Point"
+text = "It hits 15% harder for each enemy it has gone through, up to double."
+assign = {"grows": 0.15}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_breaks_open"]
+script = ExtResource("ms")
+id = &"breaks_open"
+tier = 3
+title = "Breaks Open"
+text = "It bursts out of its target for 70% of its damage, and flies on."
+assign = {"breaks": 0.7}
+
+[sub_resource type="Resource" id="m_sunspear"]
+script = ExtResource("ms")
+id = &"sunspear"
+tier = 4
+title = "Sunspear"
+text = "Before you throw it, it drinks the fire of up to 14 burning enemies around you. Each one makes it hit 12% harder."
+assign = {"drinks": 0.12}
+
+[resource]
+script = ExtResource("1")
+id = &"flame_lance"
+display_name = "Flame Lance"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([3, 2, 1])
+status = 0
+summary = "Throws a white-hot lance at the toughest enemy nearby. It goes through everyone in its line."
+base_values = {"damage": 17.0, "cooldown": 2.8, "range": 18.0, "speed": 62.0, "width": 0.7, "lances": 1.0, "force": 5.0, "status_time": 3.0, "status_power": 2.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_lances")])
+milestones = Array[ExtResource("ms")]([SubResource("m_seared_line"), SubResource("m_skewer"), SubResource("m_white_point"), SubResource("m_breaks_open"), SubResource("m_sunspear")])

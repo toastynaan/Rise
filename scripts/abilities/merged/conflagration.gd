@@ -1,9 +1,9 @@
-extends "res://scripts/abilities/fire/inferno.gd"
-## Conflagration (Fire): Inferno and Cinder Trail in one. Whirls of fire tear
+extends "res://schools/fire/burning_ground/burning_ground.gd"
+## Conflagration (Fire): Burning Ground and Flame Trail in one. Whirls of fire tear
 ## up the thickest group and wander on through the crowd. They grow with
 ## everyone who dies in them. Running leaves a broad road of flames.
 ##
-## Values read from the data file: those of Inferno, and blast (damage when a
+## Values read from the data file: those of Burning Ground, and blast (damage when a
 ## whirl opens), trail (damage each half second), trail_width, trail_time.
 
 const _STEP: float = 0.95

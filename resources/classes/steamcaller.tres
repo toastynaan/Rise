@@ -42,5 +42,5 @@ passives = Array[StringName]([&"vast", &"lasting", &"hardened"])
 primary_skill = &"pressure_jet"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
-replaces = {&"flame_nova": &"whiteout", &"glacier_breaker": &"boiling_fissure"}
+replaces = {&"fire_ring": &"whiteout", &"glacier_breaker": &"boiling_fissure"}
 merged_ability = &"geyser"

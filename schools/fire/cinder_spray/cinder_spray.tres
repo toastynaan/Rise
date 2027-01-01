@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/cinder_spray/cinder_spray.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 0.3
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.11
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 13
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="m_hot_slag"]
+script = ExtResource("ms")
+id = &"hot_slag"
+tier = 1
+title = "Hot Slag"
+text = "Cinders that land go on burning on the ground for two seconds."
+assign = {"slag": 2.0}
+
+[sub_resource type="Resource" id="m_point_blank"]
+script = ExtResource("ms")
+id = &"point_blank"
+tier = 2
+title = "Point Blank"
+text = "Enemies right in front of you take 60% more damage and are blown off their feet."
+assign = {"blank": 0.6}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_wide_mouth"]
+script = ExtResource("ms")
+id = &"wide_mouth"
+tier = 2
+title = "Wide Mouth"
+text = "The cone is 70% wider and reaches 15% further."
+scale = {"angle": 1.7, "range": 1.15}
+grades = Array[int]([2, 2, 2])
+
+[sub_resource type="Resource" id="m_both_barrels"]
+script = ExtResource("ms")
+id = &"both_barrels"
+tier = 3
+title = "Both Barrels"
+text = "A second spray goes off behind you."
+assign = {"behind": 1.0}
+
+[sub_resource type="Resource" id="m_furnace_mouth"]
+script = ExtResource("ms")
+id = &"furnace_mouth"
+tier = 4
+title = "Furnace Mouth"
+text = "Every fourth spray is a stream of fire that burns wherever you run."
+assign = {"stream": 4.0}
+
+[resource]
+script = ExtResource("1")
+id = &"cinder_spray"
+display_name = "Cinder Spray"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([3, 2, 1])
+status = 0
+summary = "A cone of burning cinders at whoever comes close. The closer they are, the harder it hits."
+base_values = {"damage": 10.5, "cooldown": 1.7, "range": 5.5, "angle": 0.42, "force": 9.0, "status_time": 3.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_range"), SubResource("u_cooldown"), SubResource("u_damage"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_hot_slag"), SubResource("m_point_blank"), SubResource("m_wide_mouth"), SubResource("m_both_barrels"), SubResource("m_furnace_mouth")])

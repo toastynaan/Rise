@@ -10,7 +10,7 @@ extends Node3D
 ##
 ## The nose points along -Z. Open fireball_look.tscn to work on these three:
 ## they burn in the editor. What the ball sheds is not part of it. It goes to
-## FireballTrail and stays behind in the world. Press F6 in
+## FireShed and stays behind in the world. Press F6 in
 ## fireball_preview.tscn to see both.
 ##
 ##   var look: FireballLook = FireballLook.make(0.34)
@@ -117,7 +117,7 @@ func _process(delta: float) -> void:
 
 ## A narrow spray of fire forward, as from the mouth of a gun.
 func _leave_the_hand(place: Vector3) -> void:
-	var trail: FireballTrail = FireballTrail.of(self)
+	var trail: FireShed = FireShed.of(self)
 	for n in 18:
 		trail.flecks.add(place, _velocity * randf_range(0.1, 0.7) + _get_aside() * randf_range(0.5, 5.0), radius * randf_range(0.12, 0.3))
 	for n in 5:
@@ -126,7 +126,7 @@ func _leave_the_hand(place: Vector3) -> void:
 
 ## `way` is how far it came in this frame. What is shed is spread over it.
 func _shed(place: Vector3, way: Vector3, delta: float) -> void:
-	var trail: FireballTrail = FireballTrail.of(self)
+	var trail: FireShed = FireShed.of(self)
 	var back: Vector3 = -_velocity.normalized()
 	_cinders_due = minf(_cinders_due + way.length() / (radius * cinder_gap), _MOST_A_FRAME)
 	while _cinders_due >= 1.0:

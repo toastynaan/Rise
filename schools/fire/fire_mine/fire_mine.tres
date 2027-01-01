@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/fire_mine/fire_mine.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_most"]
+script = ExtResource("up")
+stat = "most"
+label = "Mines at once"
+amount = 1.0
+max_steps = 4
+rank_gap = 3
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Blast size"
+amount = 0.18
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.5
+max_steps = 13
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.2
+max_steps = 4
+
+[sub_resource type="Resource" id="m_smoulder"]
+script = ExtResource("ms")
+id = &"smoulder"
+tier = 1
+title = "Smoulder"
+text = "The crater burns for three seconds."
+assign = {"smoulders": 3.0}
+
+[sub_resource type="Resource" id="m_minefield"]
+script = ExtResource("ms")
+id = &"minefield"
+tier = 2
+title = "Minefield"
+text = "Each drop lays three small mines, half as strong."
+assign = {"field": 3.0}
+grades = Array[int]([2, 2, 2])
+
+[sub_resource type="Resource" id="m_patient_mine"]
+script = ExtResource("ms")
+id = &"patient_mine"
+tier = 2
+title = "Patient Mine"
+text = "A mine gets 15% stronger with each second it lies there, up to 150%."
+assign = {"ripens": 0.15}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_bounding"]
+script = ExtResource("ms")
+id = &"bounding"
+tier = 3
+title = "Bounding Mine"
+text = "It jumps to chest height before it bursts. The blast is 35% wider and throws enemies."
+assign = {"bounds": 1.0}
+
+[sub_resource type="Resource" id="m_dominoes"]
+script = ExtResource("ms")
+id = &"dominoes"
+tier = 4
+title = "Dominoes"
+text = "A mine that goes off sets off the others near it. Each one in the row is 25% stronger than the last."
+assign = {"chains": 0.25}
+
+[resource]
+script = ExtResource("1")
+id = &"fire_mine"
+display_name = "Fire Mine"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([3, 1, 2])
+status = 0
+summary = "Drops mines where you run while enemies are near. Whoever steps on one sets it off."
+base_values = {"damage": 15.0, "cooldown": 2.3, "radius": 2.0, "most": 4.0, "lasts": 12.0, "force": 10.0, "status_time": 3.0, "status_power": 2.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_most"), SubResource("u_radius"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_smoulder"), SubResource("m_minefield"), SubResource("m_patient_mine"), SubResource("m_bounding"), SubResource("m_dominoes")])

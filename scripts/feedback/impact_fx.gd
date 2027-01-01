@@ -18,6 +18,8 @@ const _MOST_PER_TICK: int = 7
 const _MOST_SECONDARY: int = 3
 ## A wave of Force throws many at once, and its mark is a wide one.
 const _MOST_FORCE: int = 4
+## Fire already shows on a body that burns, so its mark is a small one.
+const _FIRE_SIZE: float = 0.55
 const _SECONDS: float = 0.2
 const _KILL_SECONDS: float = 0.28
 
@@ -41,6 +43,8 @@ static func show_hit(source: Node, place: Vector3, direction: Vector3, hit: HitI
 	var size: float = clampf(0.62 + hit.force * 0.035, 0.62, 1.15)
 	if hit.is_secondary:
 		size *= 0.8
+	if hit.school == Schools.School.FIRE:
+		size *= _FIRE_SIZE
 	if is_kill:
 		size *= 1.35
 	fx._add(place, fx._find_angle(direction, hit), hit.school, size, is_kill)

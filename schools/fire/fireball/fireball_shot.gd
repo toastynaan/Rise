@@ -112,7 +112,7 @@ func _burst() -> void:
 
 func _burst_here() -> void:
 	super._burst()
-	FireballImpact.play(self, global_position, get_velocity(), burst_radius)
+	FireBlast.play(self, global_position, get_velocity(), burst_radius)
 	Sfx.play(&"blast", -14.0)
 	if on_burst.is_valid():
 		on_burst.call(global_position)

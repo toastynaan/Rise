@@ -5,7 +5,7 @@ extends "res://tests/test_harness.gd"
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
 const FAR_AWAY: Vector3 = Vector3(-30.0, 0.0, 30.0)
-const ABILITIES: Array[StringName] = [&"fireball", &"flame_nova", &"inferno", &"fire_pillar", &"cinder_trail"]
+const ABILITIES: Array[StringName] = [&"fireball", &"fire_ring", &"fireburst", &"flame_wave", &"burning_ground", &"flame_strike", &"flame_trail", &"ember_shot", &"flame_lance", &"cinder_spray", &"fire_mine", &"flame_aura"]
 const PASSIVES: Array[StringName] = [&"wildfire", &"flashpoint", &"ashes"]
 const BIG_ENEMY: PackedScene = preload("res://scenes/enemies/knight.tscn")
 const BURNING: int = Status.Kind.BURNING
@@ -16,8 +16,12 @@ func _run_tests() -> void:
 	await _test_floor()
 	await _test_flight()
 	await _test_fireball()
-	await _test_nova_and_inferno()
-	await _test_pillar()
+	await _test_ring()
+	await _test_fireburst()
+	await _test_wave()
+	await _test_all_forms()
+	await _test_ring_and_ground()
+	await _test_strike()
 	await _test_trail()
 	await _test_passives()
 	await _test_pyromancer()
@@ -42,7 +46,7 @@ func _test_tiers() -> void:
 				var before: float = player.damage_log.get_amount(id)
 				var ability: Ability = TrainingBuild.set_ability(player, id, tier, form, 3)
 				ability.set("_cooldown_left", 0.1)
-				if id == &"cinder_trail":
+				if id == &"flame_trail":
 					await _run_circle(100)
 				var dealt: bool = await _wait_for(func() -> bool: return player.damage_log.get_amount(id) > before, 180)
 				await frames(50)
@@ -177,8 +181,103 @@ func _test_fireball() -> void:
 	check("the sun of a Cluster Bomb breaks into three", get_suns.call() == 1 and await _wait_for(func() -> bool: return get_suns.call() == 3, 240))
 
 
-func _test_nova_and_inferno() -> void:
-	section("Flame Nova and Inferno")
+func _test_ring() -> void:
+	section("Fire Ring")
+	await _reset()
+	var near: int = spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -2.6))
+	horde.bodies.hold(near, 9.0)
+	await frames(2)
+	TrainingBuild.set_ability(player, &"fire_ring", 0, 0, 1)
+	player.loadout.get_abilities()[0].make_ready()
+	await frames(40)
+	var band: FireRingBand = _find_node("FireRingBand") as FireRingBand
+	check("a ring stays after the burst", band != null and band.is_standing())
+	var band_id: int = band.get_instance_id() if band != null else 0
+	var before: float = horde.get_agent_health(0)
+	await frames(40)
+	check("it goes on burning whoever stands in it", horde.get_agent_health(0) < before, "%.1f more" % (before - horde.get_agent_health(0)))
+	await place(OPEN_GROUND + Vector3(6.0, 0.0, 0.0))
+	await frames(3)
+	check("it goes where the player goes", is_instance_valid(band) and band.global_position.distance_to(player.global_position) < 0.5)
+	await clear_horde()
+	check("and it burns out", await _wait_for(func() -> bool: return not is_instance_id_valid(band_id), 200))
+
+
+func _test_fireburst() -> void:
+	section("Fireburst")
+	await _reset()
+	var target: int = spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -5.0))
+	horde.bodies.hold(target, 9.0)
+	horde.bodies.hold(spawn_tough(OPEN_GROUND + Vector3(1.2, 0.0, -5.0)), 9.0)
+	horde.bodies.hold(spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -8.5)), 9.0)
+	await frames(2)
+	TrainingBuild.set_ability(player, &"fireburst", 0, 0, 1)
+	player.loadout.get_abilities()[0].make_ready()
+	await _wait_for(func() -> bool: return _find_node("FireburstFuse") != null, 30)
+	silence_abilities()
+	check("the enemy glows before it bursts", is_equal_approx(horde.get_agent_health(0), TOUGH))
+	await _wait_for(func() -> bool: return _find_node("FireburstFuse") == null, 60)
+	check("then it burns that enemy and the one beside it, no one else", horde.get_agent_health(0) < TOUGH and horde.get_agent_health(1) < TOUGH and is_equal_approx(horde.get_agent_health(2), TOUGH))
+
+	await _reset()
+	for n in 5:
+		horde.spawn(0, OPEN_GROUND + Vector3(1.3 * n, 0.0, -5.0))
+		horde.agents.healths[n] = 1.0
+		horde.bodies.hold(n, 9.0)
+	await frames(2)
+	TrainingBuild.set_ability(player, &"fireburst", 4, 1, 1)
+	player.loadout.get_abilities()[0].make_ready()
+	check("Chain Reaction runs through a row", await _wait_for(func() -> bool: return horde.get_count() == 0, 120), "%d left" % horde.get_count())
+
+
+func _test_wave() -> void:
+	section("Flame Wave")
+	await _reset()
+	for n in 3:
+		horde.bodies.hold(spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -3.0 - 1.8 * n)), 9.0)
+	horde.bodies.hold(spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, 4.0)), 9.0)
+	await frames(2)
+	TrainingBuild.set_ability(player, &"flame_wave", 0, 0, 1)
+	player.loadout.get_abilities()[0].make_ready()
+	await _wait_for(func() -> bool: return _find_node("FlameWaveFront") != null, 30)
+	silence_abilities()
+	await _wait_for(func() -> bool: return _find_node("FlameWaveFront") == null, 90)
+	var burned: int = 0
+	for n in 3:
+		if horde.get_agent_health(n) < TOUGH:
+			burned += 1
+	check("it burns everyone in its way", burned == 3, "%d of 3" % burned)
+	check("and no one behind the player", is_equal_approx(horde.get_agent_health(3), TOUGH))
+
+
+## Any forms of a move must work together, both Rare ones too.
+func _test_all_forms() -> void:
+	section("All forms at once")
+	for id: StringName in [&"fire_ring", &"fireburst", &"flame_wave", &"flame_trail", &"ember_shot", &"flame_lance", &"cinder_spray", &"fire_mine", &"flame_aura"]:
+		await _reset()
+		_spawn_crowd()
+		var before: float = player.damage_log.get_amount(id)
+		var ability: Ability = TrainingBuild.set_ability(player, id, AbilityTier.Tier.LEGENDARY, 0, 3)
+		ability.choose_milestone(ability.definition.get_options(AbilityTier.Tier.RARE, [])[1])
+		ability.make_ready()
+		if id == &"flame_trail":
+			await _run_circle(100)
+		var dealt: bool = await _wait_for(func() -> bool: return player.damage_log.get_amount(id) > before, 120)
+		await frames(140)
+		check("%s" % id, dealt, "%.0f damage" % (player.damage_log.get_amount(id) - before))
+
+
+## The first node in the level whose script has this class name.
+func _find_node(type: String) -> Node:
+	for node in get_tree().root.find_children("*", "Node3D", true, false):
+		var script: Script = node.get_script() as Script
+		if script != null and script.get_global_name() == type and not node.is_queued_for_deletion():
+			return node
+	return null
+
+
+func _test_ring_and_ground() -> void:
+	section("Fire Ring and Burning Ground")
 	await _reset()
 	spawn_ring(8, OPEN_GROUND, 1.8)
 	spawn_ring(16, OPEN_GROUND, 5.3)
@@ -187,14 +286,14 @@ func _test_nova_and_inferno() -> void:
 		if horde.get_agent_position(i).distance_to(OPEN_GROUND) > 4.0:
 			horde.agents.healths[i] = TOUGH
 			horde.bodies.hold(i, 5.0)
-	TrainingBuild.set_ability(player, &"flame_nova", 1, 0, 1)
+	TrainingBuild.set_ability(player, &"fire_ring", 1, 0, 1)
 	player.loadout.get_abilities()[0].set("_cooldown_left", 0.02)
 	await frames(8)
 	silence_abilities()
 	check("bodies it kills set others alight where they land", await _wait_for(func() -> bool: return _count_burning() >= 3, 80), "%d burn" % _count_burning())
 
 	await _reset()
-	var field: InfernoField = InfernoField.new()
+	var field: BurningField = BurningField.new()
 	field.feeds = true
 	field.creeps = true
 	field.burn(self, Vector3(0.0, 0.0, -4.0), 3.0, 2.0, _make_fire_hit(&"test_b", 0.0))
@@ -211,13 +310,13 @@ func _test_nova_and_inferno() -> void:
 
 	await _reset()
 	await _hold_crowd(Vector3(0.0, 0.0, -5.0), 10, 1.5)
-	TrainingBuild.set_ability(player, &"inferno", 4, 0, 1)
+	TrainingBuild.set_ability(player, &"burning_ground", 4, 0, 1)
 	player.loadout.get_abilities()[0].set("_cooldown_left", 0.02)
 	check("Fire Whirl spins light enemies up", await _wait_for(func() -> bool: return _count_flag(HordeBodies.Flag.HANGING) >= 3, 120))
 
 
-func _test_pillar() -> void:
-	section("Fire Pillar")
+func _test_strike() -> void:
+	section("Flame Strike")
 	await _reset()
 	horde.spawn(1, Vector3(0.0, 0.0, -5.0))
 	horde.agents.healths[0] = TOUGH
@@ -225,11 +324,11 @@ func _test_pillar() -> void:
 	for n in 6:
 		horde.agents.healths[spawn_tough(Vector3(0.0, 0.0, -5.0) + _around(n, 6, 0.9))] = 500.0
 	await frames(2)
-	TrainingBuild.set_ability(player, &"fire_pillar", 3, 0, 1)
+	TrainingBuild.set_ability(player, &"flame_strike", 3, 0, 1)
 	player.loadout.get_abilities()[0].set("_cooldown_left", 0.02)
 	check("light enemies fly", await _wait_for(func() -> bool: return _count_flag(HordeBodies.Flag.FLYING) >= 2, 60))
 	check("armor melts", horde.status.burn.is_melted(0))
-	check("a crack stays", FirePatches.find(self).find_from(&"fire_pillar").size() >= 1)
+	check("a crack stays", FirePatches.find(self).find_from(&"flame_strike").size() >= 1)
 	silence_abilities()
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = 100.0
@@ -240,7 +339,7 @@ func _test_pillar() -> void:
 	await _reset()
 	var knight: BigEnemy = _add_boss(Vector3(0.0, 0.0, -9.0))
 	await frames(2)
-	TrainingBuild.set_ability(player, &"fire_pillar", 4, 0, 1)
+	TrainingBuild.set_ability(player, &"flame_strike", 4, 0, 1)
 	player.loadout.get_abilities()[0].set("_cooldown_left", 0.02)
 	check("Fault Line runs to a boss and melts it", await _wait_for(func() -> bool: return knight.status.melted_time > 0.0, 120))
 	check("and the boss burns", BurnRules.get_burning_bosses(self).size() == 1)
@@ -248,12 +347,12 @@ func _test_pillar() -> void:
 
 
 func _test_trail() -> void:
-	section("Cinder Trail")
+	section("Flame Trail")
 	await _reset()
-	TrainingBuild.set_ability(player, &"cinder_trail", 1, 0, 1)
+	TrainingBuild.set_ability(player, &"flame_trail", 1, 0, 1)
 	await _run_circle(60)
 	var trail: int = player.loadout.get_abilities()[0].call("get_trail").size()
-	check("running leaves a trail", trail >= 5, "%d flames" % trail)
+	check("running leaves a trail", trail >= 3, "%d circles" % trail)
 	var knight: BigEnemy = _add_boss(player.global_position + Vector3(1.0, 0.0, 0.0))
 	knight.get_node("AI").set_physics_process(false)
 	(player.get_node("Jump") as PlayerJump).request()
@@ -266,7 +365,7 @@ func _test_trail() -> void:
 	await _reset()
 	for tier: int in [4, 5]:
 		await _reset()
-		TrainingBuild.set_ability(player, &"cinder_trail", tier, 0, 1)
+		TrainingBuild.set_ability(player, &"flame_trail", tier, 0, 1)
 		# Run a circle around some light enemies and a Brute.
 		var middle: Vector3 = Vector3(0.0, 0.0, 0.0)
 		await _hold_crowd(middle, 6, 0.7)

@@ -151,7 +151,7 @@ func _on_killed(death: DeathInfo) -> void:
 		return
 	var time: float = clampf(2.0 * death.velocity.y / GibSim.GRAVITY, 0.2, 1.5)
 	_booked.append([death.position + flat * time, time])
-	# Flame Nova sends embers of its own with the bodies it throws.
+	# Fire Ring sends embers of its own with the bodies it throws.
 	if not death.thrown:
 		FlyingEmbers.throw(self, death.position + Vector3.UP * 0.8, death.velocity, _make_hit(), _RADIUS, 0.28)
 

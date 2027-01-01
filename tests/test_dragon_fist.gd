@@ -105,7 +105,7 @@ func _test_coiled_dragon() -> void:
 	await _reset()
 	var close: Foe = _spawn_still(OPEN_GROUND + Vector3(1.9, 0.0, 0.0))
 	var far: Foe = _spawn_still(OPEN_GROUND + AHEAD * 11.0)
-	var nova: Ability = await _take(&"flame_nova", 3)
+	var nova: Ability = await _take(&"fire_ring", 3)
 	nova.set_physics_process(false)
 	for n in 3:
 		nova.call("_activate")

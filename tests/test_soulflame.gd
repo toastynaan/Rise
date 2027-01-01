@@ -95,7 +95,7 @@ func _test_blue_hearth() -> void:
 	var place_of_fire: Vector3 = OPEN_GROUND + Vector3(0.0, 0.0, -7.0)
 	for n in 20:
 		_spawn_still(place_of_fire + Vector3(n % 5 * 0.6 - 1.2, 0.0, n / 5 * 0.6 - 1.0))
-	_take(&"inferno", 3)
+	_take(&"burning_ground", 3)
 	await _until(func() -> bool: return _find("BlueHearth") != null, 400)
 	remove_abilities()
 	await frames(40)

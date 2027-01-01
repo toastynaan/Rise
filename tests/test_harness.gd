@@ -70,6 +70,7 @@ func _get_scene_path() -> String:
 func _load_arena() -> void:
 	# Tests must never write to the player's real save data.
 	Codex.save_enabled = false
+	CardDealer.only_school = -1
 	var arena_scene: PackedScene = load(_get_scene_path())
 	arena = arena_scene.instantiate() as Node3D
 	for node_name in NODES_TO_REMOVE:

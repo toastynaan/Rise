@@ -1,6 +1,6 @@
 extends Ability
 ## A ring that bursts outward from the player and hits everything it
-## reaches. Flame Nova and Frost Nova are this script with different
+## reaches. Fire Ring and Frost Nova are this script with different
 ## numbers. It only fires when an enemy is in reach.
 ##
 ## Values read from the data file: damage, cooldown, radius, force,

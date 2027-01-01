@@ -69,5 +69,5 @@ passives = Array[StringName]([&"cruel", &"lasting", &"swift"])
 primary_skill = &"detonate"
 movement_skill = &"comet_step"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
-big_move = &"cinder_trail"
+big_move = &"flame_trail"
 merged_ability = &"conflagration"

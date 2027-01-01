@@ -75,7 +75,7 @@ func _test_limits() -> void:
 
 func _test_who_leaves_lines() -> void:
 	section("Cuts leave lines")
-	for id: StringName in [&"severing_slash", &"cleave", &"cross_slash", &"blade_orbit", &"phantom_blades"]:
+	for id: StringName in [&"severing_slash", &"crescent_slash", &"piercing_thrust", &"flying_sword", &"blade_barrage", &"sword_rain", &"cleave", &"cross_slash", &"blade_orbit", &"phantom_blades"]:
 		await _reset()
 		for n in 8:
 			_spawn_still(OPEN_GROUND + Vector3.FORWARD.rotated(Vector3.UP, n) * 2.4)

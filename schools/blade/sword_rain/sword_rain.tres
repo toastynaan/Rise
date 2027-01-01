@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blade/sword_rain/sword_rain.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_swords"]
+script = ExtResource("up")
+stat = "swords"
+label = "Swords"
+amount = 1.0
+max_steps = 6
+rank_gap = 3
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.1
+max_steps = 17
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size of the blow"
+amount = 0.12
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.1
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="m_planted"]
+script = ExtResource("ms")
+id = &"planted"
+tier = 1
+title = "Planted"
+text = "A standing sword also cuts whoever walks into it, at 70% of its strength."
+assign = {"planted": 0.7}
+
+[sub_resource type="Resource" id="m_downpour"]
+script = ExtResource("ms")
+id = &"downpour"
+tier = 2
+title = "Downpour"
+text = "Three more swords fall each time.
+They hit 20% softer."
+add = {"swords": 3.0}
+scale = {"damage": 0.8}
+grades = Array[int]([1, 3, 0])
+
+[sub_resource type="Resource" id="m_titan_blade"]
+script = ExtResource("ms")
+id = &"titan_blade"
+tier = 2
+title = "Titan Blades"
+text = "The swords are 70% longer, cut half again as wide and hit 80% harder.
+They come 25% slower."
+scale = {"damage": 1.8, "size": 1.7, "radius": 1.5, "cooldown": 1.25}
+grades = Array[int]([3, 1, 0])
+
+[sub_resource type="Resource" id="m_breaking_steel"]
+script = ExtResource("ms")
+id = &"breaking_steel"
+tier = 3
+title = "Breaking Steel"
+text = "A sword that has stood its time bursts, and cuts everyone round it again at 80% of its strength."
+assign = {"breaks": 0.8}
+
+[sub_resource type="Resource" id="m_storm_of_swords"]
+script = ExtResource("ms")
+id = &"storm_of_swords"
+tier = 4
+title = "Storm of Swords"
+text = "Every fourth time, fourteen more swords fall all round you."
+assign = {"storm_every": 4.0, "storm": 14.0}
+
+[resource]
+script = ExtResource("1")
+id = &"sword_rain"
+display_name = "Sword Rain"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
+summary = "A sword falls out of the sky on the nearest enemy and cuts everyone where it lands."
+base_values = {"damage": 9.0, "cooldown": 1.6, "range": 10.0, "radius": 1.4, "swords": 1.0, "stays": 2.0, "size": 1.8}
+upgrades = Array[ExtResource("up")]([SubResource("u_swords"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_planted"), SubResource("m_downpour"), SubResource("m_titan_blade"), SubResource("m_breaking_steel"), SubResource("m_storm_of_swords")])

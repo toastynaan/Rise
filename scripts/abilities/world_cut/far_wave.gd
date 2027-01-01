@@ -29,6 +29,7 @@ static func send(source: Node, wave: SlashWave, origin: Vector3, direction: Vect
 	second.is_low = wave.is_low
 	second.half_width = wave.half_width
 	second.grows = wave.grows
+	second.school = wave.school
 	second.max_distance = distance
 	Level.of(source).add_child(second)
 	second.launch(Vector3(place.x, wave.global_position.y, place.z), -direction, PortalShots.copy_hit(hit, _SHARE))

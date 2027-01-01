@@ -18,7 +18,7 @@ var _cards: FlameCards
 
 
 func _ready() -> void:
-	_cards = FlameCards.make(_CAPACITY)
+	_cards = FlameCards.make_fire(_CAPACITY)
 	add_child(_cards)
 
 
@@ -49,7 +49,7 @@ func _add_swarm(camera: Camera3D, delta: float) -> void:
 		var power: float = agents.status_powers[i * Status.COUNT + Status.Kind.BURNING]
 		var fade: float = clampf(agents.status_times[i * Status.COUNT + Status.Kind.BURNING] / 0.5, 0.0, 1.0)
 		var grown: float = clampf(agents.burn_ages[i] / _GROW_TIME, 0.2, 1.0) * lerpf(0.5, 1.0, fade)
-		var tall: float = size * (1.25 + minf(power * 0.045, 0.8) + burn.flare * 1.3) * grown
+		var tall: float = size * (0.85 + minf(power * 0.03, 0.5) + burn.flare * 0.8) * grown
 		var step: Vector3 = agents.positions[i] - agents.previous_positions[i]
 		var lean: float = clampf(-step.dot(side) * 6.0, -0.7, 0.7)
 		var flame_seed: float = fmod(agents.serials[i] * 0.137, 1.0)
@@ -58,9 +58,9 @@ func _add_swarm(camera: Camera3D, delta: float) -> void:
 		var lying: float = absf(sin(agents.tilts[i]))
 		tall *= 1.0 - 0.35 * lying
 		lift *= 1.0 - 0.8 * lying
-		_cards.add(place + Vector3.UP * lift, size * (1.0 + 0.5 * lying), tall, flame_seed, (0.85 + burn.flare * 0.5) * fade, lean, 0.6)
+		_cards.add(place + Vector3.UP * lift, size * (0.85 + 0.4 * lying), tall, flame_seed, (0.85 + burn.flare * 0.5) * fade, lean, 0.6)
 		if distance < _NEAR:
-			_cards.add(place + Vector3.UP * lift * 0.4 + side * 0.12 * size, size * 0.8, tall * 0.75, 1.0 - flame_seed, 0.75 * fade, lean)
+			_cards.add(place + Vector3.UP * lift * 0.4 + side * 0.12 * size, size * 0.6, tall * 0.75, 1.0 - flame_seed, 0.75 * fade, lean)
 		FireLights.offer(self, place, 0.4)
 
 

@@ -50,6 +50,8 @@ var leaves_walls: bool = false
 ## Above 0 the wave is of blood, and gains this many meters to each side
 ## with every body it slices (Red Crescent).
 var grows: float = 0.0
+## The school whose colours it has. See BladePaint.
+var school: int = Schools.School.BLADE
 
 var _origin: Vector3 = Vector3.ZERO
 var _direction: Vector3 = Vector3.FORWARD
@@ -63,7 +65,7 @@ var _bosses_cut: Array[BigEnemy] = []
 var _material: ShaderMaterial = ShaderMaterial.new()
 var _visual: MeshInstance3D
 var _first_width: float = 1.7
-## How high over the ground it flies. It follows slopes.
+## How high over the ground a low wave flies. It follows slopes.
 var _above: float = 1.0
 
 
@@ -108,7 +110,9 @@ func _physics_process(delta: float) -> void:
 	if cuts_walls and Destruction.blast(get_tree(), _origin + _direction * _travelled, half_width, _WALL_FORCE) > 0:
 		_breach_end = _travelled + _BREACH_LENGTH
 	global_position = _origin + _direction * _travelled
-	if _horde != null:
+	# Only a wave that skims the floor follows it. Any other would look as if it
+	# rode up every hill.
+	if is_low and _horde != null:
 		global_position.y = _horde.nav.glide(global_position, _above)
 	if is_low and Engine.get_physics_frames() % _SPARK_EVERY_TICKS == 0:
 		SteelSparks.fire(self, global_position + _side * randf_range(-0.6, 0.6) * half_width, -_direction)
@@ -143,7 +147,8 @@ func _end_crossing() -> void:
 func _is_at_wall() -> bool:
 	if _horde == null or not _horde.is_running() or _travelled <= _breach_end:
 		return false
-	return not _horde.nav.is_walkable_at(global_position + _direction * 0.5)
+	var ahead: Vector3 = global_position + _direction * 0.5
+	return not _horde.nav.is_walkable_at(ahead) or _horde.nav.get_height_over(ahead) < 0.0
 
 
 ## Hits the swarm enemies in the strip between two distances along the path.
@@ -203,9 +208,7 @@ func _add_visual() -> void:
 	_material.set_shader_parameter("half_width", half_width * 1.1)
 	_material.set_shader_parameter("half_depth", quad.size.y * 0.5)
 	_material.set_shader_parameter("seed", randf() * 9.0)
-	SchoolPaint.fill(_material, Schools.School.BLADE)
-	if grows > 0.0:
-		SchoolPaint.fill(_material, Schools.School.BLOOD)
+	SchoolPaint.fill(_material, school)
 	_material.set_shader_parameter("open", 0.35)
 	create_tween().tween_property(_material, "shader_parameter/open", 1.0, _OPEN_TIME).set_ease(Tween.EASE_OUT)
 	var visual: MeshInstance3D = MeshInstance3D.new()

@@ -73,7 +73,8 @@ func _test_dawn() -> void:
 	for n in 3:
 		await _start()
 		await _hold_crowd(player.global_position, 8, 2.6)
-		var nova: Ability = _fused(&"flame_nova", 1)
+		var nova: Ability = _fused(&"fire_ring", 1)
+		nova.make_ready()
 		await _wait_for(func() -> bool: return not _find_all("FireRing").is_empty(), 100)
 		nova.set_physics_process(false)
 		await frames(6)

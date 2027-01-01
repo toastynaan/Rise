@@ -22,6 +22,7 @@ Open `project.godot` in Godot 4.8 and press F5. The game starts fullscreen in th
 | Scene | What it is for | How to open it |
 |---|---|---|
 | `scenes/floors/forest.tscn` | A real run | F5 |
+| `scenes/arenas/practice_yard.tscn` | **Practice yard:** one move at a time on standing targets, with keys for move, tier, form, targets, night and slow motion. Nothing here reaches a real run | Escape, then "Practice yard" |
 | `scenes/arenas/spike_arena.tscn` | **Training arena:** any move, class, Fusion, passive, trophy and crowd. Press T | Escape, then "Training arena" |
 | `scenes/arenas/movement_yard.tscn` | **Movement yard:** only movement. R goes back to the top, L gives a level, T opens the upgrades | F6 in the editor |
 
@@ -74,7 +75,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/combat/` | Hits, statuses, health, the damage log |
 | `scripts/feedback/`, `scripts/ui/` | Visual feedback only, see [How attacks are painted](#how-attacks-are-painted). HUD and menus, built in code with `UiKit` |
 | `scripts/worlds/` | The worlds of floors 2 to 6, built from a seed. See [Levels](#levels) |
-| `scripts/world/` | Sloping ground, the yard, the training arena |
+| `scripts/world/` | Sloping ground, the movement yard, the practice yard (`practice_yard.gd` has its keys), the training arena |
 | `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Ascent` (which floor, and the build carried down), `Descent` (the fade between floors) |
 | `resources/` | All data: abilities, classes, enemies and their `bodies/`, floors, forest, fusions, player, summons, trophies |
 | `tools/` | Scene builders, the forest's layout, and the sound generators |
@@ -86,7 +87,7 @@ From a terminal, with the same forest again (each run prints its seed):
 
 ### The scenes
 
-The floors, the yard, the arena and the hero's body are **made by the scripts in `tools/`**. Edits made to them in the editor are lost at the next build.
+The floors, the yards, the arena and the hero's body are **made by the scripts in `tools/`**. Edits made to them in the editor are lost at the next build.
 
 ```text
 Forest (tools/build_forest.gd)
@@ -253,7 +254,7 @@ Nothing warns you about most of these.
 - Instance colours of a `MultiMesh`, and the `COLOR` of a particle, reach the shader in linear light, not as you typed them.
 - Keep fire low or away from the player. It must not stand between them and the camera.
 - A shot never keeps its height over the ground, or it rides up hills. `BoltShot` flies in a straight line (`aim_at()`) and bursts on what it touches.
-- What a projectile sheds belongs to the world, not to the projectile. A trail that is its child turns with it like a stick. See `FireballTrail`.
+- What a projectile sheds belongs to the world, not to the projectile. A trail that is its child turns with it like a stick. See `FireShed`.
 
 ## Levels
 

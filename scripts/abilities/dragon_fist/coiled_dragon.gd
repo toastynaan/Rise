@@ -1,6 +1,6 @@
 class_name CoiledDragon
 extends Node3D
-## Coiled Dragon, Flame Nova with the Dragon Fist Fusion. The ring does not
+## Coiled Dragon, Fire Ring with the Dragon Fist Fusion. The ring does not
 ## fade. It lies around the player as a dragon of fire and burns those it
 ## touches. The next heavy blow sends it out along the punch.
 ##

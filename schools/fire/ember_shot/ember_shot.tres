@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/ember_shot/ember_shot.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.03
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 0.9
+max_steps = 14
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 0.8
+max_steps = 7
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Ember speed"
+amount = 4.0
+max_steps = 4
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_shots"]
+script = ExtResource("up")
+stat = "shots"
+label = "Embers"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="m_double_tap"]
+script = ExtResource("ms")
+id = &"double_tap"
+tier = 1
+title = "Double Tap"
+text = "Each shot sends a second ember at another enemy."
+add = {"shots": 1.0}
+
+[sub_resource type="Resource" id="m_hot_barrel"]
+script = ExtResource("ms")
+id = &"hot_barrel"
+tier = 2
+title = "Hot Barrel"
+text = "The faster you run, the faster it shoots: 70% faster at a full run."
+assign = {"barrel": 0.7}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_hornets"]
+script = ExtResource("ms")
+id = &"hornets"
+tier = 2
+title = "Hornets"
+text = "Embers turn after their target, go through it and hit one more."
+add = {"pierce": 1.0}
+assign = {"homes": 9.0}
+grades = Array[int]([2, 2, 2])
+
+[sub_resource type="Resource" id="m_kindler"]
+script = ExtResource("ms")
+id = &"kindler"
+tier = 3
+title = "Kindler"
+text = "An ember deals double damage to an enemy that burns already."
+assign = {"kindles": 2.0}
+
+[sub_resource type="Resource" id="m_ember_storm"]
+script = ExtResource("ms")
+id = &"ember_storm"
+tier = 4
+title = "Ember Storm"
+text = "Every enemy that an ember kills sends two more embers at the next ones."
+assign = {"storm": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"ember_shot"
+display_name = "Ember Shot"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 3, 1])
+status = 0
+summary = "Shoots small embers very fast. Each one flies at the nearest enemy that does not burn yet."
+base_values = {"damage": 3.2, "cooldown": 0.45, "range": 13.0, "speed": 36.0, "shots": 1.0, "pierce": 1.0, "force": 1.5, "status_time": 3.0, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_cooldown"), SubResource("u_damage"), SubResource("u_status_power"), SubResource("u_speed"), SubResource("u_shots")])
+milestones = Array[ExtResource("ms")]([SubResource("m_double_tap"), SubResource("m_hot_barrel"), SubResource("m_hornets"), SubResource("m_kindler"), SubResource("m_ember_storm")])

@@ -100,13 +100,13 @@ func _test_round_trip() -> void:
 func _test_distant_footsteps() -> void:
 	section("Distant Footsteps")
 	await _begin()
-	TrainingBuild.set_ability(player, &"cinder_trail", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"flame_trail", 3, 0, 0, true)
 	var offset: Vector3 = DistantSteps.get_offset(rule.pair)
 	Input.action_press("move_right")
-	await frames(40)
+	await frames(70)
 	Input.action_release("move_right")
 	var patches: FirePatches = FirePatches.find(self)
-	var here: Array[FirePatch] = patches.find_from(&"cinder_trail").filter(func(patch: FirePatch) -> bool: return patch.position.z > -4.0)
+	var here: Array[FirePatch] = patches.find_from(&"flame_trail").filter(func(patch: FirePatch) -> bool: return patch.position.z > -4.0)
 	var there: int = 0
 	for patch in here:
 		there += int(patches.find_nearest(patch.position + offset, 0.6) != null)

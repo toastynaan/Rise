@@ -17,7 +17,7 @@ const SPOTS: Array[String] = ["30:0", "0:-14"]
 ## Some attacks need the player to run past or to look the other way.
 const HABITS: Dictionary = {
 	"phantom_blades": {"run": "40"}, "afterimage": {"run": "40"}, "debris_storm": {"run": "40"},
-	"cinder_trail": {"run": "40"}, "blizzard": {"yaw": "180"},
+	"flame_trail": {"run": "40"}, "blizzard": {"yaw": "180"},
 	"soul_devour": {"with": "soul_shards,soul_drain", "health": "0.6", "wait": "400"},
 	"retribution": {"wait": "300"}, "maelstrom": {"run": "150"},
 }
@@ -25,7 +25,7 @@ const HABITS: Dictionary = {
 const SKILL_HABITS: Dictionary = {
 	"bladedancer": {"run": "45"}, "crimson_duelist": {"hold": "118"}, "steamcaller": {"again": "50"},
 	"necromancer": {"with": "raise_dead,bone_colossus", "warm": "200", "crowd": "16"},
-	"ashwalker": {"with": "flame_nova,inferno", "warm": "110"},
+	"ashwalker": {"with": "fire_ring,burning_ground", "warm": "110"},
 	"berserker:2": {"pin": "0"}, "bladedancer:2": {"pin": "0"}, "bulwark:2": {"pin": "0"},
 	"blood_reaper:2": {"pin": "0"}, "cryomancer:2": {"pin": "0"}, "ashwalker:2": {"pin": "0"},
 	"soulreaper:2": {"pin": "0"},

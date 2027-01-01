@@ -2,7 +2,7 @@ class_name FlyingEmbers
 extends Node3D
 ## Lumps of fire that fly in an arc and burn what they land on: the embers
 ## of a Fireball, the small bombs of Cluster Bomb, the spit of a Volcano,
-## the fire on a body that Flame Nova throws.
+## the fire on a body that Fire Ring throws.
 ##
 ##   FlyingEmbers.toss(self, from, to, 0.6, hit, 0.8)   seconds, hit, reach
 ##   FlyingEmbers.throw(self, from, velocity, hit, 1.4)  the arc of a body
@@ -58,7 +58,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	_cards = FlameCards.make(_CAPACITY * 2)
+	_cards = FlameCards.make_fire(_CAPACITY * 2)
 	add_child(_cards)
 
 

@@ -304,17 +304,18 @@ void fragment() {
 		EMISSION += COLOR.rgb * glow * glow_strength * flicker * (1.0 - wound);
 	}
 
-	// A burning body turns to coal from the outside in. Embers glow in the
-	// cracks.
+	// A burning body turns to coal from the outside in. Embers glow in a few
+	// thin cracks. Any more, and a burning crowd looks like leopard skin.
 	if (burnt > 0.0) {
 		float grain = noise(rest * 5.0 + seed) * 0.65 + noise(rest * 13.0 + seed) * 0.35;
 		float coal = smoothstep(0.85 - burnt * 0.9, 1.0 - burnt * 0.8, grain);
-		float vein = 1.0 - smoothstep(0.0, 0.11, abs(noise(rest * 9.0 + seed * 2.0) - 0.5));
+		float vein = 1.0 - smoothstep(0.0, 0.045, abs(noise(rest * 7.0 + seed * 2.0) - 0.5));
+		vein *= smoothstep(0.52, 0.66, noise(rest * 2.6 + seed * 3.0));
 		float breath = 0.55 + 0.45 * sin(TIME * 4.0 + seed * 3.0 + rest.y * 5.0);
-		ALBEDO = mix(ALBEDO, vec3(0.018, 0.014, 0.012), coal * 0.95);
+		ALBEDO = mix(ALBEDO, vec3(0.018, 0.014, 0.012), coal * 0.82);
 		ROUGHNESS = mix(ROUGHNESS, 0.95, coal);
 		EMISSION = mix(EMISSION, vec3(0.0), coal * (1.0 - lit));
-		EMISSION += vec3(1.0, 0.24, 0.03) * (vein * coal * breath * 1.5 + (1.0 - coal) * 0.12 + rim * 0.5);
+		EMISSION += vec3(1.0, 0.24, 0.03) * (vein * coal * breath * 1.5 + (1.0 - coal) * 0.1 + rim * 0.35);
 	}
 
 	// Ice creeps over the body from the feet up. A Chilled one only wears

@@ -15,7 +15,7 @@ static func redden(cards: FlameCards) -> void:
 	_tint((cards.multimesh.mesh as QuadMesh).material as ShaderMaterial)
 
 
-## Recolours a batch from FirePatchesView.make_floor().
+## Recolours a batch from GlowFloor.make().
 static func redden_floor(batch: MultiMeshInstance3D) -> void:
 	var material: ShaderMaterial = (batch.multimesh.mesh as PlaneMesh).material as ShaderMaterial
 	material.set_shader_parameter("ember_color", MID)

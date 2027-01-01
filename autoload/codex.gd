@@ -11,6 +11,8 @@ const _SECTION: String = "classes"
 
 ## Tests turn this off so they never write to the player's real file.
 var save_enabled: bool = true
+## The practice yard turns this on. Classes tried there do not count as found.
+var is_practice: bool = false
 
 var _discovered: Dictionary = {}
 
@@ -28,7 +30,7 @@ func is_discovered(id: StringName) -> bool:
 
 
 func discover(id: StringName) -> void:
-	if _discovered.has(id):
+	if is_practice or _discovered.has(id):
 		return
 	_discovered[id] = true
 	if not save_enabled:

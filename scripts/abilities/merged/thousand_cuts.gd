@@ -1,4 +1,4 @@
-extends "res://scripts/abilities/blade/blade_orbit.gd"
+extends "res://schools/blade/blade_orbit/blade_orbit.gd"
 ## Thousand Cuts (Blade): Blade Orbit and Cross Slash in one. Two rings of
 ## blades circle the player. Every few seconds they open wide, and four long
 ## cuts cross through the thickest group and turn there like a mill.

@@ -106,7 +106,7 @@ func _test_pyre_archers() -> void:
 func _test_open_grave() -> void:
 	section("Open Grave")
 	await _reset()
-	_take(&"fire_pillar", 3)
+	_take(&"flame_strike", 3)
 	_spawn_still(Vector3(0.0, 0.0, -4.0))
 	await _until(func() -> bool: return burning.get_count() > 0, 300)
 	silence_abilities()

@@ -59,6 +59,14 @@ func get_body() -> BodyKind:
 	return _horde.get_body(index)
 
 
+## How big its body is. 1 is an enemy of normal size.
+func get_body_scale() -> float:
+	var index: int = get_index()
+	if index != -1:
+		return _horde.enemy_types[_horde.agents.type_ids[index]].body_scale
+	return _boss.body_scale if is_instance_valid(_boss) else 1.0
+
+
 ## The boss it is, or null.
 func get_boss() -> BigEnemy:
 	return _boss if is_instance_valid(_boss) else null

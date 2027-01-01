@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schools/blade/blade_preview.gd" id="script"]
+
+[sub_resource type="Environment" id="sky"]
+resource_local_to_scene = true
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.55
+glow_hdr_threshold = 1.1
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+resource_local_to_scene = true
+specular_mode = 2
+
+[sub_resource type="PlaneMesh" id="plane"]
+size = Vector2(80, 80)
+
+[sub_resource type="WorldBoundaryShape3D" id="ground"]
+
+[sub_resource type="StandardMaterial3D" id="cloth"]
+albedo_color = Color(0.16, 0.13, 0.14, 1)
+specular_mode = 2
+
+[sub_resource type="CapsuleMesh" id="body"]
+radius = 0.28
+height = 1.75
+
+[node name="BladePreview" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("sky")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8, -0.35, 0.49, 0, 0.81, 0.58, -0.6, -0.47, 0.65, 0, 8, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Look" type="MeshInstance3D" parent="Floor"]
+material_override = SubResource("grass")
+mesh = SubResource("plane")
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("ground")
+
+[node name="Hero" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Hero"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+material_override = SubResource("cloth")
+mesh = SubResource("body")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 70.0

@@ -1,99 +1,106 @@
 class_name FirePatchesView
 extends Node3D
-## Draws the patches of FirePatches: the glowing floor in one batch and the
-## flames that stand on it in another. Visual only.
+## Draws the patches of FirePatches: low flames that stand on them, in one batch
+## for each size, and the ground that they burn. RoundFires draws the flames of
+## the round ones. Visual only.
 
-const _FLOOR_SHADER: Shader = preload("res://shaders/fire_floor.gdshader")
-const _STRIDE: int = 16
-const _MAX_FLAMES: int = 520
-const _MOST_PER_PATCH: int = 26
-const _GOLDEN_ANGLE: float = 2.39996
-const _LIGHT_TIME: float = 0.18
-const _FADE_TIME: float = 0.6
-## The floor of a patch is drawn a little wider than it burns.
-const _FLOOR_SCALE: float = 1.2
+const _SHADER: Shader = preload("res://schools/fire/shared/field_fire.gdshader")
+## How many flames a patch has, and up to which radius in meters.
+const _FLAMES: Array[int] = [7, 17, 32]
+const _UP_TO: Array[float] = [1.4, 2.8, INF]
+const _GROWS_IN: float = 0.2
+const _DIES_IN: float = 0.7
+## Molten ground glows more, and burns lower.
+const _MOLTEN_HEIGHT: float = 0.55
+## A patch that has moved this far, in its own radius, burns new ground.
+const _NEW_GROUND: float = 0.55
+const _STAYS_HOT: float = 0.3
 
 var patches: FirePatches
 
-var _floor: MultiMeshInstance3D
-var _flames: FlameCards
-var _buffer: PackedFloat32Array = PackedFloat32Array()
+var _batches: Array[MultiMeshInstance3D] = []
+## The ground under each patch: FirePatch to BurntGround.Mark.
+var _burnt: Dictionary = {}
+var _now: float = 0.0
 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_floor = make_floor(FirePatches.CAPACITY)
-	add_child(_floor)
-	_buffer.resize(FirePatches.CAPACITY * _STRIDE)
-	_flames = FlameCards.make(_MAX_FLAMES)
-	add_child(_flames)
+	for count in _FLAMES:
+		var batch: MultiMeshInstance3D = make_batch(FlameMeshes.field(count, 0), _SHADER)
+		add_child(batch)
+		_batches.append(batch)
 
 
-## A batch of flat squares in the burning floor shader.
-static func make_floor(capacity: int) -> MultiMeshInstance3D:
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(2.0, 2.0)
-	var material: ShaderMaterial = ShaderMaterial.new()
-	material.shader = _FLOOR_SHADER
-	# Under everything else that is see-through, or it hides the flames.
-	material.render_priority = -1
-	plane.material = material
+## A batch with room for every patch.
+static func make_batch(shape: Mesh, shader: Shader) -> MultiMeshInstance3D:
 	var batch: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	batch.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	batch.extra_cull_margin = 16384.0
+	batch.material_override = FlameMeshes.make_paint(shader)
 	batch.multimesh = MultiMesh.new()
 	batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	batch.multimesh.use_custom_data = true
-	batch.multimesh.mesh = plane
-	batch.multimesh.instance_count = capacity
+	batch.multimesh.mesh = shape
+	batch.multimesh.instance_count = FirePatches.CAPACITY
 	batch.multimesh.visible_instance_count = 0
-	batch.multimesh.custom_aabb = AABB(Vector3(-500.0, -50.0, -500.0), Vector3(1000.0, 100.0, 1000.0))
 	return batch
 
 
-## Writes one square into the buffer of a batch from make_floor().
-static func write_floor(buffer: PackedFloat32Array, slot: int, place: Vector3, radius: float, look_seed: float, glow: float, scorch: float, molten: float) -> void:
-	var at: int = slot * _STRIDE
-	buffer[at] = radius
-	buffer[at + 3] = place.x
-	buffer[at + 5] = 1.0
-	# Each square lies a hair above the last, so overlaps do not flicker.
-	buffer[at + 7] = place.y + 0.03 + fmod(slot * 0.0007, 0.05)
-	buffer[at + 10] = radius
-	buffer[at + 11] = place.z
-	buffer[at + 12] = look_seed
-	buffer[at + 13] = glow
-	buffer[at + 14] = scorch
-	buffer[at + 15] = molten
-
-
-func _process(_delta: float) -> void:
-	_flames.clear()
-	var shown: int = 0
-	for patch in patches.all:
-		var fade: float = clampf(patch.age / _LIGHT_TIME, 0.0, 1.0) * clampf(patch.time_left / _FADE_TIME, 0.0, 1.0)
-		var molten: float = 1.0 if patch.look == FirePatch.Look.MOLTEN else 0.0
-		write_floor(_buffer, shown, patch.position, patch.radius * _FLOOR_SCALE, patch.flame_seed, fade * (0.9 + molten * 0.5 + patch.flare * 0.7), minf(fade * 2.0, 1.0), molten)
-		shown += 1
-		_add_flames(patch, fade)
-		FireLights.offer(self, patch.position, clampf(patch.radius * 0.6, 0.3, 3.0) * fade)
-	if shown > 0:
-		_floor.multimesh.buffer = _buffer
-	_floor.multimesh.visible_instance_count = shown
-	_flames.show_cards()
-
-
-func _add_flames(patch: FirePatch, fade: float) -> void:
-	if patch.flame_height <= 0.0:
+## Patches of one kind, the furthest first. They are see-through, so a near one
+## has to be painted over a far one.
+static func sort_far_to_near(all: Array[FirePatch], camera: Camera3D) -> void:
+	if camera == null or all.size() < 2:
 		return
-	var total: int = clampi(roundi(patch.radius * patch.radius * 2.6), 3, _MOST_PER_PATCH)
-	var tall: float = (1.0 + minf(patch.radius, 4.0) * 0.17) * patch.flame_height * (1.0 + patch.flare * 1.2)
+	var eye: Vector3 = camera.global_position
+	all.sort_custom(func(a: FirePatch, b: FirePatch) -> bool: return a.position.distance_squared_to(eye) > b.position.distance_squared_to(eye))
+
+
+func _process(delta: float) -> void:
+	_now += delta
+	_burn_ground()
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var shown: Array[FirePatch] = patches.all.filter(func(patch: FirePatch) -> bool: return patch.look != FirePatch.Look.ROUND and patch.flame_height > 0.0)
+	sort_far_to_near(shown, camera)
+	var sector: int = FlameMeshes.get_sector(camera)
+	var counts: Array[int] = [0, 0, 0]
+	for patch in shown:
+		var kind: int = 0
+		while patch.radius > _UP_TO[kind]:
+			kind += 1
+		_show_flames(patch, _batches[kind].multimesh, counts[kind])
+		counts[kind] += 1
+	for kind in _batches.size():
+		_batches[kind].multimesh.visible_instance_count = counts[kind]
+		_batches[kind].multimesh.mesh = FlameMeshes.field(_FLAMES[kind], sector)
+		(_batches[kind].material_override as ShaderMaterial).set_shader_parameter("now", _now)
+
+
+func _show_flames(patch: FirePatch, batch: MultiMesh, slot: int) -> void:
+	var lit: float = clampf(patch.age / _GROWS_IN, 0.0, 1.0)
+	var burnt: float = 1.0 - clampf(patch.time_left / _DIES_IN, 0.0, 1.0)
+	var tall: float = patch.flame_height * (1.0 + patch.flare * 0.8)
 	if patch.look == FirePatch.Look.MOLTEN:
-		tall *= 0.55
-	for n in total:
-		var angle: float = n * _GOLDEN_ANGLE + patch.flame_seed * TAU
-		var out: float = sqrt((n + 0.4) / total) * patch.radius * 0.86
-		var place: Vector3 = patch.position + Vector3(cos(angle) * out, 0.0, sin(angle) * out)
-		var own: float = fmod(patch.flame_seed + n * 0.379, 1.0)
-		var size: float = tall * (0.7 + own * 0.6) * (1.15 - 0.4 * out / patch.radius)
-		_flames.add(place, size * lerpf(0.7, 1.15, fmod(own * 7.3, 1.0)), size * lerpf(0.4, 1.0, fade), own, fade * 0.92, 0.0, 0.35)
+		tall *= _MOLTEN_HEIGHT
+	batch.set_instance_transform(slot, Transform3D(GroundTilt.get_basis(self, patch.position).scaled(Vector3.ONE * patch.radius), patch.position))
+	batch.set_instance_custom_data(slot, Color(patch.flame_seed, lit, burnt, tall))
+	FireLights.offer(self, patch.position, clampf(patch.radius * 0.6, 0.3, 3.0) * lit * (1.0 - burnt))
+
+
+## The ground stays hot for as long as a fire stands on it. A fire that goes
+## along with the player burns none.
+func _burn_ground() -> void:
+	for patch: FirePatch in _burnt.keys():
+		if not patch.is_burning():
+			_burnt.erase(patch)
+	for patch in patches.all:
+		if patch.is_carried or not patch.is_burning():
+			continue
+		var mark: BurntGround.Mark = _burnt.get(patch)
+		if mark == null or mark.place.distance_to(patch.position) > patch.radius * _NEW_GROUND:
+			mark = BurntGround.burn(self, patch.position, patch.radius, _STAYS_HOT, float(patch.look == FirePatch.Look.MOLTEN))
+			if mark != null:
+				_burnt[patch] = mark
+		elif mark.hot_until < BurntGround.of(self).get_time() + _STAYS_HOT * 0.5:
+			BurntGround.of(self).keep_hot(mark, _STAYS_HOT)

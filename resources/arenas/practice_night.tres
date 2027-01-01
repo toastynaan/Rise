@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ForestMood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/forest/forest_mood.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Practice night"
+high_color = Color(0.02, 0.03, 0.07, 1)
+low_color = Color(0.05, 0.08, 0.15, 1)
+cloud_color = Color(0.09, 0.12, 0.2, 1)
+cloud_shade = Color(0.05, 0.07, 0.13, 1)
+cloud_share = 0.4
+warm_color = Color(0.1, 0.13, 0.22, 1)
+mist_color = Color(0.05, 0.08, 0.13, 1)
+far_color = Color(0.05, 0.08, 0.14, 1)
+mist_begins = 20.0
+mist_ends = 150.0
+sun_color = Color(0.62, 0.74, 1, 1)
+sun_energy = 0.55
+ambient_color = Color(0.4, 0.5, 0.75, 1)
+ambient_energy = 0.62
+shade_share = 0.6

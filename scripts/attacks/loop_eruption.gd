@@ -1,9 +1,9 @@
 class_name LoopEruption
 extends Node3D
-## Everything inside a closed loop of Cinder Trail goes up in flames, from
+## Everything inside a closed loop of Flame Trail goes up in flames, from
 ## the edge to the middle.
 ##
-## Made in code by Cinder Trail: set the values and call erupt().
+## Made in code by Flame Trail: set the values and call erupt().
 
 const _TIME: float = 0.35
 const _LIFT: float = 1.9

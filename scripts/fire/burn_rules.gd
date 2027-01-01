@@ -46,6 +46,10 @@ const _WEAVE_TICKS: int = 4
 ## may have died since: check its health.
 var burning: PackedInt32Array = PackedInt32Array()
 
+## The ids of abilities that deal all their damage by burning. What burns of
+## theirs counts as theirs in the DamageLog, not as "Burning".
+var credited: Dictionary = {}
+
 var flash_after: float = 0.0
 ## Damage of the two kinds of burst. 0 turns Combustion off.
 var flash_damage: float = 0.0
@@ -114,6 +118,12 @@ func ignite(index: int, seconds: float, power: float, source: StringName = &"") 
 	if not is_burning(index):
 		_sim.agents.burn_sources[index] = source
 	_status.apply(index, Status.Kind.BURNING, seconds, power)
+
+
+## Whom the burn damage of an enemy counts for in the DamageLog.
+func get_credit(index: int) -> StringName:
+	var source: StringName = _sim.agents.burn_sources[index]
+	return source if credited.has(source) else &"burning"
 
 
 func put_out(index: int) -> void:

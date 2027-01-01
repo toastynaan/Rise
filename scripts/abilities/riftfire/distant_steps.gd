@@ -1,7 +1,7 @@
 class_name DistantSteps
 extends RefCounted
 ## Distant Footsteps: draws the player's burning trail around the far rift as
-## well, step for step. Owned by the Cinder Trail ability.
+## well, step for step. Owned by the Flame Trail ability.
 
 
 ## Lights the same patch where the far rift is. `place` is the player's step.
@@ -12,7 +12,7 @@ static func draw(source: Node, place: Vector3, patch: FirePatch) -> FirePatch:
 		return null
 	# This one is there already. The rift must not copy it again.
 	patch.has_crossed = true
-	var twin: FirePatch = FirePatches.light(source, place + get_offset(portal), patch.radius, patch.time_left, patch.hit)
+	var twin: FirePatch = FirePatches.light(source, place + get_offset(portal), patch.radius, patch.time_left, patch.hit, patch.look)
 	if twin != null:
 		twin.has_crossed = true
 	return twin

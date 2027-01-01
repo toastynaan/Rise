@@ -9,6 +9,8 @@ enum Look {
 	FLAMES,
 	## Glowing melted stone with small flames.
 	MOLTEN,
+	## A circle of flames over a little soot. Drawn by RoundFires.
+	ROUND,
 }
 
 var position: Vector3 = Vector3.ZERO
@@ -28,6 +30,8 @@ var has_crossed: bool = false
 ## Above 0 for a moment after flare_up().
 var flare: float = 0.0
 var flame_seed: float = randf()
+## How the ground lies under it.
+var tilt: Basis = Basis.IDENTITY
 
 ## True for the weaker fire of an extra projectile. See FirePatches.
 var is_extra: bool = false

@@ -21,7 +21,7 @@ var _buffer: PackedFloat32Array = PackedFloat32Array()
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_floor = FirePatchesView.make_floor(_MOST_FLOORS)
+	_floor = GlowFloor.make(_MOST_FLOORS)
 	HellfireLook.redden_floor(_floor)
 	add_child(_floor)
 	_buffer.resize(_MOST_FLOORS * 16)
@@ -43,7 +43,7 @@ func _process(_delta: float) -> void:
 		var left: float = 1.0 - clampf(fire.age / fire.life, 0.0, 1.0)
 		var soot: float = clampf((fire.life + SOOT_TIME - fire.age) / SOOT_TIME, 0.0, 1.0)
 		var front: float = 1.0 - clampf(fire.age / _FRONT_TIME, 0.0, 1.0)
-		FirePatchesView.write_floor(_buffer, shown, fire.place, _FLOOR_SIZE, fire.look_seed, sqrt(left) * 1.35 + front * 1.6, soot, 0.15)
+		GlowFloor.write(_buffer, shown, fire.place, _FLOOR_SIZE, fire.look_seed, sqrt(left) * 1.35 + front * 1.6, soot, 0.15)
 		shown += 1
 		if left > 0.0 and eye.distance_squared_to(fire.place) < _FAR * _FAR:
 			_add_flames(fire, left, front)

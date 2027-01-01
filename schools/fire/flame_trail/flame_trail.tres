@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/flame_trail/flame_trail.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each tick"
+amount = 1.44
+max_steps = 16
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Lasts"
+amount = 0.35
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Circle size"
+amount = 0.1
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="u_flare"]
+script = ExtResource("up")
+stat = "flare"
+label = "Flare size"
+amount = 0.3
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="m_flare_up"]
+script = ExtResource("ms")
+id = &"flare_up"
+tier = 1
+title = "Flare-Up"
+text = "Landing from a jump makes the whole trail flare up and burn further out."
+assign = {"flares": 1.0}
+
+[sub_resource type="Resource" id="m_long_road"]
+script = ExtResource("ms")
+id = &"long_road"
+tier = 2
+title = "Long Road"
+text = "The trail lasts twice as long."
+scale = {"duration": 2.0}
+grades = Array[int]([1, 0, 3])
+
+[sub_resource type="Resource" id="m_broad_burn"]
+script = ExtResource("ms")
+id = &"broad_burn"
+tier = 2
+title = "Broad Burn"
+text = "The circles are twice as wide."
+scale = {"width": 2.0}
+grades = Array[int]([2, 0, 3])
+
+[sub_resource type="Resource" id="m_walking_torches"]
+script = ExtResource("ms")
+id = &"walking_torches"
+tier = 3
+title = "Walking Torches"
+text = "Burning enemies leave a short trail of their own."
+assign = {"foe_trails": 1.0}
+
+[sub_resource type="Resource" id="m_ring_of_fire"]
+script = ExtResource("ms")
+id = &"ring_of_fire"
+tier = 4
+title = "Ring of Fire"
+text = "Close a loop with the trail and everything inside it erupts."
+assign = {"loop": 1.0}
+
+[sub_resource type="Resource" id="m_walking_cataclysm"]
+script = ExtResource("ms")
+id = &"walking_cataclysm"
+tier = 5
+title = "Walking Cataclysm"
+text = "The ground burns in a wide circle around you. A closed loop also calls a pillar down on every tough enemy inside."
+assign = {"cataclysm": 3.6}
+
+[sub_resource type="Resource" id="m_live_rail"]
+script = ExtResource("ms")
+id = &"live_rail"
+tier = 3
+fusion = &"plasma"
+title = "Live Rail"
+text = "A beam joins you to the far end of the trail. Run in a curve and it cuts across the inside of the bend."
+assign = {"rail": 1.0}
+
+[sub_resource type="Resource" id="m_distant_footsteps"]
+script = ExtResource("ms")
+id = &"distant_footsteps"
+tier = 3
+fusion = &"riftfire"
+title = "Distant Footsteps"
+text = "Your trail is also drawn around the far rift, step for step. Close a loop here, and one closes there."
+assign = {"distant": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"flame_trail"
+display_name = "Flame Trail"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 0, 3])
+can_start_run = false
+status = 0
+is_big_move = true
+summary = "Running leaves circles of fire behind you that burn for two seconds."
+base_values = {"damage": 6.3, "duration": 2.0, "width": 0.95, "flare": 0.8, "status_time": 2.5, "status_power": 2.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_duration"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_flare")])
+milestones = Array[ExtResource("ms")]([SubResource("m_flare_up"), SubResource("m_long_road"), SubResource("m_broad_burn"), SubResource("m_walking_torches"), SubResource("m_ring_of_fire"), SubResource("m_walking_cataclysm"), SubResource("m_live_rail"), SubResource("m_distant_footsteps")])

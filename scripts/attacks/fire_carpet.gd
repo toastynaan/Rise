@@ -224,7 +224,7 @@ func _build() -> void:
 	var tile: BoxMesh = BoxMesh.new()
 	tile.size = Vector3(_TILE * 0.96, 0.16, _TILE * 0.96)
 	_stones = PooledBatch.add_to(self, tile, ForceLook.stone(), _MOST_TILES, true)
-	_glow = FirePatchesView.make_floor(_MOST_SHEETS)
+	_glow = GlowFloor.make(_MOST_SHEETS)
 	_glow_buffer.resize(_MOST_SHEETS * 16)
 	add_child(_glow)
 	_flames = FlameCards.make(_MOST_TILES)
@@ -261,7 +261,7 @@ func _show_glow(age: float) -> void:
 	if _landed_age < 0.0:
 		for sheet in _sheets:
 			var place: Vector3 = _get_place(sheet.offset, age)
-			FirePatchesView.write_floor(_glow_buffer, shown, place + Vector3.UP * 0.12, sheet.radius * ClearView.get_room(self, place, _CLEAR_NEAR, _CLEAR_FAR), sheet.flame_seed, 1.4, 0.8, float(sheet.look))
+			GlowFloor.write(_glow_buffer, shown, place + Vector3.UP * 0.12, sheet.radius * ClearView.get_room(self, place, _CLEAR_NEAR, _CLEAR_FAR), sheet.flame_seed, 1.4, 0.8, float(sheet.look))
 			FireLights.offer(self, place, 0.8)
 			shown += 1
 		_glow.multimesh.buffer = _glow_buffer

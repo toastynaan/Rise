@@ -6,8 +6,8 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 
-#include "res://schools/fire/fireball/look/plates.gdshaderinc"
-#include "res://schools/fire/fireball/look/shed.gdshaderinc"
+#include "res://schools/fire/shared/plates.gdshaderinc"
+#include "res://schools/fire/shared/shed.gdshaderinc"
 
 group_uniforms Shape;
 uniform float body_length : hint_range(3.0, 14.0) = 7.4;

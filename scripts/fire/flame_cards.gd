@@ -6,6 +6,7 @@ extends MultiMeshInstance3D
 ## Visual only. See shaders/flame_card.gdshader.
 
 const _SHADER: Shader = preload("res://shaders/flame_card.gdshader")
+const _BODY_SHADER: Shader = preload("res://schools/fire/shared/flame_on_body.gdshader")
 const _STRIDE: int = 16
 
 var _buffer: PackedFloat32Array = PackedFloat32Array()
@@ -16,6 +17,13 @@ var _count: int = 0
 static func make(capacity: int) -> FlameCards:
 	var cards: FlameCards = FlameCards.new()
 	cards._build(capacity)
+	return cards
+
+
+## The same in the look of the Fire school. See schools/fire/shared/.
+static func make_fire(capacity: int) -> FlameCards:
+	var cards: FlameCards = make(capacity)
+	cards.multimesh.mesh.surface_set_material(0, FlameMeshes.make_paint(_BODY_SHADER))
 	return cards
 
 

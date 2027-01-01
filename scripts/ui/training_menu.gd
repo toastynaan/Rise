@@ -33,7 +33,7 @@ var _horde: HordeSim
 var _is_open: bool = false
 var _class_tier: int = 0
 ## The school whose abilities and passives are shown.
-var _school: int = Schools.School.BLADE
+var _school: int = Schools.School.BLADE if CardDealer.only_school == -1 else CardDealer.only_school
 var _tabs: HFlowContainer
 var _rows: VBoxContainer
 var _extras: VBoxContainer
@@ -109,6 +109,8 @@ func _get_abilities() -> Array[AbilityDefinition]:
 
 ## Every school, also those a run does not deal yet.
 func _get_schools() -> Array:
+	if CardDealer.only_school != -1:
+		return [CardDealer.only_school]
 	return range(Schools.NAMES.size())
 
 

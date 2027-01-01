@@ -113,7 +113,7 @@ func _test_tethered_sun() -> void:
 func _test_live_rail() -> void:
 	section("Live Rail")
 	await _reset()
-	TrainingBuild.set_ability(player, &"cinder_trail", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"flame_trail", 3, 0, 0, true)
 	Input.action_press("move_forward")
 	await frames(45)
 	Input.action_release("move_forward")

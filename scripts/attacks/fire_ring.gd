@@ -1,7 +1,7 @@
 class_name FireRing
 extends Node3D
 ## A ring of flame that runs outward and hurts each enemy once as it passes:
-## Flame Nova, Backblaze and the nova of a dying sun.
+## Fire Ring, Backblaze and the nova of a dying sun.
 ##
 ##   var ring: FireRing = FireRing.new()
 ##   ring.hit = make_hit(...)
@@ -11,15 +11,16 @@ extends Node3D
 ## The extras below are all optional.
 
 const _SPEED: float = 15.0
-const _WALL_BEAT: float = 0.25
-const _WALL_WIDTH: float = 0.8
-const _CHAIN_DELAY: float = 0.14
-const _CHAIN_RADIUS: float = 2.0
-const _MAX_CHAINS: int = 14
 const _MAX_THROWN: int = 10
 const _THROWN_RADIUS: float = 1.5
 const _FADE_TIME: float = 0.28
 const _HEIGHT: float = 1.5
+## Meters between two rows of flames, and the share of its reach they start at.
+const _ROW_GAP: float = 1.0
+const _FIRST_ROW: float = 0.6
+## Crown of Dawn: it starts back from this much further out, in meters. The way
+## out has pushed everyone past its edge.
+const _BACK_FROM: float = 2.0
 ## Whiteout: how wide a cloud each enemy leaves, and the share of health
 ## under which a normal one boils away.
 const _STEAM_RADIUS: float = 2.0
@@ -27,12 +28,6 @@ const _BOILS_BELOW: float = 0.35
 
 var hit: HitInfo
 var reach: float = 3.0
-## Seconds the ring stays standing as a wall when it has reached its edge,
-## and what the wall does to those who cross it.
-var wall_time: float = 0.0
-var wall_hit: HitInfo
-## Given: every enemy that already burned lets off a small ring of its own.
-var chain_hit: HitInfo
 ## Given: bodies the ring kills fly, and this burns what they land on.
 var landing_hit: HitInfo
 
@@ -47,18 +42,16 @@ var home: Node3D
 var return_hit: HitInfo
 var on_return: Callable
 
+## Made of rows of the flames that all of Fire uses, in place of a curtain.
+var is_of_flames: bool = false
 ## Divine Flame: white and gold.
 var is_holy: bool = false
 
 var _radius: float = 0.3
-var _wall_wait: float = 0.0
+var _next_row: float = 0.6
 var _fade_left: float = _FADE_TIME
 var _claimed: Dictionary = {}
-var _wall_cuts: CutOnce = CutOnce.new()
 var _thrown: int = 0
-## Small rings waiting to go off: [place, seconds].
-var _chains: Array[Array] = []
-var _chain_count: int = 0
 var _curtain: MeshInstance3D
 var _back_cuts: CutOnce = CutOnce.new()
 var _is_back: bool = false
@@ -67,35 +60,40 @@ var _is_back: bool = false
 func release(source: Node, place: Vector3) -> void:
 	Level.of(source).add_child(self)
 	global_position = place
+	if not is_of_flames:
+		FireFx.ring(self, place, reach * 1.05)
+	else:
+		BurntGround.burn_ring(self, place, reach, 0.4)
 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_wall_cuts.again_after = 0.5
 	_curtain = FireLook.make_visual(FireLook.tube(), FireLook.wall(6.0 + reach * 7.0))
 	if is_holy:
 		FireLook.make_holy(_curtain.material_override)
+	_curtain.visible = not is_of_flames
 	add_child(_curtain)
+	_next_row = reach * _FIRST_ROW
 	_place_curtain()
-	FireFx.ring.call_deferred(self, global_position, reach * 1.05)
 
 
 func _physics_process(delta: float) -> void:
-	_run_chains(delta)
 	if _is_back:
 		_come_back(delta)
 	elif _radius < reach:
 		_radius = minf(_radius + _SPEED * delta, reach)
 		_sweep()
-	elif wall_time > 0.0:
-		wall_time -= delta
-		_stand(delta)
+		if is_of_flames and _radius >= _next_row:
+			_next_row += _ROW_GAP
+			FlameCircle.lay_row(self, global_position, _radius, lerpf(0.4, 0.75, _radius / reach))
 	elif is_instance_valid(home) and return_hit != null:
 		_is_back = true
+		_radius = reach + _BACK_FROM
+		_curtain.visible = true
 		FireLook.make_holy(_curtain.material_override)
 	else:
 		_fade_left -= delta
-		if _fade_left <= 0.0 and _chains.is_empty():
+		if _fade_left <= 0.0:
 			queue_free()
 	_place_curtain()
 
@@ -125,8 +123,6 @@ func _sweep() -> void:
 		var key: int = -enemy.get_instance_id()
 		if not _claimed.has(key) and enemy.get_flat_distance_to(global_position) <= _radius + enemy.radius:
 			_claimed[key] = true
-			if enemy.status.has(Status.Kind.BURNING):
-				_book_chain(enemy.global_position)
 			enemy.take_hit(hit, _away(enemy.global_position))
 
 
@@ -138,7 +134,7 @@ func _come_back(delta: float) -> void:
 	_radius -= _SPEED * delta
 	var left: float = maxf(_radius, 0.3) / _SPEED
 	global_position = global_position.lerp(home.global_position, minf(delta / left, 1.0))
-	var burned: int = _back_cuts.ring(self, global_position, maxf(_radius, 0.0), reach, return_hit)
+	var burned: int = _back_cuts.ring(self, global_position, maxf(_radius, 0.0), reach + _BACK_FROM, return_hit)
 	if burned > 0 and on_return.is_valid():
 		on_return.call(burned)
 	if _radius <= 0.4:
@@ -148,8 +144,6 @@ func _come_back(delta: float) -> void:
 func _strike(horde: HordeSim, index: int) -> void:
 	var place: Vector3 = horde.agents.positions[index]
 	var away: Vector3 = _away(place)
-	if horde.status.burn.is_burning(index):
-		_book_chain(place)
 	hit.thrown = landing_hit != null and _thrown < _MAX_THROWN
 	var is_boiled: bool = steams and (horde.status.ice.is_chilled(index) or horde.status.ice.is_frozen(index))
 	if is_boiled:
@@ -167,30 +161,6 @@ func _strike(horde: HordeSim, index: int) -> void:
 	if hit.thrown:
 		_thrown += 1
 		FlyingEmbers.throw(self, place + Vector3.UP * 0.8, (away + Vector3.UP * hit.lift) * hit.force, landing_hit, _THROWN_RADIUS)
-
-
-## The ring stands still. Whoever crosses it burns and is thrown back.
-func _stand(delta: float) -> void:
-	_wall_wait -= delta
-	if _wall_wait <= 0.0 and wall_hit != null:
-		_wall_wait = _WALL_BEAT
-		_wall_cuts.ring(self, global_position, maxf(reach - _WALL_WIDTH, 0.0), reach + _WALL_WIDTH, wall_hit)
-
-
-func _book_chain(place: Vector3) -> void:
-	if chain_hit != null and _chain_count < _MAX_CHAINS:
-		_chain_count += 1
-		_chains.append([place, _CHAIN_DELAY])
-
-
-func _run_chains(delta: float) -> void:
-	for n in range(_chains.size() - 1, -1, -1):
-		_chains[n][1] -= delta
-		if _chains[n][1] <= 0.0:
-			var place: Vector3 = _chains[n][0]
-			_chains.remove_at(n)
-			Hits.circle(self, place, _CHAIN_RADIUS, chain_hit)
-			FireFx.burst(self, place + Vector3.UP * 0.5, _CHAIN_RADIUS)
 
 
 func _place_curtain() -> void:

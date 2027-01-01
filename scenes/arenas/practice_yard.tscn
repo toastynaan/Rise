@@ -1,0 +1,287 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/practice_yard.gd" id="1_7uqhd"]
+[ext_resource type="Resource" path="res://resources/forest/moods/clear_noon.tres" id="2_3ljmc"]
+[ext_resource type="Resource" path="res://resources/arenas/practice_night.tres" id="3_d5rid"]
+[ext_resource type="Script" path="res://scripts/forest/forest_weather.gd" id="4_rgwiu"]
+[ext_resource type="Script" path="res://scripts/forest/forest_ground.gd" id="5_d3pso"]
+[ext_resource type="Texture2D" path="res://resources/arenas/practice_yard_paths.res" id="6_ieaeq"]
+[ext_resource type="Resource" path="res://resources/arenas/practice_yard_ground.res" id="7_7a3ps"]
+[ext_resource type="Script" path="res://scripts/forest/river.gd" id="8_jls1j"]
+[ext_resource type="Script" path="res://scripts/forest/forest_growth.gd" id="9_g1r8a"]
+[ext_resource type="Script" path="res://scripts/forest/forest_rocks.gd" id="10_4i6ab"]
+[ext_resource type="Shader" path="res://shaders/stone.gdshader" id="11_52jr3"]
+[ext_resource type="SystemFont" path="res://resources/ui/hud_font.tres" id="12_f4xq1"]
+[ext_resource type="Script" path="res://scripts/places/world_map.gd" id="13_svx0f"]
+[ext_resource type="PackedScene" path="res://scenes/horde/horde.tscn" id="14_dedtd"]
+[ext_resource type="Script" path="res://scripts/horde/horde_sim.gd" id="15_3d7tk"]
+[ext_resource type="Resource" path="res://resources/enemies/enemy_roster.tres" id="16_4da1b"]
+[ext_resource type="Script" path="res://scripts/horde/nav_grid.gd" id="17_hpe87"]
+[ext_resource type="Script" path="res://scripts/horde/horde_renderer.gd" id="18_crrjc"]
+[ext_resource type="Script" path="res://scripts/horde/horde_spawner.gd" id="19_ynmhd"]
+[ext_resource type="Script" path="res://scripts/horde/death_blasts.gd" id="20_mkonk"]
+[ext_resource type="PackedScene" path="res://scenes/gore/gore.tscn" id="21_hr825"]
+[ext_resource type="Script" path="res://scripts/gore/death_director.gd" id="22_7ruun"]
+[ext_resource type="PackedScene" path="res://scenes/army/army.tscn" id="23_ndbna"]
+[ext_resource type="Script" path="res://scripts/army/army_sim.gd" id="24_q2xcc"]
+[ext_resource type="Resource" path="res://resources/summons/summon_roster.tres" id="25_refds"]
+[ext_resource type="Script" path="res://scripts/progression/xp_orbs.gd" id="26_226gf"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="27_af0es"]
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="28_ul2a5"]
+[ext_resource type="Resource" path="res://resources/abilities/ability_pool.tres" id="29_6n7f2"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="30_cr5jv"]
+[ext_resource type="PackedScene" path="res://scenes/ui/debug_hud.tscn" id="31_15pj7"]
+[ext_resource type="Script" path="res://scripts/ui/debug_hud.gd" id="32_7lflq"]
+[ext_resource type="Script" path="res://scripts/ui/training_menu.gd" id="33_mkg7m"]
+[ext_resource type="Script" path="res://scripts/world/practice_moves.gd" id="34_2f8fj"]
+[ext_resource type="Script" path="res://scripts/ui/practice_panel.gd" id="35_uggbt"]
+[ext_resource type="Script" path="res://scripts/world/practice_targets.gd" id="36_pduwy"]
+
+[sub_resource type="Environment" id="Environment_nrchg"]
+background_mode = 1
+background_color = Color(0.025, 0.03, 0.055, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.58, 0.64, 1)
+tonemap_mode = 3
+tonemap_exposure = 1.5
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 2.2
+glow_enabled = true
+glow_intensity = 0.55
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.1, 0.1, 0.14, 1)
+fog_density = 0.009
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.12
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r78tf"]
+size = Vector3(3, 40, 78)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dm4m7"]
+size = Vector3(78, 40, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hbsbi"]
+size = Vector3(3, 40, 78)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eq6v3"]
+size = Vector3(78, 40, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ewmlt"]
+size = Vector3(7.5, 4, 1.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hixku"]
+render_priority = 0
+shader = ExtResource("11_52jr3")
+shader_parameter/stone_color = Color(0.62, 0.55, 0.44, 1)
+shader_parameter/mortar_color = null
+shader_parameter/stain_color = null
+shader_parameter/brick_size = Vector2(1, 0.5)
+shader_parameter/slab_size = null
+shader_parameter/gap = null
+shader_parameter/stain = null
+shader_parameter/cracks = null
+shader_parameter/follow_mesh = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_83oab"]
+material = SubResource("ShaderMaterial_hixku")
+size = Vector3(7.5, 4, 1.5)
+
+[node name="PracticeYard" type="Node3D" unique_id=405942627]
+script = ExtResource("1_7uqhd")
+start = Vector3(0, 0, -50)
+day = ExtResource("2_3ljmc")
+night = ExtResource("3_d5rid")
+
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1730180607]
+transform = Transform3D(0.8480481, -0.43932298, 0.29632708, 0, 0.5591929, 0.82903755, -0.52991927, -0.7030637, 0.47422248, 0, 0, 0)
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1737755233]
+environment = SubResource("Environment_nrchg")
+
+[node name="Weather" type="Node" parent="." unique_id=586635152]
+script = ExtResource("4_rgwiu")
+mood = ExtResource("2_3ljmc")
+
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1096320705]
+script = ExtResource("5_d3pso")
+paths = ExtResource("6_ieaeq")
+ground = ExtResource("7_7a3ps")
+
+[node name="River" type="Node3D" parent="." unique_id=1421179135]
+script = ExtResource("8_jls1j")
+
+[node name="Growth" type="Node3D" parent="." unique_id=1450278295]
+script = ExtResource("9_g1r8a")
+paths = ExtResource("6_ieaeq")
+ground = ExtResource("7_7a3ps")
+
+[node name="EdgeX-1" type="StaticBody3D" parent="." unique_id=1889456690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.5, 20, -66)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeX-1" unique_id=890775919]
+shape = SubResource("BoxShape3D_r78tf")
+
+[node name="EdgeZ-1" type="StaticBody3D" parent="." unique_id=1753636569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -103.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeZ-1" unique_id=1611156728]
+shape = SubResource("BoxShape3D_dm4m7")
+
+[node name="EdgeX1" type="StaticBody3D" parent="." unique_id=730223032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.5, 20, -66)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeX1" unique_id=887599753]
+shape = SubResource("BoxShape3D_hbsbi")
+
+[node name="EdgeZ1" type="StaticBody3D" parent="." unique_id=1629564488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 20, -28.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EdgeZ1" unique_id=926560522]
+shape = SubResource("BoxShape3D_eq6v3")
+
+[node name="Rocks" type="StaticBody3D" parent="." unique_id=888818804]
+script = ExtResource("10_4i6ab")
+places = PackedVector3Array(-37.5, 4.400354, -102, 37.5, 3.1666832, -102, -36, 3.0773108, -103.5, -37.5, 3.0829556, -97.5, 37.5, 3.5850306, -97.5, -31.5, 2.9059267, -103.5, -37.5, 3.1125357, -93, 37.5, 3.5129445, -93, -27, 2.9377723, -103.5, -37.5, 4.236648, -88.5, 37.5, 4.0502453, -88.5, -22.5, 3.361228, -103.5, -37.5, 2.8072722, -84, 37.5, 4.282844, -84, -18, 3.3052735, -103.5, -37.5, 4.340361, -79.5, 37.5, 2.7375133, -79.5, -13.5, 2.406971, -103.5, -37.5, 3.4564836, -75, 37.5, 4.160516, -75, -9, 3.3950682, -103.5, -37.5, 4.2441745, -70.5, 37.5, 3.259485, -70.5, -4.5, 2.7484217, -103.5, -37.5, 2.9395642, -66, 37.5, 3.2772307, -66, 0, 2.8534286, -103.5, -37.5, 4.242552, -61.5, 37.5, 3.5722249, -61.5, 4.5, 2.3140123, -103.5, -37.5, 3.4357018, -57, 37.5, 3.681251, -57, 9, 2.784049, -103.5, -37.5, 3.1089253, -52.5, 37.5, 2.83143, -52.5, 13.5, 3.242817, -103.5, -37.5, 4.325799, -48, 37.5, 4.340805, -48, 18, 3.0109737, -103.5, -37.5, 2.898921, -43.5, 37.5, 3.766151, -43.5, 22.5, 2.8513598, -103.5, -37.5, 3.9050474, -39, 37.5, 3.5934734, -39, 27, 3.009977, -103.5, -37.5, 2.77804, -34.5, 37.5, 4.3615494, -34.5, 31.5, 2.5598633, -103.5, -37.5, 4.131938, -30, 37.5, 2.948844, -30, 36, 3.075265, -103.5)
+is_solid = false
+ground = ExtResource("7_7a3ps")
+
+[node name="Wall" type="StaticBody3D" parent="." unique_id=1549017301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, -69)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Wall" unique_id=1345293575]
+shape = SubResource("BoxShape3D_ewmlt")
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall" unique_id=1579235473]
+mesh = SubResource("BoxMesh_83oab")
+
+[node name="Meters5" type="Label3D" parent="." unique_id=260126129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.6, -55)
+pixel_size = 0.0075
+double_sided = false
+modulate = Color(0.9254902, 0.9019608, 0.8392157, 1)
+outline_modulate = Color(0.039215688, 0.0627451, 0.105882354, 1)
+text = "5"
+font = ExtResource("12_f4xq1")
+font_size = 120
+outline_size = 22
+
+[node name="Meters10" type="Label3D" parent="." unique_id=607300278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.6, -60)
+pixel_size = 0.0075
+double_sided = false
+modulate = Color(0.9254902, 0.9019608, 0.8392157, 1)
+outline_modulate = Color(0.039215688, 0.0627451, 0.105882354, 1)
+text = "10"
+font = ExtResource("12_f4xq1")
+font_size = 120
+outline_size = 22
+
+[node name="Meters15" type="Label3D" parent="." unique_id=99448789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.6, -65)
+pixel_size = 0.0075
+double_sided = false
+modulate = Color(0.9254902, 0.9019608, 0.8392157, 1)
+outline_modulate = Color(0.039215688, 0.0627451, 0.105882354, 1)
+text = "15"
+font = ExtResource("12_f4xq1")
+font_size = 120
+outline_size = 22
+
+[node name="Meters20" type="Label3D" parent="." unique_id=535989799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.6, -70)
+pixel_size = 0.0075
+double_sided = false
+modulate = Color(0.9254902, 0.9019608, 0.8392157, 1)
+outline_modulate = Color(0.039215688, 0.0627451, 0.105882354, 1)
+text = "20"
+font = ExtResource("12_f4xq1")
+font_size = 120
+outline_size = 22
+
+[node name="Meters25" type="Label3D" parent="." unique_id=859661566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.6, -75)
+pixel_size = 0.0075
+double_sided = false
+modulate = Color(0.9254902, 0.9019608, 0.8392157, 1)
+outline_modulate = Color(0.039215688, 0.0627451, 0.105882354, 1)
+text = "25"
+font = ExtResource("12_f4xq1")
+font_size = 120
+outline_size = 22
+
+[node name="WorldMap" type="Node" parent="." unique_id=85730221]
+script = ExtResource("13_svx0f")
+
+[node name="Horde" parent="." unique_id=351074185 groups=["horde"] instance=ExtResource("14_dedtd")]
+script = ExtResource("15_3d7tk")
+roster = ExtResource("16_4da1b")
+
+[node name="NavGrid" parent="Horde" index="0"]
+script = ExtResource("17_hpe87")
+origin = Vector3(-36, 0, -102)
+width = 48
+depth = 48
+step_height = 1.1
+world_mask = 33
+ground = ExtResource("7_7a3ps")
+
+[node name="Renderer" parent="Horde" index="1"]
+script = ExtResource("18_crrjc")
+
+[node name="Spawner" parent="Horde" index="2"]
+script = ExtResource("19_ynmhd")
+target_count = 0
+min_distance = 15.0
+max_distance = 30.0
+
+[node name="DeathBlasts" parent="Horde" index="3"]
+script = ExtResource("20_mkonk")
+
+[node name="Gore" type="Node3D" parent="." unique_id=3336655 groups=["gore"] instance=ExtResource("21_hr825")]
+script = ExtResource("22_7ruun")
+
+[node name="Army" type="Node3D" parent="." unique_id=1057298953 groups=["army"] instance=ExtResource("23_ndbna")]
+script = ExtResource("24_q2xcc")
+roster = ExtResource("25_refds")
+
+[node name="XpOrbs" type="MultiMeshInstance3D" parent="." unique_id=2033133685]
+process_mode = 4
+script = ExtResource("26_226gf")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1422335766 groups=["player"] instance=ExtResource("27_af0es")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -50)
+collision_layer = 2
+collision_mask = 33
+wall_min_slide_angle = 0.0
+script = ExtResource("28_ul2a5")
+ability_pool = ExtResource("29_6n7f2")
+
+[node name="Hud" type="CanvasLayer" parent="." unique_id=1995837143 instance=ExtResource("30_cr5jv")]
+
+[node name="DebugHud" type="CanvasLayer" parent="." unique_id=753740180 instance=ExtResource("31_15pj7")]
+layer = 20
+script = ExtResource("32_7lflq")
+
+[node name="TrainingMenu" type="CanvasLayer" parent="." unique_id=1537381844]
+script = ExtResource("33_mkg7m")
+
+[node name="Moves" type="Node" parent="." unique_id=1463072511]
+script = ExtResource("34_2f8fj")
+
+[node name="Panel" type="CanvasLayer" parent="." unique_id=968425781]
+script = ExtResource("35_uggbt")
+
+[node name="Targets" type="Node" parent="." unique_id=833005903]
+script = ExtResource("36_pduwy")
+spots = PackedVector3Array(0, 0, -60, -7, 0, -58, -7, 0, -59.8, -7, 0, -61.6, -7, 0, -63.4, -7, 0, -65.2, -7, 0, -67, -7, 0, -68.8, 5.326704, 0, -62.15827, 6.6583605, 0, -62.241676, 8.393767, 0, -62.085766, 9.661333, 0, -62.060448, 5.061995, 0, -60.866417, 6.9013433, 0, -60.612137, 8.296066, 0, -60.563385, 9.806872, 0, -60.720802, 5.0788345, 0, -59.251183, 6.778352, 0, -59.1473, 8.281335, 0, -59.060677, 9.586876, 0, -59.058853, 5.2847643, 0, -57.905457, 6.8102703, 0, -57.7474, 8.091551, 0, -57.877056, 9.842895, 0, -57.650986, -3.7431421, 2.9660735, -88.677864, -1.6261837, 2.9898813, -88.76357, -0.13231508, 2.9710474, -88.69577, 1.8647817, 3.0449464, -88.96181, 3.4939117, 3.0034173, -88.8123, -3.7991161, 2.462794, -86.86606, -1.9898976, 2.503768, -87.013565, -0.1372023, 2.4488237, -86.815765, 1.9663686, 2.488115, -86.957214, 3.6623437, 2.5027678, -87.009964, -3.7618775, 1.9959852, -85.18555, -1.6472515, 2.037648, -85.33553, 0.09291525, 2.0344162, -85.3239, 1.8774554, 1.9505118, -85.02184, 3.5799346, 1.9780391, -85.12094, 13.243639, 0, -72.341515, 14.879435, 0, -72.40132, 16.5426, 0, -72.68045)
+looks_at = Vector3(0, 0, -50)
+
+[editable path="Horde"]

@@ -7,17 +7,20 @@ extends RefCounted
 ##
 ## sets the uniforms ink, deep, mid and core of a painted shader. The order
 ## of the lists is that of Schools.School.
+##
+## Blade is plain steel: white, silver and near black, with no colour of its own,
+## so that a Fusion can give it one. See schools/blade/shared/blade_paint.gd.
 
 const _RING_SHADER: Shader = preload("res://shaders/painted_ring.gdshader")
 
 const INK: Array[Color] = [
-	Color("1b2544"), Color("3a2106"), Color("170d2c"), Color("3a0903"), Color("0c2c52"), Color("241c5e"),
+	Color("15171c"), Color("3a2106"), Color("170d2c"), Color("3a0903"), Color("0c2c52"), Color("241c5e"),
 	Color("14031f"), Color("03261f"), Color("08184e"), Color("1c0005"), Color("4d2c04")]
 const DEEP: Array[Color] = [
-	Color("5878c0"), Color("b5741a"), Color("512d96"), Color("cf2c06"), Color("2c84ca"), Color("5b52e0"),
+	Color("868c98"), Color("b5741a"), Color("512d96"), Color("cf2c06"), Color("2c84ca"), Color("5b52e0"),
 	Color("64149c"), Color("137f65"), Color("2355dc"), Color("74000f"), Color("d18a16")]
 const MID: Array[Color] = [
-	Color("c4d8ff"), Color("f2bf48"), Color("a074f4"), Color("ff7d12"), Color("8adcff"), Color("ffd426"),
+	Color("e4e8ef"), Color("f2bf48"), Color("a074f4"), Color("ff7d12"), Color("8adcff"), Color("ffd426"),
 	Color("c455ff"), Color("5cf0ba"), Color("5fb2ff"), Color("d8152d"), Color("ffd96e")]
 const CORE: Array[Color] = [
 	Color("ffffff"), Color("fff4c8"), Color("eadcff"), Color("fff09a"), Color("f2fdff"), Color("fffce0"),

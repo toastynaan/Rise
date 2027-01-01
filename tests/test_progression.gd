@@ -186,7 +186,7 @@ func _test_classes() -> void:
 	check("no class is offered before level 10", classes.current == null)
 
 	remove_abilities()
-	for id: StringName in [&"fireball", &"flame_nova", &"blood_lance", &"leech_swarm", &"ice_shards"]:
+	for id: StringName in [&"fireball", &"fire_ring", &"blood_lance", &"leech_swarm", &"ice_shards"]:
 		give(id)
 	player.experience.level = 10
 	check("a mixed build is still offered six Common classes", classes.get_offers().size() == 6, "%d offers" % classes.get_offers().size())
@@ -199,7 +199,7 @@ func _test_classes() -> void:
 	await level_up._run_one_level()
 	check("Pyromancer is Uncommon", classes.current == catalog.find(&"pyromancer") and classes.tier == 1, classes.get_title())
 	check("it gives points at once", player.stats.get_points(PlayerStats.Attribute.INTELLIGENCE) >= intelligence + 5)
-	check("it turns a basic into Inferno", player.loadout.find(player.ability_pool.find(&"inferno")) != null)
+	check("it turns a basic into Burning Ground", player.loadout.find(player.ability_pool.find(&"burning_ground")) != null)
 	check("it gives two passives", _count_picks() == 2, "%d" % _count_picks())
 
 	player.loadout.set_all_school_cards({Schools.School.FIRE: 11, Schools.School.BLOOD: 9, Schools.School.FROST: 3})
@@ -208,7 +208,7 @@ func _test_classes() -> void:
 	await level_up._run_one_level()
 	check("level 25 offers Rare classes of two schools", classes.current == catalog.find(&"steamcaller") and classes.tier == 2, classes.get_title())
 	check("the class brings its Fusion", player.fusions.has(&"thermal_shock") and player.traits.has(&"thermal_shock"))
-	var nova: Ability = player.loadout.find(player.ability_pool.find(&"flame_nova"))
+	var nova: Ability = player.loadout.find(player.ability_pool.find(&"fire_ring"))
 	var row: Ability = player.loadout.find(player.ability_pool.find(&"glacier_breaker"))
 	check("it remakes an ability of each school", nova != null and nova.new_name == "Whiteout" and row != null and row.new_name == "Boiling Fissure")
 	check("its own abilities rise to its tier", nova.tier == 2 and row.tier == 2)
@@ -219,7 +219,7 @@ func _test_classes() -> void:
 	await level_up._run_one_level()
 	var merged: Ability = player.loadout.find(player.ability_pool.find(&"geyser"))
 	check("at Epic its two abilities can merge", merged != null and merged.tier == 3 and player.loadout.merge_count == 1)
-	check("what was merged away is not dealt again", not level_up.dealer._can_offer(player.ability_pool.find(&"flame_nova")))
+	check("what was merged away is not dealt again", not level_up.dealer._can_offer(player.ability_pool.find(&"fire_ring")))
 	var before: Array = player.loadout.get_abilities().map(func(ability: Ability) -> StringName: return ability.definition.id)
 	ClassPowers.remake(player)
 	var after: Array = player.loadout.get_abilities().map(func(ability: Ability) -> StringName: return ability.definition.id)

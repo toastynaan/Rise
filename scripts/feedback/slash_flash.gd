@@ -27,10 +27,10 @@ static var _repeat_count: int = 0
 
 ## Shows a cut line through `position`, at a random slant. `length` is in
 ## meters.
-static func spawn(level: Node, position: Vector3, length: float) -> void:
+static func spawn(level: Node, position: Vector3, length: float, school: int = Schools.School.BLADE) -> void:
 	# Any diagonal, so repeated cuts do not look identical.
 	var way: Vector3 = Vector3.FORWARD.rotated(Vector3.RIGHT, randf_range(-0.9, 0.9)).rotated(Vector3.UP, randf() * TAU)
-	along(level, position, way, length)
+	along(level, position, way, length, THICKNESS, school)
 
 
 ## Shows a cut line through `position` that runs along `way`, in the paint of

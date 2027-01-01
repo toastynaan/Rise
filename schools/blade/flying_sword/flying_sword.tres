@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blade/flying_sword/flying_sword.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.7
+max_steps = 17
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.06
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 0.35
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_swords"]
+script = ExtResource("up")
+stat = "swords"
+label = "Swords"
+amount = 1.0
+max_steps = 4
+rank_gap = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="m_restless"]
+script = ExtResource("ms")
+id = &"restless"
+tier = 1
+title = "Restless"
+text = "A sword that kills flies straight at the next enemy, up to three times in a row."
+assign = {"restless": 3.0}
+
+[sub_resource type="Resource" id="m_quick_steel"]
+script = ExtResource("ms")
+id = &"quick_steel"
+tier = 2
+title = "Quick Steel"
+text = "Swords fly out 60% more often.
+They hit 15% softer."
+scale = {"cooldown": 0.625, "damage": 0.85}
+grades = Array[int]([1, 3, 0])
+
+[sub_resource type="Resource" id="m_great_sword"]
+script = ExtResource("ms")
+id = &"great_sword"
+tier = 2
+title = "Great Sword"
+text = "The swords are half again as long, cut wider and hit 70% harder.
+They fly out 20% less often."
+scale = {"size": 1.5, "width": 1.4, "damage": 1.7, "cooldown": 1.2}
+grades = Array[int]([3, 1, 0])
+
+[sub_resource type="Resource" id="m_weaving_steel"]
+script = ExtResource("ms")
+id = &"weaving_steel"
+tier = 3
+title = "Weaving Steel"
+text = "Each flight goes on through two more enemies."
+assign = {"weaves": 2.0}
+
+[sub_resource type="Resource" id="m_dance_of_steel"]
+script = ExtResource("ms")
+id = &"dance_of_steel"
+tier = 4
+title = "Dance of Steel"
+text = "Every sixth flight ends in a sweep all the way round you. It hits twice as hard."
+assign = {"dance_every": 6.0, "dance_damage": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"flying_sword"
+display_name = "Flying Sword"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
+summary = "A sword hangs in the air beside you. It cuts down whoever comes close."
+base_values = {"damage": 6.0, "cooldown": 0.85, "reach": 4.5, "speed": 26.0, "swords": 1.0, "size": 1.55, "width": 0.9}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_reach"), SubResource("u_swords")])
+milestones = Array[ExtResource("ms")]([SubResource("m_restless"), SubResource("m_quick_steel"), SubResource("m_great_sword"), SubResource("m_weaving_steel"), SubResource("m_dance_of_steel")])

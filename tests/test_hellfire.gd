@@ -120,7 +120,7 @@ func _test_fireball() -> void:
 func _test_nova() -> void:
 	section("Bloodflame Nova")
 	await _reset()
-	TrainingBuild.set_ability(player, &"flame_nova", 3, 0, 1, true)
+	TrainingBuild.set_ability(player, &"fire_ring", 3, 0, 1, true)
 	spawn_ring(8, OPEN_GROUND, 2.5)
 	horde.wounds.open(_spawn_still(OPEN_GROUND + Vector3(2.8, 0.0, 0.0)), 4, 20.0)
 	var before: int = rule.lit_count
@@ -132,7 +132,7 @@ func _test_nova() -> void:
 func _test_inferno() -> void:
 	section("Crimson Inferno")
 	await _reset()
-	TrainingBuild.set_ability(player, &"inferno", 3, 0, 1, true)
+	TrainingBuild.set_ability(player, &"burning_ground", 3, 0, 1, true)
 	health.invulnerable = false
 	health.take_damage(60.0)
 	health.invulnerable = true

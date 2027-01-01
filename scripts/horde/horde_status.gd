@@ -225,7 +225,7 @@ func _burn(index: int, damage: float) -> void:
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = damage
 	hit.is_secondary = true
-	hit.source = &"burning"
+	hit.source = burn.get_credit(index)
 	_sim.damage_agent(index, hit, Vector3.ZERO)
 
 

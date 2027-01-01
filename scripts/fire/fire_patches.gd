@@ -16,7 +16,8 @@ extends Node3D
 ## counted on their own, so they never take the place of a full hit.
 ##
 ## At most CAPACITY burn at once. A new one then takes the place of the one
-## that had the least time left. FirePatchesView draws them.
+## that had the least time left. FirePatchesView draws them, and RoundFires those
+## that are round.
 
 const CAPACITY: int = 110
 ## Seconds between two hits of one patch.
@@ -54,6 +55,8 @@ static func light(source: Node, place: Vector3, radius: float, seconds: float, h
 	patch.hit = hit
 	patch.look = look
 	patch.has_crossed = FireCrossing.is_crossed
+	if look == FirePatch.Look.ROUND:
+		patch.tilt = GroundTilt.get_basis(source, patch.position)
 	find(source)._add(patch)
 	return patch
 
@@ -66,6 +69,9 @@ func _ready() -> void:
 	var view: FirePatchesView = FirePatchesView.new()
 	view.patches = self
 	add_child(view)
+	var round_fires: RoundFires = RoundFires.new()
+	round_fires.patches = self
+	add_child(round_fires)
 
 
 func count() -> int:

@@ -11,7 +11,10 @@ const _GROUP: String = "fire_lights"
 const _LIGHTS: int = 6
 const _CELL: float = 5.0
 const _HEIGHT: float = 1.5
-const _MAX_ENERGY: float = 2.6
+## Brighter than this, sunlit grass turns yellow all around.
+const _MAX_ENERGY: float = 1.4
+## All of them together. They overlap where a whole crowd burns.
+const _MOST_TOGETHER: float = 2.6
 const _COLOR: Color = Color(1.0, 0.5, 0.18)
 
 var _lights: Array[OmniLight3D] = []
@@ -64,15 +67,19 @@ func _process(delta: float) -> void:
 	for n in mini(cells.size(), _LIGHTS):
 		var place: Vector3 = cells[n][0] / float(cells[n][1]) + Vector3.UP * _HEIGHT
 		var light: int = _find_light(place)
-		_goals[light] = minf(0.5 + 0.35 * float(cells[n][1]), _MAX_ENERGY)
+		_goals[light] = minf(0.35 * minf(float(cells[n][1]), 1.0) + 0.25 * float(cells[n][1]), _MAX_ENERGY)
 		if _lights[light].light_energy < 0.08:
 			_lights[light].global_position = place
 		else:
 			_lights[light].global_position = _lights[light].global_position.lerp(place, minf(delta * 6.0, 1.0))
 	_cells.clear()
+	var together: float = 0.0
+	for goal in _goals:
+		together += goal
+	var dimmed: float = minf(_MOST_TOGETHER / maxf(together, 0.01), 1.0)
 	for n in _LIGHTS:
 		var flicker: float = 0.88 + 0.12 * sin(_time * 13.0 + n * 2.1) * sin(_time * 7.3 + n)
-		_lights[n].light_energy = lerpf(_lights[n].light_energy, _goals[n] * flicker, minf(delta * 8.0, 1.0))
+		_lights[n].light_energy = lerpf(_lights[n].light_energy, _goals[n] * dimmed * flicker, minf(delta * 8.0, 1.0))
 		_lights[n].visible = _lights[n].light_energy > 0.02
 
 

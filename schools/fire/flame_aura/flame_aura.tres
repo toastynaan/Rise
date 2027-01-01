@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/fire/flame_aura/flame_aura.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Circle size"
+amount = 0.2
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.3
+max_steps = 14
+
+[sub_resource type="Resource" id="u_status_time"]
+script = ExtResource("up")
+stat = "status_time"
+label = "Burns on outside"
+amount = 0.3
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="m_stoke"]
+script = ExtResource("ms")
+id = &"stoke"
+tier = 1
+title = "Stoke"
+text = "The longer an enemy stays inside, the hotter it burns: double after three seconds."
+assign = {"stokes": 1.0}
+
+[sub_resource type="Resource" id="m_open_hearth"]
+script = ExtResource("ms")
+id = &"open_hearth"
+tier = 2
+title = "Open Hearth"
+text = "The circle is 35% bigger."
+scale = {"radius": 1.35}
+grades = Array[int]([1, 2, 3])
+
+[sub_resource type="Resource" id="m_hot_core"]
+script = ExtResource("ms")
+id = &"hot_core"
+tier = 2
+title = "Hot Core"
+text = "A second circle lies inside the first. In there they burn more than twice as hot."
+assign = {"core": 1.3}
+grades = Array[int]([2, 1, 3])
+
+[sub_resource type="Resource" id="m_bellows"]
+script = ExtResource("ms")
+id = &"bellows"
+tier = 3
+title = "Bellows"
+text = "The circle gets wider as you run, up to 40% at full speed."
+assign = {"bellows": 0.4}
+
+[sub_resource type="Resource" id="m_flashover"]
+script = ExtResource("ms")
+id = &"flashover"
+tier = 4
+title = "Flashover"
+text = "Every four seconds, everyone who burns in the circle bursts."
+assign = {"flash_every": 4.0, "flash": 16.0}
+
+[resource]
+script = ExtResource("1")
+id = &"flame_aura"
+display_name = "Flame Aura"
+school = 3
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
+status = 0
+summary = "A circle of fire around you. Whoever is inside it burns."
+base_values = {"radius": 3.6, "status_time": 1.5, "status_power": 3.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_status_power"), SubResource("u_status_time")])
+milestones = Array[ExtResource("ms")]([SubResource("m_stoke"), SubResource("m_open_hearth"), SubResource("m_hot_core"), SubResource("m_bellows"), SubResource("m_flashover")])

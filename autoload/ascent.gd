@@ -29,6 +29,7 @@ const FLOORS: Array[String] = [
 	"res://scenes/worlds/astral_sanctum.tscn",
 ]
 const TRAINING: String = "res://scenes/arenas/spike_arena.tscn"
+const PRACTICE: String = "res://scenes/arenas/practice_yard.tscn"
 const _PLANS: Array[FloorPlan] = [
 	preload("res://resources/floors/floor_1.tres"),
 	preload("res://resources/floors/floor_2.tres"),
@@ -117,6 +118,13 @@ func open_training() -> void:
 	reset()
 	GamePause.reset()
 	get_tree().change_scene_to_file(TRAINING)
+
+
+## Leaves the run for the practice yard, where single moves are tried out.
+func open_practice() -> void:
+	reset()
+	GamePause.reset()
+	get_tree().change_scene_to_file(PRACTICE)
 
 
 ## Starts a new run from floor 1. In a level that is not a floor (the

@@ -167,6 +167,7 @@ def main():
     save("goblin_squeal_1", shaped(mouth(buzz([(0.0, 520), (0.2, 980), (0.55, 900), (1.0, 360)], 0.34, 0.05), [(0.0, 700, 2100), (0.3, 1000, 2300), (1.0, 500, 1200)]), curve=1.3), 0.6)
     save("goblin_squeal_2", shaped(mouth(buzz([(0.0, 700), (0.15, 860), (1.0, 250)], 0.27, 0.05), [(0.0, 900, 2000), (1.0, 420, 1000)]), curve=1.2), 0.6)
     movement_sounds()
+    blade_sounds()
     print("Wrote", len(os.listdir(OUT)), "files to", os.path.normpath(OUT))
 
 
@@ -226,6 +227,45 @@ def movement_sounds():
         gain(shaped(lowpass(noise(0.32), 0.86), attack=0.05, curve=1.8), 2.2),
         gain(shaped(tone(0.26, 150, 330), attack=0.04, curve=2.0), 0.5),
         gain(shaped(crackle(0.3, 0.012), attack=0.03, curve=1.3), 0.3)), 0.46)
+
+
+# The Blade school. Air that is cut, and thin steel that rings. They are heard
+# all the time, so the ringing is quiet and the low end is kept for the blows.
+
+
+def whoosh(length, start_hz, end_hz, narrowness=1.2, peak=0.35):
+    """Air cut by a blade: a band of noise that slides and swells."""
+    count, step = int(RATE * length), 64
+    source, out = noise(length), []
+    x1, x2, y1, y2 = 0.0, 0.0, 0.0, 0.0
+    for begin in range(0, count, step):
+        turn = math.tau * (start_hz + (end_hz - start_hz) * begin / count) / RATE
+        width = math.sin(turn) / (2.0 * narrowness)
+        for x in source[begin:begin + step]:
+            y = (width * (x - x2) + 2.0 * math.cos(turn) * y1 - (1.0 - width) * y2) / (1.0 + width)
+            x1, x2, y1, y2 = x, x1, y, y1
+            out.append(y)
+    return [s * (min(i / count / peak, 1.0) ** 2) * (1.0 - max(i / count - peak, 0.0) / (1.0 - peak)) ** 1.8 for i, s in enumerate(out)]
+
+
+def steel(length, hz, fade):
+    """A thin blade that rings. Its tones do not fit together, as in real steel."""
+    return struck(length, hz, fade, ((1.0, 0.6), (2.76, 0.5), (5.4, 0.25), (1.013, 0.4)))
+
+
+def blade_sounds():
+    random.seed(23)
+    save("blade_sweep", mix(whoosh(0.26, 900, 3400), gain(whoosh(0.26, 380, 900, 0.8), 0.7), gain(steel(0.26, 2300, 16), 0.1)), 0.62)
+    save("blade_crescent", mix(
+        whoosh(0.34, 2800, 500, 1.0, 0.3),
+        later(gain(shaped(mix(tone(0.26, 130, 44), gain(lowpass(noise(0.26), 0.85), 0.9)), curve=2.6), 1.1), 0.08),
+        later(gain(steel(0.4, 1500, 9), 0.14), 0.08)), 0.8)
+    save("blade_thrust", mix(whoosh(0.17, 1500, 5200, 1.6, 0.2), gain(shaped(tone(0.08, 240, 90), curve=2.0), 0.5), gain(steel(0.24, 3100, 18), 0.12)), 0.6)
+    save("blade_flight", mix(whoosh(0.24, 1300, 2600, 2.2, 0.5), gain(steel(0.3, 1900, 11), 0.12)), 0.5)
+    save("blade_shot", mix(whoosh(0.2, 4200, 1100, 1.4, 0.12), gain(steel(0.3, 2600, 13), 0.16)), 0.55)
+    save("blade_plant", mix(
+        gain(shaped(mix(tone(0.2, 170, 52), gain(lowpass(noise(0.2), 0.8), 0.9)), curve=3.0), 1.0),
+        gain(steel(0.55, 1250, 6), 0.2)), 0.75)
 
 
 def later(samples, seconds):

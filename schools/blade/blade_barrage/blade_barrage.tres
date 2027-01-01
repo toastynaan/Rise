@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blade/blade_barrage/blade_barrage.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_swords"]
+script = ExtResource("up")
+stat = "swords"
+label = "Swords"
+amount = 1.0
+max_steps = 6
+rank_gap = 3
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.8
+max_steps = 17
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.08
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies cut by a sword"
+amount = 1.0
+max_steps = 2
+rank_gap = 7
+
+[sub_resource type="Resource" id="m_skewer"]
+script = ExtResource("ms")
+id = &"skewer"
+tier = 1
+title = "Skewer"
+text = "Each sword goes through the first enemy and cuts one more."
+add = {"pierce": 1.0}
+
+[sub_resource type="Resource" id="m_firing_line"]
+script = ExtResource("ms")
+id = &"firing_line"
+tier = 2
+title = "Firing Line"
+text = "Three more swords in each volley.
+They hit 20% softer."
+add = {"swords": 3.0}
+scale = {"damage": 0.8}
+grades = Array[int]([1, 3, 0])
+
+[sub_resource type="Resource" id="m_greatswords"]
+script = ExtResource("ms")
+id = &"greatswords"
+tier = 2
+title = "Greatswords"
+text = "The swords are 60% longer and hit 80% harder. A normal enemy they hit cannot move for a second.
+They come 20% slower."
+scale = {"damage": 1.8, "size": 1.6, "cooldown": 1.2}
+assign = {"pins": 1.0}
+grades = Array[int]([3, 1, 0])
+
+[sub_resource type="Resource" id="m_seeking"]
+script = ExtResource("ms")
+id = &"seeking"
+tier = 3
+title = "Seeking"
+text = "Swords turn after their target, and cut one more enemy."
+add = {"pierce": 1.0}
+assign = {"seeks": 1.0}
+
+[sub_resource type="Resource" id="m_full_salvo"]
+script = ExtResource("ms")
+id = &"full_salvo"
+tier = 4
+title = "Full Salvo"
+text = "Every third volley has eight more swords."
+assign = {"salvo_every": 3.0, "salvo": 8.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blade_barrage"
+display_name = "Blade Barrage"
+school = 0
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
+summary = "A sword forms at your shoulder and is shot at the nearest enemy."
+base_values = {"damage": 8.0, "cooldown": 1.25, "range": 15.0, "speed": 55.0, "swords": 1.0, "pierce": 1.0, "size": 1.3}
+upgrades = Array[ExtResource("up")]([SubResource("u_swords"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce")])
+milestones = Array[ExtResource("ms")]([SubResource("m_skewer"), SubResource("m_firing_line"), SubResource("m_greatswords"), SubResource("m_seeking"), SubResource("m_full_salvo")])

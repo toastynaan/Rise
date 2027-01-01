@@ -35,6 +35,12 @@ const _MAXED_WEIGHT: float = 0.35
 const _BIG_MOVE_LEVEL: int = 25
 const _BIG_MOVE_CARDS: int = 8
 
+## For a scene that tests one school, such as schools/blade/play_blade.tscn: every
+## card, altar and training tab shows only this school, and its big moves come
+## from the start. -1 deals all the open schools. Leave it at -1 here, or real
+## runs change too. To try single moves, open the practice yard.
+static var only_school: int = -1
+
 ## How many schools one run can draw from. Set by LevelUpFlow.
 var max_schools: int = 3
 ## The schools cards come from. Empty means all of them.
@@ -98,7 +104,9 @@ func deal_treasure(count: int) -> Array[ChoiceOption]:
 func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 	var by_school: Dictionary = {}
 	for definition in _pool.abilities:
-		if definition.kind != AbilityDefinition.Kind.AUTO or not definition.can_start_run or definition.is_big_move or definition.fusion != &"":
+		if definition.kind != AbilityDefinition.Kind.AUTO or definition.is_merged or definition.fusion != &"":
+			continue
+		if only_school == -1 and (not definition.can_start_run or definition.is_big_move):
 			continue
 		if not _is_open(definition.school):
 			continue
@@ -108,6 +116,12 @@ func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 	var schools: Array = by_school.keys()
 	schools.shuffle()
 	var options: Array[ChoiceOption] = []
+	if only_school != -1 and not schools.is_empty():
+		var moves: Array = by_school[schools[0]]
+		moves.shuffle()
+		for definition: AbilityDefinition in moves.slice(0, count):
+			options.append(ChoiceOption.for_new(definition))
+		return options
 	for school: int in schools.slice(0, count):
 		var choices: Array = by_school[school]
 		options.append(ChoiceOption.for_new(choices.pick_random()))
@@ -117,6 +131,8 @@ func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 ## One random starting move from each of up to `count` schools the player
 ## holds nothing of, open or not. For a school altar.
 func deal_new_schools(count: int) -> Array[ChoiceOption]:
+	if only_school != -1:
+		return _deal_more_moves(count)
 	var by_school: Dictionary = {}
 	for definition in _pool.abilities:
 		if definition.kind == AbilityDefinition.Kind.AUTO and definition.can_start_run and not definition.is_big_move and definition.fusion == &"" and not _is_owned_school(definition):
@@ -128,6 +144,16 @@ func deal_new_schools(count: int) -> Array[ChoiceOption]:
 	var options: Array[ChoiceOption] = []
 	for school: int in schools.slice(0, count):
 		options.append(ChoiceOption.for_new(by_school[school].pick_random()))
+	return options
+
+
+## Moves of the one school that is being tested, which the player lacks.
+func _deal_more_moves(count: int) -> Array[ChoiceOption]:
+	var moves: Array[AbilityDefinition] = _get_candidates().filter(func(definition: AbilityDefinition) -> bool: return _player.loadout.find(definition) == null)
+	moves.shuffle()
+	var options: Array[ChoiceOption] = []
+	for definition in moves.slice(0, count):
+		options.append(ChoiceOption.for_new(definition))
 	return options
 
 
@@ -250,12 +276,14 @@ func _can_offer(definition: AbilityDefinition) -> bool:
 
 ## False for a big move that is still too early to deal.
 func _is_open_yet(definition: AbilityDefinition) -> bool:
-	if not definition.is_big_move:
+	if not definition.is_big_move or only_school != -1:
 		return true
 	return _player.experience.level >= _BIG_MOVE_LEVEL and _player.loadout.get_school_cards(definition.school) >= _BIG_MOVE_CARDS
 
 
 func _is_open(school: int) -> bool:
+	if only_school != -1:
+		return school == only_school
 	return open_schools.is_empty() or school in open_schools
 
 
