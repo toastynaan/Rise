@@ -20,8 +20,8 @@ group_uniforms Plates;
 uniform float plate_size : hint_range(0.3, 3.0) = 0.88;
 uniform float crack_width : hint_range(0.0, 0.3) = 0.085;
 // How fast the plates are blown back, and how fast the body rolls.
-uniform float stream : hint_range(0.0, 40.0) = 9.0;
-uniform float roll : hint_range(-12.0, 12.0) = 2.5;
+uniform float stream : hint_range(0.0, 40.0) = 20.0;
+uniform float roll : hint_range(-20.0, 20.0) = 9.0;
 group_uniforms Heat;
 uniform float glow : hint_range(0.5, 3.0) = 1.3;
 // Up to here it is all yellow.
@@ -30,8 +30,6 @@ group_uniforms;
 instance uniform float seed = 0.0;
 // 0 when just thrown, 1 when it has its whole length.
 instance uniform float stretch = 1.0;
-// Its path curves, and the body with it. See fireball_look.gd.
-instance uniform vec3 path_bend = vec3(0.0);
 
 varying vec3 rest;
 varying float along;
@@ -65,7 +63,7 @@ void vertex() {
 	float lift = smoothstep(0.0, 0.3, plate.x) * (0.3 + plate.y) * plate_height * smoothstep(0.6, 5.0, s);
 	// Its very end closes, or one would see into a pipe.
 	girth *= 1.0 - smoothstep(0.93, 1.0, share);
-	VERTEX = vec3(around * (girth + lift * step(0.01, girth)), s - ahead) + path_bend * s * s;
+	VERTEX = vec3(around * (girth + lift * step(0.01, girth)), s - ahead);
 	NORMAL = normalize(vec3(around, -slope) + vec3(0.0, 0.0, -0.0001));
 }
 

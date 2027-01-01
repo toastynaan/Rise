@@ -83,8 +83,8 @@ func _test_floor() -> void:
 	check("a body can be put out", not burn.is_burning(0) and burn.get_seconds(0) == 0.0)
 
 
-## The Fireball is thrown: it flies in an arc, at the nearest, and bursts on
-## what it really touches.
+## The Fireball flies like a bullet: fast and straight, at the nearest, and it
+## bursts on what it really touches.
 func _test_flight() -> void:
 	section("Fireball in flight")
 	await _reset()
@@ -93,15 +93,15 @@ func _test_flight() -> void:
 	horde.bodies.hold(nearest, 9.0)
 	await frames(2)
 	var shot: FireShot = await _throw_fireball()
-	var start: float = shot.global_position.y
+	var start: Vector3 = shot.global_position
+	var way: Vector3 = shot.get_velocity().normalized()
 	check("it flies at the nearest, not at the thickest group", shot.get_direction().z < -0.9)
-	var top: float = start
-	var steepest: float = 0.0
+	var speed: float = shot.get_velocity().length()
+	var furthest: float = 0.0
 	while is_instance_valid(shot) and not shot.is_queued_for_deletion():
-		top = maxf(top, shot.global_position.y)
-		steepest = minf(steepest, shot.get_velocity().y)
+		furthest = maxf(furthest, (shot.global_position - start).cross(way).length())
 		await physics_frame
-	check("it rises and comes down again", top > start + 0.5 and steepest < -2.0, "%.1f m up, %.1f m/s down" % [top - start, -steepest])
+	check("it flies fast and never leaves a straight line", speed > 40.0 and furthest < 0.05, "%.0f m/s, %.2f m off" % [speed, furthest])
 	check("it burns whom it was thrown at", horde.get_agent_health(nearest) < TOUGH)
 
 	await _reset()

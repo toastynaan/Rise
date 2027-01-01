@@ -42,8 +42,6 @@ var _hit: HitInfo
 var _horde: HordeSim
 ## How fast it rises now, in m/s. Below 0 it goes down.
 var _rise: float = 0.0
-## How fast it falls, in m/s². 0 flies straight.
-var _fall: float = 0.0
 ## Where it was a tick ago.
 var _place_before: Vector3
 
@@ -92,13 +90,17 @@ func _physics_process(delta: float) -> void:
 		if at_wall or bursts <= 0:
 			queue_free()
 	elif _travelled >= max_distance:
-		queue_free()
+		_end()
+
+
+## It hit nothing. Override to let it end with more than that.
+func _end() -> void:
+	queue_free()
 
 
 ## Moves it along for one tick.
 func fly(delta: float) -> void:
 	_place_before = global_position
-	_rise -= _fall * delta
 	global_position += get_velocity() * delta
 
 

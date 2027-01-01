@@ -76,7 +76,7 @@ id = &"great_fireball"
 tier = 2
 title = "Great Fireball"
 text = "One slow, huge fireball that hits twice as hard."
-scale = {"damage": 2.0, "size": 2.1, "burst": 1.35, "speed": 0.55}
+scale = {"damage": 2.0, "size": 2.1, "burst": 1.35, "speed": 0.7}
 grades = Array[int]([3, 1, 1])
 
 [sub_resource type="Resource" id="m_broken_sun"]
@@ -187,7 +187,7 @@ kind = 0
 behaviour = ExtResource("2")
 grades = Array[int]([2, 2, 2])
 status = 0
-summary = "Throws a fireball at the nearest enemy. It explodes on whatever it hits and sets everyone near on fire."
-base_values = {"damage": 7.7, "cooldown": 1.6, "bolts": 1.0, "burst": 1.4, "range": 14.0, "force": 7.0, "speed": 18.0, "aim": 0.0, "size": 0.34, "status_time": 3.0, "status_power": 2.0}
+summary = "Shoots a fireball at the nearest enemy, straight and fast. It explodes on whatever it hits and sets everyone near on fire."
+base_values = {"damage": 7.7, "cooldown": 1.6, "bolts": 1.0, "burst": 1.4, "range": 14.0, "force": 7.0, "speed": 45.0, "aim": 0.0, "size": 0.34, "status_time": 3.0, "status_power": 2.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_status_power")])
 milestones = Array[ExtResource("ms")]([SubResource("m_ember_shower"), SubResource("m_cluster_bomb"), SubResource("m_scorch"), SubResource("m_great_fireball"), SubResource("m_burning_ground"), SubResource("m_little_sun"), SubResource("m_broken_sun"), SubResource("m_burning_path"), SubResource("m_solar_event"), SubResource("m_piercing_flame"), SubResource("m_orbiting_suns"), SubResource("m_hellfire_fireball"), SubResource("m_split_sun"), SubResource("m_tethered_sun"), SubResource("m_round_trip")])

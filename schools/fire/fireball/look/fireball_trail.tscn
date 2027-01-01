@@ -69,9 +69,9 @@ multimesh = SubResource("rope_batch")
 script = ExtResource("batch")
 most = 400
 life_time = 0.62
-drag = 1.6
+drag = 3.5
 fall = 8.0
-rope_time = 0.15
+rope_time = 0.07
 
 [node name="Flecks" type="MultiMeshInstance3D" parent="."]
 material_override = SubResource("fleck_look")

@@ -252,7 +252,7 @@ Nothing warns you about most of these.
 - Do not fade a spell with alpha. It turns into the colour of the grass, and red turns orange. Take heat away in the shader.
 - Instance colours of a `MultiMesh`, and the `COLOR` of a particle, reach the shader in linear light, not as you typed them.
 - Keep fire low or away from the player. It must not stand between them and the camera.
-- A shot never keeps its height over the ground, or it rides up hills. `BoltShot` flies straight (`aim_at()`) or in an arc (`FireShot.lob_to()`) and bursts on what it touches.
+- A shot never keeps its height over the ground, or it rides up hills. `BoltShot` flies in a straight line (`aim_at()`) and bursts on what it touches.
 - What a projectile sheds belongs to the world, not to the projectile. A trail that is its child turns with it like a stick. See `FireballTrail`.
 
 ## Levels

@@ -1,6 +1,6 @@
 class_name Fireball
 extends "res://scripts/abilities/common/shot_ability.gd"
-## Fireball: what it does. It is thrown at the nearest enemy and explodes on
+## Fireball: what it does. It is shot at the nearest enemy and explodes on
 ## whatever it touches. The bolts of common/shot_ability.gd, which burst into
 ## flame.
 ##
@@ -31,6 +31,10 @@ const _HAND: Vector3 = Vector3(1.3, 0.5, 0.3)
 const _CHEST: float = 0.9
 ## An enemy pushed about faster than this is not led, in m/s.
 const _FASTEST_LED: float = 9.0
+## It flies on this far beyond the range at which it finds its targets. A
+## beam or one for a rift stops sooner.
+const _FLIES_PAST: float = 16.0
+const _BEAM_FLIES_PAST: float = 4.0
 ## They weave as they run, so only this much of their way sideways counts.
 const _SIDEWAYS_LED: float = 0.5
 const _EMBER_SHARE: float = 0.25
@@ -45,7 +49,7 @@ const _TOUCH_SHARE: float = 0.45
 const _LAUNCH_SPREAD: float = 1.3
 ## Piercing Flame: how much faster and further it flies, and how far beside
 ## its line it burns.
-const _PIERCE_SPEED: float = 1.5
+const _PIERCE_SPEED: float = 1.2
 const _PIERCE_RANGE: float = 6.0
 const _PIERCE_REACH: float = 0.4
 ## Round Trip fireballs go into the mouth this far from its middle at most.
@@ -134,14 +138,15 @@ func _launch(direction: Vector3) -> void:
 	if sun_every > 0 and _fired % sun_every == 0:
 		suns.roll(direction)
 		return
-	if _flies_level() or not Targeting.found(_target):
+	if _is_beam() or not Targeting.found(_target):
 		_aim_bolt(_shoot(global_position + Vector3.UP * _BOLT_HEIGHT, direction), direction)
 		return
 	_shoot(_get_hand(direction), direction, _get_chest(_get_landing(direction)))
 
 
-## These forms are spears and beams, or go through a rift. They do not fall.
-func _flies_level() -> bool:
+## These forms are spears and beams, or go through a rift. They start at the
+## middle of the body and do not lead their target.
+func _is_beam() -> bool:
 	return is_on("pierces") or is_on("tether") or is_on("round_trip")
 
 
@@ -153,10 +158,10 @@ func _get_chest(place: Vector3) -> Vector3:
 	return _get_over_floor(place, _CHEST)
 
 
-## It is thrown to where the enemy will be when it arrives.
+## It is shot at where the enemy will be when it arrives.
 func _aim_ahead(target: Vector3) -> Vector3:
 	var horde: HordeSim = HordeSim.find(self)
-	if horde == null or _flies_level():
+	if horde == null or _is_beam():
 		return target
 	var index: int = horde.find_nearest(target, 0.5)
 	if index == -1:
@@ -168,16 +173,21 @@ func _aim_ahead(target: Vector3) -> Vector3:
 	var way: Vector3 = (target - global_position).slide(Vector3.UP)
 	var along: Vector3 = pace.project(way.normalized())
 	var closing: float = -along.dot(way.normalized())
-	var seconds: float = way.length() / maxf(value("speed", 18.0) + closing, 1.0)
+	var seconds: float = way.length() / maxf(value("speed", 45.0) + closing, 1.0)
 	return target + (along + (pace - along) * _SIDEWAYS_LED) * seconds
 
 
+## From a hand beside the body it flies to the place itself, not past it.
 func _shoot(from: Vector3, direction: Vector3, landing: Vector3 = Targeting.NONE) -> FireShot:
+	if Targeting.found(landing):
+		var way: Vector3 = (landing - from).slide(Vector3.UP)
+		if way.dot(direction) > 0.3:
+			direction = way.normalized()
 	return throw(from, direction, 1.0, scaled_area(value("size", 0.34)), int(value("sun_splits")), [], landing)
 
 
-## One fireball. `strength` is its share of the damage. With a `landing` it is
-## thrown in an arc and comes down there, without one it flies straight.
+## One fireball. `strength` is its share of the damage. With a `landing` it
+## flies up or down to that place, without one it stays level.
 func throw(from: Vector3, direction: Vector3, strength: float, size: float, splits: int, crossed: Array[HangingLine], landing: Vector3 = Targeting.NONE) -> FireShot:
 	var shot: FireShot = _make_shot(size)
 	shot.burst_radius = scaled_area(value("burst", 1.4))
@@ -193,14 +203,14 @@ func throw(from: Vector3, direction: Vector3, strength: float, size: float, spli
 		shot.on_burst = fusions.on_round_burst.bind(shot, shot_share)
 		fusions.fly_to_rift(shot, from, direction)
 	shot.launch(from, direction, make_hit(HitInfo.Kind.BLUNT, value("damage") * strength, value("force", 7.0)))
-	if Targeting.found(landing) and not _flies_level():
-		shot.lob_to(landing)
+	if Targeting.found(landing):
+		shot.aim_at(landing)
 	return shot
 
 
 func _make_shot(size: float) -> FireShot:
-	var speed: float = value("speed", 18.0)
-	var reach: float = value("range", 14.0) + 4.0
+	var speed: float = value("speed", 45.0)
+	var reach: float = value("range", 14.0) + (_BEAM_FLIES_PAST if _is_beam() else _FLIES_PAST)
 	if not is_on("pierces"):
 		var shot: FireShot = FireShot.new()
 		shot.speed = speed

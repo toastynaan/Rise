@@ -16,7 +16,7 @@ const _HALF_ANGLE: float = 0.2
 ## Damage of each half of a fireball that a line cut in two.
 const _HALF_SHARE: float = 0.7
 ## Tethered Sun: how much of its speed is left.
-const _TETHER_SPEED: float = 0.5
+const _TETHER_SPEED: float = 0.2
 const _RETURN_SHARE: float = 0.75
 
 var ball: Fireball

@@ -24,8 +24,8 @@ const _MOST: int = 20
 @export_range(0, 20) var puffs: int = 7
 ## How fast the chunks fly out, in m/s, and how much of the ball's own speed
 ## they keep.
-@export var throw_speed: float = 8.0
-@export var keeps_speed: float = 0.45
+@export var throw_speed: float = 11.0
+@export var keeps_speed: float = 0.3
 ## Seconds the blast itself takes.
 @export var blast_time: float = 0.3
 

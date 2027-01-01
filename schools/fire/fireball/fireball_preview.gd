@@ -15,7 +15,8 @@ const _SIZES: Array[float] = [0.34, 0.5, 0.85]
 const _BURSTS: Array[float] = [1.4, 2.0, 3.0]
 const _HAND: Vector3 = Vector3(-6.5, 1.3, 0.0)
 const _MARK: Vector3 = Vector3(5.0, 0.9, 0.0)
-const _SLOW: float = 0.15
+const _SLOW: float = 0.06
+const _NUMBERS: AbilityDefinition = preload("res://schools/fire/fireball/fireball.tres")
 
 ## Seconds between two throws.
 @export var pause: float = 1.5
@@ -70,12 +71,12 @@ func throw() -> FireShot:
 	var hit: HitInfo = HitInfo.new()
 	hit.school = Schools.School.FIRE
 	_shot = FireShot.new()
-	_shot.speed = 18.0
+	_shot.speed = _NUMBERS.base_values["speed"]
 	_shot.visual_radius = _SIZES[_size]
 	_shot.burst_radius = _BURSTS[_size]
 	add_child(_shot)
 	_shot.launch(_HAND, Vector3.RIGHT, hit)
-	_shot.lob_to(_MARK)
+	_shot.aim_at(_MARK)
 	return _shot
 
 

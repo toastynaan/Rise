@@ -27,8 +27,9 @@ schools/
 | What a card raises, and by how much | `fireball.tres` | `upgrades` |
 | The text or numbers of a form | `fireball.tres` | `milestones` |
 | Whom it aims at | `fireball.tres` | `aim`: 0 the nearest, 1 the thickest group, 2 at random |
-| How round its arc is, and how much higher it goes uphill | `fireball_shot.gd` | `_FALL`, `_CLIMB_LOFT` |
+| How far it flies on when it misses | `fireball.gd` | `_FLIES_PAST` |
 | What its burst sets off | `fireball.gd` | `burst()` |
+| How thin and long it is drawn | `look/fireball_look.tscn` | `thin` and `long` on the top node |
 | Its shape, plates and cracks, the hot air | `look/fireball_look.tscn` | click a part, then its material in the Inspector |
 | The fire colours | `look/shed.gdshaderinc` | `fire_color()`. Everything uses it |
 | How much it sheds | `look/fireball_look.tscn` | `cinder_gap`, `ropes_a_second`, `flecks_a_second` on the top node |
@@ -44,7 +45,7 @@ schools/
 | C | Camera: from the side, from behind, riding along |
 | B | Background: sunny grass or dark cave. Check both |
 | S | Slow motion |
-| Space | Throw now |
+| Space | Shoot now |
 
 ## Making a new move
 

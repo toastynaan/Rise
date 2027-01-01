@@ -12,20 +12,12 @@ const _THIN: float = 0.6
 var half_width: float = 0.7
 
 var _pierced: CutOnce = CutOnce.new()
-var _has_burst: bool = false
 
 
 func _physics_process(delta: float) -> void:
 	var from: Vector3 = global_position
 	super(delta)
 	_pierced.strip(self, from, global_position, half_width, _hit, _direction)
-	if _travelled >= max_distance and not _has_burst:
-		_burst()
-
-
-func _burst() -> void:
-	_has_burst = true
-	super()
 
 
 func _has_reached_enemy() -> bool:

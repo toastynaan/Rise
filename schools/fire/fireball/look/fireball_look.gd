@@ -15,7 +15,7 @@ extends Node3D
 ##
 ##   var look: FireballLook = FireballLook.make(0.34)
 ##   add_child(look)
-##   look.fly(velocity, falls)     every tick
+##   look.fly(velocity)     every tick
 
 const _SCENE_PATH: String = "res://schools/fire/fireball/look/fireball_look.tscn"
 ## Lengths of the body, in halves of its width. See comet_body.gdshader.
@@ -32,12 +32,22 @@ const _MOST_A_FRAME: int = 12
 @export_range(0.1, 2.0, 0.01) var radius: float = 0.34:
 	set(value):
 		radius = value
-		scale = Vector3.ONE * value
+		scale = _get_size()
+## How thin and how long it is drawn: 1 is as wide and as long as its shader
+## makes it.
+@export_range(0.3, 1.5, 0.01) var thin: float = 0.8:
+	set(value):
+		thin = value
+		scale = _get_size()
+@export_range(0.5, 2.5, 0.01) var long: float = 1.3:
+	set(value):
+		long = value
+		scale = _get_size()
 ## One lump breaks off each time it has flown this far, in halves of its width.
-@export var cinder_gap: float = 0.55
+@export var cinder_gap: float = 0.8
 ## How many a second.
-@export var ropes_a_second: float = 30.0
-@export var flecks_a_second: float = 130.0
+@export var ropes_a_second: float = 75.0
+@export var flecks_a_second: float = 300.0
 
 static var _scene: PackedScene
 
@@ -58,8 +68,12 @@ static func make(ball_radius: float) -> FireballLook:
 	return look
 
 
+func _get_size() -> Vector3:
+	return Vector3(thin, thin, long) * radius
+
+
 func _ready() -> void:
-	scale = Vector3.ONE * radius
+	scale = _get_size()
 	# The materials are shared. This number makes each ball its own.
 	_set_all("seed", randf() * 10.0)
 	set_process(not Engine.is_editor_hint())
@@ -67,19 +81,15 @@ func _ready() -> void:
 		_set_all("stretch", 0.0)
 
 
-## Points it along its way. `falls` is how fast it falls, in m/s²: the body
-## then curves with its path.
-func fly(velocity: Vector3, falls: float = 0.0) -> void:
+## Points it along its way.
+func fly(velocity: Vector3) -> void:
 	if velocity.length_squared() < 0.0001:
 		return
 	_velocity = velocity
 	var up: Vector3 = Vector3.UP
 	if absf(velocity.normalized().y) > 0.98:
 		up = Vector3.FORWARD
-	var turned: Basis = Basis.looking_at(velocity, up)
-	global_basis = turned.scaled(Vector3.ONE * radius)
-	# Where it was a moment ago: place - velocity * t + fall * t² / 2.
-	_set_all("path_bend", turned.inverse() * Vector3.DOWN * 0.5 * falls * radius / velocity.length_squared())
+	global_basis = Basis.looking_at(velocity, up).scaled_local(_get_size())
 
 
 func _set_all(parameter: String, value: Variant) -> void:
@@ -101,17 +111,17 @@ func _process(delta: float) -> void:
 	if way.length() > _velocity.length() * delta * 4.0 + 1.0:
 		return
 	_flown += way.length()
-	_set_all("stretch", clampf(_flown / (radius * _BODY_LENGTH), 0.0, 1.0))
+	_set_all("stretch", clampf(_flown / (radius * long * _BODY_LENGTH), 0.0, 1.0))
 	_shed(place, way, delta)
 
 
-## A spray of sparks forward, where it is thrown.
+## A narrow spray of fire forward, as from the mouth of a gun.
 func _leave_the_hand(place: Vector3) -> void:
 	var trail: FireballTrail = FireballTrail.of(self)
-	for n in 14:
-		trail.flecks.add(place, _velocity * randf_range(0.2, 0.9) + _get_aside() * randf_range(1.0, 5.0), radius * randf_range(0.12, 0.3))
-	for n in 3:
-		trail.cinders.add(place + _get_aside() * radius * 0.5, _velocity * 0.15 + _get_aside(), radius * 0.5)
+	for n in 18:
+		trail.flecks.add(place, _velocity * randf_range(0.1, 0.7) + _get_aside() * randf_range(0.5, 5.0), radius * randf_range(0.12, 0.3))
+	for n in 5:
+		trail.ropes.add(place, _velocity * randf_range(0.15, 0.45) + _get_aside() * randf_range(1.0, 5.0), radius * randf_range(0.1, 0.18))
 
 
 ## `way` is how far it came in this frame. What is shed is spread over it.
@@ -122,30 +132,30 @@ func _shed(place: Vector3, way: Vector3, delta: float) -> void:
 	while _cinders_due >= 1.0:
 		_cinders_due -= 1.0
 		var share: float = randf()
-		var from: float = (_CINDERS_AT - _AHEAD) * radius
+		var from: float = (_CINDERS_AT - _AHEAD) * radius * long
 		# Not before the body is long enough to hide where they begin.
 		if _flown < from:
 			continue
-		var start: Vector3 = place - way * share + back * from + _get_aside() * radius * randf_range(0.0, 0.35)
-		trail.cinders.add(start, _velocity * 0.45 + _get_aside() * radius * 2.0, radius * randf_range(0.5, 0.78), -share * delta)
+		var start: Vector3 = place - way * share + back * from + _get_aside() * radius * randf_range(0.0, 0.3)
+		trail.cinders.add(start, _velocity * 0.25 + _get_aside() * radius * 1.2, radius * randf_range(0.24, 0.48), -share * delta)
 	_ropes_due = minf(_ropes_due + ropes_a_second * delta, _MOST_A_FRAME)
 	while _ropes_due >= 1.0:
 		_ropes_due -= 1.0
 		var aside: Vector3 = _get_aside()
-		var start: Vector3 = place + back * _get_way_back(_ROPES_AT) + aside * radius * randf_range(0.9, 1.5)
-		trail.ropes.add(start, _velocity * randf_range(0.86, 1.0) + aside * radius * randf_range(2.0, 9.0), radius * randf_range(0.11, 0.21))
+		var start: Vector3 = place + back * _get_way_back(_ROPES_AT) + aside * radius * randf_range(0.7, 1.1)
+		trail.ropes.add(start, _velocity * randf_range(0.5, 0.85) + aside * radius * randf_range(1.0, 6.0), radius * randf_range(0.1, 0.18))
 	_flecks_due = minf(_flecks_due + flecks_a_second * delta, _MOST_A_FRAME)
 	while _flecks_due >= 1.0:
 		_flecks_due -= 1.0
 		var aside: Vector3 = _get_aside()
 		var start: Vector3 = place - way * randf() + back * _get_way_back(_FLAKES_AT) + aside * radius
-		trail.flecks.add(start, _velocity * randf_range(0.6, 0.95) + aside * radius * randf_range(2.0, 12.0), radius * (0.07 + 0.25 * pow(randf(), 3.0)))
+		trail.flecks.add(start, _velocity * randf_range(0.3, 0.8) + aside * radius * randf_range(2.0, 12.0), radius * (0.07 + 0.25 * pow(randf(), 3.0)))
 
 
 ## A place on the body, in meters behind the middle. It does not reach back
 ## further than the ball has flown.
 func _get_way_back(span: Vector2) -> float:
-	return minf((randf_range(span.x, span.y) - _AHEAD) * radius, _flown)
+	return minf((randf_range(span.x, span.y) - _AHEAD) * radius * long, _flown)
 
 
 ## Any way straight away from its path.

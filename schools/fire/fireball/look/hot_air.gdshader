@@ -15,10 +15,9 @@ uniform float length_back : hint_range(1.0, 12.0) = 8.0;
 uniform float opening : hint_range(0.3, 3.0) = 0.82;
 // 0 is whole, 1 is torn to shreds.
 uniform float torn : hint_range(0.0, 1.0) = 0.35;
-uniform float stream : hint_range(0.0, 40.0) = 14.0;
+uniform float stream : hint_range(0.0, 40.0) = 30.0;
 instance uniform float seed = 0.0;
 instance uniform float stretch = 1.0;
-instance uniform vec3 path_bend = vec3(0.0);
 
 varying float back;
 varying vec2 around;
@@ -28,7 +27,7 @@ void vertex() {
 	back = share * share;
 	float s = length_back * mix(0.3, 1.0, stretch) * back;
 	around = length(VERTEX.xz) > 0.0001 ? normalize(VERTEX.xz) : vec2(0.0);
-	VERTEX = vec3(around * opening * sqrt(s), s - ahead) + path_bend * s * s;
+	VERTEX = vec3(around * opening * sqrt(s), s - ahead);
 	NORMAL = normalize(vec3(around, -opening * 0.5 / sqrt(max(s, 0.04))));
 }
 
