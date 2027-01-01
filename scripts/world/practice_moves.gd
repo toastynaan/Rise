@@ -10,6 +10,11 @@ extends Node
 
 signal changed
 
+## The schools being rebuilt come first. The others follow in their own order.
+const _FIRST_SCHOOLS: Array[int] = [Schools.School.FIRE, Schools.School.BLADE]
+## A rebuilt move has a folder of its own in here.
+const _REBUILT: String = "res://schools/"
+
 ## Remembered until the game is closed, for the next visit.
 static var _last_school: int = Schools.School.FIRE
 static var _last_move: StringName = &""
@@ -40,12 +45,20 @@ func step_move(by: int) -> void:
 
 
 func step_school(by: int) -> void:
-	var next: int = school
-	for n in Schools.NAMES.size():
-		next = wrapi(next + by, 0, Schools.NAMES.size())
-		if not _find_moves(next).is_empty():
-			break
-	_open_school(next)
+	_open_school(get_school_beside(by))
+
+
+## The school that is `by` steps further on. 1 is the next one.
+func get_school_beside(by: int) -> int:
+	var order: Array[int] = _FIRST_SCHOOLS.duplicate()
+	for other in Schools.NAMES.size():
+		if other not in order and not _find_moves(other).is_empty():
+			order.append(other)
+	return order[wrapi(order.find(school) + by, 0, order.size())]
+
+
+func is_rebuilt(definition: AbilityDefinition) -> bool:
+	return definition.resource_path.begins_with(_REBUILT)
 
 
 ## The next tier at which this move gains something.
@@ -101,9 +114,14 @@ func _open_school(wanted: int) -> void:
 	_choose(list[maxi(index, 0)])
 
 
+## The rebuilt moves first, then the old ones.
 func _find_moves(of_school: int) -> Array[AbilityDefinition]:
-	return _player.ability_pool.abilities.filter(func(definition: AbilityDefinition) -> bool:
+	var moves: Array[AbilityDefinition] = _player.ability_pool.abilities.filter(func(definition: AbilityDefinition) -> bool:
 		return definition.kind == AbilityDefinition.Kind.AUTO and definition.school == of_school and not definition.is_merged and definition.fusion == &"")
+	var old: Array[AbilityDefinition] = moves.filter(func(definition: AbilityDefinition) -> bool: return not is_rebuilt(definition))
+	moves = moves.filter(is_rebuilt)
+	moves.append_array(old)
+	return moves
 
 
 func _choose(definition: AbilityDefinition) -> void:

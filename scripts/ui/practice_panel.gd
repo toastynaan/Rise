@@ -16,6 +16,8 @@ const _NUMBERS_EVERY: float = 0.25
 var _yard: PracticeYard
 var _wait: float = 0.0
 var _title: Label
+## The schools that Q and E lead to.
+var _beside: Label
 var _rows: VBoxContainer
 var _details: Label
 var _targets: Label
@@ -58,11 +60,13 @@ func _show_moves() -> void:
 	var moves: PracticeMoves = _yard.moves
 	_title.text = Schools.name_of(moves.school).to_upper()
 	_title.add_theme_color_override("font_color", Schools.color_of(moves.school))
+	_beside.text = "Q  %s     E  %s" % [Schools.name_of(moves.get_school_beside(-1)), Schools.name_of(moves.get_school_beside(1))]
 	for row in _rows.get_children():
 		row.free()
 	for definition in moves.list:
 		var is_current: bool = definition == moves.current
-		var row: Label = UiKit.label(("▸ " if is_current else "   ") + definition.display_name, 18, UiKit.TEXT if is_current else UiKit.MUTED)
+		var title: String = definition.display_name + ("" if moves.is_rebuilt(definition) else "  (old)")
+		var row: Label = UiKit.label(("▸ " if is_current else "   ") + title, 18, UiKit.TEXT if is_current else UiKit.MUTED)
 		_rows.add_child(row)
 	var tier: int = moves.get_tier()
 	_details.text = "%s, %s" % [AbilityTier.NAMES[tier], "all upgrades" if moves.has_upgrades else "no upgrades"]
@@ -86,6 +90,7 @@ func _show_targets() -> void:
 func _build() -> void:
 	var left: VBoxContainer = _add_panel(Control.PRESET_CENTER_LEFT, _LEFT_WIDTH)
 	_title = _add_line(left, 22, UiKit.TEXT)
+	_beside = _add_line(left, 15, UiKit.COLD)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 0)
 	left.add_child(_rows)
