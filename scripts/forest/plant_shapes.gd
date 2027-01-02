@@ -41,7 +41,7 @@ static func _add_flowers(tool: SurfaceTool) -> void:
 		var top: Vector3 = foot + way * 0.05 + Vector3.UP * (0.36 - 0.07 * n)
 		_add_blade(tool, foot, Vector3(0.012, 0.0, 0.0), top - foot)
 		_add_blade(tool, foot, way * 0.03, way.rotated(Vector3.UP, 1.2) * 0.14 + Vector3.UP * 0.13)
-		_add_petals(tool, top, 0.125 - 0.012 * n, n * 0.5)
+		_add_petals(tool, top, 0.074 - 0.008 * n, n * 0.5)
 
 
 ## An open cup of six petals.

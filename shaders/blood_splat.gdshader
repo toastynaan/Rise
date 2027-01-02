@@ -1,5 +1,4 @@
-// A blood splat on the floor, painted in three flat reds: a dark border, the
-// blood itself and a wet patch. Used by BloodSplats.
+// A blood splat on the floor, dark at its border and wet in its middle. Used by BloodSplats.
 //
 // The shape is a ragged blob drawn from noise, so no texture is needed.
 // INSTANCE_CUSTOM.x is a random seed that makes every splat different. The
@@ -11,7 +10,7 @@ render_mode blend_mix, depth_draw_never, cull_back, specular_disabled;
 
 #include "res://shaders/paint.gdshaderinc"
 
-uniform vec3 blood_color : source_color = vec3(0.38, 0.008, 0.014);
+uniform vec3 blood_color : source_color = vec3(0.24, 0.016, 0.014);
 
 varying flat float seed;
 varying flat vec3 pigment;
@@ -35,9 +34,9 @@ void fragment() {
 	float drops = min(paint_noise(p * 6.0 + seed) - 0.8, 0.95 - radius);
 	float inside = max(blob, drops);
 	float wet = paint_noise(p * vec2(2.2, 4.2) + seed);
-	float tone = mix(0.5, 0.95, hard(0.055, inside));
-	tone = mix(tone, 1.7, hard(0.66, wet) * hard(0.12, inside));
+	float tone = mix(0.45, 0.95, smoothstep(0.0, 0.16, inside));
+	tone = mix(tone, 1.35, smoothstep(0.5, 0.85, wet) * smoothstep(0.08, 0.3, inside));
 	ALBEDO = pigment * tone;
 	ROUGHNESS = 1.0;
-	ALPHA = hard(0.0, inside);
+	ALPHA = hard(0.0, inside) * 0.92;
 }

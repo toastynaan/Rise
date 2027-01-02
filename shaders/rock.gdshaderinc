@@ -1,6 +1,5 @@
-// Forest rock: a few clean planes of warm stone. Each plane has one tone,
-// lighter the more it looks up, and moss lies on top as one flat shape. Used
-// by ForestLook.
+// Rock, laid stone and wood: a few plain faces with a weathered texture. Moss
+// lies on top. Used by ForestLook and WorldLook.
 //
 // Included by rock.gdshader and prop.gdshader. The second defines NEAR_FADE
 // first: it is for small things that could stand between the camera and the
@@ -18,9 +17,9 @@ uniform vec3 crack_color : source_color = vec3(0.26, 0.19, 0.15);
 uniform float cracks : hint_range(0.0, 1.0) = 0.0;
 uniform float moss : hint_range(0.0, 1.0) = 1.0;
 uniform float masonry : hint_range(0.0, 1.0) = 0.0;
-const vec3 bounce = vec3(0.13, 0.095, 0.05);
-// Width and height of one stone of a ruin, in meters.
-const vec2 _STONE = vec2(1.15, 0.72);
+const vec3 bounce = vec3(0.06, 0.05, 0.035);
+// The texture of the stuff it is made of. See psx/surface.gdshaderinc.
+uniform int grain_layer = 3;
 
 // So that two rocks of the same shape do not have the same cracks.
 instance uniform vec3 chunk_offset = vec3(0.0);
@@ -63,10 +62,7 @@ void fragment() {
 		discard;
 	}
 #endif
-	float tone = clamp(facing.y * 0.45 + 0.52 + 0.22 * (flat_hash(floor(facing.xz * 3.0 + 0.5)) - 0.5), 0.0, 1.0);
-	vec3 color = mix(dark_color, rock_color, tone);
-	float ragged = flat_noise(place.xz * 0.9 + place.y * 0.6) - 0.5;
-	color = mix(color, moss_color, moss * flat_step(0.62, facing.y + ragged * 0.45));
+	float tone = clamp(facing.y * 0.34 + 0.56 + 0.16 * (flat_hash(floor(facing.xz * 3.0 + 0.5)) - 0.5), 0.0, 1.0);
 	vec3 side = own_facing;
 	vec2 wall = own_place.xy;
 	if (side.x > side.z && side.x > side.y) {
@@ -74,22 +70,28 @@ void fragment() {
 	} else if (side.y > side.z) {
 		wall = own_place.xz;
 	}
+	vec2 upright = vec2(wall.x, -wall.y);
+	vec3 grain = surface(grain_layer, upright);
+	vec3 color = mix(dark_color, rock_color, tone);
+	// Water stains that run down, and large soft ones.
+	float stain = flat_noise(vec2(wall.x * 1.7, wall.y * 0.35)) * 0.5 + flat_noise(wall * 0.45 + 11.0) * 0.5;
+	color *= mix(0.74, 1.16, stain);
+	float ragged = flat_noise(place.xz * 0.9 + place.y * 0.6) - 0.5;
 	if (masonry > 0.0) {
-		vec2 grid = wall / _STONE;
-		// Every second row is shifted, as stones are laid.
-		grid.x += 0.5 * mod(floor(grid.y), 2.0) + 0.2 * flat_hash(vec2(floor(grid.y), 3.0));
-		vec2 inside = (0.5 - abs(fract(grid) - 0.5)) * _STONE;
-		float own = flat_hash(floor(grid) + 17.0);
-		color *= mix(vec3(1.0), mix(vec3(0.80, 0.82, 0.88), vec3(1.10, 1.05, 0.96), own), masonry);
-		color = mix(color, moss_color * 0.9, moss * masonry * step(0.86, own) * 0.55);
-		float joint = 1.0 - flat_step(0.035, min(inside.x, inside.y));
-		color = mix(color, dark_color * 0.62, joint * masonry);
+		vec3 brick = surface(BRICK, upright);
+		grain = mix(grain, brick * mix(vec3(1.0), grain, 0.35), masonry);
 	}
+	color *= grain;
+	// Moss sits on what looks up, and grows out of the dark places of the stone.
+	float green = moss * step(0.62, facing.y + ragged * 0.45 - (grain.g - 1.0) * 0.16);
+	green = max(green, moss * masonry * step(0.70, flat_noise(to_texel(wall) * 0.8 + 5.0) - (grain.g - 1.0) * 0.14));
+	color = mix(color, moss_color * 0.8 * surface(MOSS, upright), green * 0.92);
 	if (cracks > 0.0) {
-		float gap = net(wall * 0.62 + (flat_noise(wall * 2.4) - 0.5) * 0.28);
+		vec2 spot = to_texel(wall);
+		float gap = net(spot * 0.62 + (flat_noise(spot * 2.4) - 0.5) * 0.34);
 		// Whole areas stay free of cracks.
 		float here = step(1.0 - cracks * 0.72, flat_noise(wall * 0.5 + 3.0) + 0.3);
-		color = mix(color, crack_color, (1.0 - flat_step(0.030, gap)) * here);
+		color = mix(color, crack_color * 0.6, (1.0 - step(0.030, gap)) * here);
 	}
 	ALBEDO = color;
 	// Warm light that the sunny ground throws back into the shade.

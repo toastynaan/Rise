@@ -12,12 +12,13 @@ extends Node3D
 ##
 ## Visual only. The attacker's own script deals the damage.
 
+const _SHADER: Shader = preload("res://shaders/psx/warning.gdshader")
 const _COLOR: Color = UiKit.DANGER
 const _HEIGHT: float = 0.14
 const _RIM_WIDTH: float = 0.14
 const _RIM_ALPHA: float = 0.92
-const _GROUND_ALPHA: float = 0.30
-const _FILL_ALPHA: float = 0.44
+const _GROUND_ALPHA: float = 0.42
+const _FILL_ALPHA: float = 0.62
 
 
 ## Warns of a round attack.
@@ -67,10 +68,11 @@ static func _spawn(level: Node, center: Vector3, shape: Mesh, rim: Mesh, yaw: fl
 
 
 func _add_layer(shape: Mesh, color: Color) -> MeshInstance3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = color
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = _SHADER
+	material.set_shader_parameter("color", color)
+	if color.a == _RIM_ALPHA:
+		material.set_shader_parameter("worn", 0.35)
 	var layer: MeshInstance3D = MeshInstance3D.new()
 	layer.mesh = shape
 	layer.material_override = material

@@ -11,7 +11,7 @@ extends Node3D
 const _EMITTERS: int = 10
 const _LEAVES: int = 26
 const _GROUP: String = "leaf_puffs"
-const GREENS: Array[Color] = [Color(0.66, 0.84, 0.22), Color(0.26, 0.56, 0.16)]
+const GREENS: Array[Color] = [Color(0.417, 0.510, 0.230), Color(0.185, 0.329, 0.143)]
 
 var _bursts: Array[GPUParticles3D] = []
 var _next: int = 0

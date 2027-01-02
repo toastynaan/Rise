@@ -29,6 +29,8 @@
 // hangs, from 0 to 1, plus 0 to 15 for how much it glows. A shield that is
 // broken has bit 7 of the missing limbs.
 // Where the joints are, on the right side. The left one is its mirror image.
+#include "res://shaders/psx/surface.gdshaderinc"
+
 uniform vec3 neck = vec3(0.0, 1.52, 0.0);
 uniform vec3 shoulder = vec3(0.31, 1.45, 0.0);
 uniform vec3 elbow = vec3(0.31, 1.1, 0.0);
@@ -60,7 +62,7 @@ uniform vec3 flash_color : source_color = vec3(1.0, 0.86, 0.72);
 // The middle and core paint of every school. See SchoolPaint.
 uniform vec3 hit_mids[11];
 uniform vec3 hit_cores[11];
-uniform vec3 blood_color : source_color = vec3(0.38, 0.008, 0.014);
+uniform vec3 blood_color : source_color = vec3(0.25, 0.016, 0.014);
 uniform vec3 opening_color : source_color = vec3(0.5, 0.035, 0.025);
 uniform vec3 rim_color : source_color = vec3(0.55, 0.66, 0.9);
 uniform float rim_strength = 0.35;
@@ -80,10 +82,9 @@ uniform int single_missing = 0;
 // the paint, which is mixed for the dark, is lighter too. ForestWeather sets
 // it.
 global uniform float body_day;
-const float NIGHT_SHADE = 0.45;
-const float DAY_PAINT = 2.1;
-uniform float ink_edge = 0.08;
-uniform float lit_strength = 0.75;
+const float NIGHT_SHADE = 0.62;
+const float DAY_PAINT = 3.1;
+uniform float lit_strength = 0.95;
 #endif
 
 #ifdef PIERCED
@@ -103,6 +104,7 @@ varying flat int flash_school;
 varying float is_head;
 varying float blood;
 varying vec3 rest;
+varying vec3 rest_facing;
 varying float glow;
 varying flat int missing;
 varying flat float seed;
@@ -227,6 +229,7 @@ void vertex() {
 	faded = float(max(soul - 1, 0)) * 0.5;
 	is_head = float(part == 2);
 	rest = VERTEX + piece_origin;
+	rest_facing = NORMAL;
 #ifdef PIERCED
 	hole = part == 1 ? (use_single_tint ? single_hole : INSTANCE_CUSTOM.x) : 0.0;
 #endif
@@ -289,8 +292,16 @@ void fragment() {
 		tint *= single_tint;
 	}
 #ifdef INK
-	// Flat paint. No two in a crowd are quite the same shade.
-	tint *= (0.86 + 0.28 * fract(seed * 1.7)) * mix(1.0, DAY_PAINT, body_day);
+	// No two in a crowd are quite the same shade.
+	tint *= (0.86 + 0.28 * fract(seed * 1.7)) * mix(1.35, DAY_PAINT, body_day);
+	// Worn cloth, hide and scratched iron. What is gray in the paint is iron.
+	float tint_high = max(tint.r, max(tint.g, tint.b));
+	float gray = 1.0 - (tint_high - min(tint.r, min(tint.g, tint.b))) / max(tint_high, 0.001);
+	vec2 grain_at = surface_plane(rest * 1.35 + seed, rest_facing);
+	vec3 hide = surface(LEATHER, grain_at) * mix(vec3(1.0), surface(PLASTER, grain_at * 0.7), 0.4);
+	tint *= mix(hide, surface(METAL, grain_at) * mix(vec3(1.0), surface(PLASTER, grain_at), 0.45), smoothstep(0.80, 0.95, gray));
+	// Painted shade: dirt at the feet, and light from above on the shoulders.
+	tint *= mix(0.58, 1.10, smoothstep(0.0, 1.45, rest.y)) * mix(0.82, 1.08, rest_facing.y * 0.5 + 0.5);
 #else
 	// A lighter head makes the facing direction easier to read in a crowd.
 	tint = mix(tint, tint * 1.5 + 0.08, is_head);
@@ -314,20 +325,19 @@ void fragment() {
 	float lit = step(0.01, flash) * (1.0 - smoothstep(flash * 0.82 - 0.04, flash * 0.82 + 0.02, facing));
 	vec3 light = flash_color;
 	if (flash_school > 0) {
-		// Two flat tones, so that the body keeps its shape.
-		light = mix(hit_mids[flash_school - 1] * 0.62, hit_cores[flash_school - 1], smoothstep(0.5, 0.56, facing + flash * 0.3 - 0.1));
+		// Darker at its rim, so that the body keeps its shape.
+		light = mix(hit_mids[flash_school - 1] * 0.62, hit_cores[flash_school - 1], smoothstep(0.3, 0.8, facing + flash * 0.3 - 0.1));
 	}
-	ALBEDO = mix(mix(tint, blood_color, wound), light, lit * 0.8);
+	ALBEDO = mix(mix(tint, blood_color, wound), light, lit * 0.5);
 	ALBEDO = mix(ALBEDO, opening_color, bare * 0.8 * (1.0 - lit));
-	ROUGHNESS = mix(0.85, 0.25, wound);
+	ROUGHNESS = mix(0.85, 0.35, wound);
 	SPECULAR = mix(0.3, 0.6, wound);
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 #ifdef INK
-	// The light on the edge is a plane with a border too.
-	rim = smoothstep(0.42, 0.46, rim) * 0.3;
+	rim *= 0.22;
 	AO = mix(NIGHT_SHADE, 1.0, body_day);
 #endif
-	EMISSION = opening_color * bare * 0.3 + light * lit * 0.32 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
+	EMISSION = opening_color * bare * 0.3 + light * lit * 0.12 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
 
 	// Eyes, candles and lava shine by themselves, a little unsteadily.
 	if (glow > 0.0) {
@@ -412,14 +422,11 @@ void fragment() {
 }
 
 #ifdef INK
-// Shadow is one dark, sharp shape. See rule 7 of the art style in GAME.md.
+// Soft, natural light, the same as on the ground they stand on. See
+// forest_light.gdshaderinc.
 void light() {
 	float facing = dot(NORMAL, LIGHT);
-	float reach = ATTENUATION;
-	if (LIGHT_IS_DIRECTIONAL) {
-		reach = smoothstep(0.4, 0.6, ATTENUATION);
-	}
-	float lit = smoothstep(ink_edge, ink_edge + 0.05, facing) * reach;
+	float lit = clamp(facing * 0.78 + 0.22, 0.0, 1.0) * ATTENUATION;
 	DIFFUSE_LIGHT += LIGHT_COLOR * lit * lit_strength / PI;
 	// Only wet blood and ice shine.
 	float shine = pow(max(dot(NORMAL, normalize(LIGHT + VIEW)), 0.0), mix(90.0, 6.0, ROUGHNESS));

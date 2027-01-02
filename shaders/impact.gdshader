@@ -29,7 +29,7 @@ void vertex() {
 	vec3 at = (VIEW_MATRIX * vec4(origin, 1.0)).xyz;
 	// In front of the body, and never larger than a part of the screen.
 	at *= 1.0 - min(0.7 / max(length(at), 1.0), 0.3);
-	size = min(size, -at.z * 0.3);
+	size = min(size * 0.62, -at.z * 0.2);
 	vec2 corner = turned(look.g) * VERTEX.xy * size;
 	if (age < 0.0 || age >= 1.0) {
 		at = vec3(0.0, 0.0, 1000.0);
@@ -209,7 +209,7 @@ void fragment() {
 	else if (school == 11) { heat = drops(p, grow); }
 	else { heat = seal(p, grow); }
 	heat -= smoothstep(0.45, 1.0, age) * (0.3 + 0.8 * paint_noise(p * 4.0 + seed * 9.0));
-	vec4 done = paint(heat, inks[school], deeps[school], mids[school], cores[school] * 1.25);
+	vec4 done = paint(heat, inks[school], deeps[school], mids[school], cores[school]);
 	if (school == 6) {
 		// The Void leaves a hole. Its light is only on the rim.
 		float hole = hard(length(p), 0.36 * (1.0 - age));

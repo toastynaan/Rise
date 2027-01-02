@@ -15,9 +15,9 @@ const _HEIGHT: float = 9.0
 const _WALL: Vector3 = Vector3(9.0, 8.5, 2.4)
 const _TOWER: float = 2.7
 const _TOWER_HEIGHT: float = 13.0
-const _DOOR: Color = Color(0.42, 0.27, 0.17)
-const _IRON: Color = Color(0.25, 0.22, 0.22)
-const _BANNER: Color = Color(0.72, 0.24, 0.20)
+const _DOOR: Color = Color(0.308, 0.221, 0.166)
+const _IRON: Color = Color(0.189, 0.171, 0.171)
+const _BANNER: Color = Color(0.516, 0.248, 0.216)
 const _DOOR_PIECES: int = 14
 const _BURST_WAIT: float = 1.4
 ## The city behind it: where each tower stands, how wide and how high it is.
@@ -49,8 +49,8 @@ func _on_guardian_died(_enemy: BigEnemy) -> void:
 	await get_tree().create_timer(_BURST_WAIT, false).timeout
 	_doors.hide()
 	var middle: Vector3 = global_position + Vector3.UP * _HEIGHT * 0.4
-	RockPieces.throw(self, middle, 3.2, _DOOR_PIECES, Vector3.BACK * 9.0, ForestLook.get_flat(_DOOR))
-	DustClouds.puff(self, middle, 4.0, Color(0.86, 0.74, 0.54))
+	RockPieces.throw(self, middle, 3.2, _DOOR_PIECES, Vector3.BACK * 9.0, ForestLook.get_flat(_DOOR, ForestLook.PLANKS))
+	DustClouds.puff(self, middle, 4.0, Color(0.668, 0.599, 0.486))
 	GameEvents.camera_shake_requested.emit(0.7)
 	Sfx.play(&"breach")
 	_glow.show()
@@ -77,7 +77,7 @@ func _build_wall() -> void:
 	for side: float in [-1.0, 1.0]:
 		var cloth: BoxMesh = BoxMesh.new()
 		cloth.size = Vector3(1.5, 5.4, 0.12)
-		_add(cloth, Vector3(side * (_WIDTH * 0.5 + _TOWER * 0.7), 8.2, _TOWER * 0.98), ForestLook.get_flat(_BANNER)).rotation.z = 0.05 * side
+		_add(cloth, Vector3(side * (_WIDTH * 0.5 + _TOWER * 0.7), 8.2, _TOWER * 0.98), ForestLook.get_flat(_BANNER, ForestLook.CLOTH)).rotation.z = 0.05 * side
 
 
 func _add_arch(blocks: MeshBlocks) -> void:
@@ -94,17 +94,17 @@ func _build_doors() -> void:
 	for side: float in [-1.0, 1.0]:
 		var wood: BoxMesh = BoxMesh.new()
 		wood.size = Vector3(_WIDTH * 0.5, _HEIGHT, 0.5)
-		_add(wood, Vector3(side * _WIDTH * 0.25, _HEIGHT * 0.5 - 0.4, 0.0), ForestLook.get_flat(_DOOR), _doors)
+		_add(wood, Vector3(side * _WIDTH * 0.25, _HEIGHT * 0.5 - 0.4, 0.0), ForestLook.get_flat(_DOOR, ForestLook.PLANKS), _doors)
 		for row in 3:
 			var iron: BoxMesh = BoxMesh.new()
 			iron.size = Vector3(_WIDTH * 0.42, 0.42, 0.7)
-			_add(iron, Vector3(side * _WIDTH * 0.24, 1.6 + row * 2.4, 0.0), ForestLook.get_flat(_IRON), _doors)
+			_add(iron, Vector3(side * _WIDTH * 0.24, 1.6 + row * 2.4, 0.0), ForestLook.get_flat(_IRON, ForestLook.METAL), _doors)
 
 
 func _build_light() -> void:
 	var sheet: QuadMesh = QuadMesh.new()
 	sheet.size = Vector2(_WIDTH, _HEIGHT)
-	_glow = _add(sheet, Vector3(0.0, _HEIGHT * 0.5 - 0.4, -0.6), ForestLook.make_glow(Color(1.0, 0.86, 0.56), 1.5))
+	_glow = _add(sheet, Vector3(0.0, _HEIGHT * 0.5 - 0.4, -0.6), ForestLook.make_glow(Color(0.976, 0.865, 0.631), 1.5))
 	_glow.hide()
 	_light = OmniLight3D.new()
 	_light.light_color = ForestLook.GOLD

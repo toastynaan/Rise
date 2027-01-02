@@ -7,7 +7,8 @@ extends Node3D
 ##
 ## The grass in the open is a short carpet, so that blood, spells and warnings
 ## on the ground stay readable. Tall grass and flowers stand in groups. Each
-## flower has fields of its own.
+## flower has fields of its own, and they are few: a meadow full of flowers looks
+## like a picture book.
 
 ## For each plant: how many there are, the square they fill in meters, how
 ## rare its groups are (0 for everywhere), how large they are (higher is
@@ -17,12 +18,12 @@ const PLANTS: Dictionary = {
 	&"carpet": [26000, 44.0, 0.0, 0.16, Color.BLACK],
 	&"far_carpet": [13000, 92.0, 0.0, 0.16, Color.BLACK],
 	&"tall": [6500, 60.0, 0.56, 0.15, Color.BLACK],
-	&"daisy": [5200, 70.0, 0.62, 0.075, Color("fff8ea")],
-	&"lilac": [3600, 70.0, 0.66, 0.085, Color("b583ec")],
-	&"rose": [3000, 70.0, 0.68, 0.080, Color("f7a9bd")],
-	&"bluebell": [2600, 64.0, 0.64, 0.110, Color("4fb4f5")],
-	&"poppy": [2200, 64.0, 0.66, 0.120, Color("f4742c")],
-	&"buttercup": [3000, 64.0, 0.63, 0.095, Color("ffd23a")]}
+	&"daisy": [1500, 70.0, 0.70, 0.075, Color("cfc8b4")],
+	&"lilac": [1100, 70.0, 0.72, 0.085, Color("8a7a98")],
+	&"rose": [700, 70.0, 0.74, 0.080, Color("a98284")],
+	&"bluebell": [700, 64.0, 0.72, 0.110, Color("6c7f98")],
+	&"poppy": [500, 64.0, 0.74, 0.120, Color("a04a32")],
+	&"buttercup": [900, 64.0, 0.72, 0.095, Color("b59a4a")]}
 const _GRASSES: Array[StringName] = [&"carpet", &"far_carpet", &"tall"]
 
 @export var paths: Texture2D

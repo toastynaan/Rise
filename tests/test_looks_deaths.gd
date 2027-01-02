@@ -101,7 +101,7 @@ func _add_camera(middle: Vector3) -> void:
 	camera.fov = 35.0
 	_picture.size = _SIZE
 	_picture.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_picture.msaa_3d = Viewport.MSAA_4X
+	PixelScreen.put_on(_picture, 2)
 	arena.add_child(_picture)
 	_picture.add_child(camera)
 	camera.look_at_from_position(middle + Vector3(0.0, 2.2, 8.4), middle + Vector3(0.0, 1.1, 0.0))

@@ -78,7 +78,7 @@ func _set_sun() -> void:
 	_sun.light_color = mood.sun_color
 	_sun.light_energy = mood.sun_energy
 	_sun.light_angular_distance = 0.0
-	_sun.shadow_blur = 0.8
+	_sun.shadow_blur = 0.6
 	_sun.directional_shadow_max_distance = _SHADOWS_UNTIL
 
 
@@ -107,15 +107,15 @@ func _set_air(air: Environment) -> void:
 	air.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	air.tonemap_exposure = 1.0
 	air.tonemap_white = 2.6
-	air.glow_intensity = 0.4
+	air.glow_intensity = 0.25
 	air.fog_mode = Environment.FOG_MODE_DEPTH
 	air.fog_density = 1.0
 	air.fog_depth_begin = mood.mist_begins
 	air.fog_depth_end = mood.mist_ends
-	air.fog_depth_curve = 0.9
+	air.fog_depth_curve = 0.75
 	air.fog_light_color = mood.mist_color
 	air.fog_aerial_perspective = 0.6
 	air.fog_sky_affect = 0.0
 	air.ssao_intensity = 1.3
-	air.adjustment_contrast = 1.05
-	air.adjustment_saturation = 1.12
+	air.adjustment_contrast = 1.04
+	air.adjustment_saturation = 1.0

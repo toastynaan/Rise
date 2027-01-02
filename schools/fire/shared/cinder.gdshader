@@ -56,9 +56,9 @@ void fragment() {
 	float heat = mix(0.84, 0.46, smoothstep(0.0, rust_after, age));
 	heat = mix(heat, 0.0, smoothstep(rust_after, smoke_after, age));
 	heat += (own - 0.5) * 0.14 * (1.0 - life);
-	heat -= step(abs(grain - 0.5), 0.035) * 0.1;
+	heat += (fine - 0.5) * 0.22;
 	vec3 tone = fire_color(heat, 1.0);
-	// Cold smoke is lit from above, in two flat tones.
+	// Cold smoke is lit from above.
 	float lit = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y + (grain - 0.5) * 0.7;
-	ALBEDO = tone * mix(0.72, 1.3, step(0.05, lit));
+	ALBEDO = tone * mix(0.72, 1.3, smoothstep(-0.6, 0.8, lit));
 }

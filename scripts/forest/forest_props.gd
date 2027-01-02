@@ -11,13 +11,13 @@ extends Node3D
 
 enum Kind { FENCE, CRATE, GRAVESTONE, MUSHROOM, LANTERN }
 
-const _WOOD: Color = Color(0.55, 0.34, 0.21)
-const _CRATE_WOOD: Color = Color(0.72, 0.49, 0.28)
-const _STEM: Color = Color(0.95, 0.88, 0.74)
-const _CAP: Color = Color(0.93, 0.40, 0.16)
-const _STONE: Color = Color(0.76, 0.68, 0.55)
-const _DUST: Color = Color(0.78, 0.70, 0.54)
-const _SPORES: Color = Color(1.0, 0.74, 0.40)
+const _WOOD: Color = Color(0.40, 0.31, 0.23)
+const _CRATE_WOOD: Color = Color(0.49, 0.38, 0.27)
+const _STEM: Color = Color(0.70, 0.64, 0.53)
+const _CAP: Color = Color(0.43, 0.27, 0.19)
+const _STONE: Color = Color(0.52, 0.50, 0.46)
+const _DUST: Color = Color(0.58, 0.52, 0.42)
+const _SPORES: Color = Color(0.72, 0.58, 0.38)
 const _GONE: Transform3D = Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3(0.0, -50.0, 0.0))
 const _LOOKUP: float = 4.0
 ## How close the player has to come, and how high above it they may be.
@@ -55,11 +55,11 @@ func _ready() -> void:
 		_lookup.get_or_add(square, PackedInt32Array())
 		_lookup[square].append(index)
 	_batches = [
-		[_add_batch(Kind.FENCE, PropShapes.make_fence(), ForestLook.get_flat(_WOOD))],
-		[_add_batch(Kind.CRATE, PropShapes.make_crate(), ForestLook.get_flat(_CRATE_WOOD))],
+		[_add_batch(Kind.FENCE, PropShapes.make_fence(), ForestLook.get_flat(_WOOD, ForestLook.WOOD))],
+		[_add_batch(Kind.CRATE, PropShapes.make_crate(), ForestLook.get_flat(_CRATE_WOOD, ForestLook.PLANKS))],
 		[_add_batch(Kind.GRAVESTONE, PropShapes.make_gravestone(), ForestLook.get_cracked_rock())],
 		[_add_batch(Kind.MUSHROOM, PropShapes.make_mushroom_stem(), ForestLook.get_flat(_STEM)), _add_batch(Kind.MUSHROOM, PropShapes.make_mushroom_cap(), ForestLook.get_flat(_CAP))],
-		[_add_batch(Kind.LANTERN, PropShapes.make_lantern_post(), ForestLook.get_flat(_WOOD)), _add_batch(Kind.LANTERN, PropShapes.make_lantern_light(), ForestLook.make_glow(ForestLook.GOLD, 2.2))]]
+		[_add_batch(Kind.LANTERN, PropShapes.make_lantern_post(), ForestLook.get_flat(_WOOD, ForestLook.WOOD)), _add_batch(Kind.LANTERN, PropShapes.make_lantern_light(), ForestLook.make_glow(ForestLook.GOLD, 2.2))]]
 	_connect.call_deferred()
 
 
@@ -123,7 +123,7 @@ func _break(index: int, from: Vector3, push: Vector3) -> void:
 
 
 func _throw(kind: Kind, middle: Vector3, from: Vector3, push: Vector3) -> void:
-	var material: Material = ForestLook.get_flat([_WOOD, _CRATE_WOOD, _STONE, _CAP, _WOOD][kind])
+	var material: Material = ForestLook.get_flat([_WOOD, _CRATE_WOOD, _STONE, _CAP, _WOOD][kind], [ForestLook.WOOD, ForestLook.PLANKS, ForestLook.PLASTER, ForestLook.PLASTER, ForestLook.WOOD][kind])
 	if push == Vector3.ZERO:
 		push = (middle - from).slide(Vector3.UP).normalized() * 3.0
 	RockPieces.throw(self, middle, 0.55, 3, push * 0.7, material)

@@ -1,22 +1,16 @@
-// The blast of everything in Fire: a shell of the same glowing plates. It swells, the
-// cracks open, and the plates fly apart one by one. `burst` goes from 0 to 1.
+// The blast of everything in Fire: a ball of rolling fire. It swells, cools from pale
+// to red, and comes apart in rags of dark smoke. `burst` goes from 0 to 1.
 // Made for a SphereMesh of radius 1. Used in fire_blast.tscn.
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://schools/fire/shared/plates.gdshaderinc"
+#include "res://schools/fire/shared/fire_color.gdshaderinc"
 
-group_uniforms Colors;
-uniform vec3 white_hot : source_color = vec3(1.0, 0.95, 0.5);
-uniform vec3 hot : source_color = vec3(1.0, 0.74, 0.13);
-uniform vec3 warm : source_color = vec3(1.0, 0.4, 0.03);
-uniform vec3 cooling : source_color = vec3(0.68, 0.14, 0.02);
-uniform vec3 soot : source_color = vec3(0.2, 0.07, 0.06);
-uniform float glow : hint_range(0.5, 3.0) = 1.5;
-group_uniforms;
+uniform float glow : hint_range(0.5, 3.0) = 1.2;
 uniform float plate_size : hint_range(0.1, 2.0) = 0.42;
-// How far the plates fly out, in widths of the blast.
-uniform float flight : hint_range(0.0, 2.0) = 0.55;
+// How far its lumps bulge out, in widths of the blast.
+uniform float flight : hint_range(0.0, 2.0) = 0.24;
 instance uniform float seed = 0.0;
 instance uniform float burst = 0.0;
 
@@ -30,25 +24,23 @@ void vertex() {
 	rest = VERTEX;
 	vec2 plate = find_plate(to_plates(rest));
 	float swell = mix(0.25, 0.78, 1.0 - pow(1.0 - burst, 3.0));
-	VERTEX *= swell + flight * plate.y * burst * burst;
+	VERTEX *= swell + flight * (plate.y - 0.35) * (0.35 + burst);
 }
 
 void fragment() {
-	vec2 plate = find_plate(to_plates(rest));
-	// The cracks open, and the plates burn away from their borders.
-	float left = plate.x - burst * burst * (0.55 + 0.9 * plate.y);
+	// The fire rolls upward while it burns.
+	vec2 lump = find_plate(to_plates(rest - vec3(0.0, burst * 0.9, 0.0)));
+	float fine = lump_noise(rest * 9.0 - vec3(0.0, burst * 5.0, seed));
 	// Thin near the camera: a blast in the player's face must not hide the fight.
 	float near = 1.0 - smoothstep(1.5, 4.0, length(VERTEX));
-	if (left < 0.0 || plate.y < near) {
+	float left = lump.y * 0.65 + fine * 0.35 - pow(burst, 1.6) * 0.95;
+	if (left < 0.0 || fine < near) {
 		discard;
 	}
-	float heat = 1.12 - burst * 1.15 + (plate.y - 0.5) * 0.4 + smoothstep(0.0, 0.3, left) * 0.12;
-	heat -= (1.0 - smoothstep(0.05, 0.07, left)) * 0.3;
+	float heat = 1.02 - burst * 1.25 + (lump.y - 0.5) * 0.75 + (fine - 0.5) * 0.25;
+	heat -= (1.0 - smoothstep(0.0, 0.22, lump.x)) * 0.16;
 	if (!FRONT_FACING) {
-		heat = 0.72 - burst * 0.6;
+		heat = 0.60 - burst * 0.5;
 	}
-	vec3 tone = mix(soot, cooling, smoothstep(0.1, 0.17, heat));
-	tone = mix(tone, warm, smoothstep(0.3, 0.4, heat));
-	tone = mix(tone, hot * mix(1.0, glow, 0.5), smoothstep(0.5, 0.64, heat));
-	ALBEDO = mix(tone, white_hot * glow, smoothstep(0.74, 0.92, heat));
+	ALBEDO = fire_color(heat, glow);
 }

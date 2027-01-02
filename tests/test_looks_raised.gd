@@ -39,7 +39,7 @@ func _ready() -> void:
 	get_window().position = Vector2i(4000, 4000)
 	_view.size = _SIZE
 	_view.own_world_3d = true
-	_view.msaa_3d = Viewport.MSAA_4X
+	PixelScreen.put_on(_view, 2)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	_view.add_child(_stage)

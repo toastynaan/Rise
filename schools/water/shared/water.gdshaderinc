@@ -13,15 +13,15 @@
 
 #include "res://shaders/paint.gdshaderinc"
 
-const float WATER_SHINE = 1.3;
+const float WATER_SHINE = 1.0;
 const vec3 WATER_SUN = vec3(-0.404, 0.788, 0.465);
 
-vec3 water_night(float dark) { return mix(vec3(0.004, 0.045, 0.300), vec3(0.0006, 0.0008, 0.006), dark); }
-vec3 water_deep(float dark) { return mix(vec3(0.008, 0.120, 0.600), vec3(0.0015, 0.0025, 0.020), dark); }
-vec3 water_blue(float dark) { return mix(vec3(0.022, 0.300, 0.860), vec3(0.0022, 0.0040, 0.022), dark); }
-vec3 water_aqua(float dark) { return mix(vec3(0.085, 0.570, 0.960), vec3(0.0040, 0.0110, 0.050), dark); }
-vec3 water_pale(float dark) { return mix(vec3(0.390, 0.820, 1.000), vec3(0.0160, 0.0450, 0.130), dark); }
-vec3 water_foam(float dark) { return mix(vec3(0.880, 0.970, 1.000), vec3(0.2000, 0.4000, 0.700), dark); }
+vec3 water_night(float dark) { return mix(vec3(0.005, 0.030, 0.070), vec3(0.0006, 0.0008, 0.006), dark); }
+vec3 water_deep(float dark) { return mix(vec3(0.010, 0.065, 0.135), vec3(0.0015, 0.0025, 0.020), dark); }
+vec3 water_blue(float dark) { return mix(vec3(0.018, 0.100, 0.165), vec3(0.0022, 0.0040, 0.022), dark); }
+vec3 water_aqua(float dark) { return mix(vec3(0.045, 0.175, 0.240), vec3(0.0040, 0.0110, 0.050), dark); }
+vec3 water_pale(float dark) { return mix(vec3(0.165, 0.320, 0.375), vec3(0.0160, 0.0450, 0.130), dark); }
+vec3 water_foam(float dark) { return mix(vec3(0.560, 0.670, 0.700), vec3(0.2000, 0.4000, 0.700), dark); }
 
 // 0 in the shade, 1 in the sun. `normal` points to the camera's side, in view space.
 float water_lit(vec3 normal, mat4 to_world) {
@@ -43,10 +43,10 @@ vec3 water_skin(vec2 flow, float light, float own, float dark) {
 	float fine = paint_noise(lane * vec2(1.2, 2.6) + 47.0);
 	vec3 tone = mix(water_deep(dark), water_blue(dark), smoothstep(0.10, 0.45, light));
 	tone = mix(tone, water_aqua(dark), smoothstep(0.40, 0.86, light));
-	tone = mix(tone, mix(water_night(dark), water_blue(dark), light), hard(0.62, broad) * 0.8);
-	tone = mix(tone, water_pale(dark), hard(0.70, 1.0 - broad) * smoothstep(0.30, 0.65, light) * 0.75);
+	tone = mix(tone, mix(water_night(dark), water_blue(dark), light), melt(0.64, broad) * 0.7);
+	tone = mix(tone, water_pale(dark), melt(0.74, 1.0 - broad) * smoothstep(0.30, 0.65, light) * 0.75);
 	float shown = smoothstep(0.46, 0.60, paint_noise(lane * vec2(0.9, 0.5) + 61.0));
-	return mix(tone, water_foam(dark), hard(0.0, 0.05 * shown - abs(fine - 0.5)));
+	return mix(tone, water_foam(dark), smoothstep(-0.02, 0.05, 0.04 * shown - abs(fine - 0.5)) * 0.6);
 }
 
 // Round cells: 0 in the middle of a bubble, near 1 between them.
@@ -72,14 +72,14 @@ vec3 water_foamed(float edge, float wide, vec2 place) {
 	float cut = edge - wide * (0.55 * big + 0.16 * small);
 	float line = wide * (1.25 - 0.95 * big + 0.25 * (0.5 - small));
 	// Little bubbles show in thick foam.
-	float bubble = hard(0.0, 0.24 - small) * hard(wide * 0.3, edge) * 0.75;
-	return vec3(cut, hard(0.0, line - edge) * (1.0 - bubble), hard(0.0, line + wide * 0.45 - edge));
+	float bubble = smoothstep(-0.05, 0.10, 0.24 - small) * 0.6;
+	return vec3(cut, smoothstep(-wide * 0.35, wide * 0.5, line - wide * 0.45 - edge) * (1.0 - bubble) * 0.85, smoothstep(-wide * 0.8, wide * 0.6, line - edge));
 }
 
 // lit  from water_lit(). Foam in the shade is blue, or it would look flat.
 vec3 water_add_foam(vec3 tone, vec3 foamed, float lit, float dark) {
-	tone = mix(tone, water_pale(dark), foamed.z * 0.85);
-	vec3 shade = mix(vec3(0.42, 0.74, 1.0), vec3(1.0), smoothstep(0.34, 0.74, lit));
+	tone = mix(tone, water_pale(dark), foamed.z * 0.6);
+	vec3 shade = mix(vec3(0.50, 0.66, 0.76), vec3(1.0), smoothstep(0.34, 0.74, lit));
 	return mix(tone, water_foam(dark) * shade * mix(WATER_SHINE, 1.0, dark), foamed.y);
 }
 
@@ -87,6 +87,6 @@ vec3 water_add_foam(vec3 tone, vec3 foamed, float lit, float dark) {
 vec3 water_small(vec3 normal, vec3 view, float own, float dark) {
 	float facing = clamp(dot(normal, view), 0.0, 1.0);
 	vec3 tone = mix(water_aqua(dark), water_pale(dark), step(0.55, own));
-	tone = mix(water_foam(dark), tone, hard(0.45, facing));
-	return mix(tone, water_foam(dark) * WATER_SHINE, hard(0.0, 0.24 - length(normal.xy - vec2(-0.25, 0.4))));
+	tone = mix(water_deep(dark), tone, smoothstep(0.05, 0.6, facing));
+	return mix(tone, water_foam(dark) * WATER_SHINE, 0.8 * smoothstep(-0.08, 0.10, 0.20 - length(normal.xy - vec2(-0.25, 0.4))));
 }

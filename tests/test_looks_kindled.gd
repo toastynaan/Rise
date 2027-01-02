@@ -40,7 +40,7 @@ func _ready() -> void:
 	@warning_ignore("integer_division")
 	_view.size = Vector2i(_SIZE.x / views.size(), _SIZE.y)
 	_view.own_world_3d = true
-	_view.msaa_3d = Viewport.MSAA_4X
+	PixelScreen.put_on(_view, 2)
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_view)
 	_light_stage()

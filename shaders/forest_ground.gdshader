@@ -1,4 +1,4 @@
-// The forest floor: a painted meadow, sandy paths with flat stones in them,
+// The forest floor: a meadow, trodden paths with flat stones in them,
 // bare earth where it is steep, and sunlight that falls in patches. The river
 // is cut out of it. Used by ForestGround.
 shader_type spatial;
@@ -54,40 +54,54 @@ void fragment() {
 	if (gap < RIVER_HALF_WIDTH) {
 		discard;
 	}
-	vec3 worn = texture(paths, at / map_size + 0.5).rgb;
-	float ragged = get_ragged(at);
+	// Everything is worked out for the middle of a texture pixel, so that every
+	// border has the same pixels as the textures. The lighter pixels of a
+	// texture reach further over a border than the dark ones.
+	vec2 spot = to_texel(at);
+	vec3 worn = texture(paths, spot / map_size + 0.5).rgb;
+	float ragged = get_ragged(spot);
+	vec3 grass = surface(GRASS, at);
+	vec3 dirt = surface(DIRT, at);
+	vec3 earth = surface(EARTH, at);
+	float tooth = (flat_hash(floor(at * TEXELS)) - 0.5) * 0.10 + (grass.g - 1.0) * 0.10;
 
-	// Soft strokes, as if the grass was dabbed on with a wide brush.
-	vec3 color = get_meadow(at);
-	float dab = flat_noise(at * vec2(1.7, 1.1)) * 0.6 + flat_noise(at * vec2(4.6, 3.4) + 3.0) * 0.4;
-	color *= 0.90 + 0.20 * smoothstep(0.35, 0.65, dab);
+	// Two sizes of stains, so that the texture never shows as a grid.
+	float stain = flat_noise(at * 0.31) * 0.6 + flat_noise(at * 1.3 + 3.0) * 0.4;
+	vec3 color = get_meadow(at) * grass * mix(0.78, 1.16, stain);
+
+	// Bare earth shows through thin grass.
+	float thin = flat_noise(spot * 0.42 + 21.0) * 0.6 + flat_noise(spot * 1.9) * 0.4;
+	color = mix(color, worn_color * 0.62 * earth, step(0.70, thin + tooth) * 0.85);
 
 	// Steep ground is worn bare in places. A slide line is always worn, with
 	// a pale track down its middle that points along it.
-	float line = flat_step(0.42, worn.b + ragged * 0.3);
-	color = mix(color, worn_color * 0.86, flat_step(BARE, get_bareness(at, length(up.xz), ragged)));
-	color = mix(color, worn_color * 0.86, line);
-	color = mix(color, worn_color * 1.06, flat_step(0.90, worn.b + ragged * 0.22));
+	vec3 bare = worn_color * 0.80 * earth * mix(0.85, 1.1, stain);
+	float line = step(0.42, worn.b + ragged * 0.3 + tooth);
+	color = mix(color, bare, step(BARE, get_bareness(spot, length(up.xz), ragged) + tooth));
+	color = mix(color, bare, line);
+	color = mix(color, worn_color * 1.02 * dirt, step(0.90, worn.b + ragged * 0.22 + tooth));
 
-	// Paths: a trodden edge, then sand with stones in it.
-	float path = max(worn.r, worn.g * 0.56) + ragged * 0.42;
-	color = mix(color, mix(meadow_color, path_color, 0.62) * 0.92, flat_step(0.36, path) * (1.0 - line));
-	float sand = flat_step(0.60, path) * (1.0 - line);
-	color = mix(color, path_color, sand);
+	// Paths: a trodden edge, then dirt with stones in it.
+	float path = max(worn.r, worn.g * 0.56) + ragged * 0.42 + tooth;
+	color = mix(color, mix(meadow_color, path_color, 0.72) * 0.72 * earth, step(0.36, path) * (1.0 - line));
+	float sand = step(0.60, path) * (1.0 - line);
+	color = mix(color, path_color * 0.86 * dirt * mix(0.84, 1.12, stain), sand);
 	if (sand > 0.0 && worn.r > 0.5) {
-		vec2 stone = get_stone(at * 0.95);
-		float is_stone = flat_step(0.0, stone.x) * step(0.34, stone.y) * smoothstep(0.66, 0.92, path);
-		color = mix(color, stone_color * (0.86 + 0.22 * stone.y), is_stone * sand);
+		vec2 stone = get_stone(spot * 0.95);
+		float is_stone = step(0.0, stone.x) * step(0.34, stone.y) * step(0.80, path);
+		// A dark rim, as if it was sunk into the ground.
+		vec3 slab = stone_color * (0.70 + 0.26 * stone.y) * surface(PLASTER, at + stone.y * 7.0) * mix(0.55, 1.0, step(0.05, stone.x));
+		color = mix(color, slab, is_stone * sand);
 	}
 
 	// Wet sand along the water.
 	float wet = gap - RIVER_HALF_WIDTH + ragged * 2.0;
-	color = mix(color, path_color * 0.62, 1.0 - flat_step(1.2, wet));
+	color = mix(color, path_color * 0.45 * dirt, 1.0 - step(1.2, wet + tooth * 2.0));
 
-	// The sun comes through gaps in the leaves.
+	// The sun comes through gaps in the leaves, in soft patches.
 	vec2 slanted = vec2(at.x * 0.86 + at.y * 0.5, at.y * 0.86 - at.x * 0.5) * vec2(0.13, 0.07);
-	float spill = flat_noise(slanted) * 0.72 + flat_noise(slanted * 3.7 + 7.0) * 0.18 + ragged * 0.10;
-	sun_share = mix(shade_share, 1.0, smoothstep(0.36, 0.40, spill + worn.g * 0.1));
+	float spill = flat_noise(slanted) * 0.72 + flat_noise(slanted * 3.7 + 7.0) * 0.28;
+	sun_share = mix(shade_share, 1.0, smoothstep(0.24, 0.56, spill + worn.g * 0.1));
 	light_wobble = 0.5 + ragged;
 
 	ALBEDO = color;

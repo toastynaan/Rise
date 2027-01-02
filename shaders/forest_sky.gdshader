@@ -12,7 +12,7 @@ uniform vec3 cloud_shade : source_color = vec3(0.70, 0.86, 0.94);
 // How much of the sky the clouds take, 0 to 1.
 uniform float cloud_share = 0.5;
 // Above 1, so that white stays white in the picture.
-const float cloud_light = 1.35;
+const float cloud_light = 1.05;
 // The haze towards the way down, and on the other side.
 uniform vec3 mist_color : source_color = vec3(0.70, 0.88, 0.72);
 uniform vec3 far_color : source_color = vec3(0.60, 0.84, 0.80);
@@ -83,7 +83,7 @@ void sky() {
 	} else {
 		vec3 sun = normalize(sun_way);
 		float near_sun = clamp(dot(way, sun), 0.0, 1.0);
-		color += sun_color * (0.22 * pow(near_sun, 24.0) + 0.9 * smoothstep(0.9990, 0.9994, near_sun));
+		color += sun_color * (0.22 * pow(near_sun, 24.0) + 0.45 * smoothstep(0.9975, 0.9994, near_sun));
 
 		if (height > 0.02) {
 			vec3 at = way * vec3(3.4, 6.2, 3.4) + vec3(TIME * 0.006, 0.0, TIME * 0.003);
@@ -94,11 +94,10 @@ void sky() {
 			float small = puffs(at * 1.25);
 			float heap = large + (small - 0.62) * 0.42;
 			float edge = 0.86 - room * 0.55;
-			float cover = smoothstep(edge, edge + 0.018, heap);
-			// The side towards the sun is white, the other has two tones, and
-			// so has the flat foot.
+			float cover = smoothstep(edge - 0.05, edge + 0.16, heap);
+			// The side towards the sun is pale, the other falls into shade.
 			float dip = small - puffs((at + sun * 0.20) * 1.25) + (heap - edge) * 0.35;
-			float lit = 0.25 + 0.40 * smoothstep(-0.12, -0.07, dip) + 0.35 * smoothstep(0.03, 0.08, dip);
+			float lit = smoothstep(-0.26, 0.22, dip);
 			vec3 cloud = mix(cloud_shade, cloud_color, lit) * cloud_light;
 			cloud = mix(cloud, low, 0.45 * (1.0 - smoothstep(0.03, 0.24, height)));
 			color = mix(color, cloud, cover * smoothstep(0.02, 0.10, height));

@@ -22,11 +22,11 @@ uniform float grouping = 0.0;
 uniform float group_size = 0.16;
 uniform float pattern = 40.0;
 // How much lighter the tip of a blade is than the meadow.
-uniform float tip_light = 1.25;
+uniform float tip_light = 1.30;
 // A flower has petals and a heart. Grass has the colour of the meadow.
 uniform bool is_flower = false;
 uniform vec3 petal_color : source_color = vec3(1.0);
-uniform vec3 heart_color : source_color = vec3(1.0, 0.80, 0.28);
+uniform vec3 heart_color : source_color = vec3(0.66, 0.50, 0.20);
 
 varying float up;
 varying float shade;
@@ -69,9 +69,10 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 color = meadow * mix(0.86, tip_light * mix(0.9, 1.12, shade), up);
+	// Dark at the root, and some blades are dry.
+	vec3 color = mix(meadow, meadow * vec3(1.35, 1.12, 0.72), step(0.72, shade) * 0.8) * mix(0.50, tip_light * mix(0.86, 1.14, fract(shade * 7.0)), up);
 	if (is_flower && part > 0.25) {
-		color = mix(petal_color * mix(0.82, 1.06, shade), heart_color, step(0.75, part));
+		color = mix(petal_color * mix(0.62, 1.0, shade), heart_color, step(0.75, part));
 	}
 	ALBEDO = color;
 	ROUGHNESS = 1.0;

@@ -4,9 +4,11 @@
 // is made of (0 cloth, 0.33 rubber, 0.66 bone, 1 metal). See
 // art_source/the_risen_crewneck/palette.py.
 //
-// Every triangle is lit as one flat facet. The facets are worked out here
-// and not in the model, so folds stay crisp while the cloth bends.
+// UV is the place on the textures, in meters. Folds are half soft and half
+// crisp: a facet of its own for each triangle looks like cut glass.
 shader_type spatial;
+
+#include "res://shaders/psx/surface.gdshaderinc"
 
 uniform float flash = 0.0;
 uniform vec3 flash_color : source_color = vec3(1.0, 0.86, 0.72);
@@ -31,7 +33,8 @@ void vertex() {
 
 void fragment() {
 	vec3 facet = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-	NORMAL = dot(facet, VIEW) < 0.0 ? -facet : facet;
+	facet = dot(facet, VIEW) < 0.0 ? -facet : facet;
+	NORMAL = normalize(mix(NORMAL, facet, 0.45));
 
 	float stuff = COLOR.a;
 	float is_metal = smoothstep(0.80, 0.95, stuff);
@@ -42,6 +45,9 @@ void fragment() {
 	// The floors are lit hot. Without this, black cloth turns grey and bone
 	// burns out to white.
 	color *= paint / (1.0 + color * 0.35);
+	vec3 knit = surface(CLOTH, UV * 2.0) * mix(vec3(1.0), surface(PLASTER, UV * 1.2), 0.4);
+	vec3 old_bone = mix(vec3(1.0), surface(PLASTER, UV * 2.0), 0.6);
+	color *= mix(mix(knit, old_bone, is_bone), mix(vec3(1.0), surface(LEATHER, UV * 2.0), 0.5), max(is_rubber, is_metal));
 	ALBEDO = mix(color, flash_color, flash * 0.6);
 	ROUGHNESS = 0.95 - is_bone * 0.25 - is_rubber * 0.35 - is_metal * 0.65;
 	SPECULAR = 0.15 + is_bone * 0.2 + is_rubber * 0.25 + is_metal * 0.35;

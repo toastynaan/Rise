@@ -1,7 +1,7 @@
 class_name SchoolPaint
 extends RefCounted
-## The four paints of each school: ink edge, deep, middle and core. Attacks
-## are painted with these in hard bands. See shaders/paint.gdshaderinc.
+## The four paints of each school: dark border, deep, middle and core. Attacks
+## are painted with these, one running into the next. See shaders/paint.gdshaderinc.
 ##
 ##   SchoolPaint.fill(material, Schools.School.FIRE)
 ##
@@ -19,14 +19,14 @@ const INK: Array[Color] = [
 	Color("15171c"), Color("070a30"), Color("020b08"), Color("3a0903"), Color("0c2c52"), Color("060a3c"),
 	Color("14031f"), Color("03261f"), Color("08184e"), Color("1c0005"), Color("4d2c04")]
 const DEEP: Array[Color] = [
-	Color("868c98"), Color("2f3fd0"), Color("0a5c34"), Color("cf2c06"), Color("2c84ca"), Color("1a3df0"),
-	Color("64149c"), Color("137f65"), Color("2355dc"), Color("74000f"), Color("d18a16")]
+	Color("797d85"), Color("2f43a1"), Color("214f33"), Color("a8402c"), Color("3f75a5"), Color("2346b8"),
+	Color("53277a"), Color("316d5b"), Color("2e53ac"), Color("5d1818"), Color("b08041")]
 const MID: Array[Color] = [
-	Color("e4e8ef"), Color("8496ff"), Color("12db74"), Color("ff7d12"), Color("8adcff"), Color("47a8ff"),
-	Color("c455ff"), Color("5cf0ba"), Color("5fb2ff"), Color("d8152d"), Color("ffd96e")]
+	Color("d6d9dd"), Color("8290d4"), Color("63c482"), Color("d2691f"), Color("97cae1"), Color("639dd5"),
+	Color("aa68d1"), Color("83d8b4"), Color("72a5d7"), Color("94201c"), Color("e5cc8b")]
 const CORE: Array[Color] = [
-	Color("ffffff"), Color("eef1ff"), Color("8cffb4"), Color("fff09a"), Color("f2fdff"), Color("f2faff"),
-	Color("ffdcff"), Color("e8fff6"), Color("f0faff"), Color("ff9c84"), Color("fffbe4")]
+	Color("f8f8f8"), Color("e9ebf4"), Color("acefc0"), Color("f2e9b6"), Color("eff5f7"), Color("eef3f6"),
+	Color("f1dbf0"), Color("e8f6f0"), Color("edf3f6"), Color("c8644e"), Color("f6f4e6")]
 
 
 static func fill(material: ShaderMaterial, school: int, glow: float = 1.0) -> void:

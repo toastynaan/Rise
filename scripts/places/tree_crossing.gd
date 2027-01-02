@@ -11,8 +11,8 @@ const _FALL_SECONDS: float = 1.7
 const _THICKNESS: float = 5.2
 const _TALLNESS: float = 1.75
 const _CROWN_WIDTH: float = 1.7
-const _DEEP_LEAVES: Color = Color(0.72, 0.40, 0.08)
-const _LEAVES: Color = Color(1.0, 0.84, 0.28)
+const _DEEP_LEAVES: Color = Color(0.538, 0.340, 0.178)
+const _LEAVES: Color = Color(0.778, 0.681, 0.370)
 
 var _trunk: MeshInstance3D
 var _crown: MeshInstance3D

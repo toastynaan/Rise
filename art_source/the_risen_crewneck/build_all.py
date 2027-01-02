@@ -41,7 +41,7 @@ def main():
         part.data.materials.append(bpy.data.materials["RisenBody"])
     rig = kit["rig"].build([body, eyes])
     kit["animate"].build(rig)
-    kit["export"].save(rig, [body, eyes])
+    kit["export"].save(rig, [body, eyes], has_textures=True)
     print("triangles:", len(body.data.polygons), "bones:", len(rig.data.bones), "clips:", len(bpy.data.actions))
 
 

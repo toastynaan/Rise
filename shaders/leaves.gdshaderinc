@@ -21,7 +21,7 @@ uniform vec2 fade_range = vec2(3.5, 8.0);
 // Where the player's feet are. Low leaves give way.
 uniform vec3 walker = vec3(0.0, -100.0, 0.0);
 
-const vec3 _PETALS[4] = {vec3(0.93, 0.34, 0.12), vec3(0.95, 0.90, 0.80), vec3(0.16, 0.58, 0.86), vec3(0.98, 0.68, 0.14)};
+const vec3 _PETALS[4] = {vec3(0.42, 0.16, 0.09), vec3(0.62, 0.58, 0.48), vec3(0.24, 0.32, 0.42), vec3(0.50, 0.36, 0.14)};
 
 varying float luck;
 varying float along;
@@ -59,10 +59,11 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;
 	}
-	float tone = (facing_up * 0.5 + 0.5) * 0.55 + height * 0.45 + (luck - 0.5) * 0.24;
+	float tone = (facing_up * 0.5 + 0.5) * 0.50 + height * 0.34 + (luck - 0.5) * 0.34;
 	vec3 color = mix(deep_color, mid_color, smoothstep(0.18, 0.52, tone));
 	color = mix(color, tip_color, smoothstep(0.55, 0.95, tone));
-	color *= mix(vec3(0.84, 0.96, 1.0), vec3(1.12, 1.02, 0.9), own) * mix(0.90, 1.08, along);
+	// Single leaves are dry or in the shade of others.
+	color *= mix(vec3(0.84, 0.94, 0.96), vec3(1.14, 1.02, 0.86), own) * mix(0.72, 1.12, along) * mix(0.74, 1.18, fract(luck * 13.7));
 	if (part < 0.5) {
 		color = mix(deep_color, color, 0.55) * 0.8;
 	} else if (part > 1.5) {
@@ -78,7 +79,7 @@ void fragment() {
 void light() {
 	float facing = dot(NORMAL, LIGHT) * 0.5 + 0.5;
 	if (LIGHT_IS_DIRECTIONAL) {
-		float lit = smoothstep(0.32, 0.66, facing) * mix(0.30, 1.0, smoothstep(0.3, 0.7, ATTENUATION));
+		float lit = smoothstep(0.15, 1.0, facing) * mix(0.22, 1.0, ATTENUATION);
 		// Leaves in front of the sun glow.
 		float through = pow(clamp(dot(-LIGHT, VIEW), 0.0, 1.0), 4.0) * 0.45 * ATTENUATION;
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * (lit + through);

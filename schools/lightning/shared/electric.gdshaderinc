@@ -4,8 +4,8 @@
 // The glow also darkens what is behind it. Light that is only added to the
 // picture vanishes on sunny grass.
 
-const vec3 ELECTRIC_DEEP = vec3(0.006, 0.055, 0.86);
-const vec3 ELECTRIC_MID = vec3(0.045, 0.4, 1.0);
+const vec3 ELECTRIC_DEEP = vec3(0.012, 0.050, 0.420);
+const vec3 ELECTRIC_MID = vec3(0.080, 0.330, 0.760);
 const vec3 ELECTRIC_CORE = vec3(0.84, 0.95, 1.0);
 
 float electric_hash(vec2 p) {
@@ -35,8 +35,8 @@ vec4 electric_strand(float across, float light, vec3 tint, float core) {
 	float near = exp(-across * across / (thin * thin * 7.0));
 	float hot = exp(-across * across / (thin * thin));
 	vec4 done = electric_over(vec4(0.0), tint * tint * vec3(0.7, 0.5, 1.0), far * 0.42);
-	done = electric_over(done, tint * 1.5 + vec3(0.02, 0.06, 0.0), near * 0.8);
-	done = electric_over(done, ELECTRIC_CORE * 2.4, hot);
+	done = electric_over(done, tint * 1.2 + vec3(0.02, 0.05, 0.0), near * 0.8);
+	done = electric_over(done, ELECTRIC_CORE * 1.7, hot);
 	return done * shown;
 }
 
@@ -47,6 +47,6 @@ vec4 electric_line(float across, float light, vec3 tint) {
 // The same colours for a number from 0 (nothing) to 1 (white-hot).
 vec4 electric_heat(float heat, vec3 tint) {
 	vec4 done = electric_over(vec4(0.0), tint * tint * vec3(0.7, 0.5, 1.0), smoothstep(0.0, 0.7, heat) * 0.5);
-	done = electric_over(done, tint * 1.5, smoothstep(0.3, 0.85, heat) * 0.85);
-	return electric_over(done, ELECTRIC_CORE * 2.2, smoothstep(0.7, 1.0, heat));
+	done = electric_over(done, tint * 1.2, smoothstep(0.3, 0.85, heat) * 0.85);
+	return electric_over(done, ELECTRIC_CORE * 1.6, smoothstep(0.7, 1.0, heat));
 }

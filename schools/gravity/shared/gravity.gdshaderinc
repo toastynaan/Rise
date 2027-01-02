@@ -5,9 +5,9 @@
 // picture vanishes on sunny grass.
 
 const vec3 GRAVITY_DARK = vec3(0.004, 0.005, 0.03);
-const vec3 GRAVITY_DEEP = vec3(0.022, 0.036, 0.46);
-const vec3 GRAVITY_MID = vec3(0.17, 0.25, 1.0);
-const vec3 GRAVITY_CORE = vec3(0.86, 0.9, 1.0);
+const vec3 GRAVITY_DEEP = vec3(0.022, 0.030, 0.200);
+const vec3 GRAVITY_MID = vec3(0.150, 0.190, 0.560);
+const vec3 GRAVITY_CORE = vec3(0.70, 0.74, 0.90);
 
 float gravity_hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -28,6 +28,6 @@ vec4 gravity_over(vec4 done, vec3 color, float cover) {
 // The colours for a number from 0 (nothing) to 1 (white).
 vec4 gravity_heat(float heat) {
 	vec4 done = gravity_over(vec4(0.0), GRAVITY_DEEP, smoothstep(0.0, 0.45, heat) * 0.6);
-	done = gravity_over(done, GRAVITY_MID * 1.3, smoothstep(0.3, 0.75, heat) * 0.85);
-	return gravity_over(done, GRAVITY_CORE * 1.9, smoothstep(0.68, 1.0, heat));
+	done = gravity_over(done, GRAVITY_MID, smoothstep(0.3, 0.75, heat) * 0.85);
+	return gravity_over(done, GRAVITY_CORE * 1.25, smoothstep(0.68, 1.0, heat));
 }

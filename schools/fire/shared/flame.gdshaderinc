@@ -13,11 +13,11 @@
 uniform sampler2D flame_noise : repeat_enable, filter_linear_mipmap;
 
 group_uniforms Flame;
-uniform vec3 core_color : source_color = vec3(1.0, 0.86, 0.3);
-uniform vec3 hot_color : source_color = vec3(1.0, 0.62, 0.05);
-uniform vec3 warm_color : source_color = vec3(1.0, 0.27, 0.015);
-uniform vec3 tip_color : source_color = vec3(0.7, 0.06, 0.008);
-uniform float flame_glow : hint_range(0.5, 4.0) = 1.55;
+uniform vec3 core_color : source_color = vec3(1.0, 0.80, 0.40);
+uniform vec3 hot_color : source_color = vec3(1.0, 0.52, 0.12);
+uniform vec3 warm_color : source_color = vec3(0.86, 0.24, 0.045);
+uniform vec3 tip_color : source_color = vec3(0.42, 0.055, 0.02);
+uniform float flame_glow : hint_range(0.5, 4.0) = 1.3;
 // How fast the fire rises, in m/s, how far it is bent and how much it is torn.
 uniform float flame_rise : hint_range(0.0, 8.0) = 2.6;
 uniform float flame_bend : hint_range(0.0, 3.0) = 0.95;

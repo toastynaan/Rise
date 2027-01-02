@@ -20,6 +20,14 @@ const SUN_GOLD: Color = Color("ffa51f")
 
 const _CRACKS: Color = Color(0.26, 0.19, 0.15)
 
+## The textures a plain colour can have, by their number in
+## shaders/psx/surface.gdshaderinc.
+const WOOD: int = 4
+const PLANKS: int = 7
+const CLOTH: int = 8
+const METAL: int = 10
+const PLASTER: int = 16
+
 static var _made: Dictionary = {}
 
 
@@ -71,10 +79,11 @@ static func get_masonry() -> ShaderMaterial:
 	return material
 
 
-## Plain flat colour in the light of the forest, for wood and mushrooms. It
-## fades right in front of the camera.
-static func get_flat(color: Color) -> ShaderMaterial:
-	var material: ShaderMaterial = _make(StringName("flat" + color.to_html()), _PROP)
+## One colour with the texture of what it is made of, for wood, iron, cloth and
+## mushrooms. It fades right in front of the camera.
+static func get_flat(color: Color, grain: int = PLASTER) -> ShaderMaterial:
+	var material: ShaderMaterial = _make(StringName("flat%d%s" % [grain, color.to_html()]), _PROP)
+	material.set_shader_parameter("grain_layer", grain)
 	material.set_shader_parameter("rock_color", color)
 	material.set_shader_parameter("dark_color", color.darkened(0.45))
 	material.set_shader_parameter("moss", 0.0)

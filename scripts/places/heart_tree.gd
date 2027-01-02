@@ -4,9 +4,9 @@ extends WorldPlace
 ## sleeps until the ghost in the crypt is beaten. Awake, it gives the player
 ## a seventh move slot.
 
-const _WOOD: Color = Color(0.86, 0.78, 0.68)
-const _DEEP_LEAVES: Color = Color(0.72, 0.24, 0.16)
-const _LEAVES: Color = Color(1.0, 0.66, 0.34)
+const _WOOD: Color = Color(0.676, 0.630, 0.573)
+const _DEEP_LEAVES: Color = Color(0.516, 0.248, 0.198)
+const _LEAVES: Color = Color(0.750, 0.554, 0.384)
 ## How much the leaves shine.
 const _ASLEEP: float = 0.0
 const _AWAKE: float = 0.45
@@ -36,7 +36,7 @@ func _process(_delta: float) -> void:
 
 func _build() -> void:
 	near_radius = 4.5
-	add_part(PlaceShapes.make_broad_tree(), Vector3.ZERO, ForestLook.get_flat(_WOOD))
+	add_part(PlaceShapes.make_broad_tree(), Vector3.ZERO, ForestLook.get_flat(_WOOD, ForestLook.WOOD))
 	_leaves = ForestLook.make_blossom(_DEEP_LEAVES, _LEAVES, _ASLEEP)
 	var crown: LeafShapes = LeafShapes.new(8.0, 14.5)
 	for tip in PlaceShapes.get_branch_tips():

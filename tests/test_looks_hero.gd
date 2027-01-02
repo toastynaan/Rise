@@ -26,7 +26,7 @@ func _run_tests() -> void:
 	_light_stage()
 	_build_ground()
 	_view.size = _SIZE
-	_view.msaa_3d = Viewport.MSAA_4X
+	PixelScreen.put_on(_view, 2)
 	_view.world_3d = player.get_world_3d()
 	add_child(_view)
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

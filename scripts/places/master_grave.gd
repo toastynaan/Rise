@@ -40,6 +40,6 @@ func _build() -> void:
 	near_radius = 2.4
 	add_stone(Vector3(2.4, 0.4, 3.8), Vector3(0.0, 0.1, 0.6))
 	var tilt: Vector3 = Vector3(-0.10, 0.25, 0.24)
-	add_part(PlaceShapes.make_sword(), Vector3(-0.6, 0.0, -2.2), ForestLook.get_flat(_STEEL), tilt)
+	add_part(PlaceShapes.make_sword(), Vector3(-0.6, 0.0, -2.2), ForestLook.get_flat(_STEEL, ForestLook.METAL), tilt)
 	add_part(PlaceShapes.make_sword_line(), Vector3(-0.6, 0.0, -2.2), ForestLook.make_glow(color, 1.6), tilt)
 	add_light(3.0, 13.0, 2.6)

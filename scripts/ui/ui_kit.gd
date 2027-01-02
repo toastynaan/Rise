@@ -24,7 +24,7 @@ const COLD: Color = Color("7fb8c9")
 ## The warm light. It means "go here" or "pick this", and nothing else.
 const GOLD: Color = Color("f4c566")
 ## The danger colour. It means "this can kill you", and nothing else.
-const DANGER: Color = Color("ff2e86")
+const DANGER: Color = Color("d62a44")
 const HEALTH: Color = Color("e2595a")
 const XP: Color = Color("62c6e2")
 ## The font of every screen. It lists fonts by name and takes the first one
