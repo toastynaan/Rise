@@ -49,7 +49,7 @@ func release(source: Node, from: Vector3) -> void:
 func _ready() -> void:
 	_body = Node3D.new()
 	add_child(_body)
-	var look: ShaderMaterial = FrostLook.ice_single(1.0)
+	var look: ShaderMaterial = FrostLook.crystal_single(0.3)
 	for n in _THORNS:
 		# Evenly spread over a ball.
 		var high: float = 1.0 - 2.0 * (n + 0.5) / _THORNS

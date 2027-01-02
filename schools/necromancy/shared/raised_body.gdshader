@@ -1,4 +1,4 @@
-// Draws and moves the player's dead: the bodies of art_source/necromancy/raised.py.
+// Draws and moves the player's dead: the bodies of art_source/necromancy/.
 // RaisedBodies makes the material, and ArmyRenderer fills in the numbers of each.
 //
 // Per vertex:   COLOR    its paint. Whatever glows is green there and gets the
@@ -24,8 +24,13 @@ uniform vec3 hip = vec3(0.11, 0.83, 0.0);
 uniform vec3 knee = vec3(0.14, 0.44, 0.0);
 uniform vec3 hand = vec3(0.31, 0.74, 0.0);
 
-// 0 slashes with the right arm, 1 draws a bow, 2 stabs with both arms.
-uniform int strike_kind : hint_range(0, 2) = 0;
+// 0 slashes with the right arm, 1 draws a bow, 2 stabs with both arms, 3 brings one
+// heavy weapon down with both, 4 cuts crosswise with both, 5 holds up the right hand
+// and throws a spell with it.
+uniform int strike_kind : hint_range(0, 5) = 0;
+// How far the hands bend down in the middle of the strikes 3 and 4, in radians. It
+// makes a blade point at whoever it hits.
+uniform float wrist = 0.0;
 // How it holds its arms while it walks, in radians.
 uniform float right_lift = 0.0;
 uniform float right_bend = 1.75;
@@ -110,12 +115,35 @@ vec3 get_arm(float side, float t, float walk, float moving) {
 		} else {
 			struck = mix(held, vec3(1.5, 0.0, 0.0), up);
 		}
-	} else {
+	} else if (strike_kind == 2) {
 		float up = smoothstep(0.0, 0.28, t);
 		float down = smoothstep(0.3, 0.44, t);
 		struck = mix(mix(held, vec3(2.2, 0.9, 0.55), up), vec3(0.95, 0.1, -0.3), down);
+	} else if (strike_kind == 3) {
+		// Far over the head, a moment of waiting, then down with the whole weight.
+		float up = smoothstep(0.0, 0.3, t);
+		float down = smoothstep(0.4, 0.52, t);
+		struck = mix(mix(held, vec3(2.55, 0.85, side > 0.0 ? 0.05 : -0.1), up), vec3(0.95, 0.1, side > 0.0 ? -0.22 : -0.34), down);
+	} else if (strike_kind == 4) {
+		// Both arms wide, then across each other.
+		float up = smoothstep(0.0, 0.28, t);
+		float down = smoothstep(0.32, 0.46, t);
+		struck = mix(mix(held, vec3(1.75, 0.95, 1.05), up), vec3(1.05, 0.2, side > 0.0 ? -0.62 : -0.5), down);
+	} else {
+		float up = smoothstep(0.0, 0.3, t);
+		float throw_it = smoothstep(0.4, 0.52, t);
+		if (side > 0.0) {
+			struck = mix(mix(held, vec3(2.35, 0.75, 0.4), up), vec3(1.5, 0.1, 0.05), throw_it);
+		} else {
+			struck = mix(held, vec3(left_lift + 0.25, left_bend + 0.1, arm_spread * 1.6), up);
+		}
 	}
 	return mix(held, struck, back);
+}
+
+// How far the hands are bent at a moment of the strike.
+float get_wrist(float t) {
+	return -wrist * smoothstep(0.38, 0.5, t) * (1.0 - smoothstep(0.78, 1.0, t));
 }
 
 void vertex() {
@@ -157,7 +185,12 @@ void vertex() {
 			swing_at(none, (arm.x + arm.y) * 0.25 * (1.0 - smoothstep(0.0, 0.2, strike) * (1.0 - smoothstep(0.8, 1.0, strike))), from_grip, NORMAL);
 			VERTEX += from_grip;
 		} else {
-			float below = is_carried ? 1.0 : smoothstep(0.05, -0.05, VERTEX.y - elbow.y);
+			if (strike_kind == 3 || strike_kind == 4) {
+				// The hand, and whatever is ahead of it, which is a weapon.
+				float held = max(smoothstep(0.10, 0.06, VERTEX.y - hand.y), smoothstep(0.05, 0.08, hand.z - VERTEX.z) * step(VERTEX.y, hand.y + 0.25));
+				swing_at(vec3(hand.x * side, hand.y + 0.05, hand.z), get_wrist(strike) * (is_carried ? 1.0 : held), VERTEX, NORMAL);
+			}
+			float below = is_carried ? 1.0 : smoothstep(0.05, -0.05, rest.y - elbow.y);
 			swing_at(elbow * mirror, arm.y * below, VERTEX, NORMAL);
 			swing_at(shoulder * mirror, arm.x, VERTEX, NORMAL);
 			spread_at(shoulder * mirror, arm.z * side, VERTEX, NORMAL);
@@ -173,8 +206,9 @@ void vertex() {
 		float back = 1.0 - smoothstep(0.8, 1.0, strike);
 		float twist = strike_kind == 0 ? mix(-0.55 * smoothstep(0.0, 0.36, strike), 0.6, smoothstep(0.38, 0.52, strike)) : 0.0;
 		twist = strike_kind == 1 ? -0.4 * smoothstep(0.0, 0.2, strike) : twist;
+		twist = strike_kind == 5 ? mix(-0.3 * smoothstep(0.0, 0.3, strike), 0.4, smoothstep(0.4, 0.52, strike)) : twist;
 		turn_at(vec3(0.0), twist * back, VERTEX, NORMAL);
-		VERTEX.z -= max(VERTEX.y - hip.y, 0.0) * 0.25 * smoothstep(0.38, 0.52, strike) * back * (strike_kind == 1 ? 0.0 : 1.0);
+		VERTEX.z -= max(VERTEX.y - hip.y, 0.0) * (strike_kind == 3 ? 0.42 : 0.25) * smoothstep(0.38, 0.52, strike) * back * (strike_kind == 1 ? 0.0 : 1.0);
 	}
 	VERTEX.y += loose * flop * sin(walk * 2.0 - 1.1) * INSTANCE_CUSTOM.y * 0.6;
 	VERTEX.z += loose * flop * (0.7 + 0.5 * sin(walk * 2.0 + rest.x * 6.0) + 0.3 * sin(TIME * 2.3 + rest.x * 9.0));

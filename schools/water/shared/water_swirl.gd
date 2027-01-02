@@ -1,7 +1,6 @@
 class_name WaterSwirl
 extends MeshInstance3D
-## A band of water that runs in a circle: the ring of Water Pulse, the ribbons around a
-## Water Orb, a whirlpool. Visual only.
+## A band of water that runs in a circle: the ribbons around a Water Orb. Visual only.
 ##
 ##   var swirl: WaterSwirl = WaterSwirl.make(1.2, 0.5, 0.8)    radius, width, turns a second
 ##   add_child(swirl)
@@ -43,11 +42,6 @@ func show_at(radius: float, wide: float) -> void:
 
 func set_ribbons(count: int) -> void:
 	set_instance_shader_parameter(&"ribbons", float(count))
-
-
-## How high its middle stands over its borders, in meters.
-func set_swell(height: float) -> void:
-	set_instance_shader_parameter(&"swell", height)
 
 
 func set_torn(share: float) -> void:

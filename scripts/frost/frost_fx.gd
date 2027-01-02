@@ -2,7 +2,7 @@ class_name FrostFx
 extends Node3D
 ## The short effects of the Frost school.
 ##
-##   FrostFx.burst(self, place, radius)   ring, splinters, cold mist
+##   FrostFx.burst(self, place, radius)   ring, splinters, a light
 ##   FrostFx.ring(self, place, radius)    only the ring
 ##   FrostFx.chips(self, place)           a spray of splinters
 ##   FrostFx.mist(self, place, radius)
@@ -39,7 +39,6 @@ static func burst(source: Node, at: Vector3, radius: float) -> void:
 	fx._show_chips(at + Vector3.UP * 0.5)
 	if radius >= _BIG:
 		fx._show_light(at, radius * 2.0)
-		mist(source, at + Vector3.UP * 0.4, radius * 0.5)
 
 
 static func ring(source: Node, at: Vector3, radius: float) -> void:

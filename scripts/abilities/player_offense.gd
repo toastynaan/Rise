@@ -35,6 +35,9 @@ var cut_length: float = 1.0
 var cuts_strike_back: bool = false
 ## The ability that made the last blade_cut. Null for a skill.
 var last_cutter: Ability
+## What the damage of a school is multiplied by. Schools that are not in it stay
+## as they are. Set by Heroes for the chosen character.
+var school_scales: Dictionary[int, float] = {}
 
 ## Two Places at Once: the next ability of a school other than Lightning
 ## also fires from here, until this tick. Set by two_places_at_once.gd.
@@ -96,6 +99,8 @@ func make_lasting_hit(kind: HitInfo.Kind, damage: float, force: float, school: i
 func _finish(hit: HitInfo, kind: HitInfo.Kind, force: float, school: int) -> void:
 	hit.kind = kind
 	hit.school = school
+	hit.damage *= school_scales.get(school, 1.0)
+	hit.wound_damage *= school_scales.get(school, 1.0)
 	if school == Schools.School.BLOOD:
 		hit.wounds = 1
 	hit.force = force * _stats.get_knockback_multiplier() * (1.0 + get_momentum_bonus())

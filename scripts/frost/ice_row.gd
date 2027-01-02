@@ -13,11 +13,15 @@ extends Node3D
 ## count of forks between them. Spikes never count as walls.
 
 const _SPEED: float = 34.0
-const _SPIKE_GAP: float = 0.55
+const _SPIKE_GAP: float = 0.72
 const _FORK_ANGLE: float = 0.5
 const _FORK_LENGTH: float = 5.0
 const _STAND_BEAT: float = 0.3
-const _SHORT_STAND: float = 0.5
+const _SHORT_STAND: float = 0.55
+## Spikes next to each other, and how big the first and the last of a row are.
+const _ABREAST: int = 3
+const _FIRST: float = 0.7
+const _LAST: float = 1.6
 
 var hit: HitInfo
 var direction: Vector3 = Vector3.FORWARD
@@ -39,6 +43,7 @@ var on_grown: Callable
 var _horde: HordeSim
 var _origin: Vector3
 var _run: float = 0.0
+var _ground: FrozenGround
 var _shown: float = 0.0
 var _touched: Dictionary = {}
 var _standing: CutOnce = CutOnce.new()
@@ -54,6 +59,7 @@ func release(source: Node, place: Vector3) -> void:
 func _ready() -> void:
 	_horde = HordeSim.find(self)
 	_standing.again_after = 0.8
+	_break_ground()
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +74,8 @@ func _physics_process(delta: float) -> void:
 		if wall_force > 0.0:
 			Destruction.blast(get_tree(), front, half_width + 0.8, wall_force)
 		_is_ended = _strike(_origin + direction * from, front) or _run >= length or not _horde.nav.is_walkable_at(front)
+		if _is_ended and is_instance_valid(_ground):
+			_ground.stop()
 		if _is_ended and on_grown.is_valid():
 			on_grown.call(_origin, _origin + direction * _run)
 		return
@@ -127,23 +135,34 @@ func _fork(place: Vector3) -> void:
 	FrostFx.burst(self, place, 1.8)
 
 
-## Spikes rise behind the front, taller toward the end.
+## Spikes rise behind the front. They lean the way the row runs, and the last ones are
+## the longest.
 func _show_to(run: float) -> void:
 	var side: Vector3 = direction.cross(Vector3.UP)
 	while _shown < run:
 		_shown += _SPIKE_GAP
-		var growth: float = lerpf(0.75, 1.25, _shown / length)
-		var seconds: float = maxf(stand_time, _SHORT_STAND)
-		for n in 3:
-			var across: float = (n - 1) * half_width * 0.6 + randf_range(-0.25, 0.25)
+		var growth: float = lerpf(_FIRST, _LAST, _shown / length)
+		for n in _ABREAST:
+			var across: float = (n - 1) * half_width * 0.55 + randf_range(-0.22, 0.22)
 			var place: Vector3 = _origin + direction * (_shown + randf_range(-0.25, 0.25)) + side * across
 			if not _horde.nav.is_walkable_at(place):
 				continue
 			place.y = _horde.nav.height_at(place)
 			var tall: float = (1.55 if n == 1 else 0.95) * growth * randf_range(0.8, 1.2)
-			var width: float = tall * randf_range(0.32, 0.42)
-			var lean: Vector3 = direction * 0.3 + side * across * 0.25
-			if raise.is_valid():
-				raise.call(place, tall, width, seconds, lean)
-			else:
-				IceSpikes.raise(self, place, tall, width, seconds, lean)
+			_raise_spike(place, tall, across, side)
+
+
+func _raise_spike(place: Vector3, tall: float, across: float, side: Vector3) -> void:
+	var seconds: float = maxf(stand_time, _SHORT_STAND)
+	if raise.is_valid():
+		raise.call(place, tall, tall * randf_range(0.32, 0.42), seconds, direction * 0.3 + side * across * 0.25)
+		return
+	IceSpikes.raise(self, place, tall * 1.35, tall * randf_range(0.46, 0.62), seconds, direction * randf_range(0.55, 1.0) + side * across * 0.45)
+	var away: Vector3 = direction * randf_range(1.0, 6.0) + side * across * 3.0 + Vector3.UP * randf_range(3.0, 7.0)
+	WaterShed.of(self).splinters.add(place + Vector3.UP * tall * 0.5, away, randf_range(0.14, 0.42), 0.0, place.y + 0.05)
+
+
+## The ground breaks open under the whole row as it runs.
+func _break_ground() -> void:
+	if not raise.is_valid():
+		_ground = FrozenGround.split(self, _origin, _origin + direction * length, half_width * 1.15, length / _SPEED, maxf(stand_time, _SHORT_STAND) + 0.5)

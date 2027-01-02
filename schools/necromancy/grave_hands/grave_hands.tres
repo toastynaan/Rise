@@ -75,6 +75,14 @@ title = "They Keep Coming"
 text = "A moment later more hands reach for those who stand further out. They deal 70%."
 assign = {"again": 1.0}
 
+[sub_resource type="Resource" id="m_urgan"]
+script = ExtResource("ms")
+id = &"urgan"
+tier = 3
+title = "Urgan, the Barbarian"
+text = "A giant with a broken sword and a hand of claws walks into the thickest group and smashes it. Every 5 seconds he leaps into the middle of another. If he falls, he is back after 12 seconds."
+assign = {"urgan": 1.0}
+
 [sub_resource type="Resource" id="m_mass_grave"]
 script = ExtResource("ms")
 id = &"mass_grave"
@@ -93,4 +101,4 @@ behaviour = ExtResource("2")
 summary = "Black hands burst out of the ground in the thickest group. Each grabs one enemy and holds it for a moment."
 base_values = {"damage": 11.0, "cooldown": 3.0, "range": 11.0, "radius": 2.2, "hands": 4.0, "hold": 0.9}
 upgrades = Array[ExtResource("up")]([SubResource("u_hands"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_hold"), SubResource("u_radius")])
-milestones = Array[ExtResource("ms")]([SubResource("m_cold_grip"), SubResource("m_crush"), SubResource("m_dragged_under"), SubResource("m_they_keep_coming"), SubResource("m_mass_grave")])
+milestones = Array[ExtResource("ms")]([SubResource("m_cold_grip"), SubResource("m_crush"), SubResource("m_dragged_under"), SubResource("m_they_keep_coming"), SubResource("m_urgan"), SubResource("m_mass_grave")])

@@ -1,0 +1,139 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/water/blizzard/blizzard.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.22
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.6
+max_steps = 17
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.5
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.6
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Slow"
+amount = 0.05
+max_steps = 4
+as_percent = true
+
+[sub_resource type="Resource" id="m_white_out"]
+script = ExtResource("ms")
+id = &"white_out"
+tier = 1
+title = "White-Out"
+text = "An enemy that spends one and a half seconds in the storm is Frozen."
+assign = {"freeze": 2.0}
+
+[sub_resource type="Resource" id="m_icefall"]
+script = ExtResource("ms")
+id = &"icefall"
+tier = 2
+title = "Flying Ice"
+text = "The wind throws huge blocks of ice at the toughest enemies in the storm.\nThe storm itself deals 30% less."
+scale = {"damage": 0.7}
+assign = {"blocks": 2.0}
+grades = Array[int]([3, 1, 2])
+
+[sub_resource type="Resource" id="m_snowdrift"]
+script = ExtResource("ms")
+id = &"snowdrift"
+tier = 2
+title = "Snowdrift"
+text = "The storm leaves deep snow behind for four seconds. Enemies wade through it at half speed."
+assign = {"drift": 4.0}
+grades = Array[int]([1, 1, 3])
+
+[sub_resource type="Resource" id="m_eye_of_the_storm"]
+script = ExtResource("ms")
+id = &"eye_of_the_storm"
+tier = 3
+title = "Eye of the Storm"
+text = "When you stand still, the storm closes around you. It turns in a circle with you in its eye, and hits twice as hard."
+assign = {"closes": 1.0}
+
+[sub_resource type="Resource" id="m_endless_storm"]
+script = ExtResource("ms")
+id = &"endless_storm"
+tier = 4
+title = "Endless Storm"
+text = "The storm never stops. It blows through the enemies near you for the rest of the floor."
+assign = {"endless": 1.0}
+
+[sub_resource type="Resource" id="m_whole_winter"]
+script = ExtResource("ms")
+id = &"whole_winter"
+tier = 5
+title = "Whole Winter"
+text = "The wind blows over everything within 18 m of you. Every second, the ten enemies that have been Chilled longest are Frozen."
+assign = {"winter": 18.0}
+
+[sub_resource type="Resource" id="m_the_rink"]
+script = ExtResource("ms")
+id = &"the_rink"
+tier = 3
+fusion = &"glacial_cataclysm"
+title = "The Rink"
+text = "The storm leaves smooth ice for four seconds. Enemies on it slide when Gravity pushes them, Frozen or not."
+assign = {"rink": 4.0}
+
+[sub_resource type="Resource" id="m_march_in_white"]
+script = ExtResource("ms")
+id = &"march_in_white"
+tier = 3
+fusion = &"frozen_legion"
+title = "March in White"
+text = "The snow hides your summons. Inside the storm only bosses can hit them, and each one that walks out wears a plate of ice."
+assign = {"march": 1.0}
+
+[sub_resource type="Resource" id="m_red_snow"]
+script = ExtResource("ms")
+id = &"red_snow"
+tier = 3
+fusion = &"red_ice"
+title = "Red Snow"
+text = "The snow turns red. New spikes grow where the storm blows, and none there melt until it ends."
+assign = {"red_snow": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blizzard"
+display_name = "Blizzard"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
+can_start_run = false
+status = 1
+is_big_move = true
+summary = "A storm of ice and snow blows sideways over the ground, back and forth through the enemies. It hurts and slows all it blows over, and pushes light ones along."
+base_values = {"damage": 4.0, "cooldown": 12.0, "radius": 3.5, "duration": 6.0, "range": 16.0, "iced": 1.0, "status_time": 1.2, "status_power": 0.35}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_damage"), SubResource("u_duration"), SubResource("u_cooldown"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_white_out"), SubResource("m_icefall"), SubResource("m_snowdrift"), SubResource("m_eye_of_the_storm"), SubResource("m_endless_storm"), SubResource("m_whole_winter"), SubResource("m_the_rink"), SubResource("m_march_in_white"), SubResource("m_red_snow")])

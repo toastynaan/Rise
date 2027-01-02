@@ -118,6 +118,7 @@ func _ready() -> void:
 	_input.movement_skill_pressed.connect(skills.press.bind(SkillSlots.Slot.MOVEMENT))
 	_input.slide_pressed.connect(slide.press)
 	_input.slide_released.connect(slide.release)
+	Heroes.give_gift(self)
 
 
 func _physics_process(delta: float) -> void:

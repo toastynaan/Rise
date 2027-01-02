@@ -12,7 +12,11 @@ extends Node3D
 ## The extras below are all optional.
 
 const _RETURN_SPEED: float = 16.0
-const _SPIKE_GAP: float = 0.75
+const _SPIKE_GAP: float = 0.7
+const _SPIKE_TIME: float = 0.34
+## The ground breaks open under it, at most this far, and for so many seconds.
+const _BROKEN_MOST: float = 6.0
+const _BROKEN_TIME: float = 0.3
 const _CATCH_BEAT: float = 0.2
 const _CATCH_DISTANCE: float = 0.95
 const _MAX_CATCHES_PER_BEAT: int = 6
@@ -53,7 +57,9 @@ func release(source: Node, player: PlayerController, place: Vector3 = Vector3.IN
 
 func _ready() -> void:
 	_horde = HordeSim.find(self)
-	FrostFx.burst(self, global_position, reach)
+	FrostFx.glint(self, global_position, reach * 2.0)
+	FrostFx.chips(self, global_position + Vector3.UP * 0.5)
+	FrozenGround.crater(self, global_position, minf(reach, _BROKEN_MOST), _BROKEN_TIME, reach / speed)
 	if frost_time > 0.0:
 		var sheet: IceSheet = IceSheets.lay(self, global_position, reach, frost_time, hit.source)
 		if sheet != null:
@@ -81,8 +87,16 @@ func _physics_process(delta: float) -> void:
 
 func _show_front() -> void:
 	while _spike_radius <= _radius:
-		IceSpikes.ring(self, global_position, _spike_radius, lerpf(0.4, 1.15, _spike_radius / reach), 0.18)
+		IceSpikes.ring(self, global_position, _spike_radius, lerpf(0.35, 1.5, _spike_radius / reach), _SPIKE_TIME)
+		_throw_splinters()
 		_spike_radius += _SPIKE_GAP
+
+
+func _throw_splinters() -> void:
+	var splinters: ShedBatch = WaterShed.of(self).splinters
+	for n in 5:
+		var out: Vector3 = WaterFx.around(randf() * TAU)
+		splinters.add(global_position + out * _spike_radius + Vector3.UP * 0.5, out * randf_range(2.0, 6.0) + Vector3.UP * randf_range(2.5, 6.0), randf_range(0.1, 0.3), 0.0, global_position.y + 0.05)
 
 
 func _note_carriers() -> void:

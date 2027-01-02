@@ -71,7 +71,7 @@ func _exit_tree() -> void:
 
 
 func _show(from: Vector3) -> void:
-	_summon.strike_age = maxf((_summon.type.wind_up + Summon.FOLLOW_THROUGH) * _LUNGE_POSE, _summon.type.wind_up + 0.001)
+	_summon.strike_age = maxf(_summon.type.get_strike_time() * _LUNGE_POSE, _summon.type.wind_up + 0.001)
 	var length: float = from.distance_to(_summon.position)
 	_summon.walk_phase += length * 1.2
 	_since_shadow += length

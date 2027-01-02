@@ -7,6 +7,8 @@ extends Node3D
 
 const _HEIGHT: float = 3.0
 const _HEIGHT_MOST: float = 4.2
+## Smaller spikes around the tall one.
+const _AROUND: int = 8
 const _THORN_OUT: float = 1.9
 const _THORN_REACH: float = 0.8
 const _SHARD_RANGE: float = 6.0
@@ -26,7 +28,7 @@ var shard_hit: HitInfo
 
 var _place: Vector3
 var _has_risen: bool = false
-var _ripple: WaterSwirl
+var _ripple: WaterPool
 var _horde: HordeSim
 
 
@@ -39,8 +41,8 @@ func rise(source: Node) -> void:
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_ripple = WaterSwirl.make(radius * 0.8, radius * 0.4, 1.4)
-	_ripple.position.y = 0.1
+	_ripple = WaterPool.circle(radius * 0.9)
+	_ripple.position.y = 0.08
 	add_child(_ripple)
 
 
@@ -64,14 +66,17 @@ func _shoot_up() -> void:
 	_ripple.let_go(0.15)
 	Hits.circle(self, _place, radius, hit)
 	var tall: float = minf(_HEIGHT * (0.75 + radius * 0.25), _HEIGHT_MOST)
-	IceSpikes.raise(self, _place, tall, tall * 0.34, stands)
-	for n in 6:
-		var out: Vector3 = WaterFx.around(TAU * (n + randf_range(-0.2, 0.2)) / 6.0)
-		IceSpikes.raise(self, _place + out * radius * 0.45, tall * randf_range(0.28, 0.5), tall * 0.17, stands, out * 0.5)
+	FrozenGround.crater(self, _place, radius * 1.35, stands + 0.4)
+	IceSpikes.raise(self, _place, tall * 1.1, tall * 0.42, stands)
+	for n in _AROUND:
+		var out: Vector3 = WaterFx.around(TAU * (n + randf_range(-0.2, 0.2)) / _AROUND)
+		IceSpikes.raise(self, _place + out * radius * 0.45, tall * randf_range(0.35, 0.68), tall * 0.24, stands, out * randf_range(0.5, 0.9))
+		WaterShed.of(self).splinters.add(_place + Vector3.UP * tall * 0.4, out * randf_range(1.5, 4.5) + Vector3.UP * randf_range(3.0, 7.0), randf_range(0.12, 0.34), 0.0, _place.y + 0.05)
 	if thorns > 0:
 		_raise_thorns()
 	WaterFx.hit(self, _place + Vector3.UP * 0.5, Vector3.UP, 1.0)
-	FrostFx.burst(self, _place, radius * 1.2)
+	FrostFx.chips(self, _place + Vector3.UP * 0.5)
+	FrostFx.glint(self, _place, radius * 2.4)
 	GameEvents.camera_shake_requested.emit(0.14)
 	Sfx.play(&"ice_spike", -6.0)
 

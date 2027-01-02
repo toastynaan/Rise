@@ -20,9 +20,9 @@ extends Node3D
 ## focus.
 
 @export_group("Look")
-## Radians of camera rotation per pixel of mouse movement.
+## Radians of camera rotation per pixel of mouse movement. The player can change
+## the speed and turn up and down around in the main menu. See Settings.
 @export var mouse_sensitivity: float = 0.003
-@export var invert_y: bool = false
 ## Lowest pitch. Negative values put the camera above the player, looking down.
 @export_range(-89.0, 0.0, 1.0, "degrees") var min_pitch_degrees: float = -70.0
 ## Highest pitch. Positive values put the camera low, looking up.
@@ -176,7 +176,7 @@ func release_mouse() -> void:
 
 
 func _rotate_camera(mouse_delta: Vector2) -> void:
-	var pitch_change: float = -mouse_delta.y * mouse_sensitivity
-	if invert_y:
-		pitch_change = -pitch_change
-	set_look_angles(rotation.y - mouse_delta.x * mouse_sensitivity, _pitch + pitch_change)
+	var turn: Vector2 = mouse_delta * mouse_sensitivity * (Settings.get_value(&"mouse_speed") as float)
+	if Settings.get_value(&"invert_camera"):
+		turn.y = -turn.y
+	set_look_angles(rotation.y - turn.x, _pitch - turn.y)

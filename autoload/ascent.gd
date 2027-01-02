@@ -10,6 +10,9 @@ extends Node
 ##   Ascent.climb(...)   leave this floor for the next
 ##
 ##   Ascent.travel(4)    start on floor 4 with a ready-made build
+##   Ascent.begin()      a new run from the main menu
+##   Ascent.resume()     the run that waits on disk. See SavedRun
+##   Ascent.open_menu()  back to the main menu
 ##
 ## Floor 1 is the forest. The floors below are worlds built from a seed. See
 ## scripts/worlds/world_floor.gd.
@@ -28,6 +31,7 @@ const FLOORS: Array[String] = [
 	"res://scenes/worlds/ember_realm.tscn",
 	"res://scenes/worlds/astral_sanctum.tscn",
 ]
+const MENU: String = "res://scenes/menu/main_menu.tscn"
 const TRAINING: String = "res://scenes/arenas/spike_arena.tscn"
 const PRACTICE: String = "res://scenes/arenas/practice_yard.tscn"
 const _PLANS: Array[FloorPlan] = [
@@ -51,6 +55,9 @@ var plan: FloorPlan:
 var _carried: Dictionary = {}
 ## True after travel(): the player gets a build on arrival.
 var _wants_build: bool = false
+## True after travel() and in the practice places. That is for trying things out:
+## it is never saved, and dying there does not end the saved run.
+var _is_visit: bool = false
 
 
 func _ready() -> void:
@@ -73,6 +80,8 @@ func climb(player: PlayerController, run: RunDirector) -> void:
 	total_time += run.elapsed
 	total_kills += run.kills
 	depth += 1
+	if not _is_visit:
+		SavedRun.write(_carried, depth, total_time, total_kills)
 	_load_floor.call_deferred()
 
 
@@ -82,7 +91,45 @@ func travel(to_depth: int) -> void:
 	reset()
 	depth = clampi(to_depth, 1, FLOORS.size())
 	_wants_build = depth > 1
+	_is_visit = true
 	_load_floor()
+
+
+## A new run, from the main menu. The one on disk is over.
+func begin() -> void:
+	reset()
+	SavedRun.forget()
+	_load_floor()
+
+
+## Goes on with the run on disk, at the start of the floor it had reached.
+func resume() -> void:
+	var saved: Dictionary = SavedRun.read()
+	if saved.is_empty():
+		begin()
+		return
+	reset()
+	depth = clampi(saved["depth"], 1, FLOORS.size())
+	total_time = saved["seconds"]
+	total_kills = saved["kills"]
+	_carried = saved["carried"]
+	var hero: Hero = Heroes.roster.find(saved["hero"])
+	if hero != null:
+		Heroes.choose(hero)
+	_load_floor()
+
+
+## The run is over, for better or worse. Told by RunDirector.
+func end_run() -> void:
+	if not _is_visit:
+		SavedRun.forget()
+
+
+## Leaves for the main menu. A saved run keeps waiting there.
+func open_menu() -> void:
+	reset()
+	GamePause.reset()
+	get_tree().change_scene_to_file(MENU)
 
 
 ## Whether the player still has to get the build of travel(). Asks once.
@@ -110,12 +157,14 @@ func reset() -> void:
 	total_kills = 0
 	_carried = {}
 	_wants_build = false
+	_is_visit = false
 
 
 ## Leaves the run for the training arena. "Restart run" in the arena's
 ## pause menu leads back to floor 1.
 func open_training() -> void:
 	reset()
+	_is_visit = true
 	GamePause.reset()
 	get_tree().change_scene_to_file(TRAINING)
 
@@ -123,6 +172,7 @@ func open_training() -> void:
 ## Leaves the run for the practice yard, where single moves are tried out.
 func open_practice() -> void:
 	reset()
+	_is_visit = true
 	GamePause.reset()
 	get_tree().change_scene_to_file(PRACTICE)
 
@@ -131,6 +181,7 @@ func open_practice() -> void:
 ## training arena) it goes to floor 1 too.
 func restart() -> void:
 	reset()
+	SavedRun.forget()
 	GamePause.reset()
 	var tree: SceneTree = get_tree()
 	tree.change_scene_to_file(FLOORS[0])
@@ -146,5 +197,5 @@ func _load_floor() -> void:
 ## Tests load their level by hand and have no current scene.
 func _start_at(to_depth: int) -> void:
 	await get_tree().process_frame
-	if get_tree().current_scene != null and to_depth > 1:
+	if get_tree().current_scene != null:
 		travel(to_depth)

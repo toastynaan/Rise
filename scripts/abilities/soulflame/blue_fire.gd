@@ -20,9 +20,9 @@ const _STREAM_FLAMES: int = 7
 const _LIGHT_REACH: float = 7.0
 const _LIGHT_MOST: float = 1.6
 const _LIGHT_COLOR: Color = Color(0.3, 0.6, 1.0)
-const _DEEP: Color = Color(0.03, 0.1, 0.62)
-const _MID: Color = Color(0.1, 0.42, 1.0)
-const _CORE: Color = Color(0.72, 0.94, 1.0)
+const DEEP: Color = Color(0.03, 0.1, 0.62)
+const MID: Color = Color(0.1, 0.42, 1.0)
+const CORE: Color = Color(0.72, 0.94, 1.0)
 
 
 ## A flame that lives by itself for a moment.
@@ -65,9 +65,9 @@ func _ready() -> void:
 	process_priority = 90
 	_cards = FlameCards.make(_MOST)
 	var look: ShaderMaterial = _cards.multimesh.mesh.surface_get_material(0)
-	look.set_shader_parameter("deep_color", _DEEP)
-	look.set_shader_parameter("mid_color", _MID)
-	look.set_shader_parameter("core_color", _CORE)
+	look.set_shader_parameter("deep_color", DEEP)
+	look.set_shader_parameter("mid_color", MID)
+	look.set_shader_parameter("core_color", CORE)
 	add_child(_cards)
 	_glow = _make_light()
 	_flash = _make_light()

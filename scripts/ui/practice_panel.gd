@@ -72,6 +72,8 @@ func _show_moves() -> void:
 	_details.text = "%s, %s" % [AbilityTier.NAMES[tier], "all upgrades" if moves.has_upgrades else "no upgrades"]
 	if tier >= AbilityTier.Tier.RARE and not moves.get_forms().is_empty():
 		_details.text += "\nForm: " + moves.get_forms()[moves.form].title
+	if moves.get_epic() != null:
+		_details.text += "\nEpic: " + moves.get_epic().title
 	if moves.problem != "":
 		_details.text = moves.problem
 	_details.add_theme_color_override("font_color", AbilityTier.COLORS[tier])

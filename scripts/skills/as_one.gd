@@ -109,7 +109,7 @@ func _raise_blades(share: float) -> void:
 		summon.face(_direction, 0.35)
 		if summon.is_up():
 			var type: SummonType = summon.type
-			var pose: float = (type.wind_up + Summon.FOLLOW_THROUGH) * _STRIKE_POSE * share
+			var pose: float = type.get_strike_time() * _STRIKE_POSE * share
 			# Past its wind-up a strike has no blow of its own left to deal.
 			if share >= 1.0:
 				pose = maxf(pose, type.wind_up + 0.001)

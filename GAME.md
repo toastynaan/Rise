@@ -50,6 +50,10 @@ You can play a whole run: six floors, one build carried through, a win at the co
 | **Floors 2 to 6** | A first pass of each, built from a seed: see [The six floors](#the-six-floors). 240 m wide, 9 minutes each. Bots have played them, nobody else has |
 | **Movement** | Built: running, sliding, clean landings, head hops, kicks off walls, extra jumps, and a different slide for five schools. Smoothed on 28 December: slides hold the ground, ledges up to 0.5 m are stepped onto, and the camera jumps far less |
 | **The Risen** | Built and animated |
+| **The Kindled** | A second character, built on 2027-01-01 from the designer's picture: a black figure in a torn cloak whose head burns. Fire, eyes and emblem have the colour of the Fire school, and turn with Hellfire, Soulflame and Divine Flame. Moves like the Risen. +20% Fire damage, +10% damage over time and a Fire move in the first choice are a proposal. So is the name |
+| **The Snowbound** | A third character, built on 2027-01-01 from the designer's picture: a ghost in a torn sheet that fades from white to ice blue, with winter boots and a snowboard. The board hangs on his back and flips under his feet in every slide. +20% Water damage and +10% area are from the picture, a Water move in the first choice and the name are a proposal |
+| **Main menu** | Built on 2027-01-01 from the designer's picture, with nobody in the view: a ruined castle over a misty valley, with a beam of violet light. Continue Run, Begin Ascent, Character, Practice Yard, Codex, Settings, Exit |
+| **Character screen** | Built on 2027-01-01. Choose one of three characters, and read its gift, moves, Fusions and numbers. The "Current Rank 2 / 5" of the picture is left out: nothing in the game has ranks for characters yet |
 | **Enemies** | 36 types in six roles, for six floors, each with its own body. The training arena has a button for each floor's crowd: press T |
 | **Bosses** | Six, one for each floor, each with five or six moves and a second half. The rivals are still placeholder dummies |
 | **Schools** | 11 built, with a Fusion for all 55 pairs. **Only Fire, Water (once called Frost), Blood, Blade and Gravity (once called Force) appear in a run** |
@@ -58,7 +62,7 @@ You can play a whole run: six floors, one build carried through, a win at the co
 | **Finds** | 12 simple passives, 20 trophies, shrines, graves, a forge, an altar, the Heart Tree |
 | **HUD and menus** | Built in the new art style |
 | **Sound** | Every sound is made by a script. No music |
-| **Saving** | Only the list of classes you have found. No title screen, no saved runs |
+| **Saving** | The list of classes you have found, the chosen character, the settings, and one run. A run is saved on the way down to each floor, and goes on at the start of that floor. Death, a win or a new run ends it |
 
 **What nobody has judged yet:** floors 2 to 6, the forest, the new movement, the look of the attacks, the sounds, the new enemies and the six bosses have been tested by bots, not played by the designer.
 
@@ -79,7 +83,7 @@ The big shape of a floor stays the same. Which buildings and places stand where,
 
 ### A run, step by step
 
-1. You arrive on a hill and pick one of three abilities. That starts the clock.
+1. You choose a character in the main menu and begin. You arrive on a hill and pick one of three abilities. That starts the clock.
 2. Enemies come: about ten at first, up to 300 late on the first floor. Kills give experience. Each level offers three cards.
 3. At levels 10, 25, 50, 100 and 200 your class evolves. It brings a hand-fired skill, a movement skill, a passive, and stronger or merged abilities.
 4. On the way you find places that give something once, chests with trophies, and rivals who fight you, the swarm and each other.
@@ -203,9 +207,10 @@ There are six floors now. Floor 1 has 13 minutes and the others 9 each, so a run
 **To decide:** is close to an hour right for one run? Does the older list still hold?
 
 ### 6. Which schools come next?
-Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Lightning has six new moves since 2027-01-01 and Necromancy eight, in green and black. The designer has not judged them yet: [`schools/lightning/README.md`](schools/lightning/README.md), [`schools/necromancy/README.md`](schools/necromancy/README.md). Nature and Earth are drafts that the designer has not reviewed: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). The eight attacks of a new Void are decided, but not built: [`designs/school_void.md`](designs/school_void.md). **To decide:** open more schools, or make the five better first?
+Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Lightning has six new moves since 2027-01-01 and Necromancy eight, in green and black, four of them with a summon that has a name. The designer has not judged them yet: [`schools/lightning/README.md`](schools/lightning/README.md), [`schools/necromancy/README.md`](schools/necromancy/README.md). Nature and Earth are drafts that the designer has not reviewed: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). The eight attacks of a new Void are decided, but not built: [`designs/school_void.md`](designs/school_void.md). **To decide:** open more schools, or make the five better first?
 
 ### Smaller questions
+- **Ranks for characters:** the picture of the character screen has "Current Rank 2 / 5". Should a character grow over many runs, and by what?
 - **Danger colour:** hot magenta `#FF2E86` is in use, but not confirmed.
 - **Being hit:** the magenta border at the screen edge was too much and is off. Nothing replaced it.
 - **The great chest** at the end of the hardest slide line holds only what every chest holds.

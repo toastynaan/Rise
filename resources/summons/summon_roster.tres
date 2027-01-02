@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyRoster" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="EnemyRoster" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/horde/enemy_roster.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/horde/enemy_type.gd" id="2"]
@@ -9,7 +9,11 @@
 [ext_resource type="Resource" path="res://resources/summons/knight.tres" id="7"]
 [ext_resource type="Resource" path="res://resources/summons/commander.tres" id="8"]
 [ext_resource type="Resource" path="res://resources/summons/champion.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/summons/corvane.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/summons/urgan.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/summons/vesk.tres" id="12"]
+[ext_resource type="Resource" path="res://resources/summons/ossian.tres" id="13"]
 
 [resource]
 script = ExtResource("1")
-types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9")])
+types = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])

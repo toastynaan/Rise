@@ -1,6 +1,6 @@
 # The Water school
 
-Water pushes. Six of its seven moves can turn to ice, and ice freezes and breaks. It was called Frost until 2027-01-01. In the code it still is: `Schools.School.FROST`, `FrostFx`, `IceRules`.
+Water pushes, and ice freezes and breaks. Six of the seven water moves can turn to ice. Two more moves are ice from the start. It was called Frost until 2027-01-01. In the code it still is: `Schools.School.FROST`, `FrostFx`, `IceRules`.
 
 | Move | As water | As ice | Starts with | Was |
 |---|---|---|---|---|
@@ -12,7 +12,14 @@ Water pushes. Six of its seven moves can turn to ice, and ice freezes and breaks
 | Water Orb | A slow orb that bursts | **Frozen Orb:** throws shards as it flies, and bursts cold | 1 orb | new |
 | Water Spout | A geyser under an enemy throws it up | **Ice Spike:** a spike that freezes | 1 spout | new |
 
-Ice Prison and Blizzard are not in this list. They are still in their old place, because the Icebreaker and the Cryomancer are built on them.
+The two that are always ice are **big moves**. They come late in a run, and with the classes that are built on them.
+
+| Move | What it does | Class | Where |
+|---|---|---|---|
+| Blizzard | A storm that blows sideways over the ground, back and forth through the enemies | Cryomancer | `blizzard/` |
+| Ice Prison | Bars of ice close around the toughest enemy | Icebreaker | `scripts/abilities/frost/ice_prison.gd` |
+
+**In Blizzard nothing comes from above.** Snow, splinters and blocks of ice all fly flat with the wind. The storm crosses the player's view from side to side (`blizzard/blizzard_path.gd`), dies down at the end of its line, and blows back. Only Eye of the Storm turns in a circle, around a player who stands still.
 
 ## The rules
 
@@ -22,20 +29,35 @@ Ice Prison and Blizzard are not in this list. They are still in their old place,
 
 ## The look
 
-The pictures are in `art_source/water:frost/`. Water is **flat blue with hard borders, round and fat, with torn foam on top**. Ice is pointed and pale. That is how the two are told apart, so water must never get a pointed outline.
+The pictures are in `art_source/water:frost/`. Water is **one smooth body**: lit from above, with long strokes along the stream, thin white threads, and foam in round bays along its borders. The world shows through it. The first version was made of flat cards, and the user said it "does not look like water". So water is now made of bent surfaces, and never of cards.
 
-| Piece | What it is |
+Ice is the opposite: **long, clear crystals with straight edges and bright ridges, out of dark broken ground**.
+
+| Water | What it is |
 |---|---|
-| `shared/water.gdshaderinc` | The colours, clear and dark. Everything uses them |
-| `shared/water_lobes.gd` | `WaterLobes.of(self).add(…)`: one fat lobe. Waves, splashes and spouts are many of them |
-| `shared/water_swirl.gd` | A turning ring that lies flat: Water Pulse, the whirlpool, the ground under a spout |
+| `shared/water.gdshaderinc` | How all water is painted, and its colours, clear and dark |
+| `shared/water_clear.gdshaderinc` | What lies behind water shows through it |
+| `shared/water_breaker.gd` | A breaking wave. `front()` for Water Wave, `ring()` for Water Pulse, `dash()` for Water Splash |
+| `shared/water_sheet.gd` | The crown of a splash |
+| `shared/water_column.gd` | The geyser of Water Spout |
+| `shared/water_pool.gd` | Shallow water on the ground, and the whirlpool |
+| `shared/water_current.gd` | Shallow water that pushes enemies |
 | `shared/water_rope.gd` | The whip, and the tail of a bolt |
-| `shared/water_ball.gd` | The orb with its ribbons |
-| `shared/water_current.gd` | Shallow water on the ground that pushes enemies |
-| `shared/water_shed.tscn` | Loose drops and splinters |
-| `shared/water_fx.gd` | Whole splashes. `climb()` keeps a moving lobe on a slope |
+| `shared/water_ball.gd` | The orb. `water_swirl.gd` draws its ribbons |
+| `shared/water_shed.tscn` | Loose drops, and splinters of ice |
+| `shared/water_fx.gd` | Small splashes, ready to use |
 
-**Keep the view clear.** Lobes stay low close to the camera: `LOW_WITHIN` and `FULL_FROM` in `shared/lobe.gdshader`.
+| Ice | What it is |
+|---|---|
+| `shared/crystal.gdshader` | The paint of clear ice, `FrostLook.crystal()`. It needs a mesh whose UV.x goes across each face |
+| `shared/frozen_ground.gd` | Dark ground that broke open: `split()` under a row, `crater()` under a spike or a ring |
+| `scripts/frost/ice_spikes.gd` | All crystals that stand in the ground |
+| `blizzard/look/snow_wind.gd` | Wind with snow in it: banners, streaks and flakes |
+| `blizzard/look/snow_cloud.gd` | The low cloud of a storm, and the snow that runs over the ground |
+
+**Marks on the ground are projected onto it** (`shared/on_ground.gdshaderinc`), so they follow hills. A flat square sinks into every slope.
+
+**Keep the view clear.** Waves lie low close to the camera: `LOW_WITHIN` and `FULL_FROM` in `shared/breaker.gdshader`.
 
 ## Trying it
 

@@ -100,7 +100,7 @@ func deal_treasure(count: int) -> Array[ChoiceOption]:
 
 ## The first pick of a run: one random automatic ability from each of
 ## `count` random schools. Only abilities marked `can_start_run` are
-## offered.
+## offered. The school of the chosen character is always among them.
 func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 	var by_school: Dictionary = {}
 	for definition in _pool.abilities:
@@ -122,6 +122,9 @@ func deal_first_abilities(count: int) -> Array[ChoiceOption]:
 		for definition: AbilityDefinition in moves.slice(0, count):
 			options.append(ChoiceOption.for_new(definition))
 		return options
+	if Heroes.current.school in schools:
+		schools.erase(Heroes.current.school)
+		schools.insert(randi_range(0, mini(count - 1, schools.size())), Heroes.current.school)
 	for school: int in schools.slice(0, count):
 		var choices: Array = by_school[school]
 		options.append(ChoiceOption.for_new(choices.pick_random()))

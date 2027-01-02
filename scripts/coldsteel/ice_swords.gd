@@ -47,3 +47,12 @@ func _enter_tree() -> void:
 
 func _get_mesh() -> Mesh:
 	return get_blade()
+
+
+## The crystal paint needs a mesh that knows where its edges are. This one does not.
+func _get_look() -> ShaderMaterial:
+	return FrostLook.ice()
+
+
+func _get_tint() -> Color:
+	return FrostLook.TINT

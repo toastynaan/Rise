@@ -15,13 +15,13 @@ var range_left: float = 14.0
 var pierce: int = 1
 ## How close it must pass to an enemy to hit it.
 var reach: float = 0.65
-## Length of a flying shard, or width of a falling block, in meters.
+## Length of a shard, or width of a block, in meters.
 var size: float = 1.0
 ## Splits into splinters on a Frozen or Brittle enemy.
 var splits: bool = false
 ## Stays in the floor where its flight ends, until it is called back.
 var sticks: bool = false
-## Meters around the spot that a falling one hurts.
+## Meters around the spot that a falling one or a block hurts.
 var burst: float = 1.1
 ## A lump of ice, not a splinter.
 var is_block: bool = false

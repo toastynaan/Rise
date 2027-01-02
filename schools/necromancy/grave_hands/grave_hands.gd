@@ -8,7 +8,7 @@ extends NecroMove
 ## Values read from the data file: damage, cooldown, range, radius, hands (enemies that
 ## are grabbed), hold (seconds), crush (Crush: what the fist deals at the end), drag
 ## (Dragged Under: whoever has less than this share of health is pulled under), again
-## (1: They Keep Coming), great (Mass Grave: every so many casts a great hand comes too).
+## (1: They Keep Coming), urgan (1: the barbarian joins, see urgan.gd), great (Mass Grave: every so many casts a great hand comes too).
 ##
 ## Its forms can all be on at the same time.
 
@@ -41,6 +41,11 @@ func _physics_process(delta: float) -> void:
 		shot_share = _again_share * _AGAIN_SHARE
 		_reach_out(_again_at, _get_radius() * _AGAIN_REACH)
 		shot_share = 1.0
+
+
+
+func _on_upgraded() -> void:
+	NamedDead.keep(self, "urgan", Urgan)
 
 
 func _activate() -> bool:

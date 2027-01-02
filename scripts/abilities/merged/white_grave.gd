@@ -1,5 +1,5 @@
-extends "res://scripts/abilities/frost/blizzard.gd"
-## White Grave (Frost): Blizzard and Ice Prison in one. The storm never ends.
+extends "res://schools/water/blizzard/blizzard.gd"
+## White Grave (Water): Blizzard and Ice Prison in one. The storm never ends.
 ## Every few seconds it buries the toughest enemies near in tombs of ice, and
 ## what each tomb stored strikes everyone around it when it breaks.
 ##

@@ -8,7 +8,7 @@ extends Node3D
 ##   spikes.grow(place, 1.0)          the same, shooting up out of the floor
 ##   left = spikes.grow_along(from, to, left)      a row of them, step by step
 ##   spikes.cover(serials)            spikes on the backs of enemies
-##   spikes.snow_on(place, 4.0, delta)   every tick: patches here do not melt
+##   spikes.snow_on(place, 4.0, delta, 2.0)   every tick: patches here last that long
 ##   spikes.find_near(place, 5.0)
 ##
 ## At most 60 patches stand at once. A new one then takes the place of the
@@ -149,11 +149,12 @@ func count_backs() -> int:
 	return _backs.size()
 
 
-## Red snow falls on a circle. Now and then it freezes into a patch.
-func snow_on(center: Vector3, radius: float, delta: float) -> void:
+## Red snow blows over a circle. Patches in it last for `lasts` seconds more, and now
+## and then a new one freezes.
+func snow_on(center: Vector3, radius: float, delta: float, lasts: float) -> void:
 	for patch in all:
 		if patch.place.distance_to(center) <= radius + RADIUS:
-			patch.time_left = maxf(patch.time_left, _MELT_TIME + 0.4)
+			patch.time_left = maxf(patch.time_left, lasts)
 	_snow_wait -= delta
 	if _snow_wait <= 0.0:
 		_snow_wait = _SNOW_GAP

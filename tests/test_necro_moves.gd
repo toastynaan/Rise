@@ -21,6 +21,55 @@ func _run_tests() -> void:
 	await _test_hands()
 	await _test_shards()
 	await _test_skull()
+	await _test_named()
+
+
+## The four with a name: each is the second Epic form of one move.
+func _test_named() -> void:
+	section("The dead with a name")
+	var army: ArmySim = ArmySim.find(self)
+	var brought_by: Dictionary[StringName, ArmySim.Kind] = {
+		&"raise_warrior": ArmySim.Kind.CORVANE, &"grave_hands": ArmySim.Kind.URGAN, &"raise_rogue": ArmySim.Kind.VESK, &"death_bolt": ArmySim.Kind.OSSIAN,
+	}
+	for id in brought_by:
+		await _reset()
+		_spawn_group(10, 2.6)
+		var kind: ArmySim.Kind = brought_by[id]
+		var ability: Ability = _use(id, AbilityTier.Tier.EPIC, 1, 1)
+		# Only what the named one does counts here.
+		ability.set("_cooldown_left", 999.0)
+		check("%s: he climbs out" % id, await _wait_for(func() -> bool: return army.count_kind(kind) == 1, 90))
+		var named: NamedDead = ability.find_children("*", "NamedDead", false, false)[0]
+		await _wait_for(func() -> bool: return named.summon.is_up(), 90)
+		named.set("_skill_wait", 99.0)
+		var before: float = player.damage_log.get_amount(id)
+		check("his strikes land", await _wait_for(func() -> bool: return player.damage_log.get_amount(id) > before, 400))
+		await clear_horde()
+		await frames(50)
+		horde.spawn(0, named.summon.position + Vector3(5.5, 0.0, 0.0))
+		_spawn_around(named.summon.position + Vector3(5.5, 0.0, 0.0), 6)
+		named.summon.attack_wait = 99.0
+		named.summon.strike_age = -1.0
+		before = player.damage_log.get_amount(id)
+		named.set("_skill_wait", 0.0)
+		check("his skill lands", await _wait_for(func() -> bool: return player.damage_log.get_amount(id) > before + 20.0, 200), "%.0f damage" % (player.damage_log.get_amount(id) - before))
+		await frames(60)
+		check("and he stands again after it", named.summon != null and named.summon.is_up() and not named.summon.is_led)
+		await clear_horde()
+		named.summon.health = 0.0
+		await frames(3)
+		check("he falls", army.count_kind(kind) == 0)
+		named.set("_rise_wait", 0.1)
+		check("and comes back for free", await _wait_for(func() -> bool: return army.count_kind(kind) == 1, 60))
+		TrainingBuild.remove_ability(player, id)
+		await frames(3)
+		check("and leaves with the move", army.count_kind(kind) == 0)
+
+
+func _spawn_around(place: Vector3, count: int) -> void:
+	for n in count:
+		spawn_tough(place + Vector3(cos(n * TAU / count), 0.0, sin(n * TAU / count)) * 1.3)
+	horde.agents.speeds.fill(0.0)
 
 
 ## As its card is first picked, a shot takes one enemy and no more.

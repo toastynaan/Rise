@@ -33,9 +33,10 @@ __attribute__((constructor)) static void stay_in_the_back(void) {
 	info[@"LSUIElement"] = @"1";
 	SEL policy = @selector(setActivationPolicy:);
 	BOOL (*set_policy)(id, SEL, NSInteger) = (void *)class_getMethodImplementation([NSApplication class], policy);
-	// An accessory has no Dock icon and no menu bar.
+	// A prohibited app can never be the front app. An accessory can: when another app
+	// quits, macOS hands the front to the next one that has a window.
 	set([NSApplication class], policy, ^BOOL(id app, NSInteger wanted) {
-		return set_policy(app, policy, NSApplicationActivationPolicyAccessory);
+		return set_policy(app, policy, NSApplicationActivationPolicyProhibited);
 	});
 	set([NSApplication class], @selector(activateIgnoringOtherApps:), ^(id app, BOOL all) {});
 	set([NSApplication class], @selector(activate), ^(id app) {});

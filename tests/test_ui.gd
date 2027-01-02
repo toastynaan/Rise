@@ -54,7 +54,7 @@ func _test_hud() -> void:
 	await frames(2)
 	check("and stops when he is healed", vitals._health_bar.alarm == 0.0)
 	var body: RisenBody = player.get_node("VisualRoot/Body")
-	var eyes: MeshInstance3D = vitals._portrait._skeleton.get_node("Eyes")
+	var eyes: MeshInstance3D = vitals._portrait._view.find_child("Eyes", true, false)
 	check("the portrait wears his eyes", eyes.material_override != null
 		and eyes.material_override == (body.skeleton.get_node("Eyes") as MeshInstance3D).material_override)
 	var map: HudMap = arena.get_node("Hud/Map")

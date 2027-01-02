@@ -3,6 +3,9 @@ extends RefCounted
 ## The shapes and materials that Fire's effects share: balls of fire and
 ## curtains of flame. Visual only.
 
+const HOLY_DEEP: Color = Color(1.0, 0.5, 0.1)
+const HOLY_MID: Color = Color(1.0, 0.76, 0.36)
+const HOLY_CORE: Color = Color(1.0, 0.98, 0.9)
 const _WALL_SHADER: Shader = preload("res://shaders/fire_wall.gdshader")
 const _BALL_SHADER: Shader = preload("res://shaders/fire_ball.gdshader")
 
@@ -26,9 +29,9 @@ static func wall(girth: float, twist: float = 0.0, fullness: float = 0.0) -> Sha
 
 ## White and gold in place of red, for the holy fire of Divine Flame.
 static func make_holy(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("deep_color", Color(1.0, 0.5, 0.1))
-	material.set_shader_parameter("mid_color", Color(1.0, 0.76, 0.36))
-	material.set_shader_parameter("core_color", Color(1.0, 0.98, 0.9))
+	material.set_shader_parameter("deep_color", HOLY_DEEP)
+	material.set_shader_parameter("mid_color", HOLY_MID)
+	material.set_shader_parameter("core_color", HOLY_CORE)
 
 
 static func ball(grain: float = 2.0) -> ShaderMaterial:

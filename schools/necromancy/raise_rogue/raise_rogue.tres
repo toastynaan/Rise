@@ -70,6 +70,14 @@ title = "Pointing Finger"
 text = "A shadow stays on the target for four seconds. Every archer shoots at it, and the Colossus walks toward it."
 assign = {"pointing_finger": 1.0}
 
+[sub_resource type="Resource" id="m_vesk"]
+script = ExtResource("ms")
+id = &"vesk"
+tier = 3
+title = "Vesk, the Rogue"
+text = "A rogue with a name and two curved swords cuts everyone close to him. Every 5 seconds he is gone in smoke and cuts five enemies, one after the other. If he falls, he is back after 12 seconds, for free."
+assign = {"vesk": 1.0}
+
 [sub_resource type="Resource" id="m_thousand_shadows"]
 script = ExtResource("ms")
 id = &"thousand_shadows"
@@ -125,4 +133,4 @@ can_start_run = false
 summary = "A skeleton with a burning face stalks beside you, and no enemy notices it. Every 4 seconds it vanishes in black smoke, stabs the toughest enemy within 14 m in the back and returns. Raised again for 6 Souls."
 base_values = {"unit": 3.0, "count": 1.0, "cooldown": 1.5, "cost": 6.0, "health": 1.0, "damage": 1.0, "rate": 1.0, "area": 1.0, "strike_every": 4.0, "reach": 14.0, "behind": 0.5}
 upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_strike_every"), SubResource("u_reach"), SubResource("u_behind")])
-milestones = Array[ExtResource("ms")]([SubResource("m_interrupts"), SubResource("m_crossed_knives"), SubResource("m_silent_blade"), SubResource("m_pointing_finger"), SubResource("m_thousand_shadows"), SubResource("m_blade_in_the_back"), SubResource("m_thunder_knife"), SubResource("m_stolen_shadow"), SubResource("m_sworn_knife")])
+milestones = Array[ExtResource("ms")]([SubResource("m_interrupts"), SubResource("m_crossed_knives"), SubResource("m_silent_blade"), SubResource("m_pointing_finger"), SubResource("m_vesk"), SubResource("m_thousand_shadows"), SubResource("m_blade_in_the_back"), SubResource("m_thunder_knife"), SubResource("m_stolen_shadow"), SubResource("m_sworn_knife")])

@@ -125,12 +125,12 @@ func _test_march_in_white() -> void:
 	guard.is_led = true
 	var storm: BlizzardStorm = BlizzardStorm.new()
 	storm.player = player
-	storm.time_left = 1.0
+	storm.time_left = 4.0
 	storm.hit = _make_hit(0.0)
 	storm.hides_army = true
-	storm.release(player, guard.position)
 	storm.radius = 6.0
-	await frames(3)
+	storm.release(player)
+	await _until(func() -> bool: return plates.is_sheltered(guard), 180)
 	var health: float = guard.health
 	army.hurt(guard, 10.0)
 	check("inside the storm nothing hits it", plates.is_sheltered(guard) and guard.health == health)
@@ -139,10 +139,11 @@ func _test_march_in_white() -> void:
 	army.hurt(guard, 10.0, Foe.from_boss(knight))
 	check("except a boss", guard.health < health)
 	knight.free()
+	storm.time_left = 0.0
 	await frames(70)
 	check("it comes out in a plate", plates.has(guard))
 	await _reset()
-	guard = await _raise(Vector3(0.0, 0.0, 6.0))
+	guard = await _raise(Vector3(0.0, 0.0, -3.0))
 	_spawn_still(Vector3(0.0, 0.0, -4.0))
 	_take(&"blizzard", 3)
 	await _until(func() -> bool: return plates.is_sheltered(guard), 300)

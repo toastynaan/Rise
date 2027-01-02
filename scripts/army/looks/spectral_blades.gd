@@ -48,7 +48,7 @@ func _process(_delta: float) -> void:
 func _get_place(summon: Summon, fraction: float) -> Transform3D:
 	var strike: float = 0.0
 	if summon.strike_age >= 0.0:
-		strike = clampf(summon.strike_age / (summon.type.wind_up + Summon.FOLLOW_THROUGH), 0.0, 1.0)
+		strike = clampf(summon.strike_age / summon.type.get_strike_time(), 0.0, 1.0)
 	var arm: Vector3 = _get_arm(strike, summon.walk_phase)
 	var shoulder: Vector3 = _joints["shoulder"]
 	var elbow: Vector3 = _joints["elbow"]

@@ -5,8 +5,8 @@ extends Node3D
 ##
 ## Made in code by water_spout.gd: set the values and call rise().
 
-const _HEIGHT: float = 3.1
-const _HEIGHT_MOST: float = 4.4
+const _HEIGHT: float = 2.7
+const _HEIGHT_MOST: float = 3.9
 const _AGAIN_GAP: float = 0.38
 const _RAIN_DELAY: float = 0.75
 const _RAIN_WIDTH: float = 2.1
@@ -14,7 +14,8 @@ const _RUN_REACH: float = 6.0
 const _RUN_DELAY: float = 0.13
 const _FLOW_GAP: float = 0.06
 ## How long the first blow is seen to run.
-const _SHOWS: float = 0.2
+const _SHOWS: float = 0.3
+const _FALLS: float = 0.36
 
 var target: Foe
 var delay: float = 0.32
@@ -37,7 +38,8 @@ var _again_wait: float = _AGAIN_GAP
 var _flow_wait: float = 0.0
 var _rain_wait: float = INF
 var _place: Vector3
-var _ripple: WaterSwirl
+var _ripple: WaterPool
+var _column: WaterColumn
 var _horde: HordeSim
 
 
@@ -51,8 +53,8 @@ func rise(source: Node) -> void:
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_ripple = WaterSwirl.make(0.2, 0.2, 1.4)
-	_ripple.position.y = 0.1
+	_ripple = WaterPool.circle(radius * 0.9)
+	_ripple.position.y = 0.08
 	add_child(_ripple)
 
 
@@ -72,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	if _rain_wait <= 0.0:
 		_rain()
 	if flowing >= maxf(runs_for, _SHOWS) and _rain_wait == INF:
+		_column.let_go(_FALLS)
 		queue_free()
 
 
@@ -80,16 +83,16 @@ func _follow() -> void:
 	_place.y = _horde.nav.height_at(_place)
 	global_position = _place
 	var share: float = clampf(_age / delay, 0.0, 1.0)
-	_ripple.show_at(radius * lerpf(1.0, 0.5, share), radius * 0.5 * share + 0.05)
 	WaterFx.spray(self, _place + WaterFx.around(randf() * TAU) * radius * 0.5, Vector3.UP * randf_range(2.0, 5.0) * share, 1.0)
 
 
 func _erupt() -> void:
 	_has_erupted = true
-	_ripple.let_go(0.25)
+	_ripple.let_go(0.8)
 	Hits.circle(self, _place, radius, hit)
-	WaterFx.crown(self, _place, radius, 0.9)
-	_show_column(1.0)
+	WaterFx.crown(self, _place, radius * 1.1, 0.8)
+	_column = WaterColumn.make(radius, _get_height())
+	add_child(_column)
 	if rain_hit != null:
 		_rain_wait = _RAIN_DELAY
 	if runs_on > 0:
@@ -98,40 +101,20 @@ func _erupt() -> void:
 	Sfx.play(&"water_spout", -6.0)
 
 
-## A tall middle and shorter lobes around it, and splinters that shoot up out of it.
-func _show_column(strength: float) -> void:
-	var lobes: WaterLobes = WaterLobes.of(self)
-	var shed: WaterShed = WaterShed.of(self)
-	var tall: float = minf(_HEIGHT * (0.7 + radius * 0.3), _HEIGHT_MOST) * strength
-	lobes.add(_place, radius * 1.3, tall, Vector3.ZERO, 0.5)
-	_show_head(tall, 0.05)
-	for n in 4:
-		var out: Vector3 = WaterFx.around(randf() * TAU)
-		lobes.add(_place + out * radius * 0.35, radius * randf_range(0.8, 1.1), tall * randf_range(0.4, 0.75), out * randf_range(0.05, 0.16), 0.46, randf() * 0.05)
-	for n in 5:
-		var out: Vector3 = WaterFx.around(randf() * TAU)
-		shed.jets.add(_place + out * radius * 0.3 + Vector3.UP * tall * 0.4, Vector3.UP * randf_range(6.0, 11.0) * strength + out * randf_range(0.5, 2.5), randf_range(0.05, 0.09), 0.0, _place.y + 0.04)
-		shed.drops.add(_place + out * radius * 0.3 + Vector3.UP * tall * 0.7, Vector3.UP * randf_range(2.0, 6.0) + out * randf_range(1.0, 4.0), randf_range(0.03, 0.06), 0.0, _place.y + 0.04)
-
-
-## Where the water turns over and falls to all sides.
-func _show_head(tall: float, late: float) -> void:
-	var turn: float = randf() * TAU
-	for n in 7:
-		var out: Vector3 = WaterFx.around(turn + TAU * n / 7.0)
-		var size: float = radius * randf_range(0.6, 0.9)
-		WaterLobes.of(self).add(_place + Vector3.UP * tall * randf_range(0.55, 0.78) + out * radius * 0.25, size * 1.35, size * 0.8, out * randf_range(0.2, 0.45), 0.45, late, out * 2.2 + Vector3.DOWN * 1.6)
-
-
+## Drops fall from its head for as long as it stands.
 func _flow(delta: float) -> void:
 	_flow_wait -= delta
 	if _flow_wait > 0.0:
 		return
 	_flow_wait += _FLOW_GAP
-	var out: Vector3 = WaterFx.around(randf() * TAU)
-	var tall: float = minf(_HEIGHT * (0.7 + radius * 0.3), _HEIGHT_MOST)
-	WaterLobes.of(self).add(_place + out * radius * 0.25, radius * randf_range(1.0, 1.25), tall * randf_range(0.6, 0.95), out * 0.06, 0.4)
-	WaterShed.of(self).drops.add(_place + Vector3.UP * tall * 0.8, Vector3.UP * 3.0 + out * randf_range(1.0, 4.0), randf_range(0.03, 0.06), 0.0, _place.y + 0.04)
+	var drops: ShedBatch = WaterShed.of(self).drops
+	for n in 3:
+		var out: Vector3 = WaterFx.around(randf() * TAU)
+		drops.add(_place + out * radius * randf_range(0.6, 1.4) + Vector3.UP * _get_height() * 0.95, Vector3.UP * randf_range(0.5, 3.5) + out * randf_range(1.0, 4.0), randf_range(0.02, 0.055), 0.0, _place.y + 0.04)
+
+
+func _get_height() -> float:
+	return minf(_HEIGHT * (0.7 + radius * 0.3), _HEIGHT_MOST)
 
 
 func _strike_again(delta: float) -> void:

@@ -40,7 +40,7 @@ func step(delta: float) -> void:
 
 func get_place(summon: Summon) -> Vector3:
 	if summon.aim.is_finite() and summon.aim.distance_to(_point) <= _FIGHT_RADIUS:
-		if summon.type.attack != SummonType.Attack.RANGED:
+		if not summon.type.stays_back():
 			return summon.aim
 	return _point + _get_offset(summon)
 

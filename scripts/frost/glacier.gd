@@ -42,16 +42,16 @@ func _ready() -> void:
 	rotation.y = atan2(-direction.x, -direction.z)
 	_mass = Node3D.new()
 	add_child(_mass)
-	var material: ShaderMaterial = FrostLook.ice_single(1.1)
+	var material: ShaderMaterial = FrostLook.crystal_single(0.7)
 	for n in 15:
 		var spike: MeshInstance3D = MeshInstance3D.new()
-		spike.mesh = FrostLook.get_spike()
+		spike.mesh = FrostLook.get_tall_spike()
 		spike.material_override = material
 		var row: int = n % 3
-		var tall: float = [1.0, 1.5, 1.2][row] * randf_range(0.8, 1.15)
+		var tall: float = [1.3, 2.1, 1.7][row] * randf_range(0.8, 1.15)
 		var x: float = (floorf(n / 3.0) - 2.0) * 0.72 + randf_range(-0.12, 0.12)
 		spike.position = Vector3(x, -0.15, 0.8 - row * 0.75 + absf(x) * 0.3)
-		spike.rotation = Vector3(-0.35 - row * 0.18, randf() * 0.6, -x * 0.12)
+		spike.rotation = Vector3(-0.5 - row * 0.16, randf() * 0.6, -x * 0.12)
 		spike.scale = Vector3(1.15, tall, 1.15)
 		_mass.add_child(spike)
 	_mass.scale = Vector3(1.0, 0.05, 1.0)

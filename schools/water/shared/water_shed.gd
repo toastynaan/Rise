@@ -7,7 +7,8 @@ extends Node3D
 ##   ├── Drops       single drops                          drop.gdshader
 ##   ├── Jets        pointed splinters of water            jet.gdshader
 ##   ├── DarkDrops   the same two for dark water
-##   └── DarkJets
+##   ├── DarkJets
+##   └── Splinters   ice that flies off                   splinter.gdshader
 ##
 ## How long each lives, its drag and its weight are on the nodes of water_shed.tscn.
 ## WaterFx has the whole splashes.
@@ -19,6 +20,7 @@ const _SCENE_PATH: String = "res://schools/water/shared/water_shed.tscn"
 @onready var jets: ShedBatch = $Jets
 @onready var dark_drops: ShedBatch = $DarkDrops
 @onready var dark_jets: ShedBatch = $DarkJets
+@onready var splinters: ShedBatch = $Splinters
 
 
 ## The one that all water of the level shares.
@@ -32,6 +34,10 @@ static func of(source: Node) -> WaterShed:
 
 func _enter_tree() -> void:
 	add_to_group(_GROUP)
+
+
+func _ready() -> void:
+	splinters.multimesh.mesh = FrostLook.get_shard()
 
 
 func get_drops(is_dark: bool) -> ShedBatch:

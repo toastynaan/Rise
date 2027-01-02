@@ -1,21 +1,19 @@
 class_name HudPortrait
 extends Control
-## The Risen's face in a small frame, with his level on a badge under it.
+## The player's face in a small frame, with his level on a badge under it.
 ##
 ## Made by HudVitals. It films a second copy of his head in a little world of
-## its own. The copy wears the same two materials as the body in the level, so
-## it flashes when he is hit, glows more as he grows and goes dark when he
-## dies, all without any code here. See RisenLook.
+## its own. The copy wears the same materials as the body in the level, so it
+## flashes when he is hit, glows more as he grows and goes dark when he dies, all
+## without any code here. See RisenLook.dress_portrait().
 
 const RADIUS: float = 42.0
 
-const _MODEL: PackedScene = preload("res://assets/characters/the_risen/the_risen.glb")
 ## Pictures a second. The face hardly moves, so it needs no more.
 const _RATE: float = 30.0
 ## Pixels of the picture for each pixel of the HUD, for sharp large screens.
 const _DETAIL: float = 2.0
-## From the head bone to the middle of the picture, and on to the camera.
-const _FACE: Vector3 = Vector3(0.0, 0.055, 0.02)
+## From the middle of the picture to the camera. Hero.face says where the middle is.
 const _CAMERA: Vector3 = Vector3(0.24, 0.02, 0.80)
 const _BACK: Color = Color("14202f")
 const _LIGHT: Color = Color("2f6a7d")
@@ -33,7 +31,7 @@ var _back: Control = Control.new()
 var _frame: Control = Control.new()
 var _level: Label
 var _clip: AnimationPlayer
-var _skeleton: Skeleton3D
+var _camera: Camera3D = Camera3D.new()
 var _wait: float = 0.0
 var _shake: float = 0.0
 var _flare: float = 0.0
@@ -55,6 +53,8 @@ func _process(delta: float) -> void:
 		_flare = move_toward(_flare, 0.0, delta * 1.2)
 		_frame.queue_redraw()
 		_back.queue_redraw()
+	if _clip == null:
+		return
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait += 1.0 / _RATE
@@ -63,11 +63,19 @@ func _process(delta: float) -> void:
 		_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
-## Dresses the copy in the materials of the real body.
+## Makes the copy, from the same model as the real body.
 func show_body(body: RisenBody) -> void:
-	for part: String in ["Body", "Eyes"]:
-		var worn: MeshInstance3D = body.skeleton.get_node(part) as MeshInstance3D
-		(_skeleton.get_node(part) as MeshInstance3D).material_override = worn.material_override
+	var model: Node3D = (load(body.get_node("Model").scene_file_path) as PackedScene).instantiate() as Node3D
+	_view.add_child(model)
+	var skeleton: Skeleton3D = model.get_node("TheRisen/Skeleton3D") as Skeleton3D
+	_clip = model.get_node("AnimationPlayer") as AnimationPlayer
+	_clip.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_clip.play(&"idle")
+	_clip.advance(0.0)
+	body.look.dress_portrait(skeleton)
+	var head: Transform3D = skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("head"))
+	var face: Vector3 = head.origin + Heroes.current.face
+	_camera.look_at_from_position(face + _CAMERA * Heroes.current.face_distance, face)
 
 
 func set_level(level: int) -> void:
@@ -92,24 +100,12 @@ func _build_world() -> void:
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_view)
 
-	var model: Node3D = _MODEL.instantiate() as Node3D
-	_view.add_child(model)
-	_skeleton = model.get_node("TheRisen/Skeleton3D") as Skeleton3D
-	_clip = model.get_node("AnimationPlayer") as AnimationPlayer
-	_clip.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	_clip.play(&"idle")
-	_clip.advance(0.0)
-
-	var head: Transform3D = _skeleton.global_transform * _skeleton.get_bone_global_pose(_skeleton.find_bone("head"))
-	var face: Vector3 = head.origin + _FACE
-	var camera: Camera3D = Camera3D.new()
-	camera.fov = 26.0
-	camera.environment = Environment.new()
-	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	camera.environment.ambient_light_color = Color(0.42, 0.52, 0.64)
-	camera.environment.ambient_light_energy = 0.9
-	_view.add_child(camera)
-	camera.look_at_from_position(face + _CAMERA, face)
+	_camera.fov = 26.0
+	_camera.environment = Environment.new()
+	_camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_camera.environment.ambient_light_color = Color(0.42, 0.52, 0.64)
+	_camera.environment.ambient_light_energy = 0.9
+	_view.add_child(_camera)
 	_add_light(Vector3(0.7, 0.8, 1.0), Color(1.0, 0.93, 0.84), 3.2)
 	_add_light(Vector3(-1.0, 0.5, -0.7), Color(0.45, 0.8, 1.0), 3.0)
 
@@ -118,7 +114,7 @@ func _build_world() -> void:
 func _add_light(side: Vector3, color: Color, energy: float) -> void:
 	var light: DirectionalLight3D = DirectionalLight3D.new()
 	light.light_color = color
-	light.light_energy = energy
+	light.light_energy = energy * Heroes.current.face_light
 	_view.add_child(light)
 	light.look_at_from_position(side, Vector3.ZERO)
 
@@ -150,7 +146,7 @@ func _build_frame() -> void:
 	add_child(_level)
 
 
-## Dark behind, with one hard patch of cold light, so that the skull stands
+## Dark behind, with one hard patch of cold light, so that the head stands
 ## out. The patch turns gold for a new level and to the danger colour near
 ## death.
 func _draw_back() -> void:

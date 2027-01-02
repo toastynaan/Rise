@@ -107,4 +107,4 @@ func _write(n: int, body: Transform3D, flash: float) -> void:
 func _get_blow() -> float:
 	if summon.strike_age < 0.0:
 		return 0.0
-	return sin(clampf(summon.strike_age / (summon.type.wind_up + Summon.FOLLOW_THROUGH), 0.0, 1.0) * PI)
+	return sin(clampf(summon.strike_age / summon.type.get_strike_time(), 0.0, 1.0) * PI)

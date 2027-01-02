@@ -43,7 +43,7 @@ void fragment() {
 		discard;
 	}
 	float facing = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
-	vec3 tone = mix(water_blue(dark), water_cyan(dark), step(0.45, own));
+	vec3 tone = mix(water_aqua(dark), water_pale(dark), step(0.45, own));
 	tone = mix(water_foam(dark) * WATER_SHINE, tone, hard(0.5 + 0.4 * smoothstep(0.35, 0.0, rear), facing));
 	ALBEDO = tone;
 }

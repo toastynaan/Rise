@@ -14,6 +14,7 @@ extends RaiseSummons
 ##   Rare        Crossed Knives: two rogues strike from both sides.
 ##               Silent Blade: a kill makes it strike again at once
 ##   Epic        Pointing Finger. See FingerMark
+##               Vesk, the rogue with a name. See vesk.gd
 ##               Blade in the Back, with Deathblade: it stays behind the
 ##               target for two seconds and copies the player's cuts
 ##               Thunder Knife, with Storm Legion: it travels as a bolt,
@@ -111,6 +112,12 @@ func _physics_process(delta: float) -> void:
 
 func _get_rules() -> Array[StringName]:
 	return []
+
+
+
+func _on_upgraded() -> void:
+	super()
+	NamedDead.keep(self, "vesk", Vesk)
 
 
 ## The rogues walk beside the player. Whoever is far off comes back through smoke.

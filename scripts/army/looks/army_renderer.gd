@@ -91,7 +91,7 @@ func _write_summon(summon: Summon, fraction: float) -> void:
 	elif summon.arms > 0.0:
 		pose = summon.arms
 	elif summon.strike_age >= 0.0:
-		pose = clampf(summon.strike_age / (type.wind_up + Summon.FOLLOW_THROUGH) * 0.98 + 0.01, 0.0, 1.0)
+		pose = clampf(summon.strike_age / type.get_strike_time() * 0.98 + 0.01, 0.0, 1.0)
 	var tint: Color = type.tint.srgb_to_linear()
 	var flash: float = clampf(summon.flash_left / MannequinSpec.FLASH_TIME, 0.0, 1.0)
 	var look: SummonLooks.Look = _army.get_look(summon)

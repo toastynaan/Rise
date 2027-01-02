@@ -3,7 +3,7 @@ extends Node3D
 ## Turns the player to face a direction.
 ##
 ## Attach to VisualRoot. Everything that must follow the player's facing is
-## a child of this node, such as the body (scenes/player/the_risen.tscn).
+## a child of this node, such as the body of the chosen character. See Heroes.
 ##
 ## The Player root itself never rotates. PlayerController decides which way
 ## to face and calls this script to do the turning. Forward is -Z, which is
@@ -11,6 +11,11 @@ extends Node3D
 
 ## How quickly the model turns. Higher is snappier.
 @export var turn_speed: float = 14.0
+
+
+## Before the body and everything that looks for it enters the tree.
+func _enter_tree() -> void:
+	Heroes.dress(self)
 
 
 ## The direction the model is facing, flat on the ground.

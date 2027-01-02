@@ -21,8 +21,6 @@ enum State {
 
 const RISE_TIME: float = 0.7
 const SINK_TIME: float = 0.3
-## Seconds a strike's movement lasts beyond its blow.
-const FOLLOW_THROUGH: float = 0.2
 ## What a Blood Thrall's kill gives, as a share of the player's full health.
 const THRALL_FEEDS: float = 0.01
 

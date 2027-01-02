@@ -7,6 +7,8 @@ const _GROW_TIME: float = 0.3
 const _FADE_TIME: float = 0.6
 ## A sheet is drawn a little wider than it reaches.
 const _SCALE: float = 1.18
+## Half the height of the box it is projected from. As in the shader.
+const _DEEP: float = 1.0
 
 var sheets: IceSheets
 
@@ -14,13 +16,13 @@ var _batch: MultiMesh
 
 
 func _ready() -> void:
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = Vector2(2.0, 2.0)
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(1.0, _DEEP, 1.0) * 2.0
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = _SHADER
 	# Under everything else that is see-through.
 	material.render_priority = -1
-	_batch = PooledBatch.add_to(self, plane, material, IceSheets.CAPACITY, false)
+	_batch = PooledBatch.add_to(self, box, material, IceSheets.CAPACITY, false)
 
 
 func _process(_delta: float) -> void:
@@ -29,9 +31,7 @@ func _process(_delta: float) -> void:
 		if shown >= IceSheets.CAPACITY:
 			break
 		var size: float = sheet.radius * _SCALE
-		# Each lies a hair above the last, so overlaps do not flicker.
-		var place: Vector3 = sheet.position + Vector3.UP * (0.025 + fmod(shown * 0.0007, 0.05))
-		_batch.set_instance_transform(shown, Transform3D(GroundTilt.get_basis(self, place) * Basis.from_scale(Vector3(size, 1.0, size)), place))
+		_batch.set_instance_transform(shown, Transform3D(GroundTilt.get_basis(self, sheet.position) * Basis.from_scale(Vector3(size, 1.0, size)), sheet.position))
 		var solid: float = clampf(sheet.time_left / _FADE_TIME, 0.0, 1.0)
 		_batch.set_instance_custom_data(shown, Color(sheet.look_seed, solid, float(sheet.look), smoothstep(0.0, _GROW_TIME, sheet.age)))
 		shown += 1

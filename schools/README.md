@@ -9,7 +9,7 @@ schools/
 ├── lightning/                       six moves. See lightning/README.md
 ├── gravity/                         eight moves. See gravity/README.md
 ├── necromancy/                      eight moves. See necromancy/README.md
-├── water/                           seven moves that can turn to ice. See water/README.md
+├── water/                           seven moves of water, and Blizzard. See water/README.md
 ├── shared/                          what every school may use: loose pieces that fly off
 └── fire/
     ├── shared/                      what all Fire moves are painted with

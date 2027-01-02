@@ -26,7 +26,7 @@ static func make(radius: float, ribbons: int = 0) -> WaterBall:
 	body.set_instance_shader_parameter(&"seed", randf())
 	ball.add_child(body)
 	for n in mini(ribbons, _TILTS.size()):
-		var ribbon: WaterSwirl = WaterSwirl.make(radius * (1.45 + 0.28 * n), radius * 0.5, 1.5 if n % 2 == 0 else -1.2)
+		var ribbon: WaterSwirl = WaterSwirl.make(radius * (1.45 + 0.28 * n), radius * 0.8, 1.5 if n % 2 == 0 else -1.2)
 		ribbon.set_ribbons(2)
 		ribbon.rotation = _TILTS[n]
 		ball.add_child(ribbon)

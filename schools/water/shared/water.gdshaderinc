@@ -1,48 +1,92 @@
-// How every Water attack is painted, after the pictures in art_source/water:frost/:
-// flat blues with hard borders, a bright cyan heart, deep blue crescents, and thick
-// pale foam with torn points along every edge.
+// How all water is painted, after the pictures in art_source/water:frost/. A body of
+// water is one smooth shape. It is lit, so it has a light and a shaded side. Long
+// strokes follow the stream, thin white threads run between them, and foam in round
+// bays lies along its borders.
 //
-//   water_paint()   for a shape that knows how far its border is
-//   water_small()   for a loose drop
+//   water_skin()    the body: light, strokes and threads
+//   water_foamed()  the foam along a border, and the border that the foam leaves
+//   water_lit()     how much light a place gets
+//   water_gloss()   the white glint of the sun
+//   water_small()   a loose drop
 //
 // `dark` goes from 0, clear water, to 1: the black water of the whip.
 
 #include "res://shaders/paint.gdshaderinc"
 
-const float WATER_SHINE = 1.12;
+const float WATER_SHINE = 1.3;
+const vec3 WATER_SUN = vec3(-0.404, 0.788, 0.465);
 
-vec3 water_violet(float dark) { return mix(vec3(0.060, 0.045, 0.66), vec3(0.0012, 0.0008, 0.010), dark); }
-vec3 water_deep(float dark) { return mix(vec3(0.002, 0.032, 0.56), vec3(0.0010, 0.0014, 0.014), dark); }
-vec3 water_blue(float dark) { return mix(vec3(0.008, 0.170, 0.90), vec3(0.0030, 0.0070, 0.050), dark); }
-vec3 water_cyan(float dark) { return mix(vec3(0.014, 0.540, 0.96), vec3(0.0080, 0.0320, 0.160), dark); }
-vec3 water_pale(float dark) { return mix(vec3(0.300, 0.720, 0.98), vec3(0.0450, 0.1400, 0.420), dark); }
-vec3 water_foam(float dark) { return mix(vec3(0.740, 0.930, 1.00), vec3(0.3200, 0.5600, 0.880), dark); }
+vec3 water_night(float dark) { return mix(vec3(0.004, 0.045, 0.300), vec3(0.0006, 0.0008, 0.006), dark); }
+vec3 water_deep(float dark) { return mix(vec3(0.008, 0.120, 0.600), vec3(0.0015, 0.0025, 0.020), dark); }
+vec3 water_blue(float dark) { return mix(vec3(0.022, 0.300, 0.860), vec3(0.0022, 0.0040, 0.022), dark); }
+vec3 water_aqua(float dark) { return mix(vec3(0.085, 0.570, 0.960), vec3(0.0040, 0.0110, 0.050), dark); }
+vec3 water_pale(float dark) { return mix(vec3(0.390, 0.820, 1.000), vec3(0.0160, 0.0450, 0.130), dark); }
+vec3 water_foam(float dark) { return mix(vec3(0.880, 0.970, 1.000), vec3(0.2000, 0.4000, 0.700), dark); }
 
-// edge   0 at the border, 1 in the middle of the piece
-// flow   along the stream and across it
-// foam   how wide the foam along the border is, in the unit of `edge`
-vec3 water_paint(float edge, vec2 flow, float foam, float dark) {
-	float shapes = paint_noise(flow * vec2(1.3, 4.0)) * 0.7 + paint_noise(flow * vec2(3.4, 11.0) + 5.0) * 0.3;
-	vec3 tone = mix(water_blue(dark), water_deep(dark), hard(0.56, shapes));
-	tone = mix(tone, water_cyan(dark), hard(0.60, 1.0 - shapes));
-	float wide = foam * mix(0.45, 1.6, paint_noise(vec2(flow.x * 2.6, 3.0)));
-	tone = mix(water_pale(dark), tone, hard(wide * 1.5, edge));
-	return mix(water_foam(dark) * WATER_SHINE, tone, hard(wide, edge));
+// 0 in the shade, 1 in the sun. `normal` points to the camera's side, in view space.
+float water_lit(vec3 normal, mat4 to_world) {
+	return dot(normalize((to_world * vec4(normal, 0.0)).xyz), WATER_SUN) * 0.5 + 0.5;
 }
 
-// Something round but small: a light rim, a blue middle and a point of light.
+float water_gloss(vec3 normal, vec3 view, mat4 to_view) {
+	vec3 between = normalize(normalize((to_view * vec4(WATER_SUN, 0.0)).xyz) + view);
+	return pow(max(dot(normal, between), 0.0), 150.0);
+}
+
+// flow   meters along the stream and across it. Move x with the time
+// light  from water_lit()
+// own    a number of its own, or all water would have the same strokes
+vec3 water_skin(vec2 flow, float light, float own, float dark) {
+	float bend = (paint_noise(flow * vec2(0.55, 0.8) + own * 13.0) - 0.5) * 1.5;
+	vec2 lane = vec2(flow.x * 0.55, flow.y * 2.7 + bend) + own * 29.0;
+	float broad = paint_noise(lane);
+	float fine = paint_noise(lane * vec2(1.2, 2.6) + 47.0);
+	vec3 tone = mix(water_deep(dark), water_blue(dark), smoothstep(0.10, 0.45, light));
+	tone = mix(tone, water_aqua(dark), smoothstep(0.40, 0.86, light));
+	tone = mix(tone, mix(water_night(dark), water_blue(dark), light), hard(0.62, broad) * 0.8);
+	tone = mix(tone, water_pale(dark), hard(0.70, 1.0 - broad) * smoothstep(0.30, 0.65, light) * 0.75);
+	float shown = smoothstep(0.46, 0.60, paint_noise(lane * vec2(0.9, 0.5) + 61.0));
+	return mix(tone, water_foam(dark), hard(0.0, 0.05 * shown - abs(fine - 0.5)));
+}
+
+// Round cells: 0 in the middle of a bubble, near 1 between them.
+float water_bubbles(vec2 p) {
+	vec2 cell = floor(p);
+	float nearest = 1.0;
+	for (int x = -1; x <= 1; x++) {
+		for (int y = -1; y <= 1; y++) {
+			vec2 other = cell + vec2(float(x), float(y));
+			nearest = min(nearest, distance(p, other + vec2(paint_hash(other), paint_hash(other + 31.7))));
+		}
+	}
+	return nearest;
+}
+
+// edge   meters to the border, below 0 outside
+// wide   meters of foam
+// place  a place on the surface, in meters
+// Gives the border that the foam leaves, how much is foam, and the paler water under it.
+vec3 water_foamed(float edge, float wide, vec2 place) {
+	float big = water_bubbles(place / (wide * 1.9));
+	float small = water_bubbles(place / (wide * 0.8) + 9.0);
+	float cut = edge - wide * (0.55 * big + 0.16 * small);
+	float line = wide * (1.25 - 0.95 * big + 0.25 * (0.5 - small));
+	// Little bubbles show in thick foam.
+	float bubble = hard(0.0, 0.24 - small) * hard(wide * 0.3, edge) * 0.75;
+	return vec3(cut, hard(0.0, line - edge) * (1.0 - bubble), hard(0.0, line + wide * 0.45 - edge));
+}
+
+// lit  from water_lit(). Foam in the shade is blue, or it would look flat.
+vec3 water_add_foam(vec3 tone, vec3 foamed, float lit, float dark) {
+	tone = mix(tone, water_pale(dark), foamed.z * 0.85);
+	vec3 shade = mix(vec3(0.42, 0.74, 1.0), vec3(1.0), smoothstep(0.34, 0.74, lit));
+	return mix(tone, water_foam(dark) * shade * mix(WATER_SHINE, 1.0, dark), foamed.y);
+}
+
+// Something round but small: pale at its rim, blue in its middle, with a point of light.
 vec3 water_small(vec3 normal, vec3 view, float own, float dark) {
 	float facing = clamp(dot(normal, view), 0.0, 1.0);
-	vec3 tone = mix(water_blue(dark), water_cyan(dark), step(0.5, own));
-	tone = mix(water_foam(dark), tone, hard(0.55, facing));
-	float window = hard(0.0, 0.2 - length(normal.xy - vec2(-0.25, 0.4)));
-	return mix(tone, water_foam(dark) * WATER_SHINE, window);
-}
-
-// One pointed flick after another along a border. It grows slowly and ends sharply, so
-// it looks as if it is torn off backward. Gives 0 to 1. `at` counts the flicks.
-float water_flick(float at, float seed) {
-	float own = paint_hash(vec2(floor(at), seed));
-	float along = fract(at);
-	return (0.25 + 0.75 * own) * pow(along, 1.7);
+	vec3 tone = mix(water_aqua(dark), water_pale(dark), step(0.55, own));
+	tone = mix(water_foam(dark), tone, hard(0.45, facing));
+	return mix(tone, water_foam(dark) * WATER_SHINE, hard(0.0, 0.24 - length(normal.xy - vec2(-0.25, 0.4))));
 }

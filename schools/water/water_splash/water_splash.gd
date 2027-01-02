@@ -19,7 +19,10 @@ const _THROW_LIFT: float = 0.55
 const _BREATH_SHARE: float = 1.9
 ## What each body that bursts deals with Cold Snap.
 const _BURST_SHARE: float = 0.5
-const _LOBE_GAP: float = 0.5
+const _HEIGHT: float = 1.15
+## From this half angle on it is a whole ring, and so much lower.
+const _ALL_AROUND: float = 2.6
+const _LOW: float = 0.55
 
 ## Splashes that are still to come: [seconds, share].
 var _waiting: Array[Vector2] = []
@@ -73,26 +76,20 @@ func _splash(way: Vector3, reach: float, share: float) -> void:
 	_show(way, reach, half_angle)
 
 
-## Two rows of fat lobes, the far one taller. They fly outward and run into each other.
+## A curved wave dashes out and breaks. One that goes all around is a low one, or it
+## would hide the fight.
 func _show(way: Vector3, reach: float, half_angle: float) -> void:
-	var horde: HordeSim = HordeSim.find(self)
-	var lobes: WaterLobes = WaterLobes.of(self)
-	var shed: WaterShed = WaterShed.of(self)
-	for row in 2:
-		var out: float = reach * (0.26 + 0.24 * row)
-		var count: int = clampi(roundi(out * half_angle * 2.0 / _LOBE_GAP), 2, 20)
-		for n in count:
-			var side: float = lerpf(-1.0, 1.0, (n + randf_range(0.2, 0.8)) / count)
-			var heading: Vector3 = way.rotated(Vector3.UP, side * half_angle)
-			var foot: Vector3 = global_position + heading * out * randf_range(0.75, 1.2)
-			if horde == null or not horde.nav.is_walkable_at(foot):
-				continue
-			foot.y = horde.nav.height_at(foot)
-			var tall: float = (0.8 + 0.4 * row) * randf_range(0.65, 1.25) * (1.0 - 0.3 * side * side)
-			lobes.add(foot, tall * randf_range(1.0, 1.4), tall, heading * randf_range(0.3, 0.7), 0.42, row * 0.03, WaterFx.climb(self, foot, heading * randf_range(4.5, 6.5)))
-			shed.jets.add(foot + Vector3.UP * tall * 0.5, heading * randf_range(5.0, 11.0) + Vector3.UP * randf_range(1.0, 4.0), randf_range(0.035, 0.07), row * 0.03, foot.y + 0.04)
-			for drop in 2:
-				shed.drops.add(foot + Vector3.UP * tall * 0.6, heading * randf_range(3.0, 9.0) + Vector3.UP * randf_range(1.0, 5.0), randf_range(0.02, 0.05), row * 0.03, foot.y + 0.04)
+	var tall: float = clampf(_HEIGHT * (0.7 + reach * 0.08), _HEIGHT * 0.8, _HEIGHT * 1.3)
+	var place: Vector3 = global_position + way * 0.15
+	var wide: float = half_angle + 0.12
+	if half_angle > _ALL_AROUND:
+		wide = PI
+		tall *= _LOW
+	WaterBreaker.dash(self, place, way, wide, reach, tall)
+	var drops: ShedBatch = WaterShed.of(self).drops
+	for n in roundi(20.0 + 14.0 * half_angle):
+		var heading: Vector3 = way.rotated(Vector3.UP, randf_range(-half_angle, half_angle))
+		drops.add(place + heading * reach * randf_range(0.2, 0.5) + Vector3.UP * tall * 0.6, heading * reach * randf_range(1.0, 2.6) + Vector3.UP * randf_range(1.0, 4.5), randf_range(0.018, 0.055), randf() * 0.08, global_position.y + 0.04)
 
 
 func _breathe(way: Vector3, reach: float) -> void:

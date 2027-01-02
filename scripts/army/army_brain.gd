@@ -99,7 +99,7 @@ func _think(summon: Summon, well: Vector3, bosses: Array[BigEnemy]) -> void:
 		return
 	if summon.stay_left > 0.0 and not well.is_finite():
 		summon.goal = summon.position
-		if summon.type.attack != SummonType.Attack.RANGED and enemy.is_finite():
+		if not summon.type.stays_back() and enemy.is_finite():
 			summon.goal = enemy
 		return
 	if summon.position.distance_to(origin) > _LOST_RANGE and not _army.command.is_active():
@@ -119,7 +119,7 @@ func _think(summon: Summon, well: Vector3, bosses: Array[BigEnemy]) -> void:
 		if _army.crowd.is_finite() and _army.crowd.distance_to(origin) <= leash:
 			summon.goal = _army.crowd
 			return
-	if summon.type.attack != SummonType.Attack.RANGED and enemy.is_finite() and enemy.distance_to(origin) <= leash:
+	if not summon.type.stays_back() and enemy.is_finite() and enemy.distance_to(origin) <= leash:
 		summon.goal = enemy
 
 
@@ -133,7 +133,7 @@ func _march(summon: Summon, delta: float) -> void:
 
 
 func _is_giant(summon: Summon) -> bool:
-	return summon.unit == ArmySim.Unit.COLOSSUS or summon.kind == ArmySim.Kind.CHAMPION
+	return summon.unit == ArmySim.Unit.COLOSSUS or summon.kind == ArmySim.Kind.CHAMPION or summon.kind == ArmySim.Kind.URGAN
 
 
 ## A bigger army stands in a wider ring, so it does not hide the player.
@@ -156,7 +156,7 @@ func _find_enemy(summon: Summon, bosses: Array[BigEnemy]) -> Vector3:
 	var horde: HordeSim = _army.horde
 	var position: Vector3 = summon.position
 	var reach: float = maxf(_NOTICE_RANGE, summon.type.attack_range)
-	if summon.type.attack == SummonType.Attack.RANGED:
+	if summon.type.stays_back():
 		if _army.finger != null and _army.finger.position.distance_to(position) <= reach:
 			return _army.finger.position
 		if _rear_threat.is_finite() and _rear_threat.distance_to(position) <= reach:

@@ -1,5 +1,5 @@
 extends RaiseSummons
-## Raise Warrior: horned skeletons in black iron that climb out of the ground and hold
+## Raise Warrior: skeletons with long black blades that climb out of the ground and hold
 ## the front line. Each catches the enemies that touch it and cuts at one of them.
 ##
 ##   raise_warrior.tres    its numbers, upgrades and forms
@@ -11,6 +11,7 @@ extends RaiseSummons
 ##   Uncommon    warriors carry wards and hold two enemies (ArmyGrapple)
 ##   Rare        Legion, or Death Guard (ArmyBrain keeps them close)
 ##   Epic        Shield Wall. See the ShieldWall order
+##               Corvane, the knight. See corvane.gd
 ##               Blood Thralls, with Bloodbound: their strikes open wounds
 ##               and their kills heal. See ArmySim.is_thrall()
 ##               Ember Guard, with Infernal Legion: their strikes burn, and
@@ -36,6 +37,12 @@ func _physics_process(delta: float) -> void:
 
 func _get_rules() -> Array[StringName]:
 	return [&"shields", &"death_guard", &"shield_wall", &"grave_commander", &"blood_thralls", &"ember_guard"]
+
+
+
+func _on_upgraded() -> void:
+	super()
+	NamedDead.keep(self, "corvane", Corvane)
 
 
 ## Every grave a summon fell in gives it back. Returns false if none did.

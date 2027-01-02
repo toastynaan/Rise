@@ -7,11 +7,10 @@ extends Node3D
 
 const _BEAT: float = 0.3
 const _PACE: float = 3.4
-const _OPENS: float = 0.2
-const _CLOSES: float = 0.3
+const _CLOSES: float = 0.45
 const _OVER_GROUND: float = 0.1
-## Each band: its place as a share of the radius, its width, and how fast it turns.
-const _BANDS: Array[Vector3] = [Vector3(0.84, 0.30, 0.55), Vector3(0.52, 0.30, 0.9), Vector3(0.22, 0.26, 1.5)]
+## Turns a second.
+const _TURNS: float = 0.55
 
 var radius: float = 2.5
 var seconds: float = 3.0
@@ -19,7 +18,7 @@ var hit: HitInfo
 
 var _age: float = 0.0
 var _beat_wait: float = 0.0
-var _bands: Array[WaterSwirl] = []
+var _pool: WaterPool
 var _horde: HordeSim
 
 
@@ -28,24 +27,14 @@ func open(source: Node, place: Vector3) -> void:
 	position = place + Vector3.UP * _OVER_GROUND
 	Level.of(source).add_child(self)
 	GroundTilt.lay(self)
-	for band: Vector3 in _BANDS:
-		var swirl: WaterSwirl = WaterSwirl.make(0.1, 0.1, band.z)
-		swirl.position.y = band.x * 0.12
-		add_child(swirl)
-		_bands.append(swirl)
-
-
-func _process(_delta: float) -> void:
-	var grown: float = smoothstep(0.0, _OPENS, _age)
-	for n in _bands.size():
-		_bands[n].show_at(radius * _BANDS[n].x * grown, maxf(radius * _BANDS[n].y * grown, 0.05))
+	_pool = WaterPool.circle(radius, _TURNS)
+	add_child(_pool)
 
 
 func _physics_process(delta: float) -> void:
 	_age += delta
 	if _age >= seconds:
-		for band in _bands:
-			band.let_go(_CLOSES)
+		_pool.let_go(_CLOSES)
 		queue_free()
 		return
 	WaterOrbShot.draw_in(_horde, global_position, radius, _PACE)

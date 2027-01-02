@@ -87,6 +87,14 @@ title = "Open Grave"
 text = "Whoever it kills leaves an open grave. The next one you raise climbs out of it."
 assign = {"grave": 1.0}
 
+[sub_resource type="Resource" id="m_ossian"]
+script = ExtResource("ms")
+id = &"ossian"
+tier = 3
+title = "Ossian, the Mage"
+text = "A mage with an open book floats beside you and throws Death Bolts of his own. Every 6.5 seconds six more rise out of the book, each for another enemy. If he falls, he is back after 12 seconds."
+assign = {"ossian": 1.0}
+
 [sub_resource type="Resource" id="m_plague"]
 script = ExtResource("ms")
 id = &"plague"
@@ -105,4 +113,4 @@ behaviour = ExtResource("2")
 summary = "Shoots a bolt of soul fire that bends after one enemy. Whoever it kills gives you a Soul."
 base_values = {"damage": 7.0, "cooldown": 0.75, "range": 14.0, "speed": 24.0, "bolts": 1.0, "souls": 1.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_speed"), SubResource("u_range"), SubResource("u_souls")])
-milestones = Array[ExtResource("ms")]([SubResource("m_hungry"), SubResource("m_two_deaths"), SubResource("m_last_breath"), SubResource("m_open_grave"), SubResource("m_plague")])
+milestones = Array[ExtResource("ms")]([SubResource("m_hungry"), SubResource("m_two_deaths"), SubResource("m_last_breath"), SubResource("m_open_grave"), SubResource("m_ossian"), SubResource("m_plague")])

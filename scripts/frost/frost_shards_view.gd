@@ -1,10 +1,12 @@
 class_name FrostShardsView
 extends Node3D
-## Draws the ice of FrostShards: splinters in one batch, falling blocks in
-## another. Visual only.
+## Draws the ice of FrostShards: splinters in one batch, blocks in another.
+## Visual only.
 
 const _MAX_BLOCKS: int = 24
 const _MAX_TRAILS: int = 96
+## How fast a block rolls over as it flies, in radians a second.
+const _TUMBLES: float = 9.0
 
 var shards: FrostShards
 
@@ -14,7 +16,7 @@ var _trail_batch: MultiMesh
 
 
 func _ready() -> void:
-	_shard_batch = PooledBatch.add_to(self, FrostLook.get_shard(), FrostLook.ice(), FrostShards.CAPACITY, false)
+	_shard_batch = PooledBatch.add_to(self, FrostLook.get_shard(), FrostLook.crystal(), FrostShards.CAPACITY, false)
 	_trail_batch = ShotTrail.make_batch(self, Schools.School.FROST, _MAX_TRAILS)
 	_block_batch = PooledBatch.add_to(self, FrostLook.get_chunk(), FrostLook.ice_block(), _MAX_BLOCKS, true)
 
@@ -31,7 +33,7 @@ func _process(_delta: float) -> void:
 				ShotTrail.write(_trail_batch, trails, _get_place(shard), shard.direction, shard.size * 0.3, 0.5 + shard.speed * 0.07)
 				trails += 1
 		elif blocks < _MAX_BLOCKS:
-			var turn: Basis = Basis.from_euler(Vector3(shard.look_seed * 5.0, shard.look_seed * 9.0 + shard.age, 0.4))
+			var turn: Basis = Basis(shard.direction.cross(Vector3.DOWN).normalized(), shard.age * _TUMBLES) * Basis.from_euler(Vector3(shard.look_seed * 5.0, shard.look_seed * 9.0, 0.4))
 			_write(_block_batch, blocks, Transform3D(turn.scaled(Vector3.ONE * shard.size), _get_place(shard)), shard, 0.1)
 			blocks += 1
 	_shard_batch.visible_instance_count = splinters

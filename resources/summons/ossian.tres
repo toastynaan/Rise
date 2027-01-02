@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SummonType" format=3]
+
+[ext_resource type="Script" path="res://scripts/army/summon_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Ossian"
+max_health = 200.0
+speed = 7.0
+radius = 0.42
+body_scale = 1.2
+contact_damage = 0.0
+tint = Color(1, 1, 1, 1)
+look = 16
+attack = 4
+cuts = false
+attack_range = 13.0
+attack_interval = 1.0
+wind_up = 0.36
+follow_through = 0.36
+hit_radius = 1.0
+hit_force = 0.0
+home_radius = 3.0
+grip = 0

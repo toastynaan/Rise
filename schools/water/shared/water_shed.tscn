@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://schools/shared/shed_batch.gd" id="batch"]
 [ext_resource type="Shader" path="res://schools/water/shared/drop.gdshader" id="drop"]
 [ext_resource type="Shader" path="res://schools/water/shared/jet.gdshader" id="jet"]
+[ext_resource type="Shader" path="res://schools/water/shared/splinter.gdshader" id="splinter"]
 
 [sub_resource type="SphereMesh" id="bead"]
 radius = 1.0
@@ -33,6 +34,13 @@ shader_parameter/dark = 1.0
 [sub_resource type="ShaderMaterial" id="dark_jet_look"]
 shader = ExtResource("jet")
 shader_parameter/dark = 1.0
+
+[sub_resource type="ShaderMaterial" id="splinter_look"]
+shader = ExtResource("splinter")
+
+[sub_resource type="MultiMesh" id="splinter_batch"]
+transform_format = 1
+use_custom_data = true
 
 [sub_resource type="MultiMesh" id="drop_batch"]
 transform_format = 1
@@ -102,3 +110,14 @@ life_time = 0.4
 drag = 2.4
 fall = 15.0
 rope_time = 0.13
+
+[node name="Splinters" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("splinter_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("splinter_batch")
+script = ExtResource("batch")
+most = 260
+life_time = 1.1
+drag = 0.8
+fall = 17.0

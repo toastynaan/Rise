@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="Hero" format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/hero.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/the_snowbound.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"the_snowbound"
+display_name = "The Snowbound"
+gift_name = "Ice Awakening"
+gift_text = "Freeze the horde.
+Control the battlefield."
+body = ExtResource("2")
+school = 4
+school_damage = 0.2
+bonuses = Dictionary[int, float]({
+3: 0.1
+})
+light = Color(0.40, 0.53, 1, 1)
+face = Vector3(0, 0.07, 0.02)
+face_distance = 1.35
+face_light = 0.36

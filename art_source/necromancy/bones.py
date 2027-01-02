@@ -14,7 +14,10 @@ from mathutils import Vector
 
 import body_kit
 from body_kit import Body, blade, box, limb, loft, ring, spike, turned
-from raised import BONE, BONE_DARK, FIRE, FIRE_DEEP, FIRE_HOT, IRON_EDGE, SOCKET
+from dead_paint import FIRE, FIRE_HOT
+
+## What flies is blacker than the bodies, so that only its fire is seen.
+BONE, BONE_DARK, SOCKET, IRON_EDGE = "2A3331", "161C1C", "050708", "52645E"
 
 PART = "prop"
 

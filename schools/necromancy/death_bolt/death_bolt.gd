@@ -1,3 +1,4 @@
+class_name DeathBolt
 extends NecroMove
 ## Death Bolt: a quick bolt of soul fire around a black core. It bends after one enemy.
 ## Whoever it kills gives up a Soul, which raises the next of the dead.
@@ -9,7 +10,7 @@ extends NecroMove
 ## Values read from the data file: damage, cooldown, range, speed, bolts (each at
 ## another enemy), souls (Souls for a kill), jumps (Hungry: enemies it goes on to after
 ## a kill), last_breath (Last Breath: the share of health below which they die), grave
-## (1: Open Grave), plague (Plague: small bolts out of whoever dies).
+## (1: Open Grave), ossian (1: the mage joins, see ossian.gd), plague (Plague: small bolts out of whoever dies).
 ##
 ## Its forms can all be on at the same time.
 
@@ -60,6 +61,16 @@ func _shoot_next() -> void:
 	_shoot(get_hand(way, aside), way.rotated(Vector3.UP, -aside * 1.2), foe, 1.0, false)
 	shot_share = 1.0
 	Sfx.play(&"soul_bolt", -9.0)
+
+
+
+func _on_upgraded() -> void:
+	NamedDead.keep(self, "ossian", Ossian)
+
+
+## One bolt that somebody else throws. See Ossian.
+func shoot_from(from: Vector3, way: Vector3, foe: Foe, share: float) -> void:
+	_shoot(from, way, foe, share, false)
 
 
 func _shoot(from: Vector3, way: Vector3, foe: Foe, share: float, is_secondary: bool) -> void:

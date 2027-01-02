@@ -17,19 +17,21 @@ Every script starts with a comment that says what it does, how to call it and wh
 
 ## Run it
 
-Open `project.godot` in Godot 4.8 and press F5. The game starts fullscreen in the forest. Quit with Cmd+Q or from the pause menu. If it opens inside the editor's Game tab, turn off "Embed Game on Next Play" there.
+Open `project.godot` in Godot 4.8 and press F5. The game starts fullscreen in the main menu. "Begin Ascent" leads to the forest. Quit with "Exit" there, from the pause menu or with Cmd+Q. If it opens inside the editor's Game tab, turn off "Embed Game on Next Play" there.
 
 | Scene | What it is for | How to open it |
 |---|---|---|
-| `scenes/floors/forest.tscn` | A real run | F5 |
-| `scenes/arenas/practice_yard.tscn` | **Practice yard:** one move at a time on standing targets, with keys for move, tier, form, targets, night and slow motion. Nothing here reaches a real run | Escape, then "Practice yard" |
+| `scenes/menu/main_menu.tscn` | **Main menu:** continue or begin a run, choose the character, practice yard, codex, settings | F5, or Escape, then "Main menu" |
+| `scenes/floors/forest.tscn` | A real run | "Begin Ascent", or F6 in the editor |
+| `scenes/arenas/practice_yard.tscn` | **Practice yard:** one move at a time on standing targets, with keys for move, tier, form, targets, night and slow motion. Nothing here reaches a real run | "Practice Yard" in the main menu, or Escape, then "Practice yard" |
 | `scenes/arenas/spike_arena.tscn` | **Training arena:** any move, class, Fusion, passive, trophy and crowd. Press T | Escape, then "Training arena" |
 | `scenes/arenas/movement_yard.tscn` | **Movement yard:** only movement. R goes back to the top, L gives a level, T opens the upgrades | F6 in the editor |
 
-From a terminal, with the same forest again (each run prints its seed):
+From a terminal, straight to the same forest again (each run prints its seed), and as another character:
 
 ```sh
-/Applications/Godot.app/Contents/MacOS/Godot --path . -- seed=42
+/Applications/Godot.app/Contents/MacOS/Godot --path . -- floor=1 seed=42
+/Applications/Godot.app/Contents/MacOS/Godot --path . -- floor=1 hero=the_snowbound
 /Applications/Godot.app/Contents/MacOS/Godot --path . res://scenes/arenas/movement_yard.tscn
 ```
 
@@ -45,6 +47,7 @@ From a terminal, with the same forest again (each run prints its seed):
 | Tab | Status window. Keys 1 to 6 spend a point |
 | 1 to 9, R, B | On a card screen: pick, reroll, banish |
 | Escape | Pause |
+| In the main menu | Arrows, W and S or the mouse select, E or Enter chooses. On a page: A and D change the tab, Escape goes back |
 | F3, G | Debug: frame rate and counts, cannot be hurt |
 | `]` `[` | Debug: 100 more or fewer enemies, in the training arena |
 
@@ -56,6 +59,8 @@ From a terminal, with the same forest again (each run prints its seed):
 |---|---|
 | `scripts/player/` | Running, jumping, sliding, tech (landings, corners, head hops, wall kicks), camera. `slides/`: what each school does to a slide |
 | `scripts/risen/` | The hero's body: which clip plays, and every small movement on top |
+| `scripts/characters/` | The characters to choose from: `Hero` and `HeroRoster`, with one file each in `resources/characters/`. What another character has of its own: `kindled/` is the burning head, the cloak and the colours of the Kindled, `snowbound/` the sheet and the snowboard of the Snowbound. The rest of the body is `scripts/risen/` |
+| `scripts/menu/` | The main menu. `Vista` is the view behind it, `MenuPage` the base of the character screen, the codex and the settings. `MenuLook` has its colours |
 | `scripts/horde/` | The swarm: data, paths, steering, damage, statuses, drawing, spawning, voices |
 | `scripts/enemies/` | Real nodes: the rivals (Knight, Archer, Mage), how they deal damage, and what enemies leave on the ground. `FloorCast`: who lives on a floor. `bosses/`: the six bosses |
 | `scripts/adventurers/` | Parties of rivals: when they come, where they go, whom they fight |
@@ -70,13 +75,13 @@ From a terminal, with the same forest again (each run prints its seed):
 | `scripts/blood/`, `fire/`, `frost/`, `lightning/`, `void/`, `soul/`, `ki/`, `aegis/`, `coldsteel/`, `steam/` | What all moves of one school or Fusion share |
 | `scripts/progression/` | Experience, stats, grades, cards, rarity, class ladder, Fusions, movement growth |
 | `scripts/trophies/` | What chests give, and one script for each trophy that does something by itself |
-| `scripts/run/` | One floor's run: clock, pacing, packs, chests, exit, floor plans, what is carried on |
+| `scripts/run/` | One floor's run: clock, pacing, packs, chests, exit, floor plans, what is carried on. `SavedRun`: the run on disk for "Continue Run" |
 | `scripts/forest/`, `scripts/places/` | The forest and its shuffle. Shrines, graves, forge, gates, keys, the world map |
 | `scripts/combat/` | Hits, statuses, health, the damage log |
 | `scripts/feedback/`, `scripts/ui/` | Visual feedback only, see [How attacks are painted](#how-attacks-are-painted). HUD and menus, built in code with `UiKit` |
 | `scripts/worlds/` | The worlds of floors 2 to 6, built from a seed. See [Levels](#levels) |
 | `scripts/world/` | Sloping ground, the movement yard, the practice yard (`practice_yard.gd` has its keys), the training arena |
-| `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Ascent` (which floor, and the build carried down), `Descent` (the fade between floors) |
+| `autoload/` | `GameEvents`, `Sfx`, `HitStop`, `GamePause`, `Codex` (classes found, saved), `Heroes` (the chosen character, saved), `Settings` (loudness, mouse, screen, saved), `Ascent` (which floor, and the build carried down), `Descent` (the fade between floors) |
 | `resources/` | All data: abilities, classes, enemies and their `bodies/`, floors, forest, fusions, player, summons, trophies |
 | `tools/` | Scene builders, the forest's layout, and the sound generators |
 | `art_source/` | Blender sources, built by Python scripts. Godot ignores this folder |
@@ -107,7 +112,7 @@ Player (scenes/player/player.tscn)
 ├── Input, Walk, Jump, Slide, CrowdPush, Health, Death
 ├── Tech                 player_tech.tscn: Landing, Corners, Steps, AirMoves, Footing,
 │                        Bash, SchoolSlides, SlideLook, Signs, Hum
-├── VisualRoot/Body      the Risen
+├── VisualRoot/Body      the Risen, or the chosen character: Heroes swaps it before the player starts
 ├── CameraPivot/Arm      the arm keeps the camera out of walls
 ├── Stats, Traits, Offense, Impacts, Effects, StatusTraits, DamageLog
 ├── <School>Rules, Blood, Barrier        one node per school with rules of its own
@@ -156,7 +161,7 @@ A shader works out one number for each point, its *heat*, and `paint()` in `shad
 | A wave over the ground | `SchoolPaint.ring(school)` and `SchoolPaint.start_ring(...)` |
 | Cracks or a scar in the ground | `GroundMarks.crack(...)`, `GroundMarks.scar(...)` |
 | What a shot leaves behind it | `ShotTrail.make(...)`, or `make_batch()` for many shots |
-| Wind with snow in it | `SnowWind` |
+| Wind with snow in it, along the ground | `SnowWind`, and `SnowCloud` for its body |
 | Something that glows | `ForceLook.glow(power, school)`, not a glowing `StandardMaterial3D` |
 | A soul, cracks or an outline on an enemy | `BodyOverlay`. It has the shape of that enemy's body |
 
@@ -219,6 +224,19 @@ A Fusion's rule is in `scripts/abilities/<fusion>/<fusion>_rule.gd`, for most of
 5. Run the tests `bosses` (floors 1 to 3), `bosses_deep` (4 to 6) and `boss_rules`. The first two play every move of every boss once. Then look at them with `sheet=moves`: a test does not see a mark that is drawn upside down.
 
 **The Risen.** Each file in `art_source/the_risen_crewneck/` makes one part of him or one group of clips. Change the numbers, then run `build_all.py` the same way as above. **Inside an open Blender it empties the scene first.** After adding or renaming a clip, also run `godot --headless -s tools/build_risen.gd`. A clip whose name ends in `-loop` loops.
+
+**The Kindled.** The character with the burning head moves with the clips and the skeleton of the Risen, and has a model of its own in `art_source/the_kindled/`.
+1. Build it in a background Blender, which takes a few seconds: `/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python art_source/the_kindled/build_all.py`. Add `-- model` if no drawing has changed, or `-- drawings` for the emblem and the torn borders only.
+2. Run `godot --headless -s tools/build_risen.gd` after a change to the clips or the nodes. It writes the scenes of both characters.
+3. Take pictures with `TEST=looks_kindled tests/run_gallery.sh out=/some/dir sheet=turn`. The opening comment of `tests/test_looks_kindled.gd` lists the options.
+
+The fire, the eyes, the emblem and the light have the colour of the Fire school, from `schools/fire/shared/flame.gdshaderinc`. Change it there and the Kindled follows. A Fusion that burns in another colour changes them during a run: see `FlameTone`.
+
+**The Snowbound.** The ghost with the snowboard works the same way, in `art_source/the_snowbound/`, with the same arguments for `build_all.py` and the same `tools/build_risen.gd`. `sheet.py` has the shape of the sheet and `sheet_paint.py` its torn border. `board_paint.py` draws the board. Pictures: `TEST=looks_kindled tests/run_gallery.sh out=/some/dir body=the_snowbound sheet=turn`.
+
+**A character to choose.** Give it a body with the skeleton of the Risen, as above. Copy a file in `resources/characters/`, and add it to `hero_roster.tres`. The character screen, the HUD portrait, the gift and the saved choice follow from that file. `TEST=looks_hero tests/run_gallery.sh out=/some/dir hero=<id>` shows it standing, running, sliding and jumping in the game.
+
+**The view behind the main menu.** `art_source/menu_vista/` builds the castle, the ruins, the islands and the tree with one command, in about a second: see the opening comment of its `build_all.py`. Colours, mist, leaves and the beam are in `scripts/menu/` and `shaders/menu/`. Pictures: `TEST=looks_menu tests/run_gallery.sh out=/some/dir pages=main,character`.
 
 **A sound.** Add it to `tools/make_sounds.py`, or to `tools/make_enemy_sounds.py` for enemies and bosses. `movement_sounds()` stays last, because it sets its own seed. A real `.wav` with the same name in `assets/audio/` replaces a made one.
 
@@ -365,7 +383,7 @@ A test's name is its file: `movement` is `tests/test_movement.gd`, and its openi
 | Forest | `forest` `forest_deal` `forest_breaks` `slide_lines` |
 | Swarm and bodies | `horde` `bodies` `gore` `enemies` `bosses` `bosses_deep` `boss_rules` `army` |
 | Build | `progression` `class_ladder` `class_skills` `abilities` `schools` |
-| Run and screens | `run` `ui` `risen` |
+| Run and screens | `run` `ui` `menu` `menu_run` `risen` `kindled` |
 
 - Keep tests few. Test rules that can break without anyone noticing.
 - The bot dodges worse than a person. Compare builds with it, over several runs each. Do not read it as difficulty.

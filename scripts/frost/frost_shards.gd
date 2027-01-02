@@ -1,12 +1,12 @@
 class_name FrostShards
 extends Node3D
 ## Every piece of flying, hanging and falling ice in the level: Ice Shards,
-## the bars and icicles of Ice Prison, the blocks of Blizzard.
+## the bars and icicles of Ice Prison, the blocks in the wind of Blizzard.
 ##
 ##   var shards: FrostShards = FrostShards.find(self)
 ##   shards.fly(from, direction, hit)      then set pierce, range_left, ...
 ##   shards.hang(from, over, hit, 1.0)     flies up, hangs, falls after 1 s
-##   shards.drop(place, hit, 2.0, 1.8)     a block 2 m wide falls, hurts 1.8 m
+##   shards.hurl(goal, way, hit, 2.0, 1.8) a block 2 m wide flies in, hurts 1.8 m
 ##   shards.call_back(&"water_bolt", hit)  the stuck ones fly again
 ##
 ## At most CAPACITY exist at once. New ones are then left out (null).
@@ -23,7 +23,10 @@ const _STUCK_TIME: float = 9.0
 const _CALL_RANGE: float = 14.0
 const _HANG_SPEED: float = 16.0
 const FALL_SPEED: float = 30.0
-const _DROP_HEIGHT: float = 9.0
+## A block comes from this far off, this high, in m/s.
+const _HURL_RANGE: float = 7.5
+const _HURL_HEIGHT: float = 1.0
+const _HURL_SPEED: float = 19.0
 
 var _all: Array[FrostShard] = []
 var _horde: HordeSim
@@ -65,14 +68,20 @@ func hang(from: Vector3, over: Vector3, hit: HitInfo, seconds: float) -> FrostSh
 	return shard
 
 
-func drop(place: Vector3, hit: HitInfo, width: float, burst: float) -> FrostShard:
-	var shard: FrostShard = _make(place + Vector3.UP * _DROP_HEIGHT, hit)
+## A block of ice that flies `way` with the wind, low over the ground, and breaks at
+## `goal`. It hurts nobody before that.
+func hurl(goal: Vector3, way: Vector3, hit: HitInfo, width: float, burst: float) -> FrostShard:
+	var from: Vector3 = goal - way * _HURL_RANGE
+	from.y = _get_floor(from) + _HURL_HEIGHT
+	var shard: FrostShard = _make(from, hit)
 	if shard != null:
-		shard.state = FrostShard.State.FALLING
+		var flight: Vector3 = goal + Vector3.UP * _HURL_HEIGHT - from
+		shard.direction = flight.normalized()
+		shard.range_left = flight.length()
+		shard.speed = _HURL_SPEED
 		shard.is_block = true
 		shard.size = width
 		shard.burst = burst
-		shard.floor_height = _get_floor(place)
 	return shard
 
 
@@ -146,7 +155,7 @@ func _physics_process(delta: float) -> void:
 		var is_over: bool = false
 		match shard.state:
 			FrostShard.State.FLYING:
-				is_over = _fly_on(shard, delta)
+				is_over = _blow_on(shard, delta) if shard.is_block else _fly_on(shard, delta)
 			FrostShard.State.STUCK:
 				is_over = shard.age > _STUCK_TIME
 			FrostShard.State.HANGING:
@@ -173,6 +182,21 @@ func _fly_on(shard: FrostShard, delta: float) -> bool:
 	if shard.fetch != null and shard.fetch.turn(shard):
 		return false
 	return _leave(shard)
+
+
+## A block in the wind. Returns true when it broke.
+func _blow_on(shard: FrostShard, delta: float) -> bool:
+	var step: float = minf(shard.speed * delta, shard.range_left)
+	shard.position += shard.direction * step
+	shard.range_left -= step
+	if shard.range_left > 0.001:
+		return false
+	Hits.circle(self, shard.position, shard.burst, shard.hit)
+	IceShatter.throw(self, shard.position, 5, shard.direction * 6.0 + Vector3.UP * 1.5, shard.size * 0.4)
+	FrostFx.burst(self, shard.position + Vector3.DOWN * (_HURL_HEIGHT - 0.2), shard.burst * 1.15)
+	GameEvents.camera_shake_requested.emit(0.12)
+	Sfx.play(&"impact", -5.0)
+	return true
 
 
 ## It is spent. It breaks, or stays in the floor for the next volley (Ice Garden).
@@ -255,12 +279,6 @@ func _fall(shard: FrostShard, delta: float) -> bool:
 		return false
 	shard.position.y = shard.floor_height + 0.2
 	Hits.circle(self, shard.position, shard.burst, shard.hit)
-	if shard.is_block:
-		IceShatter.throw(self, shard.position + Vector3.UP * 0.4, 5, Vector3.UP * 2.5, shard.size * 0.4)
-		FrostFx.burst(self, shard.position, shard.burst * 1.15)
-		GameEvents.camera_shake_requested.emit(0.12)
-		Sfx.play(&"impact", -5.0)
-		return true
 	return _leave(shard)
 
 

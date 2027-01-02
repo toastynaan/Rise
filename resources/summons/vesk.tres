@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SummonType" format=3]
+
+[ext_resource type="Script" path="res://scripts/army/summon_type.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Vesk"
+max_health = 180.0
+speed = 10.5
+radius = 0.36
+body_scale = 1.1
+contact_damage = 12.0
+tint = Color(1, 1, 1, 1)
+look = 15
+attack = 0
+cuts = true
+attack_range = 1.9
+attack_interval = 0.6
+wind_up = 0.17
+follow_through = 0.2
+hit_radius = 1.6
+hit_force = 2.0
+home_radius = 3.0
+grip = 1

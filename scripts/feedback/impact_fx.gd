@@ -16,12 +16,14 @@ const _CAPACITY: int = 128
 ## Water belongs to the same school as ice and has a mark of its own: a splash, in the
 ## paints below (ink, deep, middle, core). It comes after the schools.
 const _WATER_MARK: int = 11
-const _WATER: Array[Color] = [Color("08174f"), Color("0a2ac0"), Color("1c9ff5"), Color("d9f0fa")]
+const _WATER: Array[Color] = [Color("1f7fe6"), Color("4fc0f7"), Color("a9e6fd"), Color("ffffff")]
 const _MOST_PER_TICK: int = 7
 ## Side effects never take the last places of a tick.
 const _MOST_SECONDARY: int = 3
 ## A wave of Force throws many at once, and its mark is a wide one.
 const _MOST_FORCE: int = 4
+## Water splashes on a body anyway, so its mark is small.
+const _WATER_SIZE: float = 0.55
 ## Fire already shows on a body that burns, so its mark is a small one.
 const _FIRE_SIZE: float = 0.55
 const _BONE_SIZE: float = 0.66
@@ -50,6 +52,8 @@ static func show_hit(source: Node, place: Vector3, direction: Vector3, hit: HitI
 		size *= 0.8
 	if hit.school == Schools.School.FIRE:
 		size *= _FIRE_SIZE
+	elif _is_water(hit):
+		size *= _WATER_SIZE
 	elif hit.school == Schools.School.NECROMANCY:
 		size *= _BONE_SIZE
 	if is_kill:

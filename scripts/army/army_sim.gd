@@ -24,6 +24,8 @@ extends Node3D
 ##                       fall and cost Souls to raise again.
 ##   the passing dead    raise_passing(). Fight for some seconds and
 ##                       crumble. No Souls, no grave.
+## Champions and the dead with a name (raise_champion, raise_named) belong to neither:
+## they stay until they fall, and cost nothing.
 ## Together 50 at most. A new body crumbles the oldest passing one if there
 ## is no room.
 ##
@@ -36,11 +38,13 @@ signal fell(summon: Summon, grave: Grave)
 signal grappled(summon: Summon, enemy_index: int)
 ## A summon began to climb out of a grave.
 signal climbed(summon: Summon, grave: Grave)
+## A summon's blow has just landed.
+signal struck(summon: Summon)
 
 ## What the player owns summons of. The first places of the roster.
 enum Unit { WARRIOR, ARCHER, COLOSSUS, ASSASSIN }
 ## Every body in the roster, in its order.
-enum Kind { WARRIOR, ARCHER, COLOSSUS, ASSASSIN, KNIGHT, COMMANDER, CHAMPION }
+enum Kind { WARRIOR, ARCHER, COLOSSUS, ASSASSIN, KNIGHT, COMMANDER, CHAMPION, CORVANE, URGAN, VESK, OSSIAN }
 
 const GROUP: String = "army"
 const UNIT_COUNT: int = 4
@@ -261,6 +265,16 @@ func raise_champion(place: Vector3) -> Summon:
 	if not _make_room():
 		return null
 	return _make(-1, Kind.CHAMPION, place)
+
+
+## Adds one of the four with a name. Like a champion he belongs to no unit: NamedDead
+## brings him back. `source` is the ability his damage counts for.
+func raise_named(kind: Kind, place: Vector3, source: StringName) -> Summon:
+	if not _make_room():
+		return null
+	var summon: Summon = _make(-1, kind, place)
+	summon.source = source
+	return summon
 
 
 ## Takes a summon away without it counting as a fall.

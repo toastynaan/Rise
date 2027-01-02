@@ -1,14 +1,25 @@
 extends SceneTree
-## Writes scenes/player/the_risen.tscn: the model, the AnimationTree that
-## blends its clips, and the scripts that move it. See RisenBody for the tree.
+## Writes the bodies the player can have, scenes/player/the_risen.tscn,
+## the_kindled.tscn and the_snowbound.tscn: the model, the AnimationTree that
+## blends its clips, and the scripts that move it. See RisenBody for the tree. All
+## have the same skeleton and nearly the same clips, so only what they wear is
+## different.
 ##
 ##   godot --headless -s tools/build_risen.gd
 ##
 ## Run it again after adding a clip in art_source/the_risen_crewneck/, or change
 ## the AnimationTree in the editor and leave this alone.
 
-const MODEL: String = "res://assets/characters/the_risen/the_risen.glb"
-const TARGET: String = "res://scenes/player/the_risen.tscn"
+## Model, scene, the script of what hangs loose with its name, and the look.
+const BODIES: Array[Array] = [
+	["the_risen", "Springs", "res://scripts/risen/risen_springs.gd", "res://scripts/risen/risen_look.gd"],
+	["the_kindled", "Cloak", "res://scripts/characters/kindled/kindled_cloak.gd", "res://scripts/characters/kindled/kindled_look.gd"],
+	["the_snowbound", "Sheet", "res://scripts/characters/snowbound/snowbound_sheet.gd", "res://scripts/characters/snowbound/snowbound_look.gd"],
+]
+## Runs before what hangs loose, for a body that carries something.
+const CARRIED: Dictionary[String, Array] = {
+	"the_snowbound": ["Board", "res://scripts/characters/snowbound/snowbound_board.gd"],
+}
 const SKELETON: String = "TheRisen/Skeleton3D"
 const SCRIPTS: String = "res://scripts/risen/"
 
@@ -32,40 +43,57 @@ var _root: Node3D
 
 
 func _initialize() -> void:
+	for body in BODIES:
+		_build(body[0], body[1], body[2], body[3])
+	quit()
+
+
+func _build(id: String, loose_name: String, loose_script: String, look_script: String) -> void:
 	_root = Node3D.new()
 	_root.name = "Body"
 	_root.set_script(load(SCRIPTS + "risen_body.gd"))
 	# With this flag the scene keeps a link to the model and not a copy of it.
-	var model: Node3D = (load(MODEL) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
+	var model: Node3D = (load("res://assets/characters/%s/%s.glb" % [id, id]) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE) as Node3D
 	model.name = "Model"
 	model.rotation.y = PI
 	_own(model, _root)
 	_root.set_editable_instance(model, true)
-	_add_skeleton_parts(model.get_node(SKELETON))
+	_add_skeleton_parts(model.get_node(SKELETON), CARRIED.get(id, []), [loose_name, loose_script])
 	_add_tree()
 	_own(_scripted(Node.new(), "Motion", "risen_motion.gd"), _root)
 	_own(_scripted(Node.new(), "Gestures", "risen_gestures.gd"), _root)
-	_own(_scripted(Node.new(), "Look", "risen_look.gd"), _root)
+	_own(_scripted(Node.new(), "Look", look_script), _root)
 	_own(_scripted(Node3D.new(), "Dust", "risen_dust.gd"), _root)
+	if id == "the_kindled":
+		_own(_scripted(Node3D.new(), "Fire", "res://scripts/characters/kindled/kindled_fire.gd"), _root)
 
+	var target: String = "res://scenes/player/%s.tscn" % id
 	var packed: PackedScene = PackedScene.new()
 	packed.pack(_root)
-	print("Saved ", TARGET, " result=", ResourceSaver.save(packed, TARGET))
+	print("Saved ", target, " result=", ResourceSaver.save(packed, target))
 	_root.free()
-	quit()
 
 
-func _add_skeleton_parts(skeleton: Node) -> void:
-	for part: Array in [["Lean", "risen_lean.gd"], ["Gaze", "risen_gaze.gd"], ["Feet", "risen_feet.gd"], ["Springs", "risen_springs.gd"]]:
-		var modifier: SkeletonModifier3D = _scripted(SkeletonModifier3D.new(), part[0], part[1]) as SkeletonModifier3D
-		# RisenBody switches these on once the player is ready.
-		modifier.active = part[0] == "Springs"
-		_own(modifier, skeleton)
+func _add_skeleton_parts(skeleton: Node, carried: Array, loose: Array) -> void:
+	# RisenBody switches these on once the player is ready.
+	for part: Array in [["Lean", "risen_lean.gd"], ["Gaze", "risen_gaze.gd"], ["Feet", "risen_feet.gd"]]:
+		_add_modifier(skeleton, part, false)
+	if not carried.is_empty():
+		_add_modifier(skeleton, carried, true)
+	_add_modifier(skeleton, loose, true)
+
+
+func _add_modifier(skeleton: Node, part: Array, is_active: bool) -> void:
+	var modifier: SkeletonModifier3D = _scripted(SkeletonModifier3D.new(), part[0], part[1]) as SkeletonModifier3D
+	modifier.active = is_active
+	_own(modifier, skeleton)
 
 
 func _scripted(node: Node, node_name: String, file: String) -> Node:
 	node.name = node_name
-	node.set_script(load(SCRIPTS + file))
+	if not file.begins_with("res://"):
+		file = SCRIPTS + file
+	node.set_script(load(file))
 	return node
 
 

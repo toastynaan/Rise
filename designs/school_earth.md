@@ -213,7 +213,7 @@ All five below are new (N), except the abilities being transformed, which keep t
 | Piece | What it does |
 |---|---|
 | Quake → Cold Break | Every stone it reaches leaves at the same moment, each toward a different Frozen enemy |
-| Blizzard → Hailstones | The storm also drops smooth round stones that lie ready on the floor, up to six for each storm |
+| Blizzard → Hailstones | The wind also carries smooth round stones and leaves them ready on the floor, up to six for each storm |
 | Ice Prison → Bumper | Stones that hit the prison bounce off twice as fast. Their damage goes into the Brittle ice, so a tough enemy in the middle of the room takes every shot |
 | New: **Wandering Stone** | Every 14 s one great round stone glides slowly across the room for six seconds. At each bounce it turns toward the nearest Frozen enemy. The floor behind it is ice that leaves enemies Chilled. One at a time |
 | Hand-fired skill: **Polished Floor** | A lane 14 m long and 6 m wide turns to glass-smooth ice where the player aims. Up to 30 normal enemies on it lose their footing and slide to the far end, together with every stone in the lane. The lane stays for four seconds, and stones on it never slow down. Heavy enemies and bosses keep their feet and are hit by what slides past |

@@ -139,6 +139,7 @@ func _end(outcome: Outcome) -> void:
 	if phase == Phase.ENDED:
 		return
 	_set_phase(Phase.ENDED)
+	Ascent.end_run()
 	run_ended.emit(outcome)
 
 

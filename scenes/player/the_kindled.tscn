@@ -1,0 +1,342 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/risen/risen_body.gd" id="1_juas7"]
+[ext_resource type="PackedScene" path="res://assets/characters/the_kindled/the_kindled.glb" id="2_tpe8y"]
+[ext_resource type="Script" path="res://scripts/risen/risen_lean.gd" id="3_gnf7l"]
+[ext_resource type="Script" path="res://scripts/risen/risen_gaze.gd" id="4_c7bdp"]
+[ext_resource type="Script" path="res://scripts/risen/risen_feet.gd" id="5_exdic"]
+[ext_resource type="Script" path="res://scripts/characters/kindled/kindled_cloak.gd" id="6_38kn4"]
+[ext_resource type="Script" path="res://scripts/risen/risen_motion.gd" id="7_kscox"]
+[ext_resource type="Script" path="res://scripts/risen/risen_gestures.gd" id="8_43tqq"]
+[ext_resource type="Script" path="res://scripts/characters/kindled/kindled_look.gd" id="9_11d3o"]
+[ext_resource type="Script" path="res://scripts/risen/risen_dust.gd" id="10_43d2p"]
+[ext_resource type="Script" path="res://scripts/characters/kindled/kindled_fire.gd" id="11_uvops"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7opj8"]
+animation = &"fall"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v4304"]
+animation = &"rise"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_my8dn"]
+sync_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_7opj8")
+blend_point_0/pos = -1.0
+blend_point_0/name = &"fall"
+blend_point_1/node = SubResource("AnimationNodeAnimation_v4304")
+blend_point_1/pos = 1.0
+blend_point_1/name = &"rise"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_ss7fb"]
+filter_enabled = true
+filters = ["TheRisen/Skeleton3D:chest", "TheRisen/Skeleton3D:forearm.L", "TheRisen/Skeleton3D:forearm.R", "TheRisen/Skeleton3D:hand.L", "TheRisen/Skeleton3D:hand.R", "TheRisen/Skeleton3D:head", "TheRisen/Skeleton3D:index_1.L", "TheRisen/Skeleton3D:index_1.R", "TheRisen/Skeleton3D:index_2.L", "TheRisen/Skeleton3D:index_2.R", "TheRisen/Skeleton3D:jaw", "TheRisen/Skeleton3D:little_1.L", "TheRisen/Skeleton3D:little_1.R", "TheRisen/Skeleton3D:little_2.L", "TheRisen/Skeleton3D:little_2.R", "TheRisen/Skeleton3D:middle_1.L", "TheRisen/Skeleton3D:middle_1.R", "TheRisen/Skeleton3D:middle_2.L", "TheRisen/Skeleton3D:middle_2.R", "TheRisen/Skeleton3D:neck", "TheRisen/Skeleton3D:ring_1.L", "TheRisen/Skeleton3D:ring_1.R", "TheRisen/Skeleton3D:ring_2.L", "TheRisen/Skeleton3D:ring_2.R", "TheRisen/Skeleton3D:shoulder.L", "TheRisen/Skeleton3D:shoulder.R", "TheRisen/Skeleton3D:thumb_1.L", "TheRisen/Skeleton3D:thumb_1.R", "TheRisen/Skeleton3D:thumb_2.L", "TheRisen/Skeleton3D:thumb_2.R", "TheRisen/Skeleton3D:upper_arm.L", "TheRisen/Skeleton3D:upper_arm.R"]
+fadein_time = 0.06
+fadeout_time = 0.25
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_p6m2b"]
+animation = &"cast_both"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_vupv6"]
+filter_enabled = true
+filters = ["TheRisen/Skeleton3D:chest", "TheRisen/Skeleton3D:forearm.L", "TheRisen/Skeleton3D:forearm.R", "TheRisen/Skeleton3D:hand.L", "TheRisen/Skeleton3D:hand.R", "TheRisen/Skeleton3D:head", "TheRisen/Skeleton3D:index_1.L", "TheRisen/Skeleton3D:index_1.R", "TheRisen/Skeleton3D:index_2.L", "TheRisen/Skeleton3D:index_2.R", "TheRisen/Skeleton3D:jaw", "TheRisen/Skeleton3D:little_1.L", "TheRisen/Skeleton3D:little_1.R", "TheRisen/Skeleton3D:little_2.L", "TheRisen/Skeleton3D:little_2.R", "TheRisen/Skeleton3D:middle_1.L", "TheRisen/Skeleton3D:middle_1.R", "TheRisen/Skeleton3D:middle_2.L", "TheRisen/Skeleton3D:middle_2.R", "TheRisen/Skeleton3D:neck", "TheRisen/Skeleton3D:ring_1.L", "TheRisen/Skeleton3D:ring_1.R", "TheRisen/Skeleton3D:ring_2.L", "TheRisen/Skeleton3D:ring_2.R", "TheRisen/Skeleton3D:shoulder.L", "TheRisen/Skeleton3D:shoulder.R", "TheRisen/Skeleton3D:thumb_1.L", "TheRisen/Skeleton3D:thumb_1.R", "TheRisen/Skeleton3D:thumb_2.L", "TheRisen/Skeleton3D:thumb_2.R", "TheRisen/Skeleton3D:upper_arm.L", "TheRisen/Skeleton3D:upper_arm.R"]
+fadein_time = 0.05
+fadeout_time = 0.18
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m2ulh"]
+animation = &"cast_left"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_xgpsp"]
+filter_enabled = true
+filters = ["TheRisen/Skeleton3D:chest", "TheRisen/Skeleton3D:forearm.L", "TheRisen/Skeleton3D:forearm.R", "TheRisen/Skeleton3D:hand.L", "TheRisen/Skeleton3D:hand.R", "TheRisen/Skeleton3D:head", "TheRisen/Skeleton3D:index_1.L", "TheRisen/Skeleton3D:index_1.R", "TheRisen/Skeleton3D:index_2.L", "TheRisen/Skeleton3D:index_2.R", "TheRisen/Skeleton3D:jaw", "TheRisen/Skeleton3D:little_1.L", "TheRisen/Skeleton3D:little_1.R", "TheRisen/Skeleton3D:little_2.L", "TheRisen/Skeleton3D:little_2.R", "TheRisen/Skeleton3D:middle_1.L", "TheRisen/Skeleton3D:middle_1.R", "TheRisen/Skeleton3D:middle_2.L", "TheRisen/Skeleton3D:middle_2.R", "TheRisen/Skeleton3D:neck", "TheRisen/Skeleton3D:ring_1.L", "TheRisen/Skeleton3D:ring_1.R", "TheRisen/Skeleton3D:ring_2.L", "TheRisen/Skeleton3D:ring_2.R", "TheRisen/Skeleton3D:shoulder.L", "TheRisen/Skeleton3D:shoulder.R", "TheRisen/Skeleton3D:thumb_1.L", "TheRisen/Skeleton3D:thumb_1.R", "TheRisen/Skeleton3D:thumb_2.L", "TheRisen/Skeleton3D:thumb_2.R", "TheRisen/Skeleton3D:upper_arm.L", "TheRisen/Skeleton3D:upper_arm.R"]
+fadein_time = 0.05
+fadeout_time = 0.18
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pt5tk"]
+animation = &"cast_right"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_yuilx"]
+filter_enabled = true
+filters = ["TheRisen/Skeleton3D:chest", "TheRisen/Skeleton3D:forearm.L", "TheRisen/Skeleton3D:forearm.R", "TheRisen/Skeleton3D:hand.L", "TheRisen/Skeleton3D:hand.R", "TheRisen/Skeleton3D:head", "TheRisen/Skeleton3D:index_1.L", "TheRisen/Skeleton3D:index_1.R", "TheRisen/Skeleton3D:index_2.L", "TheRisen/Skeleton3D:index_2.R", "TheRisen/Skeleton3D:jaw", "TheRisen/Skeleton3D:little_1.L", "TheRisen/Skeleton3D:little_1.R", "TheRisen/Skeleton3D:little_2.L", "TheRisen/Skeleton3D:little_2.R", "TheRisen/Skeleton3D:middle_1.L", "TheRisen/Skeleton3D:middle_1.R", "TheRisen/Skeleton3D:middle_2.L", "TheRisen/Skeleton3D:middle_2.R", "TheRisen/Skeleton3D:neck", "TheRisen/Skeleton3D:ring_1.L", "TheRisen/Skeleton3D:ring_1.R", "TheRisen/Skeleton3D:ring_2.L", "TheRisen/Skeleton3D:ring_2.R", "TheRisen/Skeleton3D:shoulder.L", "TheRisen/Skeleton3D:shoulder.R", "TheRisen/Skeleton3D:thumb_1.L", "TheRisen/Skeleton3D:thumb_1.R", "TheRisen/Skeleton3D:thumb_2.L", "TheRisen/Skeleton3D:thumb_2.R", "TheRisen/Skeleton3D:upper_arm.L", "TheRisen/Skeleton3D:upper_arm.R"]
+fadein_time = 0.05
+fadeout_time = 0.18
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_eexpo"]
+animation = &"cast_slash"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5c2vk"]
+animation = &"dash"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1uji3"]
+animation = &"death"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_35byu"]
+fadein_time = 0.35
+fadeout_time = 0.45
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_882i6"]
+animation = &"fidget_hand"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_siaij"]
+fadein_time = 0.35
+fadeout_time = 0.4
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r8mi5"]
+animation = &"fidget_neck"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_57h7s"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_rpu5p"]
+filter_enabled = true
+filters = ["TheRisen/Skeleton3D:chest", "TheRisen/Skeleton3D:forearm.L", "TheRisen/Skeleton3D:forearm.R", "TheRisen/Skeleton3D:hand.L", "TheRisen/Skeleton3D:hand.R", "TheRisen/Skeleton3D:head", "TheRisen/Skeleton3D:index_1.L", "TheRisen/Skeleton3D:index_1.R", "TheRisen/Skeleton3D:index_2.L", "TheRisen/Skeleton3D:index_2.R", "TheRisen/Skeleton3D:jaw", "TheRisen/Skeleton3D:little_1.L", "TheRisen/Skeleton3D:little_1.R", "TheRisen/Skeleton3D:little_2.L", "TheRisen/Skeleton3D:little_2.R", "TheRisen/Skeleton3D:middle_1.L", "TheRisen/Skeleton3D:middle_1.R", "TheRisen/Skeleton3D:middle_2.L", "TheRisen/Skeleton3D:middle_2.R", "TheRisen/Skeleton3D:neck", "TheRisen/Skeleton3D:ring_1.L", "TheRisen/Skeleton3D:ring_1.R", "TheRisen/Skeleton3D:ring_2.L", "TheRisen/Skeleton3D:ring_2.R", "TheRisen/Skeleton3D:shoulder.L", "TheRisen/Skeleton3D:shoulder.R", "TheRisen/Skeleton3D:thumb_1.L", "TheRisen/Skeleton3D:thumb_1.R", "TheRisen/Skeleton3D:thumb_2.L", "TheRisen/Skeleton3D:thumb_2.R", "TheRisen/Skeleton3D:upper_arm.L", "TheRisen/Skeleton3D:upper_arm.R"]
+fadein_time = 0.03
+fadeout_time = 0.16
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1lyc0"]
+animation = &"hurt"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_j08ym"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2yq3t"]
+animation = &"jog"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gaops"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_8s7km"]
+min_space = 0.0
+sync_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_2yq3t")
+blend_point_0/pos = 0.0
+blend_point_0/name = &"jog"
+blend_point_1/node = SubResource("AnimationNodeAnimation_gaops")
+blend_point_1/pos = 1.0
+blend_point_1/name = &"run"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_8021l"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_b0c6b"]
+animation = &"slide"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_jf61v"]
+xfade_time = 0.12
+input_0/name = "ground"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = false
+input_1/name = "air"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "slide"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "dash"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "surf"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+input_5/name = "death"
+input_5/auto_advance = false
+input_5/break_loop_at_end = false
+input_5/reset = true
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_7rhmt"]
+animation = &"surf"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_ekia0"]
+nodes/output/position = Vector2(1520, 160)
+nodes/idle/node = SubResource("AnimationNodeAnimation_j08ym")
+nodes/idle/position = Vector2(-900, 0)
+nodes/move/node = SubResource("AnimationNodeBlendSpace1D_8s7km")
+nodes/move/position = Vector2(-1100, 160)
+nodes/pace/node = SubResource("AnimationNodeTimeScale_8021l")
+nodes/pace/position = Vector2(-900, 160)
+nodes/ground/node = SubResource("AnimationNodeBlend2_57h7s")
+nodes/ground/position = Vector2(-680, 60)
+nodes/air/node = SubResource("AnimationNodeBlendSpace1D_my8dn")
+nodes/air/position = Vector2(-680, 240)
+nodes/slide/node = SubResource("AnimationNodeAnimation_b0c6b")
+nodes/slide/position = Vector2(-680, 380)
+nodes/dash/node = SubResource("AnimationNodeAnimation_5c2vk")
+nodes/dash/position = Vector2(-680, 520)
+nodes/surf/node = SubResource("AnimationNodeAnimation_7rhmt")
+nodes/surf/position = Vector2(-680, 660)
+nodes/death/node = SubResource("AnimationNodeAnimation_1uji3")
+nodes/death/position = Vector2(-680, 800)
+nodes/stance/node = SubResource("AnimationNodeTransition_jf61v")
+nodes/stance/position = Vector2(-420, 160)
+nodes/fidget_neck_clip/node = SubResource("AnimationNodeAnimation_r8mi5")
+nodes/fidget_neck_clip/position = Vector2(-160, 380)
+nodes/fidget_neck/node = SubResource("AnimationNodeOneShot_siaij")
+nodes/fidget_neck/position = Vector2(-160, 160)
+nodes/fidget_hand_clip/node = SubResource("AnimationNodeAnimation_882i6")
+nodes/fidget_hand_clip/position = Vector2(80, 380)
+nodes/fidget_hand/node = SubResource("AnimationNodeOneShot_35byu")
+nodes/fidget_hand/position = Vector2(80, 160)
+nodes/cast_right_clip/node = SubResource("AnimationNodeAnimation_pt5tk")
+nodes/cast_right_clip/position = Vector2(320, 380)
+nodes/cast_right/node = SubResource("AnimationNodeOneShot_xgpsp")
+nodes/cast_right/position = Vector2(320, 160)
+nodes/cast_left_clip/node = SubResource("AnimationNodeAnimation_m2ulh")
+nodes/cast_left_clip/position = Vector2(560, 380)
+nodes/cast_left/node = SubResource("AnimationNodeOneShot_vupv6")
+nodes/cast_left/position = Vector2(560, 160)
+nodes/cast_slash_clip/node = SubResource("AnimationNodeAnimation_eexpo")
+nodes/cast_slash_clip/position = Vector2(800, 380)
+nodes/cast_slash/node = SubResource("AnimationNodeOneShot_yuilx")
+nodes/cast_slash/position = Vector2(800, 160)
+nodes/cast_both_clip/node = SubResource("AnimationNodeAnimation_p6m2b")
+nodes/cast_both_clip/position = Vector2(1040, 380)
+nodes/cast_both/node = SubResource("AnimationNodeOneShot_ss7fb")
+nodes/cast_both/position = Vector2(1040, 160)
+nodes/hurt_clip/node = SubResource("AnimationNodeAnimation_1lyc0")
+nodes/hurt_clip/position = Vector2(1280, 380)
+nodes/hurt/node = SubResource("AnimationNodeOneShot_rpu5p")
+nodes/hurt/position = Vector2(1280, 160)
+node_connections = [&"output", 0, &"hurt", &"pace", 0, &"move", &"ground", 0, &"idle", &"ground", 1, &"pace", &"stance", 0, &"ground", &"stance", 1, &"air", &"stance", 2, &"slide", &"stance", 3, &"dash", &"stance", 4, &"surf", &"stance", 5, &"death", &"fidget_neck", 0, &"stance", &"fidget_neck", 1, &"fidget_neck_clip", &"fidget_hand", 0, &"fidget_neck", &"fidget_hand", 1, &"fidget_hand_clip", &"cast_right", 0, &"fidget_hand", &"cast_right", 1, &"cast_right_clip", &"cast_left", 0, &"cast_right", &"cast_left", 1, &"cast_left_clip", &"cast_slash", 0, &"cast_left", &"cast_slash", 1, &"cast_slash_clip", &"cast_both", 0, &"cast_slash", &"cast_both", 1, &"cast_both_clip", &"hurt", 0, &"cast_both", &"hurt", 1, &"hurt_clip"]
+
+[node name="Body" type="Node3D" unique_id=1714590989]
+script = ExtResource("1_juas7")
+
+[node name="Model" parent="." unique_id=1580623418 instance=ExtResource("2_tpe8y")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="Lean" type="SkeletonModifier3D" parent="Model/TheRisen/Skeleton3D" parent_id_path=PackedInt32Array(1580623418, 397577817) index="2" unique_id=1173911132]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = false
+influence = 1.0
+script = ExtResource("3_gnf7l")
+
+[node name="Gaze" type="SkeletonModifier3D" parent="Model/TheRisen/Skeleton3D" parent_id_path=PackedInt32Array(1580623418, 397577817) index="3" unique_id=487802291]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = false
+influence = 1.0
+script = ExtResource("4_c7bdp")
+
+[node name="Feet" type="SkeletonModifier3D" parent="Model/TheRisen/Skeleton3D" parent_id_path=PackedInt32Array(1580623418, 397577817) index="4" unique_id=806414013]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = false
+influence = 1.0
+script = ExtResource("5_exdic")
+
+[node name="Cloak" type="SkeletonModifier3D" parent="Model/TheRisen/Skeleton3D" parent_id_path=PackedInt32Array(1580623418, 397577817) index="5" unique_id=386696439]
+unique_name_in_owner = false
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("6_38kn4")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1688799060]
+tree_root = SubResource("AnimationNodeBlendTree_ekia0")
+anim_player = NodePath("../Model/AnimationPlayer")
+parameters/move/blend_position = 0.0
+parameters/move/observer = null
+parameters/pace/scale = 1.0
+parameters/ground/blend_amount = 0.0
+parameters/air/blend_position = 0.0
+parameters/air/observer = null
+parameters/stance/current_state = ""
+parameters/stance/transition_request = ""
+parameters/stance/current_index = -1
+parameters/stance/observer = null
+parameters/fidget_neck/active = false
+parameters/fidget_neck/internal_active = false
+parameters/fidget_neck/request = 0
+parameters/fidget_neck/observer = null
+parameters/fidget_hand/active = false
+parameters/fidget_hand/internal_active = false
+parameters/fidget_hand/request = 0
+parameters/fidget_hand/observer = null
+parameters/cast_right/active = false
+parameters/cast_right/internal_active = false
+parameters/cast_right/request = 0
+parameters/cast_right/observer = null
+parameters/cast_left/active = false
+parameters/cast_left/internal_active = false
+parameters/cast_left/request = 0
+parameters/cast_left/observer = null
+parameters/cast_slash/active = false
+parameters/cast_slash/internal_active = false
+parameters/cast_slash/request = 0
+parameters/cast_slash/observer = null
+parameters/cast_both/active = false
+parameters/cast_both/internal_active = false
+parameters/cast_both/request = 0
+parameters/cast_both/observer = null
+parameters/hurt/active = false
+parameters/hurt/internal_active = false
+parameters/hurt/request = 0
+parameters/hurt/observer = null
+
+[node name="Motion" type="Node" parent="." unique_id=52158110]
+script = ExtResource("7_kscox")
+
+[node name="Gestures" type="Node" parent="." unique_id=1200767597]
+script = ExtResource("8_43tqq")
+
+[node name="Look" type="Node" parent="." unique_id=632841756]
+script = ExtResource("9_11d3o")
+
+[node name="Dust" type="Node3D" parent="." unique_id=1604183940]
+script = ExtResource("10_43d2p")
+
+[node name="Fire" type="Node3D" parent="." unique_id=1863744861]
+script = ExtResource("11_uvops")
+
+[editable path="Model"]

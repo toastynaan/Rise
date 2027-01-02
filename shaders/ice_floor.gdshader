@@ -1,15 +1,24 @@
-// Frozen floor, seen from above on a flat square: rime, clear ice or deep
-// snow. Used by IceSheetsView.
+// Frozen floor: rime, clear ice or deep snow. It is projected onto the ground, so that
+// it follows hills. Made for a box of 2 m. Used by IceSheetsView.
 // INSTANCE_CUSTOM  x = seed, y = how solid it is (0 to 1),
 //                  z = 0 for rime, 1 for ice, 2 for snow,
 //                  w = how far it has grown (0 to 1)
 shader_type spatial;
-render_mode blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+render_mode blend_premul_alpha, cull_front, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 
 #include "res://shaders/paint.gdshaderinc"
+#include "res://schools/water/shared/on_ground.gdshaderinc"
+
+// Half the height of the box. As in ice_sheets_view.gd.
+const float DEEP = 1.0;
 
 varying flat vec4 custom;
-varying vec2 place;
+varying flat float size;
+// The box of this sheet. In fragment(), MODEL_MATRIX is that of the whole batch.
+varying flat vec3 box_x;
+varying flat vec3 box_y;
+varying flat vec3 box_z;
+varying flat vec3 middle;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -40,11 +49,23 @@ float cells(vec2 p) {
 
 void vertex() {
 	custom = INSTANCE_CUSTOM;
-	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	size = length(MODEL_MATRIX[0].xyz);
+	box_x = MODEL_MATRIX[0].xyz / size;
+	box_y = MODEL_MATRIX[1].xyz;
+	box_z = MODEL_MATRIX[2].xyz / size;
+	middle = MODEL_MATRIX[3].xyz;
 }
 
 void fragment() {
-	vec2 at = UV * 2.0 - 1.0;
+	vec3 world;
+	mat4 box = mat4(vec4(box_x, 0.0), vec4(box_y, 0.0), vec4(box_z, 0.0), vec4(middle, 1.0));
+	vec3 found = get_spot(SCREEN_UV, INV_PROJECTION_MATRIX, INV_VIEW_MATRIX, box, world);
+	if (!is_on_ground(found, world, DEEP)) {
+		discard;
+	}
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	vec2 place = world.xz;
+	vec2 at = found.xz / size;
 	float reach = length(at) / max(custom.w, 0.01);
 	vec2 spot = place + custom.x * 13.0;
 	float rough = noise(spot * 1.9) * 0.6 + noise(spot * 6.0) * 0.4;

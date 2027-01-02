@@ -57,7 +57,7 @@ func _step(delta: float) -> void:
 	if not is_instance_valid(_snow):
 		return
 	_snow.global_position = player.global_position
-	_snow.set_storm(_SNOW_RADIUS, false, 0.0, player.global_position)
+	_snow.blow(_SNOW_RADIUS, Vector3.FORWARD, minf(winter_left, 1.0), true)
 	if winter_left <= 0.0:
 		_snow.leave_behind()
 		_snow = null

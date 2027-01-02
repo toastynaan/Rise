@@ -115,6 +115,10 @@ func _build() -> void:
 	again.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	again.pressed.connect(GamePause.restart_level)
 	_content.add_child(again)
+	var menu: Button = UiKit.button("Main menu")
+	menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	menu.pressed.connect(Ascent.open_menu)
+	_content.add_child(menu)
 	var quit: Button = UiKit.button("Quit")
 	quit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	quit.pressed.connect(get_tree().quit)

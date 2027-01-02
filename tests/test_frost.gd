@@ -46,14 +46,7 @@ func _test_tiers() -> void:
 				await _reset()
 				_spawn_crowd()
 				var before: float = player.damage_log.get_amount(id)
-				var used: Ability = _use(id, tier, form, 3)
-				if id == &"blizzard":
-					await _run_circle(80)
-					# It trails on a rope, so a small one can miss a crowd that
-					# stands around the player.
-					var storm: BlizzardStorm = used.get("_storm")
-					for n in 4:
-						spawn_tough(storm.global_position + _around(n, 4, 1.0))
+				_use(id, tier, form, 3)
 				var dealt: bool = await _wait_for(func() -> bool: return player.damage_log.get_amount(id) > before, 200)
 				await frames(40)
 				check("%s, tier %d, form %d" % [id, tier, form], dealt, "%.0f damage" % (player.damage_log.get_amount(id) - before))
@@ -229,14 +222,33 @@ func _test_prison() -> void:
 func _test_blizzard() -> void:
 	section("Blizzard")
 	await _reset()
+	await _hold_crowd(OPEN_GROUND + Vector3(0.0, 0.0, -6.0), 8, 1.0)
+	_use(&"blizzard", 2, 0, 1)
+	var sides: Dictionary = {}
+	var far: Vector2 = Vector2.ZERO
+	var highest: float = 0.0
+	var most_frozen: int = 0
+	for n in 300:
+		await frames(1)
+		for wind: BlizzardStorm in get_tree().root.find_children("*", "BlizzardStorm", true, false):
+			sides[roundi(wind.path.way.x)] = true
+			far = Vector2(minf(far.x, wind.global_position.x), maxf(far.y, wind.global_position.x))
+		most_frozen = maxi(most_frozen, ice.count_frozen())
+		for block in FrostShards.find(self).get_all():
+			highest = maxf(highest, block.position.y)
+	check("it blows across from side to side", sides.has(1) and sides.has(-1) and far.x < -4.0 and far.y > 4.0, "from %.1f to %.1f m" % [far.x, far.y])
+	check("its blocks fly in low", highest > 0.5 and highest < 2.0, "%.1f m high" % highest)
+	check("who stays in it freezes", most_frozen > 0, "%d at once" % most_frozen)
+
+	await _reset()
 	await _hold_crowd(OPEN_GROUND + Vector3(0.0, 0.0, 5.0), 6, 1.0)
 	_use(&"blizzard", 4, 0, 1)
 	await frames(10)
 	var storm: BlizzardStorm = get_tree().root.find_children("*", "BlizzardStorm", true, false)[0]
-	check("it hangs behind the player", storm.global_position.distance_to(player.global_position) > 5.0 or storm.is_closed())
 	check("standing still calls it", await _wait_for(func() -> bool: return storm.is_closed(), 120))
+	check("the wind turns around the player", absf(storm.call("_get_wind", storm.global_position + Vector3.RIGHT).dot(Vector3.RIGHT)) < 0.1)
 	await _run_circle(100)
-	check("running drags it along", storm.global_position.distance_to(player.global_position) <= 7.6 and not storm.is_closed())
+	check("running lets it go", not storm.is_closed())
 	storm.time_left = -1.0
 	await frames(5)
 	check("an endless one never stops", is_instance_valid(storm) and not storm.is_queued_for_deletion())

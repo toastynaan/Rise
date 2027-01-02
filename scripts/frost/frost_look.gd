@@ -13,7 +13,11 @@ const FLESH_TINT: Color = Color(0.72, 0.11, 0.12)
 ## Ice made of blood. See RedSpikes.
 const RED_TINT: Color = Color(0.8, 0.045, 0.05)
 
+const _CRYSTAL_SHADER: Shader = preload("res://schools/water/shared/crystal.gdshader")
+
 static var _ice: ShaderMaterial
+static var _crystal: ShaderMaterial
+static var _tall_spike: ArrayMesh
 static var _spike: ArrayMesh
 static var _cluster: ArrayMesh
 static var _chunk: ArrayMesh
@@ -44,6 +48,34 @@ static func ice_single(grain: float = 1.4) -> ShaderMaterial:
 	material.set_shader_parameter("use_single_tint", true)
 	material.set_shader_parameter("grain", grain)
 	return material
+
+
+## Clear ice, for everything that is made of crystals.
+static func crystal() -> ShaderMaterial:
+	if _crystal == null:
+		_crystal = ShaderMaterial.new()
+		_crystal.shader = _CRYSTAL_SHADER
+	return _crystal
+
+
+## The same for a mesh that stands alone, not in a batch.
+static func crystal_single(foot_light: float = 0.4) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = _CRYSTAL_SHADER
+	material.set_shader_parameter("is_single", true)
+	material.set_shader_parameter("foot_light", foot_light)
+	return material
+
+
+## A long crystal 1 m high with two short ones at its foot. Together they are 1 m wide.
+static func get_tall_spike() -> ArrayMesh:
+	if _tall_spike == null:
+		var tool: SurfaceTool = _begin()
+		_add_crystal(tool, Transform3D.IDENTITY, 0.32, 1.0, 5, 0.24)
+		_add_crystal(tool, Transform3D(Basis(Vector3.BACK, -0.42), Vector3(0.16, 0.0, 0.08)), 0.19, 0.52, 5, 0.28)
+		_add_crystal(tool, Transform3D(Basis(Vector3(0.6, 0.0, 0.8).normalized(), 0.50), Vector3(-0.15, 0.0, -0.10)), 0.16, 0.38, 4, 0.30)
+		_tall_spike = _finish(tool)
+	return _tall_spike
 
 
 ## A crystal 1 m high on a foot 1 m wide, standing on its origin.
@@ -154,15 +186,16 @@ static func _finish(tool: SurfaceTool) -> ArrayMesh:
 	return tool.commit()
 
 
-## A column with a slanted point, growing along +Y.
-static func _add_crystal(tool: SurfaceTool, at: Transform3D, radius: float, height: float, sides: int) -> void:
-	var tip: Vector3 = at * Vector3(radius * 0.25, height, 0.0)
+## A column with a slanted point, growing along +Y. `neck` is how far up it is widest.
+## UV.x goes across each face, UV.y up.
+static func _add_crystal(tool: SurfaceTool, at: Transform3D, radius: float, height: float, sides: int, neck: float = 0.42) -> void:
+	var tip: Vector3 = Vector3(radius * 0.25, height, 0.0)
 	for n in sides:
-		var a: float = TAU * n / sides
-		var b: float = TAU * (n + 1) / sides
-		var foot_a: Vector3 = at * Vector3(cos(a) * radius * 0.8, 0.0, sin(a) * radius * 0.8)
-		var foot_b: Vector3 = at * Vector3(cos(b) * radius * 0.8, 0.0, sin(b) * radius * 0.8)
-		var neck_a: Vector3 = at * Vector3(cos(a) * radius, height * (0.42 + 0.12 * (n % 2)), sin(a) * radius)
-		var neck_b: Vector3 = at * Vector3(cos(b) * radius, height * (0.42 + 0.12 * ((n + 1) % sides % 2)), sin(b) * radius)
-		for corner: Vector3 in [foot_a, neck_b, foot_b, foot_a, neck_a, neck_b, neck_a, tip, neck_b]:
-			tool.add_vertex(corner)
+		var rows: Array[Array] = []
+		for corner: int in [n, n + 1]:
+			var way: Vector3 = Vector3(cos(TAU * corner / sides), 0.0, sin(TAU * corner / sides)) * radius
+			rows.append([way * 0.8, way + Vector3.UP * height * (neck + 0.12 * (corner % sides % 2))])
+		for place: Vector3i in [Vector3i(0, 0, 0), Vector3i(1, 1, 0), Vector3i(1, 0, 0), Vector3i(0, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 1, 0), Vector3i(0, 1, 0), Vector3i(0, 0, 1), Vector3i(1, 1, 0)]:
+			var point: Vector3 = tip if place.z == 1 else rows[place.x][place.y]
+			tool.set_uv(Vector2(0.5 if place.z == 1 else float(place.x), point.y / height))
+			tool.add_vertex(at * point)

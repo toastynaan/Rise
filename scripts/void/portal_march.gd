@@ -61,7 +61,7 @@ func think() -> void:
 				continue
 			for summon in army.summons:
 				var key: int = summon.get_instance_id()
-				if _ways.has(key) or not summon.is_up() or summon.type.attack == SummonType.Attack.RANGED:
+				if _ways.has(key) or not summon.is_up() or summon.type.stays_back():
 					continue
 				if summon.position.distance_to(ends[n]) > _WALK or now - int(_traveled_at.get(key, -_AGAIN_TICKS)) < _AGAIN_TICKS:
 					continue

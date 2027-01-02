@@ -31,13 +31,26 @@ var _socket_material: StandardMaterial3D = StandardMaterial3D.new()
 
 
 func _ready() -> void:
+	_dress()
+	if _player != null:
+		_connect.call_deferred()
+
+
+## Gives the model its materials. Another character has others: see KindledLook.
+func _dress() -> void:
 	_body_material.shader = BODY_SHADER
 	_socket_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_socket_material.albedo_color = _SOCKET_COLOR
 	(_body.skeleton.get_node("Body") as MeshInstance3D).material_override = _body_material
 	(_body.skeleton.get_node("Eyes") as MeshInstance3D).material_override = _socket_material
-	if _player != null:
-		_connect.call_deferred()
+
+
+## Dresses the copy of him in the portrait. It wears the very same materials, so
+## it flashes and glows with him.
+func dress_portrait(skeleton: Skeleton3D) -> void:
+	for part: String in ["Body", "Eyes"]:
+		var worn: MeshInstance3D = _body.skeleton.get_node(part) as MeshInstance3D
+		(skeleton.get_node(part) as MeshInstance3D).material_override = worn.material_override
 
 
 func _connect() -> void:

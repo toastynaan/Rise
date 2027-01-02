@@ -1,23 +1,21 @@
 class_name WaterCurrent
-extends MeshInstance3D
+extends Node3D
 ## Shallow water that stays on the ground for a while and runs one way. Enemies in it
 ## are pushed along, so they get to the player later. It deals no damage.
 ##
 ##   WaterCurrent.pour_lane(self, from, to, 1.2, 2.0)     half its width, seconds
 ##   WaterCurrent.pour_pool(self, place, 3.0, 2.0)        it runs outward
 
-const _SHADER: Shader = preload("res://schools/water/shared/shallow.gdshader")
 ## How fast it pushes, in m/s. Heavy enemies and bosses stand in it.
 const _PACE: float = 2.3
 const _RUNS_OFF: float = 0.5
 const _OVER_GROUND: float = 0.07
 
-static var _paint: ShaderMaterial
-
 var _way: Vector3 = Vector3.ZERO
 var _half_size: Vector2 = Vector2.ONE
 var _time_left: float = 2.0
 var _horde: HordeSim
+var _pool: WaterPool
 
 
 static func pour_lane(source: Node, from: Vector3, to: Vector3, half_width: float, seconds: float) -> void:
@@ -47,28 +45,15 @@ static func _pour(source: Node, place: Vector3, way: Vector3, half_size: Vector2
 
 
 func _ready() -> void:
-	if _paint == null:
-		_paint = ShaderMaterial.new()
-		_paint.shader = _SHADER
-		_paint.render_priority = -1
-	var plane: PlaneMesh = PlaneMesh.new()
-	plane.size = _half_size * 2.0
-	mesh = plane
-	material_override = _paint
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	set_instance_shader_parameter(&"half_size", _half_size)
-	set_instance_shader_parameter(&"is_round", float(_way == Vector3.ZERO))
-	set_instance_shader_parameter(&"seed", randf())
-	set_instance_shader_parameter(&"gone", 0.0)
+	_pool = WaterPool.circle(_half_size.x) if _way == Vector3.ZERO else WaterPool.lane(_half_size.x, _half_size.y)
+	add_child(_pool)
 
 
 func _physics_process(delta: float) -> void:
 	_time_left -= delta
 	if _time_left <= 0.0:
-		set_physics_process(false)
-		var tween: Tween = create_tween()
-		tween.tween_method(func(gone: float) -> void: set_instance_shader_parameter(&"gone", gone), 0.0, 1.0, _RUNS_OFF)
-		tween.tween_callback(queue_free)
+		_pool.let_go(_RUNS_OFF)
+		queue_free()
 		return
 	var agents: HordeAgents = _horde.agents
 	for index in _horde.query_circle(global_position, _half_size.length()):

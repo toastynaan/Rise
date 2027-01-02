@@ -73,7 +73,7 @@ func _carry_on(summon: Summon, delta: float) -> void:
 	summon.strike_age += delta
 	if before < summon.type.wind_up and summon.strike_age >= summon.type.wind_up and summon.is_up() and not summon.is_led:
 		_land(summon)
-	if summon.strike_age >= summon.type.wind_up + Summon.FOLLOW_THROUGH:
+	if summon.strike_age >= summon.type.get_strike_time():
 		summon.strike_age = -1.0
 
 
@@ -103,6 +103,7 @@ func _land(summon: Summon) -> void:
 			_shoot(summon, hit, radius)
 		SummonType.Attack.SLAM:
 			_slam(summon, hit, radius)
+	_army.struck.emit(summon)
 
 
 ## A warrior's sword stops in the first body it meets. Upgrades let it cut through more.

@@ -8,7 +8,8 @@ extends RefCounted
 static var gives_resting_rules: bool = false
 
 
-## Gives an ability at `tier`. `form` (0, 1 or 2) answers every choice it owes.
+## Gives an ability at `tier`. `form` (0, 1 or 2) answers every choice it owes, the
+## school's own Epic too.
 ## `rank` below 1 means the highest rank of that tier. An ability the
 ## player already has is replaced. With `take_fusion` a Fusion
 ## transformation is preferred over the school's own Epic. `transformation`
@@ -26,10 +27,7 @@ static func set_ability(player: PlayerController, id: StringName, tier: int = 0,
 		var options: Array[AbilityMilestone] = ability.get_owed_options()
 		var pick: AbilityMilestone = options[mini(form, options.size() - 1)]
 		if options[0].tier == AbilityTier.Tier.EPIC:
-			pick = options[0]
-			for option in options:
-				if (option.fusion != &"") == take_fusion:
-					pick = option
+			pick = _pick_epic(options, form, take_fusion)
 		ability.choose_milestone(pick)
 	if transformation != &"" and tier >= AbilityTier.Tier.EPIC:
 		ability.choose_milestone(definition.find_milestone(transformation))
@@ -38,6 +36,16 @@ static func set_ability(player: PlayerController, id: StringName, tier: int = 0,
 	ability.upgrade_evenly(rank - 1)
 	player.loadout.changed.emit()
 	return ability
+
+
+static func _pick_epic(options: Array[AbilityMilestone], form: int, take_fusion: bool) -> AbilityMilestone:
+	var own: Array[AbilityMilestone] = options.filter(func(option: AbilityMilestone) -> bool: return option.fusion == &"")
+	var fused: Array[AbilityMilestone] = options.filter(func(option: AbilityMilestone) -> bool: return option.fusion != &"")
+	if take_fusion and not fused.is_empty():
+		return fused[-1]
+	if own.is_empty():
+		return options[0]
+	return own[mini(form, own.size() - 1)]
 
 
 static func remove_ability(player: PlayerController, id: StringName) -> void:

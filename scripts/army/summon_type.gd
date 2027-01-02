@@ -18,6 +18,9 @@ enum Attack {
 	SLAM,
 	## Does not attack by itself. An ability makes it strike.
 	NONE,
+	## Stays back like an archer and makes the movement. Whoever listens to
+	## ArmySim.struck does the rest. See Ossian.
+	SPELL,
 }
 
 @export var look: SummonLooks.Look = SummonLooks.Look.SKELETON
@@ -30,6 +33,9 @@ enum Attack {
 @export var attack_interval: float = 0.7
 ## Seconds from raising the weapon to the blow.
 @export var wind_up: float = 0.16
+## Seconds the movement goes on after the blow. The picture of a strike has its blow
+## in the middle, so a slow one needs about as much as its `wind_up`.
+@export var follow_through: float = 0.2
 ## Everything within this distance of the attack point is hit.
 @export var hit_radius: float = 1.1
 @export var hit_force: float = 3.0
@@ -37,3 +43,13 @@ enum Attack {
 @export var home_radius: float = 4.0
 ## How many enemies it can hold at once. See ArmyGrapple.
 @export var grip: int = 0
+
+
+## How long a whole strike lasts, in seconds.
+func get_strike_time() -> float:
+	return wind_up + follow_through
+
+
+## True for one that shoots and never walks up to its target.
+func stays_back() -> bool:
+	return attack == Attack.RANGED or attack == Attack.SPELL

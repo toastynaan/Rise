@@ -28,9 +28,13 @@ static func raise(source: Node, place: Vector3, height: float, width: float, sec
 static func ring(source: Node, center: Vector3, radius: float, height: float, seconds: float) -> void:
 	var count: int = clampi(roundi(radius * 5.0), 6, 44)
 	var turn: float = randf() * TAU
+	var horde: HordeSim = HordeSim.find(source)
 	for n in count:
 		var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, turn + TAU * n / count)
-		raise(source, center + way * (radius + randf_range(-0.25, 0.25)), height * randf_range(0.5, 1.1), randf_range(0.25, 0.5), seconds, way * 0.45)
+		var place: Vector3 = center + way * (radius + randf_range(-0.25, 0.25))
+		if horde != null:
+			place.y = horde.nav.height_at(place)
+		raise(source, place, height * randf_range(0.5, 1.1), randf_range(0.3, 0.55), seconds, way * 0.75)
 
 
 static func clear(source: Node, place: Vector3, radius: float) -> void:
@@ -58,12 +62,20 @@ func _ready() -> void:
 	_ages.fill(INF)
 	_stands.resize(CAPACITY)
 	_bases.resize(CAPACITY)
-	_batch = PooledBatch.add_to(self, _get_mesh(), FrostLook.ice(), CAPACITY, false)
+	_batch = PooledBatch.add_to(self, _get_mesh(), _get_look(), CAPACITY, false)
 
 
-## IceSwords draws another shape.
+## IceSwords draws another shape, in another paint.
 func _get_mesh() -> Mesh:
-	return FrostLook.get_spike()
+	return FrostLook.get_tall_spike()
+
+
+func _get_look() -> ShaderMaterial:
+	return FrostLook.crystal()
+
+
+func _get_tint() -> Color:
+	return Color.WHITE
 
 
 func _add(place: Vector3, height: float, width: float, seconds: float, lean: Vector3) -> void:
@@ -89,7 +101,7 @@ func _process(delta: float) -> void:
 			continue
 		var tall: float = minf(smoothstep(0.0, _RISE_TIME, _ages[n]) * 1.0, clampf(left / _SINK_TIME, 0.0, 1.0))
 		_batch.set_instance_transform(shown, Transform3D(_bases[n].scaled_local(Vector3(0.6 + 0.4 * tall, maxf(tall, 0.02), 0.6 + 0.4 * tall)), _places[n]))
-		_batch.set_instance_color(shown, FrostLook.TINT)
-		_batch.set_instance_custom_data(shown, Color(n * 0.037, 0.35 * (1.0 - smoothstep(0.0, 0.4, _ages[n])), 0.0, 0.0))
+		_batch.set_instance_color(shown, _get_tint())
+		_batch.set_instance_custom_data(shown, Color(n * 0.037, 0.5 * (1.0 - smoothstep(0.0, 0.35, _ages[n])), 0.0, 0.0))
 		shown += 1
 	_batch.visible_instance_count = shown

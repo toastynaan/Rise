@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu/vista.gd" id="1_vista"]
+[ext_resource type="PackedScene" path="res://assets/menu/vista.glb" id="2_land"]
+[ext_resource type="Shader" path="res://shaders/menu/vista_sky.gdshader" id="3_sky"]
+
+[sub_resource type="ShaderMaterial" id="sky_paint"]
+shader = ExtResource("3_sky")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+process_mode = 3
+radiance_size = 3
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.56, 1, 1)
+ambient_light_energy = 0.72
+reflected_light_source = 1
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.06
+glow_hdr_threshold = 0.95
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.5, 0.64, 0.98, 1)
+fog_density = 0.72
+fog_sky_affect = 0.0
+fog_depth_curve = 0.9
+fog_depth_begin = 40.0
+fog_depth_end = 300.0
+
+[node name="Vista" type="Node3D"]
+script = ExtResource("1_vista")
+
+[node name="Land" parent="." instance=ExtResource("2_land")]
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -52, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+shadow_blur = 0.6
+directional_shadow_max_distance = 190.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99863, -0.052336, 0, 0.052336, 0.99863, 0, 4.2, 0)
+fov = 40.0
+near = 0.2
+far = 600.0
+current = true

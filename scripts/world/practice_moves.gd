@@ -95,6 +95,17 @@ func get_forms() -> Array[AbilityMilestone]:
 	return current.get_options(AbilityTier.Tier.RARE, [])
 
 
+## The Epic form that goes with the chosen one, or null while the tier is lower.
+func get_epic() -> AbilityMilestone:
+	var owned: Ability = _player.loadout.find(current)
+	if owned == null or get_tier() < AbilityTier.Tier.EPIC:
+		return null
+	for milestone in owned.get_milestones():
+		if milestone.tier == AbilityTier.Tier.EPIC:
+			return milestone
+	return null
+
+
 func _has_tier(wanted: int) -> bool:
 	var forms: Array[AbilityMilestone] = get_forms()
 	var chosen: Array[AbilityMilestone] = forms.slice(form, form + 1)
