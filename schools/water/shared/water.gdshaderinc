@@ -1,4 +1,4 @@
-// How all water is painted, after the pictures in art_source/water:frost/. A body of
+// How all water is painted, after the pictures in art_source/water/. A body of
 // water is one smooth shape. It is lit, so it has a light and a shaded side. Long
 // strokes follow the stream, thin white threads run between them, and foam in round
 // bays lies along its borders.

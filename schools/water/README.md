@@ -29,7 +29,7 @@ The two that are always ice are **big moves**. They come late in a run, and with
 
 ## The look
 
-The pictures are in `art_source/water:frost/`. Water is **one smooth body**: lit from above, with long strokes along the stream, thin white threads, and foam in round bays along its borders. The world shows through it. The first version was made of flat cards, and the user said it "does not look like water". So water is now made of bent surfaces, and never of cards.
+The pictures are in `art_source/water/`. Water is **one smooth body**: lit from above, with long strokes along the stream, thin white threads, and foam in round bays along its borders. The world shows through it. The first version was made of flat cards, and the user said it "does not look like water". So water is now made of bent surfaces, and never of cards.
 
 Ice is the opposite: **long, clear crystals with straight edges and bright ridges, out of dark broken ground**.
 
