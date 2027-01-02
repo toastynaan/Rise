@@ -1,13 +1,13 @@
 shader_type spatial;
 // A pool of blood seen from above, on a flat square from -1 to 1. Its border creeps
-// in and out with a hot band along it, black swirls turn on it, and light lies in
-// hard white shapes on its waves. Used by BloodPoolZone and by two Fusions.
+// in and out dark along its edge, black swirls turn on it, and a little light lies on
+// its waves. Used by BloodPoolZone and by two Fusions.
 render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 #include "res://schools/blood/shared/blood.gdshaderinc"
 
-uniform vec3 deep : source_color = vec3(0.33, 0.0, 0.03);
-uniform vec3 bright : source_color = vec3(0.67, 0.02, 0.05);
+uniform vec3 deep : source_color = vec3(0.20, 0.010, 0.014);
+uniform vec3 bright : source_color = vec3(0.42, 0.026, 0.026);
 uniform float opacity = 1.0;
 // Above 0 the surface turns in toward the middle, like a drain.
 uniform float churn = 0.0;
@@ -35,18 +35,15 @@ void fragment() {
 	float here = swirls(p);
 	float rings = 0.5 + 0.5 * sin(away * 26.0 + TIME * 3.0 + here * 6.0);
 	here += (rings - 0.5) * churn * 0.3;
-	vec3 hot = bright * 1.6 + vec3(0.35, 0.0, 0.0);
-	vec3 tone = mix(bright, deep, hard(0.5, here));
-	tone = mix(tone, deep * 0.12, hard(0.64, here));
-	// Light on the waves: a thin hot line beside a black shape, a white window here
-	// and there.
-	tone = mix(tone, hot, hard(0.465, here) * (1.0 - hard(0.497, here)));
+	vec3 hot = bright * 1.5 + vec3(0.06, 0.0, 0.0);
+	vec3 tone = mix(bright, deep, melt(0.5, here));
+	tone = mix(tone, deep * 0.25, melt(0.68, here));
+	// Light on the waves: a soft line beside a dark shape, and a wet gleam here and there.
+	tone = mix(tone, hot, smoothstep(0.38, 0.46, here) * (1.0 - smoothstep(0.48, 0.56, here)) * 0.6);
 	float windows = paint_noise(p * vec2(5.0, 9.0) + vec2(-TIME * 0.35, TIME * 0.12));
-	tone = mix(tone, BLOOD_WHITE * 1.2, hard(0.86, windows) * hard(0.3, here));
+	tone = mix(tone, BLOOD_WHITE, smoothstep(0.80, 0.98, windows) * smoothstep(0.2, 0.4, here) * 0.4);
 	float edge = border - away;
-	float jump = step(0.55, paint_noise(around * 3.0 + 4.0));
-	tone = mix(tone, hot * 1.25, hard(0.0, 0.016 - abs(edge - mix(0.045, 0.085, jump))));
-	tone = mix(deep * 0.1, tone, hard(0.02, edge));
+	tone *= mix(0.45, 1.0, smoothstep(0.0, 0.12, edge));
 	float alpha = hard(0.0, edge) * hard(0.02, opacity);
 	ALBEDO = tone * alpha;
 	ALPHA = alpha;
