@@ -16,17 +16,17 @@ uniform sampler2D flame_noise : repeat_enable, filter_linear_mipmap;
 uniform float now = 0.0;
 
 group_uniforms Char;
-uniform vec3 char_color : source_color = vec3(0.085, 0.058, 0.05);
+uniform vec3 char_color : source_color = vec3(0.150, 0.118, 0.095);
 uniform vec3 ash_color : source_color = vec3(0.36, 0.32, 0.3);
 // The singed rim around it.
 uniform vec3 singed_color : source_color = vec3(0.3, 0.17, 0.05);
 // Steep things above this height do not get burnt, in meters.
 uniform float grass_height : hint_range(0.0, 2.0) = 0.3;
-uniform float char_cover : hint_range(0.0, 1.0) = 0.97;
+uniform float char_cover : hint_range(0.0, 1.0) = 0.86;
 group_uniforms Embers;
 uniform vec3 ember_color : source_color = vec3(1.0, 0.26, 0.02);
 uniform vec3 hot_color : source_color = vec3(1.0, 0.68, 0.16);
-uniform float ember_glow : hint_range(0.0, 4.0) = 1.5;
+uniform float ember_glow : hint_range(0.0, 4.0) = 0.95;
 // Seconds until the edge and the cracks have cooled.
 uniform float cools_in : hint_range(0.1, 10.0) = 1.8;
 // Seconds it takes to crumble away.
@@ -84,7 +84,7 @@ void fragment() {
 	float inside = border - across - gone * (0.5 + big);
 	inside *= 1.0 - smoothstep(0.7, 1.0, abs(spot.y)) * 2.0;
 
-	float charred = smoothstep(0.0, 0.07, inside);
+	float charred = smoothstep(0.0, 0.16, inside + (fine - 0.5) * 0.12);
 	float singed = smoothstep(-0.16, 0.03, inside) * (1.0 - gone);
 	float ash = smoothstep(0.58, 0.9, fine) * smoothstep(0.1, 0.45, inside) * 0.55;
 	vec3 tone = mix(singed_color, mix(char_color, ash_color, ash), charred);
@@ -94,7 +94,8 @@ void fragment() {
 	float flicker = texture(flame_noise, world.xz * 0.4 - vec2(now * 0.13, now * 0.09)).g;
 	// As thin on a big mark as on a small one.
 	float edge = smoothstep(-0.02, 0.02, inside * meters) * (1.0 - smoothstep(0.03, 0.11, inside * meters));
-	edge *= smoothstep(1.02 - hot * 1.1, 1.3 - hot * 1.1, flicker + 0.25);
+	// Only here and there, or it would be a line around the mark.
+	edge *= smoothstep(1.02 - hot * 0.55, 1.3 - hot * 0.55, flicker + 0.25) * smoothstep(0.35, 0.65, fine);
 	// Cracks run where two layers of noise cross.
 	float vein = abs(texture(flame_noise, world.xz * 0.42 + self.y).r - texture(flame_noise, world.xz * 0.42 + self.y + 0.37).g);
 	float crack = (1.0 - smoothstep(0.0, mix(0.05, 0.2, kind.r), vein)) * smoothstep(0.02, 0.2, inside);

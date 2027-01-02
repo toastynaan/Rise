@@ -31,17 +31,20 @@ float cracks(vec2 p, float seed, float meters) {
 	float bend = (paint_noise(vec2(r * meters * 2.2, cell * 5.0 + seed)) - 0.5) * 0.75 * smoothstep(0.0, 0.25, r);
 	float aside = abs(fract(lane) - 0.5 + bend) * TAU / count * r * meters;
 	float reach = 0.5 + 0.48 * own;
-	float width = 0.13 * (1.0 - r / reach);
+	float width = 0.075 * (1.0 - r / reach) * (0.5 + paint_noise(p * meters * 6.0 + seed));
 	float line = 1.0 - aside / max(width, 0.001);
 	// A twig on every other one.
 	vec2 way = vec2(fract(lane) - 0.5 + bend, r - reach * 0.5) * vec2(TAU / count * r, 1.0) * meters;
 	vec2 twig = turned(0.8 * sign(own - 0.5)) * way;
-	float side = (1.0 - abs(twig.x) / 0.05) * step(0.0, twig.y) * step(twig.y, 0.7) * step(0.35, own);
+	float side = (1.0 - abs(twig.x) / 0.03) * step(0.0, twig.y) * step(twig.y, 0.7) * step(0.35, own);
 	return max(line, side) * step(r, 1.0);
 }
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
+	if (look.g < 0.5) {
+		p = (floor(p * state.w * 32.0) + 0.5) / (state.w * 32.0);
+	}
 	int school = int(look.r + 0.5);
 	float age = clamp((now - state.x) / max(state.y, 0.01), 0.0, 1.0);
 	float seconds = now - state.x;
@@ -59,9 +62,10 @@ void fragment() {
 	// It opens at once and closes in slowly from its thin ends.
 	heat -= smoothstep(0.55, 1.0, age) * 0.95 + (1.0 - smoothstep(0.0, 0.05, seconds)) * smoothstep(0.0, 1.0, r);
 	float cover = hard(0.08, heat) * 0.72;
-	// The light of the school dies down inside the crack.
-	float burning = hard(0.42 + smoothstep(0.0, 1.1, seconds) * 0.6, heat);
-	vec4 done = vec4(mix(inks[school] * 0.45, mids[school] * 1.15, burning) * max(cover, burning), max(cover, burning));
+	// A little light of the school glows deep in the crack, and dies down soon.
+	float burning = smoothstep(0.45, 1.0, heat) * (1.0 - smoothstep(0.0, 0.5, seconds)) * 0.45;
+	vec3 earth = mix(vec3(0.020, 0.014, 0.010), inks[school], 0.25);
+	vec4 done = vec4(mix(earth, mids[school], burning) * cover, cover);
 	ALBEDO = done.rgb;
 	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;

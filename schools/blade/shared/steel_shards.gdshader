@@ -1,4 +1,4 @@
-// A splinter that flies: long and pointed at both ends, always along its own
+// A spark that flies: long and thin, always along its own
 // flight and with its broad side to the camera. Used by SteelShards, which packs
 // its numbers into the instance transform:
 //   MODEL_MATRIX[0]  its velocity at the start, in m/s
@@ -38,14 +38,15 @@ void vertex() {
 	way = normalize(way + vec3(0.0, 0.0001, 0.0));
 	vec3 eye = normalize(CAMERA_POSITION_WORLD - place);
 	vec3 side = normalize(cross(way, eye) + vec3(0.00001));
-	float half_length = MODEL_MATRIX[1].z * 0.5 * mix(0.45, 1.0, clamp(pace, 0.0, 1.0));
-	float half_width = MODEL_MATRIX[1].z * mix(0.05, 0.085, INSTANCE_CUSTOM.z) * (1.0 - age * age);
+	float half_length = MODEL_MATRIX[1].z * 0.34 * mix(0.45, 1.0, clamp(pace, 0.0, 1.0));
+	float half_width = MODEL_MATRIX[1].z * mix(0.012, 0.022, INSTANCE_CUSTOM.z) * (1.0 - age * age);
 	if (kind > 1.5) {
-		// A glint is a small cross of light that turns.
+		// A glint is a small point of light.
 		float turn = seconds * 3.0 + INSTANCE_CUSTOM.z * 6.0;
 		way = normalize(INV_VIEW_MATRIX[0].xyz * sin(turn * 0.3) * 0.4 + INV_VIEW_MATRIX[1].xyz);
 		side = normalize(cross(way, eye));
-		half_width = half_length * 0.5;
+		half_length *= 0.22;
+		half_width = half_length;
 	}
 	place += way * spot.y * half_length + side * spot.x * half_width;
 	if (age < 0.0 || age >= 1.0) {
@@ -59,8 +60,7 @@ void fragment() {
 	float room = pow(1.0 - abs(spot.y), 0.85);
 	float heat = (1.0 - abs(spot.x) / max(room, 0.001)) * 1.5;
 	if (kind > 1.5) {
-		vec2 p = abs(spot) + 0.02;
-		heat = (1.0 - pow(pow(p.x, 0.5) + pow(p.y, 0.5), 1.0)) * 4.0;
+		heat = (1.0 - length(spot)) * 2.0;
 	}
 	heat *= step(0.0, room);
 	heat = min(heat, 2.0) - age * 0.35;

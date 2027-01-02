@@ -52,9 +52,8 @@ void fragment() {
 	// Foam along the upper border, thick and thin in turn.
 	float upper = aside.y < 0.0 ? -round_at : round_at;
 	float foam = 0.20 + 0.34 * paint_noise(vec2(moving * 2.3, 3.0));
-	tone = mix(tone, water_pale(dark), hard(1.0 - foam * 1.5, upper) * 0.85);
-	tone = mix(tone, water_foam(dark) * mix(WATER_SHINE, 1.0, dark), hard(1.0 - foam, upper));
-	tone = mix(tone, water_pale(dark), hard(0.93, -upper) * 0.8);
+	float fleck = paint_noise(water_texel(vec2(moving, across * wide)) * 17.0);
+	tone = mix(tone, water_foam(dark), smoothstep(0.0, 0.55, upper - 1.0 + foam * 1.6 + (fleck - 0.5) * 1.1) * 0.8);
 	ALBEDO = tone * inside;
 	ALPHA = inside;
 	PREMUL_ALPHA_FACTOR = 1.0;

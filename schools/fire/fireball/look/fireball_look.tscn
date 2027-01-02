@@ -2,35 +2,11 @@
 
 [ext_resource type="Script" path="res://schools/fire/fireball/look/fireball_look.gd" id="script"]
 [ext_resource type="Shader" path="res://schools/fire/fireball/look/comet_body.gdshader" id="body"]
-[ext_resource type="Shader" path="res://schools/fire/fireball/look/hot_air.gdshader" id="air"]
-
-[sub_resource type="SphereMesh" id="ball"]
-radius = 1.0
-height = 2.0
-radial_segments = 40
-rings = 64
+[ext_resource type="Texture2D" path="res://schools/fire/shared/flame_noise.png" id="noise"]
 
 [sub_resource type="ShaderMaterial" id="body_look"]
 shader = ExtResource("body")
-
-[sub_resource type="SphereMesh" id="hood"]
-radius = 1.0
-height = 2.0
-radial_segments = 40
-rings = 24
-
-[sub_resource type="ShaderMaterial" id="close_look"]
-render_priority = 1
-shader = ExtResource("air")
-
-[sub_resource type="ShaderMaterial" id="wide_look"]
-render_priority = 2
-shader = ExtResource("air")
-shader_parameter/strength = 0.5
-shader_parameter/ahead = 2.7
-shader_parameter/length_back = 4.6
-shader_parameter/opening = 1.32
-shader_parameter/torn = 0.85
+shader_parameter/flame_noise = ExtResource("noise")
 
 [node name="FireballLook" type="Node3D"]
 script = ExtResource("script")
@@ -39,16 +15,3 @@ script = ExtResource("script")
 material_override = SubResource("body_look")
 cast_shadow = 0
 custom_aabb = AABB(-3, -3, -3, 6, 6, 12)
-mesh = SubResource("ball")
-
-[node name="AirClose" type="MeshInstance3D" parent="."]
-material_override = SubResource("close_look")
-cast_shadow = 0
-custom_aabb = AABB(-4, -4, -4, 8, 8, 14)
-mesh = SubResource("hood")
-
-[node name="AirWide" type="MeshInstance3D" parent="."]
-material_override = SubResource("wide_look")
-cast_shadow = 0
-custom_aabb = AABB(-4, -4, -4, 8, 8, 14)
-mesh = SubResource("hood")

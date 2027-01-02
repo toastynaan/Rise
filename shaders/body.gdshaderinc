@@ -318,17 +318,16 @@ void fragment() {
 
 	float bare = opening();
 	wound = max(wound, bare);
-	// A hit lights the whole body for an instant, in the paint of its school.
-	// Then the light shrinks to the edge. A crowd that is hit at once stays a
-	// crowd that way, and does not turn into one white shape.
+	// A hit lights the whole body for an instant, in the paint of its school. Its own
+	// colours stay, or a crowd that is hit at once would turn into one white shape.
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	float lit = step(0.01, flash) * (1.0 - smoothstep(flash * 0.82 - 0.04, flash * 0.82 + 0.02, facing));
+	float lit = smoothstep(0.0, 0.7, flash);
 	vec3 light = flash_color;
 	if (flash_school > 0) {
 		// Darker at its rim, so that the body keeps its shape.
-		light = mix(hit_mids[flash_school - 1] * 0.62, hit_cores[flash_school - 1], smoothstep(0.3, 0.8, facing + flash * 0.3 - 0.1));
+		light = mix(hit_mids[flash_school - 1] * 0.6, hit_mids[flash_school - 1], facing);
 	}
-	ALBEDO = mix(mix(tint, blood_color, wound), light, lit * 0.5);
+	ALBEDO = mix(mix(tint, blood_color, wound), light, lit * 0.2);
 	ALBEDO = mix(ALBEDO, opening_color, bare * 0.8 * (1.0 - lit));
 	ROUGHNESS = mix(0.85, 0.35, wound);
 	SPECULAR = mix(0.3, 0.6, wound);
@@ -337,7 +336,7 @@ void fragment() {
 	rim *= 0.22;
 	AO = mix(NIGHT_SHADE, 1.0, body_day);
 #endif
-	EMISSION = opening_color * bare * 0.3 + light * lit * 0.12 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
+	EMISSION = opening_color * bare * 0.3 + light * lit * 0.05 + rim_color * rim * rim_strength * (1.0 - wound) * 0.4;
 
 	// Eyes, candles and lava shine by themselves, a little unsteadily.
 	if (glow > 0.0) {

@@ -6,11 +6,7 @@
 [ext_resource type="Shader" path="res://schools/fire/shared/ember_rope.gdshader" id="ropes"]
 [ext_resource type="Shader" path="res://schools/fire/shared/fleck.gdshader" id="fleck"]
 
-[sub_resource type="SphereMesh" id="lump"]
-radius = 1.0
-height = 2.0
-radial_segments = 12
-rings = 8
+[sub_resource type="QuadMesh" id="lump"]
 
 [sub_resource type="ShaderMaterial" id="cinder_look"]
 shader = ExtResource("cinder")
@@ -57,7 +53,7 @@ extra_cull_margin = 16384.0
 multimesh = SubResource("lump_batch")
 script = ExtResource("batch")
 most = 800
-life_time = 0.32
+life_time = 0.5
 drag = 7.0
 fall = -1.5
 

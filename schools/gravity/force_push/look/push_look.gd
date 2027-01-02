@@ -1,6 +1,6 @@
 class_name PushLook
 extends Node3D
-## A Force Push in flight: a glass ball with a white-hot core, a long thin tail, and
+## A Force Push in flight: a dark glass ball with a light core, a long thin tail, and
 ## rings of air that widen where it has passed. It points along -Z. Visual only.
 ##
 ##   add_child(PushLook.make(0.3))
@@ -12,9 +12,9 @@ const _TAIL: Shader = preload("res://schools/gravity/force_push/look/push_tail.g
 const _TAIL_LONG: float = 9.0
 const _RING_WIDE: float = 2.6
 ## Meters of flight between two rings.
-const _RING_GAP: float = 2.3
+const _RING_GAP: float = 5.0
 const _RING_TIME: float = 0.3
-const _SPIKES: int = 4
+const _DUST: Color = Color(0.36, 0.38, 0.50)
 ## However far a push bursts, its rings get no wider than this, or a strong build
 ## would hide the crowd behind them.
 const _WIDEST: float = 1.5
@@ -31,16 +31,12 @@ static func make(radius: float) -> PushLook:
 	return look
 
 
-## The blow: one wide ring, and spikes of air that go on the way it flew.
+## The blow: two rings of air, and the dust it throws up.
 static func strike(source: Node, place: Vector3, way: Vector3, size: float) -> void:
 	size = minf(size, _WIDEST)
 	AirRings.open(source, place, way, size * 0.3, size * 1.4, 0.3)
 	AirRings.open(source, place + way * 0.6, way, size * 0.15, size * 0.8, 0.22, 0.8)
-	for n in _SPIKES:
-		var out: Vector3 = way.cross(Vector3.UP).rotated(way, TAU * (n + randf() * 0.7) / _SPIKES)
-		var along: Vector3 = (way + out * randf_range(0.5, 0.9)).normalized()
-		var length: float = size * randf_range(0.7, 1.2)
-		SlashStrokes.draw(source, place + along * length * 0.9, along, length, 0.045, 0.16, Schools.School.FORCE)
+	DustClouds.puff(source, place, size * 0.5, _DUST)
 
 
 func _ready() -> void:

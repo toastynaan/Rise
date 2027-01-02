@@ -3,12 +3,6 @@
 [ext_resource type="Script" path="res://schools/fire/shared/fire_blast.gd" id="script"]
 [ext_resource type="Shader" path="res://schools/fire/shared/blast_shell.gdshader" id="shell"]
 
-[sub_resource type="SphereMesh" id="ball"]
-radius = 1.0
-height = 2.0
-radial_segments = 40
-rings = 24
-
 [sub_resource type="ShaderMaterial" id="shell_look"]
 shader = ExtResource("shell")
 
@@ -18,5 +12,4 @@ script = ExtResource("script")
 [node name="Shell" type="MeshInstance3D" parent="."]
 material_override = SubResource("shell_look")
 cast_shadow = 0
-custom_aabb = AABB(-1.5, -1.5, -1.5, 3, 3, 3)
-mesh = SubResource("ball")
+custom_aabb = AABB(-3, -3, -3, 6, 6, 6)

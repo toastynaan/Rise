@@ -6,8 +6,8 @@ render_mode unshaded, cull_back, shadows_disabled;
 #include "res://schools/blood/shared/blood.gdshaderinc"
 
 // A Fusion may colour it differently.
-uniform vec3 deep : source_color = vec3(0.33, 0.0, 0.03);
-uniform vec3 bright : source_color = vec3(0.67, 0.02, 0.05);
+uniform vec3 deep : source_color = vec3(0.25, 0.01, 0.01);
+uniform vec3 bright : source_color = vec3(0.50, 0.03, 0.02);
 // How much light it gives.
 uniform float glow = 0.2;
 // How far the surface swells in and out, in meters.

@@ -1,12 +1,15 @@
 extends CanvasLayer
-## The pause menu: resume, restart the run, go to the practice yard, the
-## training arena or the main menu, or quit.
+## The pause menu: resume, restart the run, tune the picture, go to the practice
+## yard, the training arena or the main menu, or quit.
 ##
 ## Attach to a CanvasLayer in the HUD, named "PauseMenu". Opened and
 ## closed with the "pause" action (Esc). It does not open while another
 ## screen has the game paused.
 
 var _is_open: bool = false
+## The dark sheet and the buttons. They go away while the picture is tuned.
+var _main: Control = Control.new()
+var _picture: PicturePanel = PicturePanel.new()
 
 
 func _ready() -> void:
@@ -19,7 +22,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause"):
 		return
-	if _is_open:
+	if _picture.visible:
+		_picture.close()
+	elif _is_open:
 		_close()
 	elif not get_tree().paused:
 		_is_open = true
@@ -35,9 +40,14 @@ func _close() -> void:
 
 
 func _build() -> void:
-	add_child(UiKit.shade())
+	_main.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_main)
+	_main.add_child(UiKit.shade())
 	var column: VBoxContainer = UiKit.centered_column()
-	add_child(column)
+	_main.add_child(column)
+	_picture.visible = false
+	_picture.closed.connect(_main.show)
+	add_child(_picture)
 
 	var title: Label = UiKit.label("PAUSED", 50)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -45,11 +55,17 @@ func _build() -> void:
 	column.add_child(UiOrnament.new())
 	_add_button(column, "Resume", _close)
 	_add_button(column, "Restart run", GamePause.restart_level)
+	_add_button(column, "Picture: pixels and grain", _open_picture)
 	_add_button(column, "Practice yard: try out moves", Ascent.open_practice)
 	_add_button(column, "Training arena", Ascent.open_training)
 	_add_floors(column)
 	_add_button(column, "Main menu", Ascent.open_menu)
 	_add_button(column, "Quit", get_tree().quit)
+
+
+func _open_picture() -> void:
+	_main.hide()
+	_picture.open()
 
 
 func _add_button(column: VBoxContainer, text: String, action: Callable) -> void:

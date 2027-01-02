@@ -6,8 +6,8 @@ render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_d
 #include "res://schools/gravity/shared/gravity.gdshaderinc"
 
 // How bright the threads inside are. Less lets one see who is in it.
-uniform float threads = 0.72;
-uniform float fill = 0.28;
+uniform float threads = 0.25;
+uniform float fill = 0.5;
 
 varying vec3 local;
 

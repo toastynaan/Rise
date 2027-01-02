@@ -1,5 +1,6 @@
 extends Node
-## What the player has set in the main menu: loudness, mouse and screen.
+## What the player has set: loudness, mouse and screen in the main menu, and the look of
+## the picture in the pause menu.
 ## Registered as the autoload "Settings".
 ##
 ##   Settings.set_value(&"volume", 0.5)
@@ -8,6 +9,9 @@ extends Node
 ## Everything is kept in a small file in the user's data folder. Tests use the
 ## values in _DEFAULTS and never write.
 
+## Sent after every change, for what has to follow at once.
+signal changed(key: StringName)
+
 const _PATH: String = "user://settings.cfg"
 const _SECTION: String = "settings"
 const _DEFAULTS: Dictionary[StringName, Variant] = {
@@ -15,6 +19,10 @@ const _DEFAULTS: Dictionary[StringName, Variant] = {
 	&"mouse_speed": 1.0,
 	&"invert_camera": false,
 	&"fullscreen": true,
+	# How many rows of pixels the picture has, and how rough it is. 1 is the normal
+	# grain. See PixelScreen.
+	&"picture_lines": 540.0,
+	&"grain": 1.0,
 }
 
 var _values: Dictionary[StringName, Variant] = _DEFAULTS.duplicate()
@@ -37,8 +45,13 @@ func get_value(key: StringName) -> Variant:
 	return _values[key]
 
 
+func get_default(key: StringName) -> Variant:
+	return _DEFAULTS[key]
+
+
 func set_value(key: StringName, value: Variant) -> void:
 	_values[key] = value
+	changed.emit(key)
 	if Heroes.is_test():
 		return
 	_apply(key)

@@ -4,12 +4,10 @@ extends Node3D
 ## What a Fireball looks like in flight. Visual only.
 ##
 ##   FireballLook
-##   ├── Body      the spindle of glowing plates   comet_body.gdshader
-##   ├── AirClose  hot air along the body          hot_air.gdshader
-##   └── AirWide   hot air torn off at the nose    hot_air.gdshader
+##   └── Body      fire that is blown back   comet_body.gdshader
 ##
-## The nose points along -Z. Open fireball_look.tscn to work on these three:
-## they burn in the editor. What the ball sheds is not part of it. It goes to
+## The nose points along -Z. Open fireball_look.tscn to work on it:
+## it burns in the editor. What the ball sheds is not part of it. It goes to
 ## FireShed and stays behind in the world. Press F6 in
 ## fireball_preview.tscn to see both.
 ##
@@ -46,8 +44,8 @@ const _MOST_A_FRAME: int = 12
 ## One lump breaks off each time it has flown this far, in halves of its width.
 @export var cinder_gap: float = 0.8
 ## How many a second.
-@export var ropes_a_second: float = 75.0
-@export var flecks_a_second: float = 300.0
+@export var ropes_a_second: float = 24.0
+@export var flecks_a_second: float = 140.0
 
 static var _scene: PackedScene
 
@@ -74,6 +72,7 @@ func _get_size() -> Vector3:
 
 func _ready() -> void:
 	scale = _get_size()
+	($Body as MeshInstance3D).mesh = FlameMeshes.ring(1, 2)
 	# The materials are shared. This number makes each ball its own.
 	_set_all("seed", randf() * 10.0)
 	set_process(not Engine.is_editor_hint())
@@ -93,8 +92,7 @@ func fly(velocity: Vector3) -> void:
 
 
 func _set_all(parameter: String, value: Variant) -> void:
-	for part: GeometryInstance3D in [$Body, $AirClose, $AirWide]:
-		part.set_instance_shader_parameter(parameter, value)
+	($Body as GeometryInstance3D).set_instance_shader_parameter(parameter, value)
 
 
 func _process(delta: float) -> void:

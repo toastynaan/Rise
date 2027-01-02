@@ -22,7 +22,7 @@ void fragment() {
 	float streak = gravity_noise(round_about * 15.0 + vec2(far * 3.0 - age * 4.0, seed));
 	body *= mix(1.0, streak, 0.45 * smoothstep(0.0, -0.15, out_by));
 	float kept = smoothstep(age * 1.25 - 0.22, age * 1.25 - 0.05, torn);
-	vec4 done = gravity_heat(body) * kept * strength * smoothstep(0.8, 2.6, length(VERTEX));
+	vec4 done = gravity_heat(body) * kept * strength * 0.34 * smoothstep(0.8, 2.6, length(VERTEX));
 	ALBEDO = done.rgb;
 	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;

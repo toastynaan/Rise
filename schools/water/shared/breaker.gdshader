@@ -114,6 +114,8 @@ void fragment() {
 	// A low wave has thin foam.
 	float fine = clamp(shape.y / 1.7, 0.36, 0.95);
 	vec3 foamed = water_foamed(edge, (0.13 + 0.05 * broken) * fine, meters.yx * vec2(1.0, 0.8) + vec2(0.0, TIME * 0.9));
+	// The thin film behind it has no border, it only makes the ground wet.
+	foamed.yz *= 1.0 - film;
 	if (foamed.x < 0.0) {
 		discard;
 	}
@@ -123,7 +125,7 @@ void fragment() {
 	vec3 tone = water_skin(vec2(meters.x - TIME * 2.6, meters.y), light, shape.w, dark);
 	float rim = pow(1.0 - clamp(dot(normal, VIEW), 0.0, 1.0), 3.0);
 	tone = mix(tone, water_pale(dark), rim * 0.45 * (1.0 - film));
-	tone = water_clear(tone, normal * (1.0 - film), SCREEN_UV, mix(0.30, 0.72, film), dark);
+	tone = water_clear(tone, normal * (1.0 - film), SCREEN_UV, mix(0.24, 0.86, film), dark);
 	tone += water_foam(dark) * water_gloss(normal, VIEW, VIEW_MATRIX) * 0.7 * (1.0 - film);
 	// Foam lies on the crest, runs down its back in tongues, and lines the foot in front.
 	float tongue = pow(paint_noise(vec2(meters.y * 2.6 + shape.w * 11.0, 4.0)), 2.0) * 0.55;

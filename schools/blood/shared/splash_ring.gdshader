@@ -22,8 +22,7 @@ void fragment() {
 	float thick = radius * mix(0.5, 0.06, sqrt(progress)) * (0.55 + 0.9 * fingers) + 0.05 * (1.0 - progress);
 	float edge = min(out_edge - away, away - (out_edge - thick));
 	edge = min(edge, (fingers + 0.5 - progress * progress * 1.35) * 0.3);
-	float white = step(0.72, paint_noise(vec2(angle * 3.0 + seed, 4.0))) * hard(0.0, 0.03 - abs(edge - 0.07));
-	vec4 done = blood_flat(edge, vec2(angle * away * 0.6, away), 0.035, white, 0.25 * (1.0 - progress));
+	vec4 done = blood_flat(edge, vec2(angle * away * 0.6, away), 0.035, 0.0, 0.0);
 	ALBEDO = done.rgb;
 	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;

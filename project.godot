@@ -389,9 +389,17 @@ common/physics_interpolation=true
 
 [shader_globals]
 
+effects={
+"type": "sampler2DArray",
+"value": "res://assets/textures/effects.png"
+}
 body_day={
 "type": "float",
 "value": 0.0
+}
+surface_grain={
+"type": "float",
+"value": 1.0
 }
 surfaces={
 "type": "sampler2DArray",

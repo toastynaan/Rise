@@ -32,6 +32,7 @@ void fragment() {
 	float far = length(out_by.xz) / radius;
 	float angle = atan(out_by.z, out_by.x);
 	vec2 round_about = vec2(cos(angle), sin(angle));
+	round_about = normalize(floor(round_about * radius * 20.0) + 0.5);
 	float torn = gravity_noise(round_about * 3.0 + TIME * 0.35) * 0.6 + gravity_noise(round_about * 9.0 - TIME * 0.5) * 0.4;
 
 	// Darker toward the edge, clear around the player.
@@ -43,11 +44,11 @@ void fragment() {
 	// The ring of the last pull.
 	float ring = far - mix(1.0, 0.18, pulled);
 	float shown = ring > 0.0 ? exp(-ring / 0.09) : smoothstep(-0.02, 0.0, ring);
-	done = gravity_over(done, GRAVITY_MID * 1.3, inside * shown * (1.0 - pulled) * 0.6);
-	// The edge: sharp outside, smeared inward.
+	done = gravity_over(done, GRAVITY_MID * 1.3, inside * shown * (1.0 - pulled) * 0.26);
+	// The edge: sharp outside, smeared inward, and broken.
 	float edge = far - 0.985 + torn * 0.02;
 	float line = edge > 0.0 ? smoothstep(0.012, 0.0, edge) : exp(edge / (0.016 + 0.05 * torn));
-	vec4 light = gravity_heat(line * mix(0.72, 1.0, torn));
+	vec4 light = gravity_heat(line * mix(0.30, 0.95, smoothstep(0.35, 0.65, torn))) * 0.55;
 	done = light + done * (1.0 - light.a);
 	ALBEDO = done.rgb;
 	ALPHA = done.a;

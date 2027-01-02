@@ -64,20 +64,21 @@ void fragment() {
 	edge = min(edge, (1.15 - fallen * 0.9 - strand * (0.30 + 0.35 * head + 0.4 * fallen)) * 0.8);
 	// Its head falls apart into tongues.
 	float tongue = 0.5 + 0.5 * sin(turn * 7.0 + lobe * 5.0 + shape.z * 40.0);
-	edge = min(edge, (0.62 + 0.75 * tongue - head * 1.12) * shape.x * 0.8 + step(head, 0.001));
+	float shred = paint_noise(vec2(around * 9.0, meters.x * 2.6 - TIME * 5.0));
+	edge = min(edge, (0.60 + 0.35 * tongue + 0.55 * shred - head * 1.12) * shape.x * 0.8 + step(head, 0.001));
 	vec3 foamed = water_foamed(edge, 0.15 + 0.10 * head, vec2(around * shape.x + lobe, meters.x * 0.8) + ring * 0.6);
 	if (foamed.x < 0.0) {
 		discard;
 	}
-	float light = water_lit(normal, INV_VIEW_MATRIX) * mix(0.80, 0.60, head) + UV.y * 0.20 - head * 0.16;
+	float light = water_lit(normal, INV_VIEW_MATRIX) * mix(0.80, 0.60, head) + UV.y * 0.12 - head * 0.16;
 	vec3 tone = water_skin(vec2(meters.x - TIME * 6.0, around * mix(0.9, 1.5, head)), light, shape.z, 0.0);
 	float rim = pow(1.0 - clamp(dot(normal, VIEW), 0.0, 1.0), 3.0);
-	tone = mix(tone, water_pale(0.0), rim * 0.4);
-	tone = water_clear(tone, normal, SCREEN_UV, 0.18, 0.0);
+	tone = mix(tone, water_pale(0.0), rim * 0.25);
+	tone = water_clear(tone, normal, SCREEN_UV, 0.34, 0.0);
 	tone += water_foam(0.0) * hard(0.5, water_gloss(normal, VIEW, VIEW_MATRIX)) * 0.8;
-	// White lines wind up the stem, and its foot boils.
-	float line = hard(0.0, 0.03 + 0.07 * strand - abs(fract(winding * 1.5 / PI) - 0.5)) * (1.0 - smoothstep(0.0, 0.3, head));
-	vec3 footed = water_foamed(UV.y * shape.y, 0.15, vec2(around * shape.x, meters.x - TIME * 2.0));
-	foamed.y = max(max(foamed.y, footed.y), line * step(0.42, paint_noise(vec2(around * 2.0, meters.x * 1.1 - TIME * 5.0))));
+	// Foam is carried up the stem in streaks, and its foot boils.
+	float line = smoothstep(0.60, 0.86, paint_noise(water_texel(vec2(around * 5.0, meters.x * 1.3 - TIME * 5.0)))) * 0.6 * (1.0 - smoothstep(0.0, 0.3, head));
+	vec3 footed = water_foamed(UV.y * shape.y + 0.06, 0.10, vec2(around * shape.x, meters.x - TIME * 2.0));
+	foamed.y = max(max(foamed.y * 0.6, footed.y * 0.75), line) * smoothstep(0.30, 0.62, paint_noise(water_texel(vec2(around * shape.x, meters.x - TIME * 3.0)) * 13.0));
 	ALBEDO = water_add_foam(tone, foamed, max(water_lit(normal, INV_VIEW_MATRIX), 0.56), 0.0);
 }

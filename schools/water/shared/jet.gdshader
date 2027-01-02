@@ -1,4 +1,4 @@
-// A splinter of water that is thrown through the air: a point in front, thick behind it,
+// A splinter of water that is thrown through the air: round in front, thin,
 // and torn at its end. It lies where its head has been, so it bends as it really flew.
 // Made for a CylinderMesh of radius 1 and height 2 with many rings. Used in
 // water_shed.tscn.
@@ -30,8 +30,8 @@ void vertex() {
 	float moment = max(then, 0.0) * 18.0 + own * 50.0;
 	float bumps = paint_noise(vec2(moment, own * 9.0));
 	left = bumps + 0.75 - life * 1.4 - rear * 0.25;
-	float front = pow(clamp(rear * 2.4, 0.0, 1.0), 0.75);
-	float width = piece[2].x * alive * front * (0.65 + 0.7 * bumps) * (1.0 - smoothstep(0.5, 1.0, rear)) * smoothstep(0.0, 0.3, left);
+	float front = sqrt(clamp(rear * 7.0, 0.0, 1.0));
+	float width = piece[2].x * 0.42 * alive * front * (0.65 + 0.7 * bumps) * (1.0 - smoothstep(0.5, 1.0, rear)) * smoothstep(0.0, 0.3, left);
 	vec3 out_way = side * VERTEX.x + up * VERTEX.z;
 	NORMAL = normalize((VIEW_MATRIX * vec4(out_way, 0.0)).xyz);
 	MODELVIEW_MATRIX = VIEW_MATRIX;
@@ -43,7 +43,7 @@ void fragment() {
 		discard;
 	}
 	float facing = clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0);
-	vec3 tone = mix(water_aqua(dark), water_pale(dark), step(0.45, own));
+	vec3 tone = mix(water_blue(dark), water_aqua(dark), own);
 	tone = mix(tone, water_foam(dark), smoothstep(0.35, 0.0, rear) * 0.6);
 	tone *= mix(0.55, 1.05, smoothstep(0.0, 0.8, facing));
 	ALBEDO = tone;

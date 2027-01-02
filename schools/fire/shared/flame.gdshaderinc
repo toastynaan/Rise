@@ -12,6 +12,9 @@
 // Set by FlameMeshes.make_paint(). Red and green bend the flame, blue tears it.
 uniform sampler2D flame_noise : repeat_enable, filter_linear_mipmap;
 
+const float FLAME_TEXELS = 32.0;
+const float FLAME_RATE = 18.0;
+
 group_uniforms Flame;
 uniform vec3 core_color : source_color = vec3(1.0, 0.80, 0.40);
 uniform vec3 hot_color : source_color = vec3(1.0, 0.52, 0.12);
@@ -40,6 +43,10 @@ vec3 flame_corner(vec2 uv, vec3 foot, float wide, float tall, vec3 lean, vec3 ca
 // `size` is half the width and the height of the card in meters, `own` a
 // number of its own, `burnt` goes from 0 to 1 as it dies.
 vec4 flame(vec2 uv, vec2 size, float own, float time, float burnt) {
+	// Square pixels of about 3 cm, and a few pictures a second, like the other sprites.
+	vec2 cells = max(floor(size * vec2(2.0, 1.0) * FLAME_TEXELS), vec2(6.0));
+	uv = (floor(uv * cells) + 0.5) / cells;
+	time = floor(time * FLAME_RATE) / FLAME_RATE;
 	float x = uv.x * 2.0 - 1.0;
 	float y = 1.0 - uv.y;
 	vec2 spot = vec2(x * size.x, y * size.y) + own * vec2(37.0, 53.0);
@@ -67,8 +74,8 @@ vec4 flame(vec2 uv, vec2 size, float own, float time, float burnt) {
 	vec3 tone = mix(warm_color * 1.25, tip_color, tip);
 	tone = mix(tone, warm_color * 1.3, smoothstep(0.1, 0.3, heat));
 	tone = mix(tone, hot_color * flame_glow, smoothstep(0.42, 0.8, warmth));
-	tone = mix(tone, core_color * flame_glow, smoothstep(0.82, 1.15, warmth));
-	return vec4(tone * cover, cover * mix(0.82, 1.0, tip));
+	tone = mix(tone, core_color * flame_glow, smoothstep(0.90, 1.25, warmth));
+	return vec4(tone * cover, cover * mix(0.72, 0.9, tip));
 }
 
 // Flames are see-through, so the far ones have to be painted first. Around a

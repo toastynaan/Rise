@@ -1,10 +1,9 @@
-// One puff of dust: a round, billowing cloud that comes apart in holes as it
-// ages. Used by DustClouds. COLOR.a is how much of it is
+// One puff of dust: the smoke of the shared explosion, lit by the sun. Used by DustClouds. COLOR.a is how much of it is
 // left. INSTANCE_CUSTOM.x is the angle of the particle.
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, specular_disabled;
 
-#include "res://shaders/paint.gdshaderinc"
+#include "res://shaders/psx/sprites.gdshaderinc"
 
 varying flat float seed;
 
@@ -17,21 +16,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 p = UV * 2.0 - 1.0;
-	float r = length(p);
-	float a = atan(p.y, p.x) + seed;
-	float lobes = abs(sin(a * 2.5)) * 0.14 + abs(sin(a * 1.5 + 1.0)) * 0.1;
-	float holes = paint_noise(p * 3.2 + seed * 5.0) * 0.65 + paint_noise(p * 7.0 - seed * 3.0) * 0.35;
-	float body = 0.72 + lobes - r - (1.0 - COLOR.a) * (0.25 + 1.1 * holes);
-	float cover = smoothstep(0.0, 0.30, body);
-	// The lower side of every billow is in shade.
-	float shade = smoothstep(-0.5, 0.8, 0.3 - p.y * 0.8 - r * 0.35 + (holes - 0.5) * 0.9);
+	vec4 seen = sprite(BLAST, sprite_mirror(UV, fract(seed)), 0.52 + (1.0 - COLOR.a) * 0.46);
 	// A mist of blood stays dark and thick. Thin and sunlit, it turns orange.
 	float most = max(COLOR.r, max(COLOR.g, COLOR.b));
 	float pure = smoothstep(0.5, 0.9, 1.0 - min(COLOR.r, min(COLOR.g, COLOR.b)) / max(most, 0.001)) * step(0.08, most);
-	ALBEDO = min(COLOR.rgb * mix(0.72, 1.35, shade), vec3(0.86, 0.87, 0.88) * mix(0.72, 1.0, shade)) * mix(1.0, 0.45, pure);
-	vec2 q = p / max(r, 1.0);
-	NORMAL = normalize(vec3(q.x, -q.y, sqrt(max(1.0 - dot(q, q), 0.05))));
+	ALBEDO = COLOR.rgb * (0.55 + 1.1 * seen.g) * mix(1.0, 0.45, pure);
+	NORMAL = normalize(vec3((UV.x - 0.5) * 1.2, 0.35 - UV.y * 0.5, 1.0));
 	// Thin out near the camera.
-	ALPHA = cover * mix(0.62, 0.95, pure) * smoothstep(1.5, 5.0, length(VERTEX));
+	ALPHA = clamp(seen.a * 1.2, 0.0, 1.0) * smoothstep(0.0, 0.35, COLOR.a) * mix(0.75, 0.95, pure) * smoothstep(1.5, 5.0, length(VERTEX));
 }

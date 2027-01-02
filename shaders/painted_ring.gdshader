@@ -113,8 +113,13 @@ void fragment() {
 	}
 
 	heat -= progress * progress * progress * (0.35 + 0.9 * paint_noise(place * radius * 2.4 + seed));
+	// It is dust and light, not a solid band: the ground tears it into rags.
+	vec2 ground = floor(place * radius * 20.0) / 20.0 + seed;
+	float rags = paint_noise(ground * 2.1) * 0.55 + paint_noise(ground * 6.3 + 7.0) * 0.45;
+	heat = min(heat, 0.78) - smoothstep(0.62, 0.30, rags) * (0.45 + 0.5 * progress);
 	heat *= step(abs(turn), half_angle) * step(reach, 1.0);
 	vec4 done = paint(heat, ink, deep, mid, core * 1.15);
+	done *= 0.72;
 	ALBEDO = done.rgb;
 	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;

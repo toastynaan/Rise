@@ -16,7 +16,7 @@ const _CAPACITY: int = 128
 ## Water belongs to the same school as ice and has a mark of its own: a splash, in the
 ## paints below (ink, deep, middle, core). It comes after the schools.
 const _WATER_MARK: int = 11
-const _WATER: Array[Color] = [Color("1f7fe6"), Color("4fc0f7"), Color("a9e6fd"), Color("ffffff")]
+const _WATER: Array[Color] = [Color("1d3a47"), Color("4f7d8c"), Color("a3c0c6"), Color("dfe9ea")]
 const _MOST_PER_TICK: int = 7
 ## Side effects never take the last places of a tick.
 const _MOST_SECONDARY: int = 3
@@ -27,8 +27,8 @@ const _WATER_SIZE: float = 0.55
 ## Fire already shows on a body that burns, so its mark is a small one.
 const _FIRE_SIZE: float = 0.55
 const _BONE_SIZE: float = 0.66
-const _SECONDS: float = 0.2
-const _KILL_SECONDS: float = 0.28
+const _SECONDS: float = 0.26
+const _KILL_SECONDS: float = 0.34
 
 var _batch: MultiMesh
 var _material: ShaderMaterial = ShaderMaterial.new()

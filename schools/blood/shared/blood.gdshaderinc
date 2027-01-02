@@ -11,9 +11,9 @@
 
 const vec3 BLOOD_INK = vec3(0.010, 0.0, 0.0015);
 const vec3 BLOOD_DARK = vec3(0.060, 0.002, 0.004);
-const vec3 BLOOD_RED = vec3(0.24, 0.006, 0.008);
-const vec3 BLOOD_HOT = vec3(0.52, 0.018, 0.014);
-const vec3 BLOOD_WHITE = vec3(0.86, 0.56, 0.48);
+const vec3 BLOOD_RED = vec3(0.17, 0.005, 0.005);
+const vec3 BLOOD_HOT = vec3(0.34, 0.014, 0.009);
+const vec3 BLOOD_WHITE = vec3(0.66, 0.42, 0.34);
 // Above 1 the hot band and the reflections bloom a little.
 const float BLOOD_SHINE = 1.1;
 const float BLOOD_HALO = 0.13;

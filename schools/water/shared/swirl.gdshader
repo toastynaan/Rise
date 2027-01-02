@@ -47,8 +47,8 @@ void fragment() {
 	float light = 0.52 + 0.40 * round_at;
 	vec3 tone = water_skin(vec2(meters, across * 1.3), light, seed, dark);
 	float foam = 0.18 + 0.38 * paint_noise(vec2(meters * 2.4 / max(wide, 0.05), 9.0));
-	tone = mix(tone, water_pale(dark), hard(1.0 - foam * 1.5, round_at) * 0.85);
-	tone = mix(tone, water_foam(dark) * WATER_SHINE, hard(1.0 - foam, round_at));
+	float fleck = paint_noise(water_texel(vec2(meters, across * wide)) * 17.0);
+	tone = mix(tone, water_foam(dark), smoothstep(0.0, 0.55, round_at - 1.0 + foam * 1.6 + (fleck - 0.5) * 1.1) * 0.8);
 	ALBEDO = tone * inside;
 	ALPHA = inside;
 	PREMUL_ALPHA_FACTOR = 1.0;

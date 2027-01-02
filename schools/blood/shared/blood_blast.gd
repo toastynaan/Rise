@@ -1,25 +1,23 @@
 class_name BloodBlast
 extends MeshInstance3D
-## Blood that explodes out of a body: it tears open as it swells, and heavy globs, drops
-## and strings fly off to all sides. All of it is liquid and round, nothing has a point.
+## Blood that explodes out of a body: a splash, and heavy globs, drops and strings that fly
+## off to all sides. All of it is liquid and round, nothing has a point.
 ## Visual only.
 ##
 ##   BloodBlast.play(self, chest, 1.6)     where it bursts, and how far it reaches
 ##
 ## It frees itself.
 
-const _TIME: float = 0.17
+const _TIME: float = 0.42
 ## How big it is at last, for each meter of its reach, and never bigger than this, in
-## meters. It is never whole, or it looks like a balloon.
-const _SIZE: float = 1.25
-const _BIGGEST: float = 3.0
-const _WHOLE: float = 0.62
-const _GONE: float = 0.1
-const _OPEN_EDGE: float = 0.45
+## meters.
+const _SIZE: float = 1.15
+const _BIGGEST: float = 2.6
+const _SHADER: Shader = preload("res://schools/blood/shared/burst_card.gdshader")
 
-static var _ball: SphereMesh
+static var _card: QuadMesh
+static var _material: ShaderMaterial
 
-var _material: ShaderMaterial = BloodLook.liquid(0.3, 0.0, 0.7)
 var _reach: float = 1.6
 
 
@@ -33,26 +31,23 @@ static func play(source: Node, chest: Vector3, reach: float) -> void:
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if _ball == null:
-		_ball = SphereMesh.new()
-		_ball.radial_segments = 28
-		_ball.rings = 16
-	mesh = _ball
+	if _card == null:
+		_card = QuadMesh.new()
+		_card.custom_aabb = AABB(Vector3.ONE * -_BIGGEST, Vector3.ONE * _BIGGEST * 2.0)
+		_material = ShaderMaterial.new()
+		_material.shader = _SHADER
+	mesh = _card
 	material_override = _material
-	rotation = Vector3(randf() * TAU, randf() * TAU, 0.0)
-	scale = Vector3.ONE * 0.5
-	_material.set_shader_parameter("open_edge", _OPEN_EDGE)
-	_tear(_WHOLE)
+	set_instance_shader_parameter(&"reach", minf(_reach * _SIZE, _BIGGEST))
+	set_instance_shader_parameter(&"seed", randf())
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "scale", Vector3.ONE * minf(_reach * _SIZE, _BIGGEST), _TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tween.parallel().tween_method(_tear, _WHOLE, _GONE, _TIME)
+	tween.tween_method(_play, 0.0, 1.0, _TIME)
 	tween.tween_callback(queue_free)
 	_throw()
 
 
-## 1 is whole. Below that it has holes.
-func _tear(solid: float) -> void:
-	_material.set_shader_parameter("solid", solid)
+func _play(age: float) -> void:
+	set_instance_shader_parameter(&"age", age)
 
 
 func _throw() -> void:

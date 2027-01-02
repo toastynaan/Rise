@@ -19,5 +19,5 @@ vec4 water_position(vec3 place, mat4 to_view, mat4 to_screen) {
 // share  how much of the world shows through, 0 to 1
 vec3 water_clear(vec3 tone, vec3 normal, vec2 at, float share, float dark) {
 	vec3 behind = textureLod(screen, clamp(at - normal.xy * vec2(1.0, -1.0) * WATER_BENDS, 0.002, 0.998), 0.0).rgb;
-	return mix(tone, behind * mix(vec3(0.42, 0.72, 0.82), vec3(0.10, 0.16, 0.30), dark), share);
+	return mix(tone, behind * mix(vec3(0.50, 0.68, 0.70), vec3(0.10, 0.16, 0.30), dark), share);
 }

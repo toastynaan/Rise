@@ -3,7 +3,7 @@ extends Node3D
 ## What one sees when something of Fire bursts: a Fireball, a Fireburst. Visual only.
 ##
 ##   FireBlast
-##   └── Shell    the ball swells and its plates fly apart   blast_shell.gdshader
+##   └── Shell    a card that plays an explosion   blast_shell.gdshader
 ##
 ## Burning chunks, flakes and smoke fly on from it through FireShed. A
 ## ring, embers and a scorched floor come from FireFx, which all of Fire shares.
@@ -18,15 +18,15 @@ const _SCENE_PATH: String = "res://schools/fire/shared/fire_blast.tscn"
 ## With this many at once, the oldest one starts over.
 const _MOST: int = 20
 
-@export_range(0, 40) var ropes: int = 12
-@export_range(0, 80) var flecks: int = 34
+@export_range(0, 40) var ropes: int = 5
+@export_range(0, 80) var flecks: int = 22
 @export_range(0, 20) var puffs: int = 7
 ## How fast the chunks fly out, in m/s, and how much of its own speed
 ## they keep.
 @export var throw_speed: float = 11.0
 @export var keeps_speed: float = 0.3
 ## Seconds the blast itself takes.
-@export var blast_time: float = 0.3
+@export var blast_time: float = 0.55
 
 var _age: float = INF
 
@@ -58,6 +58,7 @@ static func _take(source: Node) -> FireBlast:
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_to_group(_GROUP)
+	_shell.mesh = FlameMeshes.single()
 	visible = false
 	set_process(false)
 
@@ -87,7 +88,7 @@ func _throw_out(onward: Vector3, burst_radius: float) -> void:
 	# The smoke comes once the blast has opened, so that it does not hide it.
 	for n in puffs:
 		var aside: Vector3 = _get_way_out() * burst_radius
-		trail.cinders.add(global_position + aside * 0.5, aside, burst_radius * randf_range(0.1, 0.19), blast_time * randf_range(0.4, 0.8))
+		trail.cinders.add(global_position + aside * 0.5, aside, burst_radius * randf_range(0.1, 0.19), blast_time * randf_range(0.25, 0.5))
 
 
 func _get_way_out() -> Vector3:
