@@ -1,6 +1,6 @@
 class_name GravesView
 extends Node3D
-## Draws the graves: a dug hole with a violet light in it, the earth
+## Draws the graves: a dug hole with a green light in it, the earth
 ## thrown up around it, a crooked stone and old bones.
 ##
 ## Made by Graves. The hole is a flat sheet with shaders/pit.gdshader.
@@ -8,8 +8,8 @@ extends Node3D
 const _CAPACITY: int = 40
 const _SHEET_HEIGHT: float = 0.06
 const _GREAT_SCALE: float = 1.55
-const _LIGHT: Color = Color(0.5, 0.18, 0.95)
-const _STONE: Color = Color(0.30, 0.30, 0.33)
+const _LIGHT: Color = Color("0fbf7a")
+const _STONE: Color = Color(0.13, 0.15, 0.155)
 ## Half the width and length of the hole. The shader has the same numbers.
 const _HALF: Vector2 = Vector2(0.42, 0.95)
 

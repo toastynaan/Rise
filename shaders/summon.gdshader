@@ -4,7 +4,7 @@
 //
 // Per vertex:   UV2.x = body part, see MannequinSpec.Part.
 // Per summon:   COLOR rgb = tint. COLOR.a = 1 for the standing army, less
-//               for the passing dead, which shine violet.
+//               for the passing dead, which shine green.
 //               INSTANCE_CUSTOM x = walk phase, y = swing amount,
 //               z = hit flash, w = pose: 0 to 1 is a strike from start to
 //               end, 1 to 2 is climbing out of the floor (2 = just begun).
@@ -31,7 +31,7 @@ uniform float core_glow = 0.0;
 // How much of the body is soaked in blood that runs down it.
 uniform float blood = 0.0;
 uniform float rim = 0.12;
-uniform vec3 glow_color : source_color = vec3(0.66, 0.32, 1.0);
+uniform vec3 glow_color : source_color = vec3(0.07, 0.86, 0.55);
 uniform vec3 flash_color : source_color = vec3(1.0, 0.86, 0.72);
 
 varying float ghost;

@@ -7,8 +7,8 @@
 
 [sub_resource type="Resource" id="u_blades"]
 script = ExtResource("up")
-stat = "blades"
-label = "Blades"
+stat = "slashes"
+label = "Slashes"
 amount = 1.0
 max_steps = 5
 weight = 2.0
@@ -30,17 +30,18 @@ unit = " m"
 
 [sub_resource type="Resource" id="u_spin"]
 script = ExtResource("up")
-stat = "spin"
-label = "Spin speed"
-amount = 0.3
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.12
 max_steps = 6
+unit = " s"
 
 [sub_resource type="Resource" id="m_arrow_cutter"]
 script = ExtResource("ms")
 id = &"arrow_cutter"
 tier = 1
 title = "Arrow Cutter"
-text = "Blades cut arrows out of the air. Each blade can cut one every two seconds."
+text = "Your slashes cut arrows out of the air. Each can cut one every two seconds."
 assign = {"cuts_arrows": 1.0}
 
 [sub_resource type="Resource" id="m_outer_ring"]
@@ -48,7 +49,7 @@ script = ExtResource("ms")
 id = &"outer_ring"
 tier = 2
 title = "Outer Ring"
-text = "A second ring of as many blades circles further out, the other way round."
+text = "Each slash has a second one further out, which goes the other way round."
 assign = {"rings": 2.0}
 grades = Array[int]([3, 1, 0])
 
@@ -57,8 +58,8 @@ script = ExtResource("ms")
 id = &"razor_wind"
 tier = 2
 title = "Razor Wind"
-text = "The blades spin 70% faster and cut 40% harder."
-scale = {"spin": 1.7, "damage": 1.4}
+text = "The slashes come 70% more often and cut 40% harder."
+scale = {"cooldown": 0.59, "damage": 1.4}
 grades = Array[int]([1, 3, 0])
 
 [sub_resource type="Resource" id="m_homing_steel"]
@@ -66,7 +67,7 @@ script = ExtResource("ms")
 id = &"homing_steel"
 tier = 3
 title = "Homing Steel"
-text = "When nothing is inside the circle, the blades fly out to the nearest enemies, cut once and return."
+text = "When nobody is inside the circle, the slashes go round the nearest enemies instead, up to 11 m away."
 assign = {"seeks": 1.0}
 
 [sub_resource type="Resource" id="m_steel_blossom"]
@@ -74,7 +75,7 @@ script = ExtResource("ms")
 id = &"steel_blossom"
 tier = 4
 title = "Steel Blossom"
-text = "Every six seconds the circle opens out to 8 m and closes again.
+text = "Every six seconds a slash opens out to 8 m and another comes back.
 Normal enemies that survive lose an arm on the way out and a leg on the way back."
 assign = {"blossom": 1.0}
 
@@ -85,7 +86,7 @@ tier = 3
 fusion = &"sword_dominion"
 mixes = true
 title = "Hovering Court"
-text = "The blades stop circling. They hang at your shoulders and fly one after another at any enemy that lies on the floor, then return. They still answer an open well."
+text = "In place of the slashes, swords hang at your shoulders. They fly one after another at any enemy that lies on the floor, then return. At an open well the slashes still go round."
 assign = {"court": 1.0}
 
 [sub_resource type="Resource" id="m_blood_blades"]
@@ -95,7 +96,7 @@ tier = 3
 fusion = &"crimson_edge"
 mixes = true
 title = "Blood Blades"
-text = "Each enemy the circle kills adds a blade of its blood to the circle for five seconds, up to six. They open wounds."
+text = "Each enemy the circle kills adds a slash of its blood that goes on circling for five seconds, up to six. They open wounds."
 assign = {"blood_blades": 1.0}
 
 [sub_resource type="Resource" id="m_ring_left_behind"]
@@ -104,7 +105,7 @@ id = &"ring_left_behind"
 tier = 3
 fusion = &"searing_edge"
 title = "Ring Left Behind"
-text = "The lines of the blades join into one ring that stays where it was drawn. When it ignites it burns everyone inside."
+text = "The slashes leave one whole ring that stays where it was drawn. When it ignites it burns everyone inside."
 assign = {"leaves_ring": 1.0}
 
 [sub_resource type="Resource" id="m_two_circles"]
@@ -113,7 +114,7 @@ id = &"two_circles"
 tier = 3
 fusion = &"world_cut"
 title = "Two Circles"
-text = "Each blade makes half a turn around you, vanishes, makes half a turn around the toughest enemy within 15 m and comes back."
+text = "Every slash that goes round you also goes round the toughest enemy within 15 m."
 assign = {"two_circles": 1.0}
 
 [resource]
@@ -126,7 +127,7 @@ behaviour = ExtResource("2")
 grades = Array[int]([2, 2, 0])
 can_start_run = false
 is_big_move = true
-summary = "A blade circles you and cuts whatever it touches."
-base_values = {"blades": 1.0, "damage": 6.0, "radius": 2.2, "spin": 2.8, "cooldown": 6.0}
+summary = "A slash races all the way round you and cuts everyone in the circle."
+base_values = {"slashes": 1.0, "damage": 6.0, "radius": 2.6, "cooldown": 1.6}
 upgrades = Array[ExtResource("up")]([SubResource("u_blades"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_spin")])
 milestones = Array[ExtResource("ms")]([SubResource("m_arrow_cutter"), SubResource("m_outer_ring"), SubResource("m_razor_wind"), SubResource("m_homing_steel"), SubResource("m_steel_blossom"), SubResource("m_hovering_court"), SubResource("m_blood_blades"), SubResource("m_ring_left_behind"), SubResource("m_two_circles")])

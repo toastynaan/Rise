@@ -69,5 +69,5 @@ passives = Array[StringName]([&"strong", &"hearty", &"quick"])
 primary_skill = &"offering"
 movement_skill = &"blood_mist"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
-big_move = &"blood_rite"
+big_move = &"blood_pool"
 merged_ability = &"crimson_eclipse"

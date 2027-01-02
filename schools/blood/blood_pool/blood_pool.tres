@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/blood_pool/blood_pool.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each beat"
+amount = 1.1
+max_steps = 12
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.14
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between beats"
+amount = -0.06
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_slow"]
+script = ExtResource("up")
+stat = "slow"
+label = "Slow"
+amount = 0.05
+max_steps = 4
+as_percent = true
+
+[sub_resource type="Resource" id="m_thirst"]
+script = ExtResource("ms")
+id = &"thirst"
+tier = 1
+title = "Thirst"
+text = "It drinks the spilled blood around it and grows."
+assign = {"drinks": 1.0}
+
+[sub_resource type="Resource" id="m_deep_pool"]
+script = ExtResource("ms")
+id = &"deep_pool"
+tier = 2
+title = "Deep Pool"
+text = "When you run, it leaves deep pools behind you for three seconds. Enemies sink to their knees in them and barely move."
+assign = {"leaves": 3.0, "left_slow": 0.88}
+grades = Array[int]([2, 1, 3])
+
+[sub_resource type="Resource" id="m_feeding_pool"]
+script = ExtResource("ms")
+id = &"feeding_pool"
+tier = 2
+title = "Feeding Pool"
+text = "Each beat heals you for every enemy it wounds, up to five."
+assign = {"feeds": 0.004}
+grades = Array[int]([1, 2, 3])
+
+[sub_resource type="Resource" id="m_red_hands"]
+script = ExtResource("ms")
+id = &"red_hands"
+tier = 3
+title = "Red Hands"
+text = "Hands of blood reach out and pull in enemies that pass near."
+assign = {"has_hands": 1.0}
+
+[sub_resource type="Resource" id="m_red_tide"]
+script = ExtResource("ms")
+id = &"red_tide"
+tier = 4
+title = "Red Tide"
+text = "Every six seconds a wave rises out of it and sweeps through the crowd."
+assign = {"tide_every": 6.0}
+
+[sub_resource type="Resource" id="m_red_grave"]
+script = ExtResource("ms")
+id = &"red_grave"
+tier = 3
+fusion = &"bloodbound"
+title = "Red Grave"
+text = "For every ten enemies that die in your pools, a warrior climbs out and joins the army, up to 36 standing."
+assign = {"red_grave": 1.0}
+
+[sub_resource type="Resource" id="m_twitching_pool"]
+script = ExtResource("ms")
+id = &"twitching_pool"
+tier = 3
+fusion = &"live_blood"
+title = "Twitching Pool"
+text = "Each time lightning strikes in the pool, everything in it jerks toward the middle. The pool counts as spilled blood."
+assign = {"twitches": 1.0}
+
+[sub_resource type="Resource" id="m_font_of_blood"]
+script = ExtResource("ms")
+id = &"font_of_blood"
+tier = 3
+fusion = &"martyr"
+title = "Font of Blood"
+text = "While the pool is open it takes 2 health a second and turns it into barrier. It stops at 30% health, or when your barrier has no room."
+assign = {"font": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blood_pool"
+display_name = "Blood Pool"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
+can_start_run = false
+is_big_move = true
+summary = "A pool of blood that goes where you go. It spreads when enemies come close, slows those who stand in it and opens a wound in them every second."
+base_values = {"damage": 4.0, "cooldown": 1.0, "radius": 2.4, "slow": 0.3, "feeds": 0.0, "tide": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_slow")])
+milestones = Array[ExtResource("ms")]([SubResource("m_thirst"), SubResource("m_deep_pool"), SubResource("m_feeding_pool"), SubResource("m_red_hands"), SubResource("m_red_tide"), SubResource("m_red_grave"), SubResource("m_twitching_pool"), SubResource("m_font_of_blood")])

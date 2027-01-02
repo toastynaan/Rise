@@ -6,7 +6,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 
 #include "res://shaders/paint.gdshaderinc"
 
-uniform vec3 color : source_color = vec3(0.6, 0.28, 1.0);
+uniform vec3 color : source_color = vec3(0.07, 0.86, 0.55);
 uniform float age = 0.0;
 uniform float strength = 1.0;
 uniform float seed = 0.0;
@@ -35,7 +35,7 @@ void fragment() {
 	float middle = 1.1 - r / max(0.34 * (1.0 - age), 0.001);
 	float heat = max(max(ring, claws * fade), middle) * clamp(strength, 0.0, 1.2);
 	heat -= (1.0 - fade) * 0.8;
-	vec4 done = paint(heat, color * 0.08, color * 0.42, color, vec3(1.0, 0.92, 1.0) * 1.2);
+	vec4 done = paint(heat, color * 0.08, color * 0.42, color, vec3(0.78, 1.0, 0.9) * 1.2);
 	ALBEDO = done.rgb;
 	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;

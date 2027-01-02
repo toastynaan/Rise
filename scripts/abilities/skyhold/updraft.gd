@@ -1,6 +1,6 @@
 class_name Updraft
 extends Node3D
-## Updraft: a Kinetic Explosion that throws the crowd straight up. The light
+## Updraft: a Pulse that throws the crowd straight up. The light
 ## ones hang over the player for a moment, Shocked, and strike whoever runs
 ## into the gap. Then they drop.
 ##

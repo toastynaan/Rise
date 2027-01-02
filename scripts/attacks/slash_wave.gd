@@ -9,8 +9,10 @@ extends Node3D
 ## Each physics tick the wave moves forward and hits the enemies in the
 ## strip of ground it just crossed. A wall it cannot slice ends it, or
 ## turns it round while it has `crossings` left.
+##
+## On a slope it is sent off along the slope and then flies straight, so it
+## neither runs into the hill at once nor rides up and down with the ground.
 
-const WAVE_SHADER: Shader = preload("res://shaders/slash_wave.gdshader")
 ## Waves that turn at walls are in this group, so they can be counted.
 const ENDLESS_GROUP: StringName = &"endless_waves"
 ## How hard a wall-cutting wave hits walls. Breakable walls need their
@@ -21,12 +23,15 @@ const _WALL_FORCE: float = 20.0
 const _BREACH_LENGTH: float = 5.0
 ## A crossing of the room ends after this distance even with no wall met.
 const _LONGEST_CROSSING: float = 45.0
+## How much of the ground ahead it looks at before it is sent off, in meters, and
+## the steepest it is sent up or down.
+const _LOOK_AHEAD: float = 6.0
+const _LOOK_STEP: float = 1.0
+const _STEEPEST: float = 0.7
 ## A low wave strikes sparks from the floor this often.
 const _SPARK_EVERY_TICKS: int = 4
 ## A wave that grows stops at this many times its first width.
 const _MOST_GROWTH: float = 3.0
-## The crescent leaves the blade closed and snaps open in this time.
-const _OPEN_TIME: float = 0.07
 
 ## Meters per second.
 var speed: float = 40.0
@@ -52,18 +57,21 @@ var leaves_walls: bool = false
 var grows: float = 0.0
 ## The school whose colours it has. See BladePaint.
 var school: int = Schools.School.BLADE
+## 0 for a level one, 1 and -1 for the two diagonals.
+var lean: float = 0.0
 
 var _origin: Vector3 = Vector3.ZERO
 var _direction: Vector3 = Vector3.FORWARD
 var _side: Vector3 = Vector3.RIGHT
+## Meters it rises with every meter it flies.
+var _slope: float = 0.0
 var _travelled: float = 0.0
 var _breach_end: float = -1.0
 var _hits_done: int = 0
 var _hit: HitInfo
 var _horde: HordeSim
 var _bosses_cut: Array[BigEnemy] = []
-var _material: ShaderMaterial = ShaderMaterial.new()
-var _visual: MeshInstance3D
+var _look: FlyingSlashLook
 var _first_width: float = 1.7
 ## How high over the ground a low wave flies. It follows slopes.
 var _above: float = 1.0
@@ -78,8 +86,9 @@ func launch(origin: Vector3, direction: Vector3, hit: HitInfo) -> void:
 		add_to_group(ENDLESS_GROUP)
 		max_distance = _LONGEST_CROSSING
 	add_to_group(PortalShots.SHOTS)
-	_add_visual()
 	_start_crossing(origin, direction)
+	_look = FlyingSlashLook.make(half_width, school, lean, _above)
+	add_child(_look)
 
 
 ## Puts it somewhere else, flying another way. See PortalShots.
@@ -98,8 +107,27 @@ func _start_crossing(origin: Vector3, direction: Vector3) -> void:
 		_above = _horde.nav.get_height_over(origin)
 	_breach_end = -1.0
 	_bosses_cut.clear()
-	global_transform = Transform3D(Basis.looking_at(direction, Vector3.UP), origin)
+	_slope = _find_slope()
+	global_transform = Transform3D(Basis.looking_at(direction + Vector3.UP * _slope, Vector3.UP), origin)
 	reset_physics_interpolation()
+
+
+## The slope that keeps it over the ground ahead, up to the first wall.
+func _find_slope() -> float:
+	if _horde == null or _horde.nav.ground == null:
+		return 0.0
+	var floor_here: float = _horde.nav.height_at(_origin)
+	var steepest: float = -_STEEPEST
+	var ahead: float = _LOOK_STEP
+	while ahead <= _LOOK_AHEAD:
+		var place: Vector3 = _origin + _direction * ahead
+		if not _horde.nav.is_walkable_at(place):
+			break
+		steepest = maxf(steepest, (_horde.nav.height_at(place) - floor_here) / ahead)
+		ahead += _LOOK_STEP
+	if ahead == _LOOK_STEP:
+		return 0.0
+	return minf(steepest, _STEEPEST)
 
 
 func _physics_process(delta: float) -> void:
@@ -109,18 +137,16 @@ func _physics_process(delta: float) -> void:
 	_cut_bosses(previous, _travelled)
 	if cuts_walls and Destruction.blast(get_tree(), _origin + _direction * _travelled, half_width, _WALL_FORCE) > 0:
 		_breach_end = _travelled + _BREACH_LENGTH
-	global_position = _origin + _direction * _travelled
+	global_position = _origin + (_direction + Vector3.UP * _slope) * _travelled
 	# Only a wave that skims the floor follows it. Any other would look as if it
 	# rode up every hill.
 	if is_low and _horde != null:
 		global_position.y = _horde.nav.glide(global_position, _above)
 	if is_low and Engine.get_physics_frames() % _SPARK_EVERY_TICKS == 0:
 		SteelSparks.fire(self, global_position + _side * randf_range(-0.6, 0.6) * half_width, -_direction)
-	if crossings <= 1:
-		_material.set_shader_parameter("fade", 1.0 - _travelled / max_distance)
 	if _hits_done >= max_hits:
 		_leave_line()
-		queue_free()
+		_end()
 	elif _travelled >= max_distance or _is_at_wall():
 		_end_crossing()
 
@@ -137,11 +163,19 @@ func _end_crossing() -> void:
 	_leave_line()
 	crossings -= 1
 	if crossings <= 0:
-		queue_free()
+		_end()
 		return
 	SlashFlash.along(Level.of(self), global_position, _side + Vector3.UP * 0.4, half_width * 2.0)
 	# One step back, so the wave does not start inside the wall.
-	_start_crossing(global_position - _direction, -_direction)
+	var start: Vector3 = global_position - _direction
+	if _horde != null:
+		start.y = _horde.nav.glide(start, _above)
+	_start_crossing(start, -_direction)
+
+
+func _end() -> void:
+	_look.let_go(speed)
+	queue_free()
 
 
 func _is_at_wall() -> bool:
@@ -184,13 +218,7 @@ func _grow() -> void:
 	if grows <= 0.0:
 		return
 	half_width = minf(half_width + grows, _first_width * _MOST_GROWTH)
-	_material.set_shader_parameter("half_width", half_width * 1.1)
-
-
-## The picture catches up with the width.
-func _process(delta: float) -> void:
-	if grows > 0.0:
-		_visual.scale.x = move_toward(_visual.scale.x, half_width / _first_width, 14.0 * delta)
+	_look.widen(half_width)
 
 
 func _is_in_strip(position: Vector3, near: float, far: float, margin: float) -> bool:
@@ -199,25 +227,3 @@ func _is_in_strip(position: Vector3, near: float, far: float, margin: float) -> 
 	if along < near - margin or along > far + margin:
 		return false
 	return absf(offset.dot(_side)) <= half_width + margin
-
-
-func _add_visual() -> void:
-	var quad: PlaneMesh = PlaneMesh.new()
-	quad.size = Vector2(half_width * 2.2, half_width * 1.2 + 1.2)
-	_material.shader = WAVE_SHADER
-	_material.set_shader_parameter("half_width", half_width * 1.1)
-	_material.set_shader_parameter("half_depth", quad.size.y * 0.5)
-	_material.set_shader_parameter("seed", randf() * 9.0)
-	SchoolPaint.fill(_material, school)
-	_material.set_shader_parameter("open", 0.35)
-	create_tween().tween_property(_material, "shader_parameter/open", 1.0, _OPEN_TIME).set_ease(Tween.EASE_OUT)
-	var visual: MeshInstance3D = MeshInstance3D.new()
-	visual.mesh = quad
-	visual.material_override = _material
-	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# Tilted like a diagonal cut, so it is not edge-on to a low camera. A
-	# low wave lies flat on the floor.
-	if not is_low:
-		visual.rotation.z = randf_range(0.3, 0.6) * signf(randf() - 0.5)
-	add_child(visual)
-	_visual = visual

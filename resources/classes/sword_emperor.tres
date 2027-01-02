@@ -42,5 +42,5 @@ passives = Array[StringName]([&"strong", &"twin", &"vast"])
 primary_skill = &"ten_thousand_swords"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
-replaces = {&"blade_orbit": &"hovering_court", &"telekinetic_grasp": &"spinning_throw"}
+replaces = {&"blade_orbit": &"hovering_court", &"gravity_throw": &"spinning_throw"}
 merged_ability = &"heaven_sword"

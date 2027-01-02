@@ -111,7 +111,7 @@ id = &"living_mast"
 tier = 3
 fusion = &"storm_legion"
 title = "Living Mast"
-text = "Lightning Bolt strikes the Colossus while it holds somebody. It takes no harm, and the current runs down its arms into every enemy it holds."
+text = "Lightning Strike hits the Colossus while it holds somebody. It takes no harm, and the current runs down its arms into every enemy it holds."
 assign = {"living_mast": 1.0}
 
 [sub_resource type="Resource" id="m_buried_fist"]

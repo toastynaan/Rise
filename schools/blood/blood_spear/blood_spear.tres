@@ -1,0 +1,158 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/blood_spear/blood_spear.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 18
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.08
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies passed through"
+amount = 1.0
+max_steps = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_lances"]
+script = ExtResource("up")
+stat = "lances"
+label = "Spears"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Spear speed"
+amount = 4.0
+max_steps = 4
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_size"]
+script = ExtResource("up")
+stat = "size"
+label = "Width"
+amount = 0.1
+max_steps = 6
+as_percent = true
+
+[sub_resource type="Resource" id="m_red_line"]
+script = ExtResource("ms")
+id = &"red_line"
+tier = 1
+title = "Red Line"
+text = "It leaves a line of spilled blood behind it."
+assign = {"leaves_blood": 1.0}
+
+[sub_resource type="Resource" id="m_impale"]
+script = ExtResource("ms")
+id = &"impale"
+tier = 2
+title = "Impale"
+text = "It flies at the toughest enemy and pins it to the floor or wall for two seconds."
+assign = {"impales": 1.0}
+scale = {"damage": 1.35}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_split_lance"]
+script = ExtResource("ms")
+id = &"split_lance"
+tier = 2
+title = "Volley"
+text = "Three thinner spears leave in a wide fan. Each bends toward an enemy of its own. A lone enemy gets all three."
+add = {"lances": 2.0}
+scale = {"damage": 0.7, "size": 0.75}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_blood_calls"]
+script = ExtResource("ms")
+id = &"blood_calls"
+tier = 3
+title = "Blood Calls"
+text = "The spear flies back to you, wounding again. Each enemy it passes heals you a little."
+assign = {"returns": 1.0}
+
+[sub_resource type="Resource" id="m_crimson_spear"]
+script = ExtResource("ms")
+id = &"crimson_spear"
+tier = 4
+title = "Crimson Spear"
+text = "Every fifth spear is a great spear that passes through everything and bursts all the wounds it touches."
+assign = {"crimson_spear": 1.0}
+
+[sub_resource type="Resource" id="m_heartseeker"]
+script = ExtResource("ms")
+id = &"heartseeker"
+tier = 5
+title = "Heartseeker"
+text = "That spear does not stop. It hunts from enemy to enemy for five seconds."
+assign = {"heartseeker": 1.0}
+
+[sub_resource type="Resource" id="m_thousand_needles"]
+script = ExtResource("ms")
+id = &"thousand_needles"
+tier = 3
+fusion = &"crimson_edge"
+mixes = true
+title = "Thousand Needles"
+text = "At the end of its flight the spear bursts into eight needles, which fly at the nearest enemies."
+assign = {"needles": 8.0}
+
+[sub_resource type="Resource" id="m_red_icicle"]
+script = ExtResource("ms")
+id = &"red_icicle"
+tier = 3
+fusion = &"red_ice"
+title = "Red Icicle"
+text = "Its line of blood freezes at once and leaves a row of spikes across the crowd."
+assign = {"leaves_spikes": 1.0}
+
+[sub_resource type="Resource" id="m_copper_lance"]
+script = ExtResource("ms")
+id = &"copper_lance"
+tier = 3
+fusion = &"live_blood"
+title = "Copper Lance"
+text = "The spear leaves a line of blood and stands for four seconds where it stops. Lightning you fire within 8 m strikes it first and runs down the line."
+assign = {"stands": 4.0, "leaves_blood": 1.0}
+
+[sub_resource type="Resource" id="m_hell_lance"]
+script = ExtResource("ms")
+id = &"hell_lance"
+tier = 3
+fusion = &"hellfire"
+mixes = true
+title = "Hell Lance"
+text = "The spear burns, opens two wounds and pierces two more enemies. An enemy that burns and bleeds is Cursed: the fire drains its life into you."
+assign = {"hell": 1.0, "leaves_blood": 1.0}
+add = {"pierce": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blood_spear"
+display_name = "Blood Spear"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 2])
+summary = "A fast spear of hard blood. It pierces the nearest enemy and opens a wound."
+base_values = {"damage": 18.0, "cooldown": 1.4, "pierce": 1.0, "lances": 1.0, "size": 1.0, "range": 15.0, "speed": 40.0, "heal": 0.3}
+upgrades = Array[ExtResource("up")]([SubResource("u_speed"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce"), SubResource("u_lances"), SubResource("u_size")])
+milestones = Array[ExtResource("ms")]([SubResource("m_red_line"), SubResource("m_impale"), SubResource("m_split_lance"), SubResource("m_blood_calls"), SubResource("m_crimson_spear"), SubResource("m_heartseeker"), SubResource("m_thousand_needles"), SubResource("m_red_icicle"), SubResource("m_copper_lance"), SubResource("m_hell_lance")])

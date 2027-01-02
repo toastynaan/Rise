@@ -42,5 +42,5 @@ passives = Array[StringName]([&"quick", &"slippery", &"lasting"])
 primary_skill = &"the_long_silence"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
-replaces = {&"glacier_breaker": &"row_of_swords", &"cleave": &"frozen_axe"}
+replaces = {&"water_wave": &"row_of_swords", &"cleave": &"frozen_axe"}
 merged_ability = &"pendulum"

@@ -24,10 +24,12 @@ const _RING_TIME: float = 0.4
 const _STREAM_TIME: float = 0.28
 const _DROP_TIME: float = 0.55
 const _LIGHT_TIME: float = 0.25
-const _STREAM_SHADER: Shader = preload("res://shaders/blood_stream.gdshader")
+## A stream hangs in a bow of this many points.
+const _STREAM_POINTS: int = 12
+const _RING_SHADER: Shader = preload("res://schools/blood/shared/splash_ring.gdshader")
 
 var _rings: Array[MeshInstance3D] = []
-var _streams: Array[MeshInstance3D] = []
+var _streams: Array[BloodStrand] = []
 var _drops: Array[MeshInstance3D] = []
 var _lights: Array[OmniLight3D] = []
 var _next_ring: int = 0
@@ -52,11 +54,9 @@ static func ring(source: Node, at: Vector3, radius: float) -> void:
 
 static func burst(source: Node, at: Vector3, radius: float) -> void:
 	var fx: BloodFx = _find(source)
-	fx._show_ring(at, radius)
-	fx._show_light(at, radius)
-	var gore: DeathDirector = DeathDirector.find(source)
-	if gore != null:
-		gore.bursts.fire(at + Vector3.UP * 0.6, Vector3.UP, 1.6)
+	if fx._show_ring(at, radius):
+		fx._show_light(at, radius)
+		BloodSplash.crown(source, at, radius)
 
 
 static func tendril(source: Node, from: Vector3, to: Vector3, width: float) -> void:
@@ -95,17 +95,12 @@ func _ready() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(2.0, 2.0)
 	for n in _RINGS:
-		_rings.append(_add_visual(plane, SchoolPaint.ring(Schools.School.BLOOD)))
-	var rod: CylinderMesh = CylinderMesh.new()
-	rod.top_radius = 1.0
-	rod.bottom_radius = 0.3
-	rod.height = 1.0
-	rod.radial_segments = 8
-	rod.rings = 14
-	rod.cap_top = false
-	rod.cap_bottom = false
+		_rings.append(_add_visual(plane, _make_material(_RING_SHADER)))
 	for n in _STREAMS:
-		_streams.append(_add_visual(rod, _make_material(_STREAM_SHADER)))
+		var strand: BloodStrand = BloodStrand.make(0.1, 0, 6.0)
+		strand.visible = false
+		add_child(strand)
+		_streams.append(strand)
 	var liquid: ShaderMaterial = BloodLook.liquid(0.0, 0.0, 0.4)
 	for n in _DROPS:
 		_drops.append(_add_visual(BloodLook.get_drop(), liquid))
@@ -161,14 +156,15 @@ func _send_drop(from: Vector3, target: Node3D, size: float, delay: float) -> voi
 	_drops[n].hide()
 
 
-func _show_ring(at: Vector3, radius: float) -> void:
+## False if there have been enough in this tick.
+func _show_ring(at: Vector3, radius: float) -> bool:
 	var tick: int = Engine.get_physics_frames()
 	if tick != _ring_tick:
 		_ring_tick = tick
 		_rings_shown = 0
 	_rings_shown += 1
 	if _rings_shown > _RINGS_PER_TICK:
-		return
+		return false
 	var visual: MeshInstance3D = _rings[_next_ring]
 	_next_ring = (_next_ring + 1) % _RINGS
 	visual.global_position = at + Vector3.UP * 0.12
@@ -176,24 +172,34 @@ func _show_ring(at: Vector3, radius: float) -> void:
 	visual.rotation = Vector3(0.0, randf() * TAU, 0.0)
 	GroundTilt.lay(visual)
 	var material: ShaderMaterial = visual.material_override
-	SchoolPaint.start_ring(material, radius)
+	material.set_shader_parameter("radius", radius)
+	material.set_shader_parameter("seed", randf() * 30.0)
+	material.set_shader_parameter("progress", 0.0)
 	var tween: Tween = _restart(visual)
 	tween.tween_property(material, "shader_parameter/progress", 1.0, _RING_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(visual.hide)
+	return true
 
 
 ## It is thickest at `to`.
 func _show_stream(from: Vector3, to: Vector3, width: float) -> void:
 	if from.distance_squared_to(to) < 0.01:
 		return
-	var visual: MeshInstance3D = _streams[_next_stream]
+	var strand: BloodStrand = _streams[_next_stream]
 	_next_stream = (_next_stream + 1) % _STREAMS
-	visual.global_transform = ForceLook.stretch(from, to, width)
-	var material: ShaderMaterial = visual.material_override
-	material.set_shader_parameter("opacity", 1.0)
-	var tween: Tween = _restart(visual)
-	tween.tween_property(material, "shader_parameter/opacity", 0.0, _STREAM_TIME).set_ease(Tween.EASE_IN)
-	tween.tween_callback(visual.hide)
+	strand.half_width = width * 0.75
+	var points: PackedVector3Array = PackedVector3Array()
+	var widths: PackedFloat32Array = PackedFloat32Array()
+	var hang: float = minf(from.distance_to(to) * 0.08, 0.6)
+	for n in _STREAM_POINTS:
+		var share: float = float(n) / (_STREAM_POINTS - 1)
+		points.append(from.lerp(to, share) + Vector3.DOWN * hang * sin(share * PI))
+		widths.append(lerpf(0.3, 1.0, share))
+	strand.show_path(points, widths)
+	strand.set_torn(0.0)
+	var tween: Tween = _restart(strand)
+	tween.tween_method(strand.set_torn, 0.0, 1.0, _STREAM_TIME).set_ease(Tween.EASE_IN)
+	tween.tween_callback(strand.hide)
 
 
 func _show_light(at: Vector3, radius: float) -> void:

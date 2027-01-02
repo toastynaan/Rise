@@ -1,6 +1,6 @@
 class_name BeatingHeart
 extends Node3D
-## The heart in the middle of a Gravity Well (Bloodgrip). At every beat the
+## The heart in the middle of a Force Crush (Bloodgrip). At every beat the
 ## well pulls hard, and opens a wound in everything it holds.
 ##
 ## Made by ForceWell as its own child. The well asks get_pull() how hard to

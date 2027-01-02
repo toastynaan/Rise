@@ -24,6 +24,7 @@ const LONGEST: float = 16.0
 const EVERY: float = 1.0
 ## The length from which a cut comes back.
 const RETURNS_FROM: float = 10.0
+const _WAVE_SHADER: Shader = preload("res://shaders/slash_wave.gdshader")
 ## Its damage, in punches of the player's.
 const _WORTH: float = 4.0
 const _HALF_WIDTH: float = 0.95
@@ -151,7 +152,7 @@ func _add_edge(wave: SlashWave) -> void:
 	var quad: PlaneMesh = PlaneMesh.new()
 	quad.size = _EDGE
 	var look: ShaderMaterial = ShaderMaterial.new()
-	look.shader = SlashWave.WAVE_SHADER
+	look.shader = _WAVE_SHADER
 	look.set_shader_parameter("half_width", _EDGE.x * 0.32)
 	var edge: MeshInstance3D = SoulLook.show(quad, look)
 	edge.position = _ABOVE - _HEIGHT

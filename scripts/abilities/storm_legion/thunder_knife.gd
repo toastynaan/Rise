@@ -1,6 +1,6 @@
 class_name ThunderKnife
 extends RefCounted
-## Thunder Knife, what Shadow Assassin becomes with Storm Legion. It travels
+## Thunder Knife, what Raise Rogue becomes with Storm Legion. It travels
 ## as a bolt. On the way to its target it goes through up to MOST Shocked
 ## enemies and stabs each. The stab at the end is the ability's own.
 ##

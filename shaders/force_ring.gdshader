@@ -4,9 +4,9 @@ shader_type spatial;
 // Used by ForceFx.
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
-uniform vec4 tint : source_color = vec4(0.85, 0.72, 0.43, 1.0);
+uniform vec4 tint : source_color = vec4(0.455, 0.518, 1.0, 1.0);
 // The front itself.
-uniform vec3 core_color = vec3(1.0, 0.95, 0.82);
+uniform vec3 core_color = vec3(0.91, 0.94, 1.0);
 // 0 when the wave starts, 1 when it has reached the edge.
 uniform float progress = 0.0;
 // Below 0 the streaks run inward: something is being drawn in.

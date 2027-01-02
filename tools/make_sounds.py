@@ -168,6 +168,8 @@ def main():
     save("goblin_squeal_2", shaped(mouth(buzz([(0.0, 700), (0.15, 860), (1.0, 250)], 0.27, 0.05), [(0.0, 900, 2000), (1.0, 420, 1000)]), curve=1.2), 0.6)
     movement_sounds()
     blade_sounds()
+    water_sounds()
+    necromancy_sounds()
     print("Wrote", len(os.listdir(OUT)), "files to", os.path.normpath(OUT))
 
 
@@ -266,6 +268,90 @@ def blade_sounds():
     save("blade_plant", mix(
         gain(shaped(mix(tone(0.2, 170, 52), gain(lowpass(noise(0.2), 0.8), 0.9)), curve=3.0), 1.0),
         gain(steel(0.55, 1250, 6), 0.2)), 0.75)
+
+
+# The Water school. Water is a soft rush with bubbles in it: short tones that slide up.
+
+
+def bubbles(length, count, low_hz, high_hz):
+    """Drops that fall into water, each with a pitch and a moment of its own."""
+    out = [0.0] * int(RATE * length)
+    for _ in range(count):
+        hz, size = random.uniform(low_hz, high_hz), random.uniform(0.025, 0.07)
+        start = int(random.uniform(0.0, max(length - size, 0.01)) * RATE)
+        for i, s in enumerate(shaped(tone(size, hz, hz * 1.7), attack=0.004, curve=2.0)):
+            if start + i < len(out):
+                out[start + i] += s * random.uniform(0.3, 1.0)
+    return out
+
+
+def water_sounds():
+    random.seed(41)
+    save("water_splash", mix(
+        shaped(resonate(noise(0.42), 900, 0.5), attack=0.012, curve=2.4),
+        gain(shaped(tone(0.16, 190, 70), curve=2.4), 0.7),
+        gain(shaped(bubbles(0.42, 12, 420, 1300), curve=1.2), 0.35)), 0.7)
+    save("water_shot", mix(
+        gain(whoosh(0.2, 1900, 600, 0.8, 0.12), 1.0),
+        gain(shaped(tone(0.11, 260, 620), curve=2.0), 0.45),
+        gain(bubbles(0.2, 4, 700, 1500), 0.2)), 0.55)
+    save("water_hit", mix(
+        shaped(resonate(noise(0.2), 700, 0.6), attack=0.004, curve=3.0),
+        gain(shaped(tone(0.1, 220, 80), curve=2.5), 0.8),
+        gain(shaped(bubbles(0.2, 5, 500, 1200), curve=1.4), 0.3)), 0.6)
+    save("water_whip", mix(
+        whoosh(0.3, 420, 2600, 1.0, 0.5),
+        later(gain(shaped(lowpass(noise(0.07), 0.2), curve=3.5), 0.9), 0.15),
+        gain(bubbles(0.3, 5, 600, 1400), 0.18)), 0.62)
+    save("water_wave", mix(
+        shaped(resonate(noise(0.95), 420, 0.4), attack=0.16, curve=1.6),
+        gain(shaped(lowpass(noise(0.95), 0.93), attack=0.12, curve=1.5), 1.6),
+        gain(shaped(bubbles(0.95, 20, 300, 900), attack=0.1, curve=1.0), 0.25)), 0.8)
+    save("water_pulse", mix(
+        whoosh(0.5, 300, 1300, 0.6, 0.25),
+        gain(shaped(tone(0.3, 95, 48), curve=2.0), 1.0),
+        gain(shaped(bubbles(0.5, 12, 350, 1000), curve=1.1), 0.3)), 0.75)
+    save("water_orb", mix(
+        gain(shaped(tone(0.34, 150, 330), attack=0.05, curve=1.8), 0.7),
+        gain(shaped(resonate(noise(0.34), 520, 0.9), attack=0.05, curve=2.0), 0.8),
+        gain(bubbles(0.34, 7, 300, 800), 0.35)), 0.55)
+    save("water_spout", mix(
+        whoosh(0.62, 350, 1700, 0.5, 0.18),
+        gain(shaped(mix(tone(0.3, 120, 42), gain(lowpass(noise(0.3), 0.9), 1.0)), curve=2.4), 1.0),
+        later(gain(bubbles(0.45, 14, 500, 1500), 0.28), 0.12)), 0.8)
+    save("frost_breath", mix(
+        shaped(resonate(noise(1.2), 2600, 0.7), attack=0.12, curve=1.1),
+        gain(shaped(resonate(noise(1.2), 700, 0.5), attack=0.1, curve=1.2), 0.6),
+        gain(shaped(crackle(1.2, 0.004), attack=0.1, curve=1.0), 0.16)), 0.5)
+    save("ice_spike", mix(
+        gain(shaped(crackle(0.4, 0.03), curve=2.0), 0.5),
+        gain(shaped(mix(tone(0.26, 150, 46), gain(lowpass(noise(0.26), 0.8), 0.9)), curve=2.8), 1.0),
+        gain(bell(0.5, 1750, 9), 0.16)), 0.75)
+
+
+def necromancy_sounds():
+    random.seed(53)
+    save("bone_throw", mix(
+        whoosh(0.24, 700, 2100, 1.0, 0.2),
+        gain(bone(0.12, 420, 40), 0.35),
+        later(gain(bone(0.1, 560, 48), 0.2), 0.05)), 0.6)
+    save("soul_bolt", mix(
+        shaped(resonate(noise(0.36), 1250, 2.2), attack=0.03, curve=1.8),
+        gain(shaped(mouth(buzz([(0.0, 300), (0.25, 420), (1.0, 170)], 0.36, 0.04), [(0.0, 500, 1300), (1.0, 350, 900)]), attack=0.04, curve=1.6), 0.5),
+        gain(shaped(tone(0.2, 130, 60), curve=2.2), 0.5)), 0.55)
+    save("grave_burst", mix(
+        shaped(mix(tone(0.3, 120, 44), gain(lowpass(noise(0.3), 0.9), 1.3)), curve=2.6),
+        gain(shaped(gravel(0.5), attack=0.01, curve=1.6), 0.55),
+        later(gain(bone(0.14, 300, 30), 0.5), 0.05),
+        later(gain(bone(0.12, 390, 34), 0.4), 0.11),
+        later(gain(bone(0.12, 340, 34), 0.35), 0.16)), 0.8)
+    save("skull_throw", mix(
+        whoosh(0.3, 380, 1300, 0.9, 0.3),
+        *[later(gain(bone(0.07, 520 + 60 * (n % 2), 60), 0.45), 0.05 + 0.055 * n) for n in range(4)]), 0.55)
+    save("skull_blast", mix(
+        shaped(mix(tone(0.5, 115, 36), gain(lowpass(noise(0.5), 0.88), 1.2)), curve=2.5),
+        gain(shaped(resonate(noise(0.55), 900, 1.0), attack=0.02, curve=2.0), 0.5),
+        *[later(gain(bone(0.12, hz, 32), 0.3), at) for hz, at in ((460, 0.06), (610, 0.12), (380, 0.2), (540, 0.29))]), 0.85)
 
 
 def later(samples, seconds):

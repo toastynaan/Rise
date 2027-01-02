@@ -1,9 +1,9 @@
-extends "res://scripts/abilities/blood/blood_rite.gd"
-## Crimson Eclipse (Blood): Hemorrhage and Blood Rite in one. A red moon rises,
+extends "res://schools/blood/blood_nova/blood_nova.gd"
+## Crimson Eclipse (Blood): Blood Burst and Blood Nova in one. A red moon rises,
 ## a wide ring of blood wounds everyone, and a moment later every wound inside
 ## it bursts at once.
 ##
-## Values read from the data file: those of Blood Rite, and per_wound (damage
+## Values read from the data file: those of Blood Nova, and per_wound (damage
 ## for each wound that bursts).
 
 const _BURST_AFTER: float = 0.55

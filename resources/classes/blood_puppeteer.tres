@@ -42,5 +42,5 @@ passives = Array[StringName]([&"strong", &"vast", &"lucky"])
 primary_skill = &"curtain_call"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
-replaces = {&"hemorrhage": &"implode", &"telekinetic_grasp": &"red_strings"}
+replaces = {&"blood_burst": &"implode", &"gravity_throw": &"red_strings"}
 merged_ability = &"marionette"

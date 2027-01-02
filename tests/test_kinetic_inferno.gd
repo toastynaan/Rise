@@ -100,7 +100,7 @@ func _run_furnace(fires: int) -> float:
 		_spawn_still(Vector3(cos(n) * 1.5, 0.0, -6.0 + sin(n) * 1.5))
 	for n in fires:
 		_light(Vector3(cos(n * 0.8) * 4.5, 0.0, -6.0 + sin(n * 0.8) * 4.5), 0.8)
-	_take(&"gravity_well", 3)
+	_take(&"force_crush", 3)
 	_swallowed = 0
 	var heart: FurnaceHeart
 	var blast: HitInfo = _make_hit(0.0)
@@ -126,7 +126,7 @@ func _test_burning_hail() -> void:
 	await _reset()
 	for n in 14:
 		_spawn_still(Vector3(cos(n * 0.45) * 5.0, 0.0, sin(n * 0.45) * 5.0 + 3.0))
-	_take(&"telekinetic_grasp", 3)
+	_take(&"gravity_throw", 3)
 	var rule: KineticInfernoRule = horde.bodies.force.fire
 	await _until(func() -> bool: return rule.lit_count >= 2, 420)
 	check("bodies burn before they are thrown", _count_burning() >= 2, "%d" % _count_burning())

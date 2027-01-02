@@ -338,7 +338,7 @@ func _test_fists() -> void:
 	await frames(2)
 	_use(&"spirit_fists", 0, 0, 1)
 	await frames(50)
-	check("Common: fists reach enemies far away, two each", _count_hurt() >= 2 and _count_hurt() <= 4, "%d" % _count_hurt())
+	check("Common: a fist reaches one enemy far away", _count_hurt() == 1, "%d" % _count_hurt())
 
 	await _start()
 	await _hold_crowd(OPEN_GROUND, 8, 5.0)
@@ -359,7 +359,7 @@ func _test_fists() -> void:
 	await _hold_crowd(OPEN_GROUND, 14, 6.0)
 	_use(&"spirit_fists", 2, 0, 1)
 	await frames(3)
-	check("Barrage: four fists", _find_all("SpiritFist").size() == 4, "%d" % _find_all("SpiritFist").size())
+	check("Barrage: two fists", _find_all("SpiritFist").size() == 2, "%d" % _find_all("SpiritFist").size())
 	await _start()
 	await _hold_crowd(OPEN_GROUND, 14, 6.0)
 	_use(&"spirit_fists", 2, 1, 1)
@@ -501,7 +501,7 @@ func _test_afterimage() -> void:
 	await frames(20)
 	check("and fades", images.get_images().size() == 1)
 
-	for id: StringName in [&"flurry", &"fireball", &"cleave", &"telekinetic_grasp"]:
+	for id: StringName in [&"flurry", &"fireball", &"cleave", &"gravity_throw"]:
 		await _start()
 		ability = _use(&"afterimage", 4, 0, 1)
 		_use(id, 0, 0, 1)

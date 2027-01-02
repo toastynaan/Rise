@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/water/water_bolt/water_bolt.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Bolts"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.5
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.07
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies passed through"
+amount = 1.0
+max_steps = 4
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 0.8
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="m_splinters"]
+script = ExtResource("ms")
+id = &"splinters"
+tier = 1
+title = "Spray"
+text = "What is left of a bolt sprays on over those behind the one it hits, for 40% of its damage.\nAs ice, a shard that hits a Frozen or Brittle enemy splits into three splinters."
+assign = {"splinters": 1.0}
+
+[sub_resource type="Resource" id="m_ice_shard"]
+script = ExtResource("ms")
+id = &"ice_shard"
+tier = 2
+title = "Ice Shard"
+text = "The water turns to ice. Shards chill whoever they hit and fly on through one more enemy. What they kill breaks apart."
+add = {"pierce": 1.0}
+scale = {"damage": 1.15}
+assign = {"iced": 1.0, "status_time": 2.5, "status_power": 0.35, "speed": 26.0, "force": 2.0}
+grades = Array[int]([2, 2, 2])
+
+[sub_resource type="Resource" id="m_torrent"]
+script = ExtResource("ms")
+id = &"torrent"
+tier = 2
+title = "Torrent"
+text = "It stays water. Twice as many bolts.\nEach deals 40% less."
+scale = {"bolts": 2.0, "damage": 0.6}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_ice_garden"]
+script = ExtResource("ms")
+id = &"ice_garden"
+tier = 3
+needs = &"ice_shard"
+title = "Ice Garden"
+text = "Spent shards stay stuck in the floor, up to 20. With the next volley they fly again, each at the enemy nearest to it."
+assign = {"stays": 1.0}
+
+[sub_resource type="Resource" id="m_skipping_stone"]
+script = ExtResource("ms")
+id = &"skipping_stone"
+tier = 3
+needs = &"torrent"
+title = "Skipping Stone"
+text = "A bolt that hits bounces on to the next enemy, twice."
+assign = {"skips": 2.0}
+
+[sub_resource type="Resource" id="m_chandelier"]
+script = ExtResource("ms")
+id = &"chandelier"
+tier = 4
+needs = &"ice_shard"
+title = "Chandelier"
+text = "Every fifth volley flies upward, hangs over the thickest group for a second, then falls all at once."
+assign = {"chandelier": 5.0}
+
+[sub_resource type="Resource" id="m_fire_hose"]
+script = ExtResource("ms")
+id = &"fire_hose"
+tier = 4
+needs = &"torrent"
+title = "High Pressure"
+text = "Every fourth volley turns into a stream: nine more bolts, one right after the other."
+assign = {"stream": 4.0}
+
+[sub_resource type="Resource" id="m_break_shot"]
+script = ExtResource("ms")
+id = &"break_shot"
+tier = 3
+fusion = &"glacial_cataclysm"
+title = "Break Shot"
+text = "Your bolts are ice. One shard of each volley picks a Frozen enemy and strikes it from the side that sends it into the most others."
+assign = {"iced": 1.0, "status_time": 2.5, "status_power": 0.35, "break_shot": 1.0}
+
+[sub_resource type="Resource" id="m_fetch"]
+script = ExtResource("ms")
+id = &"fetch"
+tier = 3
+fusion = &"spirit_of_winter"
+title = "Fetch"
+text = "Your bolts are ice. Shards fly through the crowd to the Spirit, which catches them and throws them back to you. With no Spirit they turn back at the end of their flight."
+add = {"pierce": 2.0}
+assign = {"iced": 1.0, "status_time": 2.5, "status_power": 0.35, "fetch": 1.0}
+
+[sub_resource type="Resource" id="m_white_feathers"]
+script = ExtResource("ms")
+id = &"white_feathers"
+tier = 3
+fusion = &"white_crane"
+title = "White Feathers"
+text = "Your bolts are ice. Each kick off an enemy also throws a fan of shards at those below."
+assign = {"iced": 1.0, "status_time": 2.5, "status_power": 0.35, "feathers": 1.0}
+
+[sub_resource type="Resource" id="m_icicle_fringe"]
+script = ExtResource("ms")
+id = &"icicle_fringe"
+tier = 3
+fusion = &"hollow_ice"
+title = "Icicle Fringe"
+text = "Your bolts are ice. Shards wait on your barrier, up to twelve. Each blow fires three of them through the attacker and into those behind. While you are Broken they fly at the nearest enemy as usual."
+add = {"pierce": 2.0}
+assign = {"iced": 1.0, "status_time": 2.5, "status_power": 0.35, "fringe": 12.0}
+
+[resource]
+script = ExtResource("1")
+id = &"water_bolt"
+display_name = "Water Bolt"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+summary = "A fast shot of water at the nearest enemy. It hits hard and knocks it back."
+base_values = {"damage": 16.0, "cooldown": 1.1, "bolts": 1.0, "spread": 0.22, "pierce": 0.0, "range": 13.0, "force": 5.0, "speed": 32.0, "size": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_splinters"), SubResource("m_ice_shard"), SubResource("m_torrent"), SubResource("m_ice_garden"), SubResource("m_skipping_stone"), SubResource("m_chandelier"), SubResource("m_fire_hose"), SubResource("m_break_shot"), SubResource("m_fetch"), SubResource("m_white_feathers"), SubResource("m_icicle_fringe")])

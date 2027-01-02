@@ -1,6 +1,6 @@
 class_name FurnaceHeart
 extends Node3D
-## The heart of a Gravity Well with Furnace Heart (Kinetic Inferno). It
+## The heart of a Force Crush with Furnace Heart (Kinetic Inferno). It
 ## swallows burning floor and fireballs, and grows with each. Burning bodies
 ## that the well holds count too. When the well closes the heart goes off:
 ## harder and wider for every flame inside.

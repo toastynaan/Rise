@@ -92,7 +92,7 @@ func _ready() -> void:
 		_beams.append(_add_visual(rod, ForceLook.beam(0.0, 0.0)))
 	for n in _LIGHTS:
 		var light: OmniLight3D = OmniLight3D.new()
-		light.light_color = Color(1.0, 0.85, 0.55)
+		light.light_color = Color(0.6, 0.68, 1.0)
 		light.light_energy = 0.0
 		light.visible = false
 		add_child(light)

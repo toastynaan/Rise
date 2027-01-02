@@ -22,7 +22,7 @@ func _start_test() -> void:
 		quit(1)
 		return
 
-	var test_script: GDScript = load("res://tests/test_%s.gd" % arguments[0]) as GDScript
+	var test_script: GDScript = load("res://tests/test_%s.gd" % arguments[0].get_slice(":", 0)) as GDScript
 	if test_script == null or not test_script.can_instantiate():
 		push_error("No test file named tests/test_%s.gd, or it has a mistake in it" % arguments[0])
 		quit(1)

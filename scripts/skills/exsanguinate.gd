@@ -98,7 +98,7 @@ func _send_back() -> void:
 	var lances: int = clampi(_torn, 3, int(value("lances", 12.0)))
 	var offset: float = randf() * TAU
 	for n in lances:
-		var lance: BloodLanceShot = BloodLanceShot.new()
+		var lance: BloodSpearShot = BloodSpearShot.new()
 		lance.player = player
 		lance.hit = make_hit(HitInfo.Kind.BLUNT, value("lance_damage", 40.0), 6.0)
 		lance.pierce = 6

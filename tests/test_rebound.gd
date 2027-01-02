@@ -118,7 +118,7 @@ func _test_smash() -> void:
 	section("Smash")
 	for n in 3:
 		await _begin()
-		var card: Ability = _set_card(&"kinetic_explosion")
+		var card: Ability = _set_card(&"gravity_pulse")
 		var row: Array[int] = []
 		for m in 6:
 			row.append(spawn_tough(OPEN_GROUND + _ahead() * (7.0 + m * 0.8)))

@@ -1,6 +1,6 @@
 class_name GraveFlash
 extends MeshInstance3D
-## A burst of cold violet light on the floor: a ring that runs outward, a
+## A burst of cold green light on the floor: a ring that runs outward, a
 ## short flash of real light, and it is gone. Necromancy marks every big
 ## impact with it.
 ##
@@ -11,7 +11,7 @@ const _TIME: float = 0.5
 ## Weaker flashes come without real light.
 const _LIGHT_FROM: float = 0.5
 const _MAX_LIVE: int = 14
-const _COLOR: Color = Color(0.6, 0.28, 1.0)
+const _COLOR: Color = Color("12db74")
 
 static var _live: int = 0
 

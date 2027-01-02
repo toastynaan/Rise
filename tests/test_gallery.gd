@@ -24,7 +24,7 @@ const HABITS: Dictionary = {
 ## The same for class skills, by class. Shift skills end in :2.
 const SKILL_HABITS: Dictionary = {
 	"bladedancer": {"run": "45"}, "crimson_duelist": {"hold": "118"}, "steamcaller": {"again": "50"},
-	"necromancer": {"with": "raise_dead,bone_colossus", "warm": "200", "crowd": "16"},
+	"necromancer": {"with": "raise_warrior,bone_colossus", "warm": "200", "crowd": "16"},
 	"ashwalker": {"with": "fire_ring,burning_ground", "warm": "110"},
 	"berserker:2": {"pin": "0"}, "bladedancer:2": {"pin": "0"}, "bulwark:2": {"pin": "0"},
 	"blood_reaper:2": {"pin": "0"}, "cryomancer:2": {"pin": "0"}, "ashwalker:2": {"pin": "0"},
@@ -98,7 +98,7 @@ func _film_move(entry: String) -> void:
 	_wanted.push_front(StringName(parts[0]))
 	await _start_over()
 	_unlock_fusions()
-	var ability: Ability = TrainingBuild.set_ability(player, StringName(parts[0]), int(parts[1]), int(parts[2]), 0, entry.ends_with(":f"))
+	var ability: Ability = TrainingBuild.set_ability(player, StringName(parts[0]), int(parts[1]), int(parts[2]), int(_read("rank", "0")), entry.ends_with(":f"))
 	if ability == null:
 		info("no ability %s" % entry)
 		return

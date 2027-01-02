@@ -1,6 +1,6 @@
 class_name BoltShot
 extends Node3D
-## One bolt in flight: a Psychic Bolt, a Fireball, an Ice Shard, a Soul
+## One bolt in flight: a Force Push, a Fireball, an Ice Shard, a Soul
 ## Shard or a Spirit Fist. It flies through the air and bursts on the first
 ## enemy, wall, rock, tree or floor it touches. With more than one burst it
 ## flies on through enemies and bursts again further along.

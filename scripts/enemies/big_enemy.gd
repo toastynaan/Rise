@@ -90,12 +90,17 @@ func _strike(hit: HitInfo, direction: Vector3) -> void:
 		var steel: ColdSteelRule = HordeSim.find(self).status.ice.steel
 		if steel != null:
 			steel.note_boss_cut(self, hit, damage)
-	if status.has(Status.Kind.SHOCKED) and not hit.is_secondary:
-		HordeSim.find(self).status.shock.discharge_boss(self, hit)
+	var shock: ShockRules = HordeSim.find(self).status.shock
+	if status.has(Status.Kind.SHOCKED) and shock.arcs.is_open and not hit.is_secondary and hit.slow <= 0.0:
+		shock.discharge_boss(self, hit)
 	if hit.school == Schools.School.LIGHTNING:
 		_note_lightning()
+		if hit.slow > 0.0:
+			shock.currents.slow(Foe.from_boss(self), hit)
+		if hit.stun_time > 0.0:
+			shock.currents.take(Foe.from_boss(self), hit)
 		if not hit.is_secondary:
-			HordeSim.find(self).status.shock.struck.emit(global_position, hit)
+			shock.struck.emit(global_position, hit)
 	var thermal: ThermalShockRule = ThermalShockRule.find(self)
 	if thermal != null and thermal.react_boss(self, hit):
 		pass
@@ -106,8 +111,10 @@ func _strike(hit: HitInfo, direction: Vector3) -> void:
 	HordeSim.find(self).status.marks.note_boss_hit(self, hit, damage)
 	_lose_health(damage, hit.source)
 	_body.flash(hit.school)
-	ImpactFx.show_hit(self, global_position + Vector3.UP * body_scale * 1.05 - direction * radius, direction, hit, hit.force > 12.0)
-	if is_cut:
+	var shows_mark: bool = health.get_current_health() > 0.0 or HordeDamage.MARKS_DEATHS
+	if shows_mark:
+		ImpactFx.show_hit(self, global_position + Vector3.UP * body_scale * 1.05 - direction * radius, direction, hit, hit.force > 12.0)
+	if is_cut and shows_mark:
 		SteelSparks.fire(self, global_position + Vector3.UP * body_scale - direction * radius, -direction)
 	if hit.school == Schools.School.FORCE and not hit.is_secondary and status.wounds > 0:
 		var grip: BloodgripRule = HordeSim.find(self).wounds.grip

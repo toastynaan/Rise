@@ -141,7 +141,7 @@ func _test_pause_menu() -> void:
 func _test_level_up() -> void:
 	section("A level-up card meanwhile")
 	await _begin()
-	give(&"ice_shards")
+	give(&"water_bolt")
 	_press()
 	await frames(20)
 	var level: int = player.experience.level

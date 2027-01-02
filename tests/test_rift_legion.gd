@@ -33,7 +33,7 @@ func _test_roads() -> void:
 	_dig(crowd)
 	for n in 12:
 		_spawn_still(crowd + _around(n, 12, 1.4 + 0.5 * (n % 3)))
-	var summon: Summon = army.raise_passing(OPEN_GROUND + Vector3(1.5, 0.0, 0.0), 60.0, &"raise_dead")
+	var summon: Summon = army.raise_passing(OPEN_GROUND + Vector3(1.5, 0.0, 0.0), 60.0, &"raise_warrior")
 	check("one with nobody to fight climbs out beside the crowd", await _wait_for(func() -> bool: return summon.is_up() and summon.position.distance_to(crowd) < 4.0, 300))
 	check("both graves stay open", army.graves.count() == 2)
 	await frames(3)
@@ -59,7 +59,7 @@ func _test_grapplers() -> void:
 		await _start()
 		_dig(SPOT)
 		var far: Grave = _dig(OPEN_GROUND + Vector3(0.0, 0.0, -15.0))
-		var summon: Summon = army.raise_passing(SPOT + Vector3(0.8, 0.0, 0.0), 60.0, &"raise_dead")
+		var summon: Summon = army.raise_passing(SPOT + Vector3(0.8, 0.0, 0.0), 60.0, &"raise_warrior")
 		await frames(46)
 		for n in 6:
 			horde.spawn(0, summon.position + _around(n, 6, 1.0))
@@ -76,7 +76,7 @@ func _test_grapplers() -> void:
 	await _start()
 	_dig(SPOT)
 	_dig(OPEN_GROUND + Vector3(0.0, 0.0, -15.0))
-	army.raise_passing(SPOT + Vector3(0.8, 0.0, 0.0), 60.0, &"raise_dead")
+	army.raise_passing(SPOT + Vector3(0.8, 0.0, 0.0), 60.0, &"raise_warrior")
 	await frames(46)
 	for n in 2:
 		horde.agents.speeds[_spawn_brute(SPOT + Vector3(0.8, 0.0, 1.2 - 2.4 * n))] = 0.0
@@ -113,7 +113,7 @@ func _test_buried_fist() -> void:
 func _test_arrows() -> void:
 	section("Arrows from Below")
 	await _start()
-	_take(&"shadow_archer", 3, 0, 1)
+	_take(&"raise_archer", 3, 0, 1)
 	player.souls.add(50)
 	var crowd: Vector3 = OPEN_GROUND + Vector3(0.0, 0.0, -20.0)
 	# Dug first, a grave would be used up by the archers climbing out.
@@ -190,7 +190,7 @@ func _test_long_march() -> void:
 		await clear_horde()
 		ability.set("_cooldown_left", 0.03)
 	while army.get_count() < 45:
-		army.raise_passing(OPEN_GROUND, 30.0, &"raise_dead")
+		army.raise_passing(OPEN_GROUND, 30.0, &"raise_warrior")
 	for n in 20:
 		_spawn_still(SPOT + _around(n, 20, 1.5))
 	await frames(40)
@@ -215,7 +215,7 @@ func _test_skill() -> void:
 		await _clear_army()
 		await clear_horde()
 		for n in 8:
-			army.raise_passing(OPEN_GROUND + _around(n, 8, 3.0), 60.0, &"raise_dead")
+			army.raise_passing(OPEN_GROUND + _around(n, 8, 3.0), 60.0, &"raise_warrior")
 		await frames(46)
 		for n in 16:
 			_spawn_still(OPEN_GROUND + _around(n, 16, 4.6))
@@ -252,7 +252,7 @@ func _test_class_line() -> void:
 		TrainingBuild.set_class(player, &"rift_summoner", tier)
 		await frames(5)
 		for n in 6:
-			army.raise_passing(OPEN_GROUND + _around(n, 6, 3.0), 60.0, &"raise_dead")
+			army.raise_passing(OPEN_GROUND + _around(n, 6, 3.0), 60.0, &"raise_warrior")
 		await frames(46)
 		for n in 12:
 			_spawn_still(OPEN_GROUND + _around(n, 12, 4.6))

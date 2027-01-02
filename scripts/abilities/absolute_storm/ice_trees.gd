@@ -1,6 +1,6 @@
 class_name IceTrees
 extends Node3D
-## Frozen Bolt, what Lightning Bolt becomes with Absolute Storm. A bolt
+## Frozen Bolt, what Lightning Strike becomes with Absolute Storm. A bolt
 ## freezes as it lands and stands as a jagged tree of ice. The next bolt
 ## strikes the tree, which breaks, and its branches hit the enemies nearest
 ## to it.

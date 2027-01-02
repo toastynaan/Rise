@@ -25,7 +25,7 @@ script = ExtResource("2")
 tier = 2
 display_name = ""
 title = "Glass Floor"
-text = "When five enemies of one block die, their ice covers the floor for four seconds. While you stand on it, Frost abilities recover twice as fast."
+text = "When five enemies of one block die, their ice covers the floor for four seconds. While you stand on it, Water abilities recover twice as fast."
 trait_name = &"glass_floor"
 is_resting = true
 

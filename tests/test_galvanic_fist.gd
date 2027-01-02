@@ -124,7 +124,7 @@ func _test_second_teacher() -> void:
 func _test_speed_bag() -> void:
 	section("Speed Bag")
 	await _start()
-	_take(&"ball_lightning")
+	_take(&"lightning_ball")
 	await frames(20)
 	var bags: Array[Node] = _find_all("SpeedBag")
 	check("one ball hangs before the player", bags.size() == 1 and _find_all("LightningBall").is_empty())
@@ -152,7 +152,7 @@ func _test_call_and_answer() -> void:
 	for n in 8:
 		var index: int = spawn_tough(brute.get_position() + _around(n, 8, 2.6))
 		horde.agents.speeds[index] = 0.0
-	_take(&"thunderstorm")
+	_take(&"lightning_strike")
 	check("the storm opens", await _wait_for(func() -> bool: return not _find_all("StormCloud").is_empty(), 60))
 	await frames(80)
 	check("it holds its strikes", _lost(brute) == 0.0)

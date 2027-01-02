@@ -84,7 +84,7 @@ func _test_swordfall() -> void:
 	section("Swordfall")
 	await _reset()
 	var victim: int = _spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -5.0))
-	TrainingBuild.set_ability(player, &"lightning_bolt", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"lightning_strike", 3, 0, 0, true)
 	var swords: StandingSwords = StandingSwords.of(player)
 	check("a bolt leaves a sword standing", await _wait_for(func() -> bool: return swords.count_standing() > 0, 240) and _loss(victim) > 0.0)
 	remove_abilities()

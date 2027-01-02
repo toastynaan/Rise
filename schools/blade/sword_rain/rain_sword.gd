@@ -23,7 +23,6 @@ const _LIGHT: Shader = preload("res://schools/blade/sword_rain/look/foot_light.g
 
 static var _square: PlaneMesh
 
-var shape: SwordForge.Shape = SwordForge.Shape.WINGED
 ## The length of its blade.
 var length: float = 1.8
 var school: int = Schools.School.BLADE
@@ -88,7 +87,7 @@ func _begin() -> void:
 	var spin: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 	global_transform = Transform3D(Basis.looking_at(_way, spin), _get_guard_place(_left))
 	reset_physics_interpolation()
-	_sword = SpiritSword.make(shape, length, school)
+	_sword = SpiritSword.make(length, school)
 	_sword.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(_sword)
 	_sword.appear(0.12)

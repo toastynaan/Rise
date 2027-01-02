@@ -1,0 +1,115 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/water/water_spout/water_spout.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_spouts"]
+script = ExtResource("up")
+stat = "spouts"
+label = "Spouts"
+amount = 1.0
+max_steps = 2
+weight = 1.5
+rank_gap = 6
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.8
+max_steps = 13
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Size"
+amount = 0.09
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.15
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="m_long_spout"]
+script = ExtResource("ms")
+id = &"long_spout"
+tier = 1
+title = "Running Water"
+text = "It keeps running for a second and a half and throws whoever steps on it.\nAs ice, its spike stands that much longer."
+assign = {"stand": 1.5}
+
+[sub_resource type="Resource" id="m_ice_spike"]
+script = ExtResource("ms")
+id = &"ice_spike"
+tier = 2
+title = "Ice Spike"
+text = "The water freezes as it shoots up: one huge spike that strikes and freezes everyone on it, and stands for a while. What it kills breaks apart."
+scale = {"damage": 1.4}
+assign = {"iced": 2.0, "status_time": 2.0}
+grades = Array[int]([3, 1, 2])
+
+[sub_resource type="Resource" id="m_hot_springs"]
+script = ExtResource("ms")
+id = &"hot_springs"
+tier = 2
+title = "Springs"
+text = "It stays water. Two more spouts break out under other enemies.\nEach deals 20% less."
+add = {"spouts": 2.0}
+scale = {"damage": 0.8}
+grades = Array[int]([2, 2, 1])
+
+[sub_resource type="Resource" id="m_thorns"]
+script = ExtResource("ms")
+id = &"thorns"
+tier = 3
+needs = &"ice_spike"
+title = "Crown of Thorns"
+text = "Six smaller spikes shoot up around the big one."
+assign = {"thorns": 6.0}
+
+[sub_resource type="Resource" id="m_cloudburst"]
+script = ExtResource("ms")
+id = &"cloudburst"
+tier = 3
+needs = &"hot_springs"
+title = "Cloudburst"
+text = "What went up comes down: a moment later the water falls over twice the width, for half the damage."
+assign = {"rains": 1.0}
+
+[sub_resource type="Resource" id="m_breaking_point"]
+script = ExtResource("ms")
+id = &"breaking_point"
+tier = 4
+needs = &"ice_spike"
+title = "Breaking Point"
+text = "When the spike breaks, ten shards fly out to all sides."
+assign = {"breaks": 10.0}
+
+[sub_resource type="Resource" id="m_running_springs"]
+script = ExtResource("ms")
+id = &"running_springs"
+tier = 4
+needs = &"hot_springs"
+title = "Running Springs"
+text = "From each spout two more run on, one after the other, each under the next enemy."
+assign = {"runs": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"water_spout"
+display_name = "Water Spout"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+summary = "A geyser breaks out of the ground under the nearest enemy and throws everyone on it into the air."
+base_values = {"damage": 18.0, "cooldown": 2.6, "width": 1.1, "range": 11.0, "spouts": 1.0, "force": 4.4}
+upgrades = Array[ExtResource("up")]([SubResource("u_spouts"), SubResource("u_damage"), SubResource("u_width"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_long_spout"), SubResource("m_ice_spike"), SubResource("m_hot_springs"), SubResource("m_thorns"), SubResource("m_cloudburst"), SubResource("m_breaking_point"), SubResource("m_running_springs")])

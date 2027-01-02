@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"grave_tide"
 display_name = "Grave Tide"
 schools = Array[int]([2, 1])
-rule = "The army charges into any open well. Force also throws your own summons. A thrown one bursts where it lands, and gets up there."
+rule = "The army charges into any open well. Gravity also throws your own summons. A thrown one bursts where it lands, and gets up there."

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BodyKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/mannequin/body_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/characters/raised/raised_archer.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+model = ExtResource("2")
+blood = Color(0.04, 0.3, 0.19, 1)

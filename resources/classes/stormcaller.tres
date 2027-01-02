@@ -8,7 +8,7 @@ script = ExtResource("2")
 tier = 0
 display_name = ""
 title = "Long Arc"
-text = "Shock arcs reach 8 m and jump to the farthest enemy in reach. The longer the arc, the harder it hits, up to double."
+text = "A hit on a Shocked enemy sends an arc to another. It reaches 8 m and goes to the farthest enemy in reach. The longer the arc, the harder it hits, up to double."
 trait_name = &"long_arc"
 
 [sub_resource type="Resource" id="s1"]

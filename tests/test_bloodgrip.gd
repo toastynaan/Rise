@@ -80,7 +80,7 @@ func _test_red_strings() -> void:
 		_spawn_still(Vector3(-2.5 + n, 0.0, -3.0), 1)
 	for n in 24:
 		_spawn_still(Vector3(cos(n * 0.262) * 6.0, 0.0, sin(n * 0.262) * 6.0), 0)
-	_take(&"telekinetic_grasp", 3)
+	_take(&"gravity_throw", 3)
 	var whips: Array[StringWhip] = []
 	var hits: int = 0
 	var strung: int = 0
@@ -102,7 +102,7 @@ func _test_beating_heart() -> void:
 	await _reset()
 	for n in 6:
 		_spawn_still(Vector3(cos(n) * 1.5, 0.0, -7.0 + sin(n) * 1.5), 0)
-	_take(&"gravity_well", 3)
+	_take(&"force_crush", 3)
 	var most: int = 0
 	for n in 170:
 		await physics_frame
@@ -118,7 +118,7 @@ func _test_implode() -> void:
 	var target: int = _spawn_still(Vector3(0.0, 0.0, -4.0), 4)
 	for n in 8:
 		_spawn_still(Vector3(cos(n * 0.785) * 3.6, 0.0, -4.0 + sin(n * 0.785) * 3.6), 0)
-	_take(&"hemorrhage", 3)
+	_take(&"blood_burst", 3)
 	var closest: float = INF
 	for n in 330:
 		await physics_frame

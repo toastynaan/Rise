@@ -144,7 +144,7 @@ func _test_fissure() -> void:
 	section("Boiling Fissure")
 	await _reset()
 	_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -6.0))
-	TrainingBuild.set_ability(player, &"glacier_breaker", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"water_wave", 3, 0, 0, true)
 	await _wait_for(func() -> bool: return not _find_nodes("BoilingRow").is_empty(), 200)
 	remove_abilities()
 	await clear_horde()

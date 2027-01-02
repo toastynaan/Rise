@@ -1,6 +1,6 @@
 class_name ShieldWall
 extends ArmyOrder
-## Shield Wall, Raise Dead's Epic tier. When the crowd closes in from one
+## Shield Wall, Raise Warrior's Epic tier. When the crowd closes in from one
 ## side, the warriors form a line there. The line turns as the player
 ## runs. It holds and pushes, but the swarm may still walk around its ends.
 ##

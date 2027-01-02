@@ -1,50 +1,64 @@
 class_name SummonLooks
 extends RefCounted
-## How each kind of dead is told apart. They all wear the ordinary
-## mannequin. Only colour, light and size differ:
+## How each kind of dead is told apart. Most wear one of the three bodies of the
+## Necromancy school (RaisedBodies): black bone and iron with green fire in the gaps.
 ##
-##   SKELETON   pale bone with dark gaps painted between the ribs
-##   WARDED     the same behind a violet ward. Warriors with shields.
-##   ARCHER     a shadow with a violet edge, arms raised to shoot
-##   COLOSSUS   old bone, twice as tall, a violet fire in its chest
-##   ASSASSIN   black smoke with bright eyes that frays toward the floor
-##   KNIGHT     dark iron with a violet edge
-##   COMMANDER  a giant of dark iron and gold light
-##   CHAMPION   an enemy risen as a shadow: black, with a violet outline
-##   THRALL     bone soaked in blood, with red light (Bloodbound)
+##   SKELETON   the horned warrior
+##   WARDED     the same behind a green ward. Warriors with shields
+##   ARCHER     the hooded archer
+##   ASSASSIN   the rogue with a burning face
+##   KNIGHT     a taller warrior with a bright edge
+##   COMMANDER  a giant of a warrior, its fire nearly white
+##   THRALL     a warrior soaked in blood, with red fire (Bloodbound)
+##   EMBER      a warrior with real fire in its chest, and in flames (Infernal
+##              Legion). BurningDead draws the flames
+##
+## The others still wear the plain mannequin, painted by shaders/summon.gdshader:
+##
+##   COLOSSUS   black bone, twice as tall, a green fire in its chest
+##   CHAMPION   an enemy risen as a shadow: black, with a green outline
 ##   FLESH      a colossus soaked in blood, with a red fire in its chest
 ##   ABOMINATION  raw and wet from head to foot. AbominationBody adds to it
-##   EMBER      bone with fire in its chest, and in flames (Infernal
-##              Legion). BurningDead draws the flames
 ##   WRAITH     no bones, only smoke with a pale green edge (Death Dominion)
 ##
-## The colour is `tint` in the summon's type and the size `body_scale`.
-## The numbers below are uniforms of shaders/summon.gdshader.
+## The size is `body_scale` in the summon's type. Its `tint` is laid over the paint:
+## white for the bodies that have their own.
 
 enum Look { SKELETON, WARDED, ARCHER, COLOSSUS, ASSASSIN, KNIGHT, COMMANDER, CHAMPION, THRALL, FLESH, ABOMINATION, EMBER, WRAITH }
 
 const COUNT: int = 13
-const GLOW: Color = Color(0.72, 0.38, 1.0)
+const GLOW: Color = Color("14e078")
 const FIRE_GLOW: Color = Color(1.0, 0.36, 0.06)
 const SOUL_GLOW: Color = Color(0.36, 0.95, 0.7)
 ## What a wraith is made of, in place of the colour of its type.
 const WRAITH_TINT: Color = Color(0.05, 0.13, 0.12)
-const SHADOW_TINT: Color = Color(0.06, 0.03, 0.1)
+const SHADOW_TINT: Color = Color(0.03, 0.06, 0.055)
 const BLOOD_GLOW: Color = Color(1.0, 0.1, 0.08)
 
+const COMMANDER_GLOW: Color = Color("6dffc0")
+
+const _WARRIOR: RaisedBodies.Body = RaisedBodies.Body.WARRIOR
+const _MANNEQUIN: RaisedBodies.Body = RaisedBodies.Body.NONE
+## The body of each look.
+const BODIES: Array[RaisedBodies.Body] = [
+	_WARRIOR, _WARRIOR, RaisedBodies.Body.ARCHER, _MANNEQUIN, RaisedBodies.Body.ROGUE, _WARRIOR, _WARRIOR,
+	_MANNEQUIN, _WARRIOR, _MANNEQUIN, _MANNEQUIN, _WARRIOR, _MANNEQUIN,
+]
+## Uniforms of raised_body.gdshader or, for a mannequin, of summon.gdshader.
+## "glow_color" is the colour of the fire in both.
 const UNIFORMS: Array[Dictionary] = [
-	{"ribs": 1.0, "eye_glow": 0.8},
-	{"ribs": 1.0, "eye_glow": 0.8, "left_swing": 0.2},
-	{"ribs": 0.0, "eye_glow": 1.4, "rim": 0.6, "smoke": 0.6, "aims": 1.0, "left_swing": 0.4},
-	{"ribs": 1.0, "eye_glow": 1.4, "core_glow": 1.0, "left_strike": 1.0, "swing_angle": 0.45, "rim": 0.25},
-	{"eye_glow": 1.6, "rim": 0.75, "smoke": 1.0, "left_strike": 1.0, "left_swing": 0.3, "right_swing": 0.3},
-	{"eye_glow": 1.2, "rim": 0.6, "core_glow": 0.35, "left_swing": 0.2},
-	{"eye_glow": 1.6, "rim": 0.8, "core_glow": 0.8, "glow_color": Color(1.0, 0.68, 0.28)},
+	{},
+	{"left_bend": 1.3},
+	{"rim": 0.65},
+	{"ribs": 1.0, "eye_glow": 1.4, "core_glow": 1.0, "left_strike": 1.0, "swing_angle": 0.45, "rim": 0.3},
+	{"rim": 0.85},
+	{"left_bend": 1.3, "rim": 1.0},
+	{"rim": 1.3, "fire_strength": 1.5, "glow_color": COMMANDER_GLOW},
 	{"eye_glow": 1.6, "rim": 1.2, "smoke": 0.35, "left_strike": 1.0},
-	{"ribs": 1.0, "eye_glow": 1.2, "left_swing": 0.2, "rim": 0.16, "blood": 0.62, "glow_color": BLOOD_GLOW},
+	{"blood": 0.62, "glow_color": BLOOD_GLOW},
 	{"ribs": 1.0, "eye_glow": 1.4, "core_glow": 1.0, "left_strike": 1.0, "swing_angle": 0.45, "rim": 0.16, "blood": 0.65, "glow_color": BLOOD_GLOW},
 	{"ribs": 0.6, "eye_glow": 1.0, "core_glow": 0.5, "left_strike": 1.0, "swing_angle": 0.55, "rim": 0.12, "blood": 0.72, "glow_color": BLOOD_GLOW},
-	{"ribs": 1.0, "eye_glow": 1.8, "core_glow": 1.1, "left_strike": 1.0, "rim": 0.45, "glow_color": FIRE_GLOW},
+	{"rim": 0.8, "fire_strength": 1.4, "glow_color": FIRE_GLOW},
 	{"eye_glow": 2.0, "rim": 1.5, "smoke": 1.0, "left_strike": 1.0, "core_glow": 0.5, "glow_color": SOUL_GLOW},
 ]
 

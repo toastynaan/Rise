@@ -26,6 +26,9 @@ const _MOVES: Array[StringName] = [
 ]
 const _PLAIN_SHADER: Shader = preload("res://shaders/mannequin.gdshader")
 const _INK_SHADER: Shader = preload("res://shaders/enemy_body.gdshader")
+const _PIERCED_SHADER: Shader = preload("res://shaders/enemy_body_pierced.gdshader")
+## The radius of a hole through the chest, as a share of how wide the chest is.
+const _HOLE_SIZE: float = 0.25
 
 static var _plain: BodyKind
 
@@ -151,8 +154,9 @@ func make_shape(part: int, body_scale: float) -> Shape3D:
 	return MannequinSpec.make_shape(MannequinSpec.PART_SHAPES[part], hit_sizes[part] * body_scale)
 
 
-## A material that draws and moves this body.
-func make_material() -> ShaderMaterial:
+## A material that draws and moves this body. With `can_have_hole` it also shows the
+## hole that a shot leaves in the chest of the dead. See DeathInfo.bore.
+func make_material(can_have_hole: bool = false) -> ShaderMaterial:
 	_read()
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.set_shader_parameter("hit_mids", SchoolPaint.to_linear(SchoolPaint.MID))
@@ -160,7 +164,9 @@ func make_material() -> ShaderMaterial:
 	if is_plain():
 		material.shader = _PLAIN_SHADER
 		return material
-	material.shader = _INK_SHADER
+	material.shader = _PIERCED_SHADER if can_have_hole else _INK_SHADER
+	if can_have_hole:
+		material.set_shader_parameter("hole_size", hit_sizes[MannequinSpec.Part.CHEST].x * _HOLE_SIZE)
 	for move in _MOVES:
 		material.set_shader_parameter(move, get(move))
 	material.set_shader_parameter("has_shield", has_shield())

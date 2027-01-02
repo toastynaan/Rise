@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/gravity/force_push/force_push.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Pushes"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.08
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_burst"]
+script = ExtResource("up")
+stat = "burst"
+label = "Burst size"
+amount = 0.35
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_force"]
+script = ExtResource("up")
+stat = "force"
+label = "Knockback"
+amount = 1.5
+max_steps = 5
+
+[sub_resource type="Resource" id="m_plow"]
+script = ExtResource("ms")
+id = &"plow"
+tier = 1
+title = "Plow"
+text = "The target plows through three enemies behind it and leaves them on the floor."
+assign = {"plow": 3.0}
+
+[sub_resource type="Resource" id="m_lance"]
+script = ExtResource("ms")
+id = &"lance"
+tier = 2
+title = "Lance"
+text = "A bolt flies on through the crowd and bursts three times."
+assign = {"pierce": 3.0}
+grades = Array[int]([1, 3, 0])
+
+[sub_resource type="Resource" id="m_concussion"]
+script = ExtResource("ms")
+id = &"concussion"
+tier = 2
+title = "Concussion"
+text = "The push bursts, and everyone within 1.6 m flies. It throws far harder and hits 30% harder.
+It comes 20% less often."
+add = {"burst": 1.6}
+scale = { "force": 1.6, "damage": 1.3, "cooldown": 1.2}
+grades = Array[int]([3, 1, 0])
+
+[sub_resource type="Resource" id="m_ricochet"]
+script = ExtResource("ms")
+id = &"ricochet"
+tier = 3
+title = "Ricochet"
+text = "Bolts burst once more, and bounce off walls toward the nearest enemy, up to three times."
+add = {"pierce": 1.0, "range": 6.0}
+assign = {"bounces": 3.0}
+
+[sub_resource type="Resource" id="m_bulldozer"]
+script = ExtResource("ms")
+id = &"bulldozer"
+tier = 4
+title = "Bulldozer"
+text = "Every fifth bolt carries its target along. The body sweeps up to 15 light enemies ahead of it and crushes them all against the first wall."
+assign = {"bulldozer": 1.0}
+
+[sub_resource type="Resource" id="m_bank_shot"]
+script = ExtResource("ms")
+id = &"bank_shot"
+tier = 3
+fusion = &"glacial_cataclysm"
+title = "Bank Shot"
+text = "Bodies it sets sliding bounce off two walls before they stop."
+assign = {"banks": 2.0}
+
+[sub_resource type="Resource" id="m_vise"]
+script = ExtResource("ms")
+id = &"vise"
+tier = 3
+fusion = &"terminal_velocity"
+title = "Vise"
+text = "The push comes from the front and, through a tear, from the back at the same moment. A light target is crushed where it stands. A heavy one takes both pushes."
+assign = {"vise": 1.0}
+
+[sub_resource type="Resource" id="m_straight_through"]
+script = ExtResource("ms")
+id = &"straight_through"
+tier = 3
+fusion = &"out_of_body"
+title = "Straight Through"
+text = "The bolt keeps going after it knocks out a soul. It takes the souls of up to six Marked enemies in one line before it bursts."
+assign = {"straight": 6.0}
+
+[resource]
+script = ExtResource("1")
+id = &"force_push"
+display_name = "Force Push"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
+summary = "Pushes the nearest enemy back, into the ones behind it."
+base_values = {"damage": 10.0, "cooldown": 1.2, "bolts": 1.0, "burst": 0.0, "pierce": 1.0, "range": 14.0, "force": 10.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_force")])
+milestones = Array[ExtResource("ms")]([SubResource("m_plow"), SubResource("m_lance"), SubResource("m_concussion"), SubResource("m_ricochet"), SubResource("m_bulldozer"), SubResource("m_bank_shot"), SubResource("m_vise"), SubResource("m_straight_through")])

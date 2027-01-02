@@ -16,11 +16,11 @@ func _test_raising() -> void:
 	await place(OPEN_GROUND)
 	# The slow trickle of Souls would blur the counts checked below.
 	player.souls.trickle_interval = 0.0
-	give(&"raise_dead")
+	give(&"raise_warrior")
 	await frames(120)
-	check("a new Raise Dead raises one warrior", army.count_of(ArmySim.Unit.WARRIOR) == 1,
+	check("a new Raise Warrior raises one warrior", army.count_of(ArmySim.Unit.WARRIOR) == 1,
 		"%d warriors" % army.count_of(ArmySim.Unit.WARRIOR))
-	raise(&"raise_dead", "count", 3)
+	raise(&"raise_warrior", "count", 3)
 	await frames(240)
 	check("upgrades raise more warriors for free", army.count_of(ArmySim.Unit.WARRIOR) == 4,
 		"%d warriors" % army.count_of(ArmySim.Unit.WARRIOR))
@@ -40,9 +40,9 @@ func _test_raising() -> void:
 	await clear_horde()
 	check("a few kills give a Soul", player.souls.current == before + 1, "%d then %d" % [before, player.souls.current])
 
-	raise(&"raise_dead", "count", 3)
-	give(&"shadow_archer")
-	raise(&"shadow_archer", "count", 1)
+	raise(&"raise_warrior", "count", 3)
+	give(&"raise_archer")
+	raise(&"raise_archer", "count", 1)
 	give(&"bone_colossus")
 	await frames(400)
 	check("upgrades and other summons grow the army", army.count_of(ArmySim.Unit.WARRIOR) == 7
@@ -117,7 +117,7 @@ func _test_classes() -> void:
 	_spawn_group(Vector3(0.0, 0.0, -13.0))
 	await frames(2)
 	var enemies: int = horde.get_count()
-	give(&"telekinetic_grasp")
+	give(&"gravity_throw")
 	# The throw and the landing come at slightly different times from
 	# run to run, so watch for two seconds.
 	var most_thrown: int = 0

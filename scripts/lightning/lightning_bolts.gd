@@ -4,25 +4,29 @@ extends Node3D
 ## and gone in a blink.
 ##
 ##   LightningBolts.draw(self, from, to)
-##   LightningBolts.draw(self, from, to, width, seconds, forks, tint)
+##   LightningBolts.draw(self, from, to, width, seconds, forks, tint, shape)
 ##
 ## `width` is that of the glow in meters. `forks` is the share of side
 ## branches shown, 0 to 1. A bolt of more than 0.4 seconds is a thin steady
-## thread. The oldest bolt makes room for a new one. Visual only.
+## thread. Two bolts with the same `shape` (0 to 90) have the same bends, so one that
+## is drawn again and again looks like one bolt. The oldest bolt makes room for a new
+## one. Visual only.
 ##
 ## This only draws the line. For a strike from the sky with its light and
 ## its burn on the floor use LightningFx.strike().
 
-const WARM: Color = Color(1.0, 0.6, 0.02)
+## The plain blue of lightning. The same as ELECTRIC_MID in electric.gdshaderinc.
+const BOLT: Color = Color(0.045, 0.4, 1.0)
 ## For the charge itself, what is numb and what is dying.
-const COLD: Color = Color(0.2, 0.42, 1.0)
+const COLD: Color = Color(0.3, 0.62, 1.0)
 const _GROUP: String = "lightning_bolts"
 const _SHADER: Shader = preload("res://shaders/lightning_bolt.gdshader")
 const _CAPACITY: int = 260
 const _MAX_PER_TICK: int = 60
-const _MAIN_PIECES: int = 27
-const _FORKS: int = 6
-const _FORK_PIECES: int = 5
+## Both are powers of two, as the corners in the shader are. Then every corner is sharp.
+const _MAIN_PIECES: int = 64
+const _FORKS: int = 7
+const _FORK_PIECES: int = 16
 
 var _batch: MultiMesh
 var _material: ShaderMaterial = ShaderMaterial.new()
@@ -32,12 +36,12 @@ var _last_tick: int = -1
 var _drawn_this_tick: int = 0
 
 
-static func draw(source: Node, from: Vector3, to: Vector3, width: float = 0.3, seconds: float = 0.17, forks: float = 0.5, tint: Color = WARM) -> void:
+static func draw(source: Node, from: Vector3, to: Vector3, width: float = 0.3, seconds: float = 0.17, forks: float = 0.5, tint: Color = BOLT, shape: float = -1.0) -> void:
 	var bolts: LightningBolts = source.get_tree().get_first_node_in_group(_GROUP) as LightningBolts
 	if bolts == null:
 		bolts = LightningBolts.new()
 		Level.of(source).add_child(bolts)
-	bolts._draw_bolt(from, to, width, seconds, forks, tint)
+	bolts._draw_bolt(from, to, width, seconds, forks, tint, shape if shape >= 0.0 else randf() * 90.0)
 
 
 func _enter_tree() -> void:
@@ -57,7 +61,7 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter("now", _clock)
 
 
-func _draw_bolt(from: Vector3, to: Vector3, width: float, seconds: float, forks: float, tint: Color) -> void:
+func _draw_bolt(from: Vector3, to: Vector3, width: float, seconds: float, forks: float, tint: Color, shape: float) -> void:
 	var tick: int = Engine.get_physics_frames()
 	if tick != _last_tick:
 		_last_tick = tick
@@ -72,7 +76,7 @@ func _draw_bolt(from: Vector3, to: Vector3, width: float, seconds: float, forks:
 	side = side.cross(along).normalized()
 	_batch.set_instance_transform(_next, Transform3D(Basis(side, along, side.cross(along).normalized()), from))
 	_batch.set_instance_color(_next, Color(tint, forks))
-	_batch.set_instance_custom_data(_next, Color(_clock, seconds, randf() * 90.0, width))
+	_batch.set_instance_custom_data(_next, Color(_clock, seconds, shape, width))
 	_next = (_next + 1) % _CAPACITY
 
 
@@ -84,6 +88,8 @@ func _make_mesh() -> ArrayMesh:
 	_add_strip(tool, 0, _MAIN_PIECES)
 	for fork in _FORKS:
 		_add_strip(tool, fork + 1, _FORK_PIECES)
+	# Corners that two pieces share are kept once.
+	tool.index()
 	return tool.commit()
 
 

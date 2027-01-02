@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"bloodgrip"
 display_name = "Bloodgrip"
 schools = Array[int]([9, 1])
-rule = "When Force hits a Bleeding enemy, that enemy is yanked into the nearest other Bleeding one. Both are hurt, and both then carry the wounds of the two together. An enemy is yanked once every two seconds. Bosses are not moved: light enemies are yanked into them."
+rule = "When Gravity hits a Bleeding enemy, that enemy is yanked into the nearest other Bleeding one. Both are hurt, and both then carry the wounds of the two together. An enemy is yanked once every two seconds. Bosses are not moved: light enemies are yanked into them."

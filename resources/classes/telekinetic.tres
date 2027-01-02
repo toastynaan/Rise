@@ -16,7 +16,7 @@ script = ExtResource("2")
 tier = 1
 display_name = ""
 title = "Suspension"
-text = "A light enemy that carries another school's state hangs in the air for a second before Force throws it. Every ability can hit it there."
+text = "A light enemy that carries another school's state hangs in the air for a second before Gravity throws it. Every ability can hit it there."
 trait_name = &"suspension"
 is_resting = true
 
@@ -69,5 +69,5 @@ passives = Array[StringName]([&"vast", &"lasting", &"twin"])
 primary_skill = &"upheaval"
 movement_skill = &"kinetic_leap"
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2"), SubResource("s3"), SubResource("s4"), SubResource("s5")])
-big_move = &"gravity_well"
+big_move = &"force_crush"
 merged_ability = &"maelstrom"

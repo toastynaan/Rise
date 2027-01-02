@@ -1,0 +1,168 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/water/water_wave/water_wave.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.15
+max_steps = 19
+
+[sub_resource type="Resource" id="u_length"]
+script = ExtResource("up")
+stat = "length"
+label = "Length"
+amount = 0.8
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_width"]
+script = ExtResource("up")
+stat = "width"
+label = "Width"
+amount = 0.12
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_lines"]
+script = ExtResource("up")
+stat = "lines"
+label = "Waves"
+amount = 1.0
+max_steps = 2
+weight = 1.5
+
+[sub_resource type="Resource" id="m_standing_ice"]
+script = ExtResource("ms")
+id = &"standing_ice"
+tier = 1
+title = "What Stays"
+text = "For two seconds its way stays under water, and the current pushes enemies back.\nAs ice, its spikes stay standing. Enemies that squeeze between them are cut and Chilled."
+assign = {"stand": 2.0}
+
+[sub_resource type="Resource" id="m_glacier_breaker"]
+script = ExtResource("ms")
+id = &"glacier_breaker"
+tier = 2
+title = "Glacier Breaker"
+text = "The wave turns to ice: a row of spikes that bursts out of the ground. It freezes whom it hits, and what it kills breaks apart."
+scale = {"length": 1.25}
+assign = {"iced": 2.0, "status_time": 2.0}
+grades = Array[int]([3, 1, 2])
+
+[sub_resource type="Resource" id="m_tidal_wave"]
+script = ExtResource("ms")
+id = &"tidal_wave"
+tier = 2
+title = "Tidal Wave"
+text = "It stays water. The wave is 60% wider and 30% longer."
+scale = {"width": 1.6, "length": 1.3, "damage": 1.15}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_fork"]
+script = ExtResource("ms")
+id = &"fork"
+tier = 3
+needs = &"glacier_breaker"
+title = "Fork"
+text = "Where a row meets a Frozen or Brittle enemy it forks in two, up to four times.\nIt breaks marked walls."
+assign = {"forks": 4.0}
+
+[sub_resource type="Resource" id="m_follow_up"]
+script = ExtResource("ms")
+id = &"follow_up"
+tier = 3
+needs = &"tidal_wave"
+title = "Set of Waves"
+text = "Two more waves follow each one. They deal 30% less."
+assign = {"follows": 3.0}
+
+[sub_resource type="Resource" id="m_glacier"]
+script = ExtResource("ms")
+id = &"glacier"
+tier = 4
+needs = &"glacier_breaker"
+title = "Glacier"
+text = "Every fourth time, a mass of ice grinds 10 m across the floor. It carries normal enemies along and leaves them Frozen."
+assign = {"glacier": 4.0}
+
+[sub_resource type="Resource" id="m_tsunami"]
+script = ExtResource("ms")
+id = &"tsunami"
+tier = 4
+needs = &"tidal_wave"
+title = "Tsunami"
+text = "Every third time a Tsunami rolls instead: more than twice as wide, and four times as hard."
+assign = {"tsunami": 3.0}
+
+[sub_resource type="Resource" id="m_ice_age"]
+script = ExtResource("ms")
+id = &"ice_age"
+tier = 5
+needs = &"glacier_breaker"
+title = "Ice Age"
+text = "Where the Glacier stops, it breaks into twelve rows of spikes, one in every direction."
+assign = {"ice_age": 12.0}
+
+[sub_resource type="Resource" id="m_breaking_sea"]
+script = ExtResource("ms")
+id = &"breaking_sea"
+tier = 5
+needs = &"tidal_wave"
+title = "Breaking Sea"
+text = "Where the Tsunami breaks, eight waves run out to all sides."
+assign = {"breaks": 8.0}
+
+[sub_resource type="Resource" id="m_boiling_fissure"]
+script = ExtResource("ms")
+id = &"boiling_fissure"
+tier = 3
+fusion = &"thermal_shock"
+title = "Boiling Fissure"
+text = "Your waves are ice. The spikes stay standing for four seconds. When fire or a Burning enemy touches them, they shatter into scalding jets, one after the other along the row."
+scale = {"damage": 1.9}
+assign = {"iced": 2.0, "status_time": 2.0, "boils": 1.0, "stand": 4.0}
+
+[sub_resource type="Resource" id="m_row_of_swords"]
+script = ExtResource("ms")
+id = &"row_of_swords"
+tier = 3
+fusion = &"cold_steel"
+mixes = true
+title = "Row of Swords"
+text = "Your waves are ice. The spikes are sword blades and stand for four seconds. Enemies squeezing between them are cut and Chilled."
+assign = {"iced": 2.0, "status_time": 2.0, "swords": 1.0, "stand": 4.0}
+
+[sub_resource type="Resource" id="m_storm_fence"]
+script = ExtResource("ms")
+id = &"storm_fence"
+tier = 3
+fusion = &"absolute_storm"
+title = "Storm Fence"
+text = "Your waves are ice. The spikes stay standing for three seconds, and lightning runs along the row once a second. It strikes everyone between them and sets off the Frozen."
+assign = {"iced": 2.0, "status_time": 2.0, "fence": 1.0, "stand": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"water_wave"
+display_name = "Water Wave"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+summary = "A wave rolls toward the thickest group. It hurts everyone in its way and carries them off."
+base_values = {"damage": 10.0, "cooldown": 4.0, "length": 8.0, "width": 1.2, "force": 9.0, "range": 12.0, "lines": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_length"), SubResource("u_width"), SubResource("u_cooldown"), SubResource("u_lines")])
+milestones = Array[ExtResource("ms")]([SubResource("m_standing_ice"), SubResource("m_glacier_breaker"), SubResource("m_tidal_wave"), SubResource("m_fork"), SubResource("m_follow_up"), SubResource("m_glacier"), SubResource("m_tsunami"), SubResource("m_ice_age"), SubResource("m_breaking_sea"), SubResource("m_boiling_fissure"), SubResource("m_row_of_swords"), SubResource("m_storm_fence")])

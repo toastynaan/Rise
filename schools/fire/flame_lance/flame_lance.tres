@@ -35,6 +35,14 @@ label = "Burn damage a second"
 amount = 1.2
 max_steps = 5
 
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies pierced"
+amount = 1.0
+max_steps = 5
+weight = 1.5
+
 [sub_resource type="Resource" id="u_lances"]
 script = ExtResource("up")
 stat = "lances"
@@ -66,7 +74,8 @@ script = ExtResource("ms")
 id = &"white_point"
 tier = 2
 title = "White Point"
-text = "It hits 15% harder for each enemy it has gone through, up to double."
+text = "It goes through four more enemies, and hits 15% harder after each, up to double."
+add = {"pierce": 4.0}
 assign = {"grows": 0.15}
 grades = Array[int]([3, 1, 1])
 
@@ -75,7 +84,7 @@ script = ExtResource("ms")
 id = &"breaks_open"
 tier = 3
 title = "Breaks Open"
-text = "It bursts out of its target for 70% of its damage, and flies on."
+text = "Where it hits, it bursts for 70% of its damage."
 assign = {"breaks": 0.7}
 
 [sub_resource type="Resource" id="m_sunspear"]
@@ -95,7 +104,7 @@ kind = 0
 behaviour = ExtResource("2")
 grades = Array[int]([3, 2, 1])
 status = 0
-summary = "Throws a white-hot lance at the toughest enemy nearby. It goes through everyone in its line."
-base_values = {"damage": 17.0, "cooldown": 2.8, "range": 18.0, "speed": 62.0, "width": 0.7, "lances": 1.0, "force": 5.0, "status_time": 3.0, "status_power": 2.5}
-upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_lances")])
+summary = "Throws a white-hot lance at the toughest enemy nearby. It stops in the first enemy it hits."
+base_values = {"damage": 17.0, "cooldown": 2.8, "range": 18.0, "speed": 62.0, "width": 0.7, "pierce": 1.0, "lances": 1.0, "force": 5.0, "status_time": 3.0, "status_power": 2.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_width"), SubResource("u_status_power"), SubResource("u_pierce"), SubResource("u_lances")])
 milestones = Array[ExtResource("ms")]([SubResource("m_seared_line"), SubResource("m_skewer"), SubResource("m_white_point"), SubResource("m_breaks_open"), SubResource("m_sunspear")])

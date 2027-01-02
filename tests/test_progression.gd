@@ -186,7 +186,7 @@ func _test_classes() -> void:
 	check("no class is offered before level 10", classes.current == null)
 
 	remove_abilities()
-	for id: StringName in [&"fireball", &"fire_ring", &"blood_lance", &"leech_swarm", &"ice_shards"]:
+	for id: StringName in [&"fireball", &"fire_ring", &"blood_spear", &"leech_swarm", &"water_bolt"]:
 		give(id)
 	player.experience.level = 10
 	check("a mixed build is still offered six Common classes", classes.get_offers().size() == 6, "%d offers" % classes.get_offers().size())
@@ -209,7 +209,7 @@ func _test_classes() -> void:
 	check("level 25 offers Rare classes of two schools", classes.current == catalog.find(&"steamcaller") and classes.tier == 2, classes.get_title())
 	check("the class brings its Fusion", player.fusions.has(&"thermal_shock") and player.traits.has(&"thermal_shock"))
 	var nova: Ability = player.loadout.find(player.ability_pool.find(&"fire_ring"))
-	var row: Ability = player.loadout.find(player.ability_pool.find(&"glacier_breaker"))
+	var row: Ability = player.loadout.find(player.ability_pool.find(&"water_wave"))
 	check("it remakes an ability of each school", nova != null and nova.new_name == "Whiteout" and row != null and row.new_name == "Boiling Fissure")
 	check("its own abilities rise to its tier", nova.tier == 2 and row.tier == 2)
 	check("Rare gives a third", _count_picks() == 3)

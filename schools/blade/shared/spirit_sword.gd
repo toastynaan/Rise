@@ -1,19 +1,25 @@
 class_name SpiritSword
 extends MeshInstance3D
-## A sword of light and steel, as the eye sees it. It cuts nothing by itself.
+## The sword of the Blade school, as the eye sees it: black steel with light in it.
+## The light is white, until a Fusion gives it a colour. It cuts nothing by itself.
 ##
-##   var sword: SpiritSword = SpiritSword.make(SwordForge.Shape.WINGED, 1.3, school)
+##   var sword: SpiritSword = SpiritSword.make(1.3, school)
 ##   add_child(sword)
 ##   sword.appear(0.2)         it grows from its pommel to its point
 ##   sword.flash(0.15)         white-hot for a moment
 ##   sword.fade(0.3)           it comes apart where it is, then frees itself
 ##   sword.shatter(way)        it breaks into splinters that fly along `way`
 ##
-## It points along -Z, and its guard is where the node is.
+## It points along -Z, and its guard is where the node is. The model is made by
+## art_source/blade_sword/build_sword.py. Its blade is 1 m long, so the scale of the
+## node is the length of the blade.
 
+const _MODEL: PackedScene = preload("res://schools/blade/shared/spirit_sword.glb")
 const _STEEL: Shader = preload("res://schools/blade/shared/spirit_steel.gdshader")
 const _EDGE: Shader = preload("res://schools/blade/shared/spirit_steel_edge.gdshader")
 const _SPLINTERS: int = 9
+
+static var _shape: Mesh
 
 ## The length of its blade in meters.
 var length: float = 1.0
@@ -24,9 +30,9 @@ var school: int = Schools.School.BLADE
 var _life: Vector4 = Vector4(1.0, 0.0, 0.0, randf())
 
 
-static func make(shape: SwordForge.Shape, blade_length: float, its_school: int) -> SpiritSword:
+static func make(blade_length: float, its_school: int) -> SpiritSword:
 	var sword: SpiritSword = SpiritSword.new()
-	sword.mesh = SwordForge.get_mesh(shape)
+	sword.mesh = _get_shape()
 	sword.length = blade_length
 	sword.scale = Vector3.ONE * blade_length
 	sword.repaint(its_school)
@@ -88,3 +94,11 @@ func _set_heat(share: float) -> void:
 
 func _show_life() -> void:
 	set_instance_shader_parameter("life", _life)
+
+
+static func _get_shape() -> Mesh:
+	if _shape == null:
+		var model: Node = _MODEL.instantiate()
+		_shape = (model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		model.free()
+	return _shape

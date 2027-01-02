@@ -11,7 +11,7 @@ extends Node
 signal changed
 
 ## The schools being rebuilt come first. The others follow in their own order.
-const _FIRST_SCHOOLS: Array[int] = [Schools.School.FIRE, Schools.School.BLADE]
+const _FIRST_SCHOOLS: Array[int] = [Schools.School.FIRE, Schools.School.BLADE, Schools.School.BLOOD, Schools.School.LIGHTNING, Schools.School.FORCE, Schools.School.FROST, Schools.School.NECROMANCY]
 ## A rebuilt move has a folder of its own in here.
 const _REBUILT: String = "res://schools/"
 

@@ -1,18 +1,18 @@
 extends Ability
-## Piercing Thrust (Blade). A fast, long stab at the nearest enemy that goes
-## through everyone in its line. The quickest move of the school, and the
-## narrowest.
+## Piercing Thrust (Blade). A fast, slim stab at the nearest enemy. In base it pierces
+## that one enemy and ends there. The quickest move of the school, and the narrowest.
 ##
 ##   piercing_thrust.tres   its numbers, upgrades and forms
 ##   look/                  what it looks like
 ##
 ## Values read from the data file: damage, cooldown, length, width (half the width
-## of its line), stabs (how many follow one another).
+## of its line), pierce (enemies it goes through), stabs (how many follow one
+## another).
 ## Switches the tiers set:
 ##   point      Sharp Point: how much harder the far end of the line hits
 ##   pins       Pinned: seconds a normal enemy is held in place
-##   far_every  Vanishing Point: every so many stabs one goes through everything
-##              in sight
+##   far_every  Vanishing Point: every so many stabs one goes through everyone in
+##              sight
 ##   far_length, far_damage   how long that one is, and how much harder it hits
 
 const _CUT_FORCE: float = 5.0
@@ -22,6 +22,9 @@ const _ASIDE: float = 0.14
 ## The far end of the line, for Sharp Point.
 const _POINT_FROM: float = 0.6
 const _FAR_WIDTH: float = 2.0
+const _FAR_PIERCE: int = 1000
+## The stab ends this far behind the last enemy it pierces, in meters.
+const _PAST: float = 0.9
 
 var _stab_count: int = 0
 var _owed: int = 0
@@ -82,19 +85,26 @@ func _stab(n: int) -> bool:
 func _strike(way: Vector3, length: float) -> void:
 	var half_width: float = scaled_area(value("width", 0.55))
 	var damage: float = value("damage")
+	var pierce: int = maxi(int(value("pierce", 1.0)), 1)
 	var is_far: bool = value("far_every") > 0.0 and _stab_count % int(value("far_every")) == 0
 	if is_far:
 		length = scaled_area(value("far_length"))
 		half_width *= _FAR_WIDTH
 		damage *= value("far_damage", 1.0)
+		pierce = _FAR_PIERCE
 	var from: Vector3 = global_position
 	var hit: HitInfo = make_hit(HitInfo.Kind.CUT, damage, _CUT_FORCE)
-	Hits.strip(self, from, from + way * length, half_width, hit, way)
+	var foes: Array[Foe] = BladeTargets.in_line(self, from, from + way * length, half_width, pierce)
+	var point_from: float = length * _POINT_FROM
+	if foes.size() == pierce:
+		length = minf((foes[-1].get_position() - from).dot(way) + _PAST, length)
+	for foe in foes:
+		if value("point") > 0.0 and (foe.get_position() - from).dot(way) >= point_from:
+			foe.strike(make_hit(HitInfo.Kind.CUT, damage * value("point"), 0.0), way)
+		if value("pins") > 0.0:
+			_pin(foe)
+		foe.strike(hit, way)
 	SearingEdgeRule.leave(self, from + Vector3.UP, from + way * length + Vector3.UP, hit)
-	if value("point") > 0.0:
-		Hits.strip(self, from + way * length * _POINT_FROM, from + way * length, half_width, make_hit(HitInfo.Kind.CUT, damage * value("point"), 0.0), way)
-	if value("pins") > 0.0:
-		_pin(from, from + way * length, half_width)
 	ThrustLook.play(Level.of(self), from, way, length, half_width, _side, BladePaint.of(self))
 	if is_far:
 		GameEvents.camera_shake_requested.emit(0.1)
@@ -102,11 +112,8 @@ func _strike(way: Vector3, length: float) -> void:
 	Sfx.play(&"blade_thrust", -6.0)
 
 
-## Pinned.
-func _pin(from: Vector3, to: Vector3, half_width: float) -> void:
-	var horde: HordeSim = HordeSim.find(self)
-	if horde == null:
-		return
-	for index in horde.query_circle((from + to) * 0.5, from.distance_to(to) * 0.5 + half_width):
-		if Hits.distance_to_line(horde.get_agent_position(index), from, to) <= half_width:
-			horde.bodies.hold(index, value("pins") * get_hold_scale())
+## Pinned. A boss cannot be held.
+func _pin(foe: Foe) -> void:
+	var index: int = foe.get_index()
+	if index != -1:
+		HordeSim.find(self).bodies.hold(index, value("pins") * get_hold_scale())

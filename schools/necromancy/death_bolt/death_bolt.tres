@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/necromancy/death_bolt/death_bolt.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Bolts"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.9
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.04
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Speed"
+amount = 2.5
+max_steps = 4
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 1.0
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_souls"]
+script = ExtResource("up")
+stat = "souls"
+label = "Souls for a kill"
+amount = 1.0
+max_steps = 2
+rank_gap = 5
+
+[sub_resource type="Resource" id="m_hungry"]
+script = ExtResource("ms")
+id = &"hungry"
+tier = 1
+title = "Hungry"
+text = "A bolt that kills goes on to another enemy."
+assign = {"jumps": 1.0}
+
+[sub_resource type="Resource" id="m_two_deaths"]
+script = ExtResource("ms")
+id = &"two_deaths"
+tier = 2
+title = "Two Deaths"
+text = "Shoots a second bolt at another enemy.\nEach deals 15% less."
+add = {"bolts": 1.0}
+scale = {"damage": 0.85}
+
+[sub_resource type="Resource" id="m_last_breath"]
+script = ExtResource("ms")
+id = &"last_breath"
+tier = 2
+title = "Last Breath"
+text = "Hits 25% harder. Whoever it leaves with less than a fifth of their health dies at once. Bosses do not."
+scale = {"damage": 1.25}
+assign = {"last_breath": 0.2}
+
+[sub_resource type="Resource" id="m_open_grave"]
+script = ExtResource("ms")
+id = &"open_grave"
+tier = 3
+title = "Open Grave"
+text = "Whoever it kills leaves an open grave. The next one you raise climbs out of it."
+assign = {"grave": 1.0}
+
+[sub_resource type="Resource" id="m_plague"]
+script = ExtResource("ms")
+id = &"plague"
+tier = 4
+title = "Plague"
+text = "Three small bolts fly out of whoever it kills. Each deals 50%."
+assign = {"plague": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"death_bolt"
+display_name = "Death Bolt"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+summary = "Shoots a bolt of soul fire that bends after one enemy. Whoever it kills gives you a Soul."
+base_values = {"damage": 7.0, "cooldown": 0.75, "range": 14.0, "speed": 24.0, "bolts": 1.0, "souls": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_speed"), SubResource("u_range"), SubResource("u_souls")])
+milestones = Array[ExtResource("ms")]([SubResource("m_hungry"), SubResource("m_two_deaths"), SubResource("m_last_breath"), SubResource("m_open_grave"), SubResource("m_plague")])

@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/gravity/gravity_throw/gravity_throw.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Bodies thrown"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Impact damage"
+amount = 4.0
+max_steps = 17
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Impact size"
+amount = 0.2
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Reach"
+amount = 0.5
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="m_loose_stones"]
+script = ExtResource("ms")
+id = &"loose_stones"
+tier = 1
+title = "Loose Stones"
+text = "Picks up loose wall chunks first, and throws them at the toughest enemy."
+assign = {"chunks": 1.0}
+
+[sub_resource type="Resource" id="m_barrage"]
+script = ExtResource("ms")
+id = &"barrage"
+tier = 2
+title = "Barrage"
+text = "Throws 3 more bodies.
+Each lands 25% softer."
+add = {"count": 3.0}
+scale = {"damage": 0.75}
+grades = Array[int]([1, 3, 0])
+
+[sub_resource type="Resource" id="m_meteor"]
+script = ExtResource("ms")
+id = &"meteor"
+tier = 2
+title = "Meteor"
+text = "Landings are 70% wider and hit 60% harder.
+The grasp is 25% slower."
+scale = {"radius": 1.7, "damage": 1.6, "cooldown": 1.25}
+grades = Array[int]([3, 1, 0])
+
+[sub_resource type="Resource" id="m_heavy_lift"]
+script = ExtResource("ms")
+id = &"heavy_lift"
+tier = 3
+title = "Heavy Lift"
+text = "Lifts one armored enemy at a time and throws it half as far. It lands three times as hard and breaks a marked wall it hits."
+assign = {"heavy": 1.0}
+
+[sub_resource type="Resource" id="m_wrecking_ball"]
+script = ExtResource("ms")
+id = &"wrecking_ball"
+tier = 4
+title = "Wrecking Ball"
+text = "Seizes the heaviest enemy it can lift and swings it around you for three seconds, then lets go. If nothing heavy is near, it packs ten light ones into a ball."
+assign = {"ball": 1.0, "ball_cooldown": 6.0}
+
+[sub_resource type="Resource" id="m_twin_moons"]
+script = ExtResource("ms")
+id = &"twin_moons"
+tier = 5
+title = "Twin Moons"
+text = "Two wrecking balls swing in opposite directions and never stop. When one breaks, the hand takes another."
+assign = {"moons": 1.0}
+
+[sub_resource type="Resource" id="m_spinning_throw"]
+script = ExtResource("ms")
+id = &"spinning_throw"
+tier = 3
+fusion = &"sword_dominion"
+title = "Spinning Throw"
+text = "Bodies are thrown flat and spinning, so each cuts a path 3 m wide."
+assign = {"flat_throw": 1.0}
+
+[sub_resource type="Resource" id="m_red_strings"]
+script = ExtResource("ms")
+id = &"red_strings"
+tier = 3
+fusion = &"bloodgrip"
+mixes = true
+title = "Red Strings"
+text = "Grabs a whole string of Bleeding enemies, up to eight, and whips it through the crowd. With fewer than three Bleeding near, it throws as before."
+assign = {"strings": 8.0}
+
+[sub_resource type="Resource" id="m_burning_hail"]
+script = ExtResource("ms")
+id = &"burning_hail"
+tier = 3
+fusion = &"kinetic_inferno"
+mixes = true
+title = "Burning Hail"
+text = "Bodies are set alight and thrown high. They come down as burning hail and burst into flame. It throws two more."
+add = {"count": 2.0}
+assign = {"hail": 9.0}
+
+[resource]
+script = ExtResource("1")
+id = &"gravity_throw"
+display_name = "Gravity Throw"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 0])
+summary = "Picks up the nearest light enemy and hurls it into the thickest group. Everything it lands on is hit."
+base_values = {"cooldown": 3.5, "count": 1.0, "damage": 16.0, "radius": 2.0, "range": 8.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_loose_stones"), SubResource("m_barrage"), SubResource("m_meteor"), SubResource("m_heavy_lift"), SubResource("m_wrecking_ball"), SubResource("m_twin_moons"), SubResource("m_spinning_throw"), SubResource("m_red_strings"), SubResource("m_burning_hail")])

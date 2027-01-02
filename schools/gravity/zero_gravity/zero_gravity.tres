@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/gravity/zero_gravity/zero_gravity.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Enemies lifted"
+amount = 1.0
+max_steps = 4
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Slam damage"
+amount = 6.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Slam size"
+amount = 0.45
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 1.0
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="m_hard_ground"]
+script = ExtResource("ms")
+id = &"hard_ground"
+tier = 1
+title = "Hard Ground"
+text = "The slam also hurts everyone within 1.5 m."
+add = {"radius": 1.5}
+
+[sub_resource type="Resource" id="m_handful"]
+script = ExtResource("ms")
+id = &"handful"
+tier = 2
+title = "Handful"
+text = "Lifts three more enemies."
+add = {"count": 3.0}
+
+[sub_resource type="Resource" id="m_pile_driver"]
+script = ExtResource("ms")
+id = &"pile_driver"
+tier = 2
+title = "Pile Driver"
+text = "Lifts higher and slams more than twice as hard.\nIt comes 25% less often."
+add = {"height": 1.4}
+scale = {"damage": 2.2, "cooldown": 1.25}
+
+[sub_resource type="Resource" id="m_once_more"]
+script = ExtResource("ms")
+id = &"once_more"
+tier = 3
+title = "Once More"
+text = "Whoever lives through the slam is lifted and slammed again."
+assign = {"slams": 2.0}
+
+[sub_resource type="Resource" id="m_weightless"]
+script = ExtResource("ms")
+id = &"weightless"
+tier = 4
+title = "Nobody Stands"
+text = "Lifts nine more enemies."
+add = {"count": 9.0}
+
+[resource]
+script = ExtResource("1")
+id = &"zero_gravity"
+display_name = "Zero Gravity"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([3, 2, 0])
+summary = "Lifts the nearest enemy off the ground, lets it float, and slams it down."
+base_values = {"cooldown": 3.0, "count": 1.0, "damage": 24.0, "radius": 0.0, "range": 9.0, "float": 0.9, "height": 2.4, "slams": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_hard_ground"), SubResource("m_handful"), SubResource("m_pile_driver"), SubResource("m_once_more"), SubResource("m_weightless")])

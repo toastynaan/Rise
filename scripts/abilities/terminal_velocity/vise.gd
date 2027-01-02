@@ -1,6 +1,6 @@
 class_name Vise
 extends RefCounted
-## Vise: a Psychic Bolt pushes its target from the front and, through a tear,
+## Vise: a Force Push pushes its target from the front and, through a tear,
 ## from the back at the same moment. A light target is crushed where it
 ## stands. Something too heavy to throw takes both pushes.
 ##

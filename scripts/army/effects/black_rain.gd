@@ -1,6 +1,6 @@
 class_name BlackRain
 extends RefCounted
-## Black Rain, Shadow Archer's Legendary tier. On every fifth shot all
+## Black Rain, Raise Archer's Legendary tier. On every fifth shot all
 ## archers fire into the air together. Two seconds later a band of shadow
 ## arrows falls across the thickest group.
 ##

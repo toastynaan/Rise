@@ -1,8 +1,8 @@
 class_name SwornKnife
 extends RefCounted
-## Shadow Assassin with the Deathwatch Fusion. It stops choosing the toughest
+## Raise Rogue with the Deathwatch Fusion. It stops choosing the toughest
 ## enemy and appears at once behind whoever strikes the barrier, at most once
-## every two seconds. Used by shadow_assassin.gd:
+## every two seconds. Used by raise_rogue.gd:
 ##
 ##   if sworn.is_called(self, delta): ...
 ##   sworn.foe            whoever struck

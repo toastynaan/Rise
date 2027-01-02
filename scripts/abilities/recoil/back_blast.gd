@@ -1,9 +1,9 @@
 class_name BackBlast
 extends RefCounted
-## Kinetic Explosion with the Recoil Fusion. A launch throws everything behind
+## Pulse with the Recoil Fusion. A launch throws everything behind
 ## the player the other way, as hard as the player was thrown forward. A launch
 ## straight up presses everyone around flat on the floor. Used by
-## kinetic_explosion.gd, which calls step() every tick.
+## gravity_pulse.gd, which calls step() every tick.
 
 const _MOST: int = 40
 const _REACH: float = 2.0

@@ -1,6 +1,6 @@
 class_name StormAnswer
 extends Node
-## Call and Answer (Thunderstorm with Galvanic Fist). The storm holds its
+## Call and Answer (Lightning Strike with Galvanic Fist). The storm holds its
 ## strikes until the player lands a heavy blow. Then they fall as one on the
 ## biggest enemy beneath it, and that enemy throws a wide punch at everyone
 ## around it. At most once a second.

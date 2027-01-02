@@ -2,6 +2,9 @@
 # Runs headless test files.
 #   tests/run_all.sh                runs every tests/test_*.gd file
 #   tests/run_all.sh horde gore     runs only test_horde.gd and test_gore.gd
+#   tests/run_all.sh force:tiers force:classes     parts of one file, side by side.
+#                                   A file that has parts asks wants() for each
+# SKIP_IMPORT=1 leaves the import out, when it has just been done.
 # The benchmark, the balance bot and the movement probe are not tests. Run
 # them with tests/run_bench.sh, tests/run_bot.sh and tests/run_move_probe.sh.
 # Run only the areas you changed. Set GODOT to use a different Godot binary.
@@ -15,7 +18,7 @@ TIME_LIMIT_SECONDS=120
 cd "$(dirname "$0")/.." || exit 1
 
 # Refresh the script class list so new class_name scripts are found.
-"$GODOT" --headless --import > /dev/null 2>&1
+[ -n "$SKIP_IMPORT" ] || "$GODOT" --headless --import > /dev/null 2>&1
 
 # Test names are the file names without "test_" and ".gd".
 if [ "$#" -gt 0 ]; then
@@ -34,10 +37,11 @@ run_one() {
 	"$GODOT" --headless --fixed-fps 60 -s tests/run_test.gd -- "$1" > "$log_file" 2>&1 &
 	godot_pid=$!
 	waited=0
-	while kill -0 "$godot_pid" 2> /dev/null && [ "$waited" -lt "$TIME_LIMIT_SECONDS" ]; do
-		sleep 1
+	while kill -0 "$godot_pid" 2> /dev/null && [ "$waited" -lt $((TIME_LIMIT_SECONDS * 5)) ]; do
+		sleep 0.2
 		waited=$((waited + 1))
 	done
+	echo $((waited / 5)) > "$folder/$1.seconds"
 	if kill -0 "$godot_pid" 2> /dev/null; then
 		kill "$godot_pid"
 		echo "TIMED OUT after $TIME_LIMIT_SECONDS seconds" >> "$log_file"
@@ -48,20 +52,20 @@ run_one() {
 	fi
 }
 
-running=0
+# The next one starts as soon as one has ended.
+started=0
 for test_name in $test_names; do
+	while [ $((started - $(ls "$folder" | grep -c "\.result$"))) -ge "$JOBS" ]; do
+		sleep 0.2
+	done
 	run_one "$test_name" &
-	running=$((running + 1))
-	if [ "$running" -ge "$JOBS" ]; then
-		wait
-		running=0
-	fi
+	started=$((started + 1))
 done
 wait
 
 result=0
 for test_name in $test_names; do
-	echo "=== tests/test_$test_name.gd ==="
+	echo "=== $test_name ($(cat "$folder/$test_name.seconds") s) ==="
 	grep -E "^\[|PASS|FAIL|INFO|ERROR|TIMED OUT|at: .*\.gd" "$folder/$test_name.log"
 	[ "$(cat "$folder/$test_name.result")" = "0" ] || result=1
 	# A script error does not stop a test, but it is always a bug.

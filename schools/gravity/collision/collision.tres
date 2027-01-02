@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/gravity/collision/collision.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Enemies on each side"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Crash damage"
+amount = 5.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Crash size"
+amount = 0.4
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 1.0
+max_steps = 3
+unit = " m"
+
+[sub_resource type="Resource" id="m_wreckage"]
+script = ExtResource("ms")
+id = &"wreckage"
+tier = 1
+title = "Wreckage"
+text = "The crash also hurts everyone within 1.5 m."
+add = {"radius": 1.5}
+
+[sub_resource type="Resource" id="m_two_crowds"]
+script = ExtResource("ms")
+id = &"two_crowds"
+tier = 2
+title = "Two Crowds"
+text = "Three more enemies fly in from each side."
+add = {"count": 3.0}
+
+[sub_resource type="Resource" id="m_head_on"]
+script = ExtResource("ms")
+id = &"head_on"
+tier = 2
+title = "Head-On"
+text = "The crash hurts more than twice as hard.\nIt comes 20% less often."
+scale = {"damage": 2.2, "cooldown": 1.2}
+
+[sub_resource type="Resource" id="m_from_all_sides"]
+script = ExtResource("ms")
+id = &"from_all_sides"
+tier = 3
+title = "From All Sides"
+text = "Enemies fly in from four sides."
+assign = {"sides": 4.0}
+
+[sub_resource type="Resource" id="m_one_point"]
+script = ExtResource("ms")
+id = &"one_point"
+tier = 4
+title = "One Point"
+text = "Four more enemies fly in from each side, and the crash is 1.5 m wider."
+add = {"count": 4.0, "radius": 1.5}
+
+[resource]
+script = ExtResource("1")
+id = &"collision"
+display_name = "Collision"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([3, 2, 0])
+summary = "Yanks two enemies into each other. Both are hurt by the crash."
+base_values = {"cooldown": 3.2, "count": 1.0, "sides": 2.0, "damage": 20.0, "radius": 0.0, "range": 12.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_wreckage"), SubResource("m_two_crowds"), SubResource("m_head_on"), SubResource("m_from_all_sides"), SubResource("m_one_point")])

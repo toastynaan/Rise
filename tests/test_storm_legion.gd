@@ -53,7 +53,7 @@ func _test_rule() -> void:
 	await frames(3)
 	check("with nobody missing a passing body climbs out", army.count_of(WARRIOR) == 3 and army.get_count() == 4)
 	while army.get_count() < ArmySim.MAX_BODIES:
-		army.raise_passing(OPEN_GROUND, 20.0, &"raise_dead")
+		army.raise_passing(OPEN_GROUND, 20.0, &"raise_warrior")
 	army.graves.add(Vector3(0.0, 0.0, -7.0), WARRIOR)
 	await frames(32)
 	_hit(foe)
@@ -65,7 +65,7 @@ func _test_rule() -> void:
 func _test_galvanized() -> void:
 	section("Galvanized")
 	await _reset()
-	var summon: Summon = army.raise_passing(OPEN_GROUND + Vector3(0.0, 0.0, -2.0), 20.0, &"raise_dead")
+	var summon: Summon = army.raise_passing(OPEN_GROUND + Vector3(0.0, 0.0, -2.0), 20.0, &"raise_warrior")
 	await frames(50)
 	var foe: Foe = _foe(_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -9.0)))
 	await frames(2)
@@ -86,7 +86,7 @@ func _test_waking_storm() -> void:
 	for n in 3:
 		army.graves.add(OPEN_GROUND + Vector3(7.0, 0.0, -4.0 - n * 1.6), WARRIOR)
 	_spawn_still(OPEN_GROUND + Vector3(8.0, 0.0, -8.5))
-	_take(&"thunderstorm", 3)
+	_take(&"lightning_strike", 3)
 	await _until(func() -> bool: return _find("StormCloud") != null, 200)
 	var cloud: StormCloud = _find("StormCloud")
 	check("the storm opens over the graves", cloud != null and cloud.global_position.x > 5.0)
@@ -113,7 +113,7 @@ func _test_living_mast() -> void:
 		return
 	var held: Array[Foe] = LivingMast._get_held(army, mast)
 	var health: float = mast.health
-	var hit: HitInfo = LightningRules.make_hit(player, &"lightning_bolt", 10.0, 0.0, 5.0)
+	var hit: HitInfo = LightningRules.make_hit(player, &"lightning_strike", 10.0, 0.0, 5.0)
 	LivingMast.strike(self, mast, hit)
 	check("everyone it holds is struck", held.all(func(foe: Foe) -> bool: return foe.get_health_share() < 1.0 and shock.is_foe_shocked(foe)), "%d held" % held.size())
 	check("it takes no harm", mast.health == health)
@@ -130,7 +130,7 @@ func _test_thunder_knife() -> void:
 	var target: Foe = _foe(_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -12.5), BRUTE))
 	horde.agents.healths[target.get_index()] = TOUGH * 3.0
 	horde.agents.max_healths[target.get_index()] = TOUGH * 3.0
-	_take(&"shadow_assassin", 3)
+	_take(&"raise_rogue", 3)
 	await _until(func() -> bool: return target.get_health_share() < 1.0, 500)
 	remove_abilities()
 	var stabbed: int = 0
@@ -175,7 +175,7 @@ func _test_breath_of_life() -> void:
 		horde.agents.healths[index] = 1.0
 	army.graves.add(place + Vector3(4.0, 0.0, 0.0), WARRIOR)
 	army.graves.add(place + Vector3(-4.0, 0.0, 0.0), WARRIOR)
-	var friend: Summon = army.raise_passing(place + Vector3(0.0, 0.0, 4.5), 30.0, &"raise_dead")
+	var friend: Summon = army.raise_passing(place + Vector3(0.0, 0.0, 4.5), 30.0, &"raise_warrior")
 	await frames(50)
 	await _press()
 	await frames(3)
@@ -189,8 +189,8 @@ func _test_class_line() -> void:
 	section("The class line")
 	await _reset()
 	TrainingBuild.set_class(player, &"galvanist", 3)
-	var first: Summon = army.raise_passing(OPEN_GROUND + Vector3(2.0, 0.0, 0.0), 30.0, &"raise_dead")
-	var second: Summon = army.raise_passing(OPEN_GROUND + Vector3(-3.0, 0.0, 0.0), 30.0, &"raise_dead")
+	var first: Summon = army.raise_passing(OPEN_GROUND + Vector3(2.0, 0.0, 0.0), 30.0, &"raise_warrior")
+	var second: Summon = army.raise_passing(OPEN_GROUND + Vector3(-3.0, 0.0, 0.0), 30.0, &"raise_warrior")
 	await frames(50)
 	_rule().galvanized.charge(first, 0.2)
 	await frames(20)

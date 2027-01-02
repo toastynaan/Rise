@@ -1,28 +1,42 @@
 extends "res://tests/test_harness.gd"
 ## Tests the automatic abilities, the hand-fired skills and the rules that
 ## let them combine. Run with: tests/run_all.sh abilities
+## or four times as fast, in parts that run side by side:
+##   JOBS=8 tests/run_all.sh abilities:rules abilities:mixed abilities:extra_fire
+##       abilities:extra_frost abilities:extra_blood abilities:extra_blade
+##       abilities:extra_gravity
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
 const RUNNING_MOVES: Array[StringName] = [&"flame_trail", &"phantom_blades", &"debris_storm", &"blizzard"]
-const PRESSING_MOVES: Array[StringName] = [&"fire_ring", &"frost_nova", &"kinetic_explosion", &"blood_rite", &"fire_mine"]
+const PRESSING_MOVES: Array[StringName] = [&"fire_ring", &"water_pulse", &"gravity_pulse", &"blood_pool", &"fire_mine"]
 const FIRST_SCHOOLS: Array[int] = [Schools.School.FIRE, Schools.School.FROST, Schools.School.BLOOD, Schools.School.BLADE, Schools.School.FORCE]
 
 
 func _run_tests() -> void:
-	await _test_blade()
-	await _test_force()
-	await _test_skills()
-	await _test_combinations()
-	await _test_grades()
-	await _test_extra_projectiles()
-	await _test_mixed_forms()
+	if wants("rules"):
+		await _test_blade()
+		await _test_gravity()
+		await _test_skills()
+		await _test_combinations()
+		await _test_grades()
+	for school in FIRST_SCHOOLS:
+		if wants("extra_%s" % Schools.name_of(school).to_lower()):
+			await _test_extra_projectiles(school)
+	if wants("mixed"):
+		await _test_mixed_forms()
 
 
 func _test_blade() -> void:
 	section("Blade abilities")
 	await _reset()
-	# test_blade_moves.gd looks at the slash itself.
+	_spawn_row(8, Vector3(0.0, 0.0, -4.0), Vector3(0.0, 0.0, -1.0))
 	give(&"severing_slash")
+	await frames(75)
+	var killed: int = 8 - horde.get_count()
+	check("a new Severing Slash cuts one enemy", killed == 1, "%d killed by the first" % killed)
+	raise(&"severing_slash", "pierce", 2)
+	await frames(78)
+	check("two more enemies cut after two upgrades", 8 - horde.get_count() == 4, "%d killed by two" % (8 - horde.get_count()))
 	var slash: Ability = player.loadout.get_abilities()[0]
 	slash.set_tier(AbilityTier.Tier.LEGENDARY)
 	check("at Legendary it cuts everything and breakable walls", slash.value("pierce") > 100.0 and slash.value("cuts_walls") == 1.0)
@@ -47,11 +61,11 @@ func _test_blade() -> void:
 		"brute health %.0f -> %.0f" % [before, horde.get_agent_health(_find_brute())])
 
 
-func _test_force() -> void:
-	section("Force abilities")
+func _test_gravity() -> void:
+	section("Gravity abilities")
 	await _reset()
-	give(&"psychic_bolt")
-	raise(&"psychic_bolt", "force", 2)
+	give(&"force_push")
+	raise(&"force_push", "force", 2)
 	# Two tough Crawlers about the same distance away. Only the slightly
 	# nearer one, the bolt's target, is pushed back.
 	horde.spawn(0, Vector3(0.0, 0.0, -5.0))
@@ -61,20 +75,20 @@ func _test_force() -> void:
 	await frames(60)
 	var target_distance: float = horde.get_agent_position(0).distance_to(player.global_position)
 	var other_distance: float = horde.get_agent_position(1).distance_to(player.global_position)
-	check("Psychic Bolt knocks its target back", horde.get_agent_health(0) < 1000.0 and target_distance > other_distance + 1.0,
+	check("Force Push knocks its target back", horde.get_agent_health(0) < 1000.0 and target_distance > other_distance + 1.0,
 		"target %.1f m away, untouched enemy %.1f m" % [target_distance, other_distance])
 	await clear_horde()
 	_silence_abilities()
 
-	give(&"gravity_well")
-	raise(&"gravity_well", "radius", 3)
-	raise(&"gravity_well", "duration", 1)
+	give(&"force_crush")
+	raise(&"force_crush", "radius", 3)
+	raise(&"force_crush", "duration", 1)
 	_spawn_ring(12, Vector3(0.0, 0.0, -9.0), 4.0)
 	_spawn_ring(12, Vector3(0.0, 0.0, -9.0), 2.0)
 	var spread_before: float = _get_spread()
 	await frames(150)
 	var spread_after: float = _get_spread()
-	check("Gravity Well drags a group together", spread_after < spread_before * 0.45,
+	check("Force Crush drags a group together", spread_after < spread_before * 0.45,
 		"spread %.1f m -> %.1f m" % [spread_before, spread_after])
 	await clear_horde()
 	_silence_abilities()
@@ -82,10 +96,10 @@ func _test_force() -> void:
 
 	_spawn_ring(12, Vector3(0.0, 0.0, -10.0), 1.5)
 	horde.spawn(0, Vector3(1.5, 0.0, 3.0))
-	give(&"telekinetic_grasp")
-	raise(&"telekinetic_grasp", "radius", 2)
+	give(&"gravity_throw")
+	raise(&"gravity_throw", "radius", 2)
 	await frames(110)
-	check("Telekinetic Grasp hurls an enemy into the group", horde.get_count() <= 8,
+	check("Gravity Throw hurls an enemy into the group", horde.get_count() <= 8,
 		"%d of 13 left" % horde.get_count())
 
 
@@ -205,12 +219,11 @@ func _test_grades() -> void:
 	remove_abilities()
 
 
-## Every move of the first five schools has to do more with extra
-## projectiles.
-func _test_extra_projectiles() -> void:
-	section("Extra projectiles")
+## Every move of a school has to do more with extra projectiles.
+func _test_extra_projectiles(school: int) -> void:
+	section("Extra projectiles of %s" % Schools.name_of(school))
 	for definition in player.ability_pool.abilities:
-		if definition.kind != AbilityDefinition.Kind.AUTO or definition.is_merged or definition.fusion != &"" or definition.school not in FIRST_SCHOOLS:
+		if definition.kind != AbilityDefinition.Kind.AUTO or definition.is_merged or definition.fusion != &"" or definition.school != school:
 			continue
 		var plain: float = await _measure_volley(definition.id, 0)
 		var more: float = await _measure_volley(definition.id, 8)

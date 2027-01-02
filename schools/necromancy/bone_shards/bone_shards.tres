@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/necromancy/bone_shards/bone_shards.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_shards"]
+script = ExtResource("up")
+stat = "shards"
+label = "Shards"
+amount = 1.0
+max_steps = 4
+rank_gap = 5
+weight = 1.5
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies it goes through"
+amount = 1.0
+max_steps = 2
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.1
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.025
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 0.7
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="m_handful"]
+script = ExtResource("ms")
+id = &"handful"
+tier = 1
+title = "Handful"
+text = "Throws two more shards.\nEach deals 30% less."
+add = {"shards": 2.0}
+scale = {"damage": 0.7}
+
+[sub_resource type="Resource" id="m_ricochet"]
+script = ExtResource("ms")
+id = &"ricochet"
+tier = 2
+title = "Ricochet"
+text = "A shard flies on from the last enemy it hits to another one close by. There it deals 30% less."
+assign = {"ricochet": 1.0}
+
+[sub_resource type="Resource" id="m_marrow_burst"]
+script = ExtResource("ms")
+id = &"marrow_burst"
+tier = 2
+title = "Marrow Burst"
+text = "The fifth shard that hits the same enemy bursts in it. That deals three times the damage to everyone within 1.6 m."
+assign = {"fifth": 3.0}
+
+[sub_resource type="Resource" id="m_bone_storm"]
+script = ExtResource("ms")
+id = &"bone_storm"
+tier = 3
+title = "Bone Storm"
+text = "Every sixth throw sends twelve shards out all around you."
+assign = {"storm": 6.0}
+
+[sub_resource type="Resource" id="m_from_their_bones"]
+script = ExtResource("ms")
+id = &"from_their_bones"
+tier = 4
+title = "From Their Bones"
+text = "Four shards fly out of whoever a shard kills. Each deals 50%."
+assign = {"bones": 4.0}
+
+[resource]
+script = ExtResource("1")
+id = &"bone_shards"
+display_name = "Bone Shards"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+summary = "Throws a splinter of black bone at the nearest enemy. Fast, but it does not fly far."
+base_values = {"damage": 4.0, "cooldown": 0.5, "range": 9.0, "speed": 38.0, "shards": 1.0, "pierce": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_shards"), SubResource("u_pierce"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_handful"), SubResource("m_ricochet"), SubResource("m_marrow_burst"), SubResource("m_bone_storm"), SubResource("m_from_their_bones")])

@@ -45,7 +45,7 @@ func _open() -> void:
 	pit.set_shader_parameter("depth", 3.2)
 	_hole = PooledBatch.add_to(self, sheet, pit, 1, false)
 	_hole.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3.UP * 0.07))
-	_hole.set_instance_color(0, Color(0.5, 0.18, 0.95).srgb_to_linear())
+	_hole.set_instance_color(0, Color("0fbf7a").srgb_to_linear())
 	_hole.visible_instance_count = 1
 	_show_openness(0.0)
 	var place: Vector3 = global_position

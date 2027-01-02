@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/necromancy/skull_bomb/skull_bomb.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_skulls"]
+script = ExtResource("up")
+stat = "skulls"
+label = "Skulls"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.6
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.1
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Radius"
+amount = 0.14
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_range"]
+script = ExtResource("up")
+stat = "range"
+label = "Range"
+amount = 1.0
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="m_last_laugh"]
+script = ExtResource("ms")
+id = &"last_laugh"
+tier = 1
+title = "Last Laugh"
+text = "The skull jumps on and goes off a second time. That deals 60%."
+assign = {"bounces": 1.0}
+
+[sub_resource type="Resource" id="m_two_heads"]
+script = ExtResource("ms")
+id = &"two_heads"
+tier = 2
+title = "Two Heads"
+text = "Throws a second skull.\nEach deals 20% less."
+add = {"skulls": 1.0}
+scale = {"damage": 0.8}
+
+[sub_resource type="Resource" id="m_big_head"]
+script = ExtResource("ms")
+id = &"big_head"
+tier = 2
+title = "Big Head"
+text = "The blast is 35% wider and hits 40% harder.\nIt comes 15% slower."
+scale = {"radius": 1.35, "damage": 1.4, "cooldown": 1.15}
+
+[sub_resource type="Resource" id="m_soul_fire"]
+script = ExtResource("ms")
+id = &"soul_fire"
+tier = 3
+title = "Soul Fire"
+text = "Where a skull goes off, the ground burns with soul fire for 2.5 s."
+assign = {"fire": 2.5}
+
+[sub_resource type="Resource" id="m_heads_will_roll"]
+script = ExtResource("ms")
+id = &"heads_will_roll"
+tier = 4
+title = "Heads Will Roll"
+text = "The skulls of up to three it kills tear loose, fly at others and go off. Each deals 50%."
+assign = {"heads": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"skull_bomb"
+display_name = "Skull Bomb"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+summary = "Throws a burning skull into the thickest group. It goes off where it lands and hurts everyone around."
+base_values = {"damage": 14.0, "cooldown": 2.2, "range": 13.0, "radius": 1.8, "force": 8.0, "skulls": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_skulls"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_radius"), SubResource("u_range")])
+milestones = Array[ExtResource("ms")]([SubResource("m_last_laugh"), SubResource("m_two_heads"), SubResource("m_big_head"), SubResource("m_soul_fire"), SubResource("m_heads_will_roll")])

@@ -12,7 +12,7 @@ extends RaiseSummons
 ##               to heal, and wades to it when hurt
 ##               Glacier Colossus, with Frozen Legion: Frozen enemies
 ##               stick to it and take blows for it. See StuckBodies
-##               Living Mast, with Storm Legion: Lightning Bolt strikes it
+##               Living Mast, with Storm Legion: Lightning Strike hits it
 ##               and runs into whom it holds. See LivingMast
 ##               Buried Fist, with Rift Legion: its fist comes up
 ##               through the open graves as well. See BuriedFists

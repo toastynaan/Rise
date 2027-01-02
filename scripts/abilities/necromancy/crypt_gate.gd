@@ -15,8 +15,8 @@ const _DEAD_LIFE: float = 6.0
 const _DISTANCE: float = 6.0
 const _RUN: float = 13.0
 const _HEIGHT: float = 3.8
-const _STONE: Color = Color(0.27, 0.27, 0.31)
-const _DARK_STONE: Color = Color(0.17, 0.17, 0.2)
+const _STONE: Color = Color("20282a")
+const _DARK_STONE: Color = Color("12171a")
 
 var _army: ArmySim
 var _source: StringName

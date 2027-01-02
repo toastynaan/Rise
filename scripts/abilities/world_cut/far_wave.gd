@@ -30,10 +30,12 @@ static func send(source: Node, wave: SlashWave, origin: Vector3, direction: Vect
 	second.half_width = wave.half_width
 	second.grows = wave.grows
 	second.school = wave.school
+	second.lean = -wave.lean
 	second.max_distance = distance
 	Level.of(source).add_child(second)
-	second.launch(Vector3(place.x, wave.global_position.y, place.z), -direction, PortalShots.copy_hit(hit, _SHARE))
-	SpaceTear.open(source, place + Vector3.UP * maxf(height, 1.0), direction, _TEAR_HEIGHT, 0.25)
+	place.y = horde.nav.glide(Vector3(place.x, wave.global_position.y, place.z), height)
+	second.launch(place, -direction, PortalShots.copy_hit(hit, _SHARE))
+	SpaceTear.open(source, place + Vector3.UP * maxf(1.0 - height, 0.0), direction, _TEAR_HEIGHT, 0.25)
 
 
 ## Behind the last enemy in the way of the wave, on this side of any wall.

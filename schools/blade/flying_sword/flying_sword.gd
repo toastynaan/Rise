@@ -122,11 +122,12 @@ func _make_cut(number: int) -> HitInfo:
 
 ## Dance of Steel: one sweep round the swordsman.
 func _dance() -> void:
-	var sweep: SeveringSweep = SeveringSweep.new()
+	var sweep: BladeSweep = BladeSweep.new()
 	sweep.radius = scaled_area(value("reach", 4.5)) * _DANCE_RADIUS
 	sweep.half_angle = PI
 	sweep.weight = 1.2
 	sweep.school = BladePaint.of(self)
 	add_child(sweep)
-	sweep.start(player.get_facing_direction(), 1.0, make_hit(HitInfo.Kind.CUT, value("damage") * value("dance_damage", 1.0), _CUT_FORCE))
+	sweep.position = Vector3.UP
+	sweep.start(player.get_facing_direction(), make_hit(HitInfo.Kind.CUT, value("damage") * value("dance_damage", 1.0), _CUT_FORCE))
 	Sfx.play(&"blade_sweep", -5.0)

@@ -10,10 +10,11 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 
 // The clock of ImpactFx, in seconds.
 uniform float now = 0.0;
-uniform vec3 inks[11];
-uniform vec3 deeps[11];
-uniform vec3 mids[11];
-uniform vec3 cores[11];
+// One for each school, and one more for water.
+uniform vec3 inks[12];
+uniform vec3 deeps[12];
+uniform vec3 mids[12];
+uniform vec3 cores[12];
 
 varying flat vec4 look;
 varying flat float age;
@@ -76,7 +77,8 @@ float claws(vec2 p, float grow) {
 		float reach = (0.85 - 0.18 * abs(float(n))) * grow;
 		heat = max(heat, stroke(q, reach, 0.11 * (1.0 - age * 0.8)) * (1.15 - 0.1 * abs(float(n))));
 	}
-	return heat;
+	// Thin and dark: it is mostly ink, with a green line in it.
+	return heat * 0.8;
 }
 
 float blaze(vec2 p, float grow) {
@@ -137,18 +139,44 @@ float brush_circle(vec2 p, float grow) {
 	return max(circle * step(along, drawn), print);
 }
 
+// Tongues of blood, each with a width, a length and a bend of its own, and a drop
+// that has torn off the end of it.
 float splash(vec2 p, float grow) {
 	p.y += age * age * 0.35;
-	float lane = (atan(p.y, p.x) / TAU + 0.5) * 9.0;
-	float own = paint_hash(vec2(floor(lane), seed));
+	float left = 1.0 - age * 0.75;
+	float around = paint_noise(normalize(p + vec2(0.001)) * 2.0 + seed * 9.0);
+	float heat = 1.25 - length(p) / (0.36 * left * (0.55 + 0.7 * around));
+	for (int n = 0; n < 7; n++) {
+		float own = paint_hash(vec2(float(n), seed));
+		float other = paint_hash(vec2(seed, float(n) + 3.0));
+		vec2 q = turned(-TAU * (float(n) + own) / 7.0) * p;
+		q.y -= (other - 0.5) * 1.1 * q.x * q.x;
+		float reach = grow * (0.32 + 0.6 * other * other);
+		float along = clamp(q.x / reach, 0.0, 1.0);
+		float room = (0.05 + 0.08 * own) * (1.0 - along) * left + 0.001;
+		heat = max(heat, (1.2 - abs(q.y) / room) * step(0.0, q.x) * step(q.x, reach));
+		vec2 torn = vec2((q.x - reach * (1.05 + 0.25 * age)) * 0.5, q.y);
+		heat = max(heat, 1.1 - length(torn) / ((0.025 + 0.035 * own) * left));
+	}
+	return heat * 0.85;
+}
+
+// Water: a round splash that opens in the middle, and round drops that fly out of it.
+float drops(vec2 p, float grow) {
+	p.y += age * age * 0.3;
+	float left = 1.0 - age * 0.8;
 	float r = length(p);
-	float aside = abs(fract(lane) - 0.5) * TAU / 9.0;
-	float reach = grow * (0.4 + 0.55 * own);
-	float body = 1.0 - r / (0.34 * (1.0 - age));
-	float arm = 1.0 - aside * r / (0.055 * (1.0 - age * 0.6)) ;
-	arm *= step(r, reach) * step(age * 0.7, r);
-	float drop = 1.0 - length(vec2(r - reach, aside * r)) / (0.085 * (1.0 - age * 0.7));
-	return max(max(body * 1.2, arm * 0.7), drop) * 0.72;
+	float wobble = paint_noise(normalize(p + vec2(0.001)) * 2.4 + seed * 9.0);
+	float heat = 1.3 - r / (0.36 * grow * left * (0.6 + 0.7 * wobble));
+	heat -= 1.6 * smoothstep(0.25, 0.7, age) * (1.0 - smoothstep(0.0, 0.34, r));
+	for (int n = 0; n < 8; n++) {
+		float own = paint_hash(vec2(float(n), seed));
+		float other = paint_hash(vec2(seed, float(n) + 3.0));
+		vec2 q = turned(-TAU * (float(n) + own) / 8.0) * p;
+		float out_at = grow * (0.42 + 0.48 * other);
+		heat = max(heat, 1.25 - length(vec2((q.x - out_at) * 0.75, q.y)) / ((0.035 + 0.055 * own) * left + 0.001));
+	}
+	return heat * 0.85;
 }
 
 float seal(vec2 p, float grow) {
@@ -178,6 +206,7 @@ void fragment() {
 	else if (school == 7) { heat = swirl(p, grow, 2.0, -0.75, 0.3); }
 	else if (school == 8) { heat = brush_circle(p, grow); }
 	else if (school == 9) { heat = splash(p, grow); }
+	else if (school == 11) { heat = drops(p, grow); }
 	else { heat = seal(p, grow); }
 	heat -= smoothstep(0.45, 1.0, age) * (0.3 + 0.8 * paint_noise(p * 4.0 + seed * 9.0));
 	vec4 done = paint(heat, inks[school], deeps[school], mids[school], cores[school] * 1.25);

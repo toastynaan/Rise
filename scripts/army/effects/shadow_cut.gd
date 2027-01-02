@@ -1,6 +1,6 @@
 class_name ShadowCut
 extends MeshInstance3D
-## The stab of a shadow: two crossed streaks of violet light, thin at the
+## The stab of a shadow: two crossed streaks of green light, thin at the
 ## ends and bright in the middle, that flare and are gone.
 ##
 ## Made in code with ShadowCut.spawn(). Visual only.

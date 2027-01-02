@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/necromancy/grave_hands/grave_hands.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_hands"]
+script = ExtResource("up")
+stat = "hands"
+label = "Hands"
+amount = 1.0
+max_steps = 5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.14
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_hold"]
+script = ExtResource("up")
+stat = "hold"
+label = "Hold"
+amount = 0.1
+max_steps = 4
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Radius"
+amount = 0.2
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="m_cold_grip"]
+script = ExtResource("ms")
+id = &"cold_grip"
+tier = 1
+title = "Cold Grip"
+text = "The hands hold on 60% longer."
+scale = {"hold": 1.6}
+
+[sub_resource type="Resource" id="m_crush"]
+script = ExtResource("ms")
+id = &"crush"
+tier = 2
+title = "Crush"
+text = "Before they let go, the hands close to a fist and deal 90% once more."
+assign = {"crush": 0.9}
+
+[sub_resource type="Resource" id="m_dragged_under"]
+script = ExtResource("ms")
+id = &"dragged_under"
+tier = 2
+title = "Dragged Under"
+text = "Before they let go, the hands pull whoever has less than a quarter of their health under the ground. Bosses are too big."
+assign = {"drag": 0.25}
+
+[sub_resource type="Resource" id="m_they_keep_coming"]
+script = ExtResource("ms")
+id = &"they_keep_coming"
+tier = 3
+title = "They Keep Coming"
+text = "A moment later more hands reach for those who stand further out. They deal 70%."
+assign = {"again": 1.0}
+
+[sub_resource type="Resource" id="m_mass_grave"]
+script = ExtResource("ms")
+id = &"mass_grave"
+tier = 4
+title = "Mass Grave"
+text = "Every third time a hand as big as a house comes up in the middle. It deals twice the damage to everyone within 3.2 m and throws them."
+assign = {"great": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"grave_hands"
+display_name = "Grave Hands"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+summary = "Black hands burst out of the ground in the thickest group. Each grabs one enemy and holds it for a moment."
+base_values = {"damage": 11.0, "cooldown": 3.0, "range": 11.0, "radius": 2.2, "hands": 4.0, "hold": 0.9}
+upgrades = Array[ExtResource("up")]([SubResource("u_hands"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_hold"), SubResource("u_radius")])
+milestones = Array[ExtResource("ms")]([SubResource("m_cold_grip"), SubResource("m_crush"), SubResource("m_dragged_under"), SubResource("m_they_keep_coming"), SubResource("m_mass_grave")])

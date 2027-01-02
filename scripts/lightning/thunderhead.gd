@@ -1,6 +1,6 @@
 class_name Thunderhead
 extends Node3D
-## Storm Heart, the Mythic of Ball Lightning. The ball shoots up and becomes
+## Storm Heart, the Mythic of Lightning Ball. The ball shoots up and becomes
 ## a cloud over the whole chamber. Once a second it strikes every Shocked
 ## enemy in it.
 ##

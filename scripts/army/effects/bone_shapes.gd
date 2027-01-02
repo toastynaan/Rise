@@ -2,11 +2,11 @@ class_name BoneShapes
 extends RefCounted
 ## Small bones and earth built from primitive shapes, for effects only:
 ## what flies when the dead fall, what sticks out of a grave, and what
-## breaks through the floor.
+## breaks through the floor. The player's dead are black bone with green light.
 
-const BONE: Color = Color(0.74, 0.68, 0.53)
-const OLD_BONE: Color = Color(0.56, 0.49, 0.36)
-const EARTH: Color = Color(0.20, 0.145, 0.11)
+const BONE: Color = Color("2c3634")
+const OLD_BONE: Color = Color("171d1d")
+const EARTH: Color = Color("4a3626")
 
 
 static func add_skull(pieces: MeshPieces, center: Vector3, size: float) -> void:

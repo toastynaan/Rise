@@ -1,10 +1,10 @@
 class_name BentSpace
 extends Node3D
-## Bent Space: a Gravity Well shrunk to a black point. It holds nobody. The
+## Bent Space: a Force Crush shrunk to a black point. It holds nobody. The
 ## player's shots and thrown bodies that pass close swing around it and leave
 ## toward the toughest enemy, faster. Each is bent once. One point at a time.
 ##
-## Made in code by the Gravity Well ability: set the values below, then add
+## Made in code by the Force Crush ability: set the values below, then add
 ## it to the level where it hangs over the floor.
 
 const GROUP: StringName = &"bent_space"

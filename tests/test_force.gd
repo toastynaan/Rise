@@ -2,49 +2,52 @@ extends "res://tests/test_harness.gd"
 ## Tests the Force school: each ability at every tier and form, the class
 ## skills, the passives and every class step.
 ## Run with: tests/run_all.sh force
+## or faster, in parts: tests/run_all.sh force:rules force:classes force:force_push
+## and so on, with the id of each move for its tiers
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
-const ABILITIES: Array[StringName] = [&"psychic_bolt", &"kinetic_explosion", &"gravity_well", &"telekinetic_grasp", &"debris_storm"]
+const ABILITIES: Array[StringName] = [&"force_push", &"gravity_pulse", &"force_crush", &"gravity_throw", &"debris_storm", &"gravity_area", &"zero_gravity", &"collision", &"horizontal_gravity"]
 const BIG_ENEMY: PackedScene = preload("res://scenes/enemies/knight.tscn")
 
 
 func _run_tests() -> void:
-	await _test_tiers()
-	await _test_ability_rules()
-	await _test_debris()
-	await _test_passives()
-	await _test_kineticist()
-	await _test_telekinetic()
-	await _test_bosses()
-
-
-## Every ability at every tier and both forms hurts something, apart from
-## the Common well, which only gathers.
-func _test_tiers() -> void:
-	section("Every tier and form")
 	for id in ABILITIES:
-		var definition: AbilityDefinition = player.ability_pool.find(id)
-		var top: int = AbilityTier.Tier.LEGENDARY
-		if not definition.get_options(AbilityTier.Tier.MYTHIC, []).is_empty():
-			top = AbilityTier.Tier.MYTHIC
-		for tier in top + 1:
-			for form in 2:
-				if form == 1 and tier < AbilityTier.Tier.RARE:
-					continue
-				await _reset()
-				_spawn_crowd()
-				var before: float = player.damage_log.get_amount(id)
-				var ability: Ability = TrainingBuild.set_ability(player, id, tier, form, 3)
-				ability.set("_cooldown_left", 0.1)
-				if id == &"debris_storm":
-					await _run_and_turn()
-				elif id == &"gravity_well":
-					await frames(330)
-				else:
-					await frames(110)
-				var dealt: float = player.damage_log.get_amount(id) - before
-				var expects_none: bool = id == &"gravity_well" and tier == 0
-				check("%s, tier %d, form %d" % [id, tier, form], dealt > 0.0 or expects_none, "%.0f damage" % dealt)
+		if wants("tiers") or wants(id):
+			await _test_tiers(id)
+	if wants("rules"):
+		await _test_ability_rules()
+		await _test_debris()
+		await _test_passives()
+		await _test_bosses()
+	if wants("classes"):
+		await _test_kineticist()
+		await _test_telekinetic()
+
+
+## Every ability at every tier and both forms hurts something.
+func _test_tiers(id: StringName) -> void:
+	section("Every tier and form of %s" % id)
+	var definition: AbilityDefinition = player.ability_pool.find(id)
+	var top: int = AbilityTier.Tier.LEGENDARY
+	if not definition.get_options(AbilityTier.Tier.MYTHIC, []).is_empty():
+		top = AbilityTier.Tier.MYTHIC
+	for tier in top + 1:
+		for form in 2:
+			if form == 1 and tier < AbilityTier.Tier.RARE:
+				continue
+			await _reset()
+			_spawn_crowd()
+			var before: float = player.damage_log.get_amount(id)
+			var ability: Ability = TrainingBuild.set_ability(player, id, tier, form, 3)
+			ability.set("_cooldown_left", 0.1)
+			if id == &"debris_storm":
+				await _run_and_turn()
+			elif id == &"force_crush":
+				await frames(330)
+			else:
+				await frames(110)
+			var dealt: float = player.damage_log.get_amount(id) - before
+			check("%s, tier %d, form %d" % [id, tier, form], dealt > 0.0, "%.0f damage" % dealt)
 
 
 func _test_ability_rules() -> void:
@@ -52,7 +55,7 @@ func _test_ability_rules() -> void:
 	await _reset()
 	for n in 6:
 		spawn_tough(Vector3(0.0, 0.0, -1.5 - n * 1.0))
-	give(&"psychic_bolt", 1)
+	give(&"force_push", 1)
 	await frames(50)
 	check("the target plows through those behind it", _count_flag(HordeBodies.Flag.DOWN | HordeBodies.Flag.FLYING) >= 3, "%d off their feet" % _count_flag(HordeBodies.Flag.DOWN | HordeBodies.Flag.FLYING))
 
@@ -60,7 +63,7 @@ func _test_ability_rules() -> void:
 	await place(Vector3(-34.0, 0.0, 0.0))
 	for n in 8:
 		spawn_tough(Vector3(-38.0 - n * 0.4, 0.0, (n % 3 - 1) * 0.6))
-	give(&"psychic_bolt", 4)
+	give(&"force_push", 4)
 	player.loadout.get_abilities()[0].set("_bolts_fired", 4)
 	await frames(80)
 	check("a Bulldozer crushes a group at the wall", _get_worst_loss() >= 40.0, "%.0f damage to one" % _get_worst_loss())
@@ -68,7 +71,7 @@ func _test_ability_rules() -> void:
 	await _reset()
 	for n in 20:
 		spawn_tough(Vector3(0.0, 0.0, -7.0) + _around(n, 20, 1.0 + n % 3))
-	give(&"gravity_well", 4)
+	give(&"force_crush", 4)
 	await frames(260)
 	var highest: float = 0.0
 	for n in 20:
@@ -82,7 +85,7 @@ func _test_ability_rules() -> void:
 	horde.agents.healths[0] = TOUGH
 	horde.agents.max_healths[0] = TOUGH
 	await frames(2)
-	give(&"telekinetic_grasp", 5)
+	give(&"gravity_throw", 5)
 	await frames(90)
 	check("a Wrecking Ball swings an armored enemy", _count_flag(HordeBodies.Flag.HANGING) == 1)
 	for n in 12:

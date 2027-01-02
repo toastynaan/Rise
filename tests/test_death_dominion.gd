@@ -93,7 +93,7 @@ func _test_wraith() -> void:
 func _test_stolen_shadow() -> void:
 	section("Stolen Shadow")
 	await _reset()
-	TrainingBuild.set_ability(player, &"shadow_assassin", 3, 0, 1, true)
+	TrainingBuild.set_ability(player, &"raise_rogue", 3, 0, 1, true)
 	var ability: Ability = player.loadout.get_abilities()[-1]
 	for n in 3:
 		await clear_horde()
@@ -264,7 +264,7 @@ func _test_class_line() -> void:
 func _test_army() -> void:
 	section("The army of both schools")
 	await _reset()
-	TrainingBuild.set_ability(player, &"raise_dead", 3, 0, 12)
+	TrainingBuild.set_ability(player, &"raise_warrior", 3, 0, 12)
 	TrainingBuild.set_ability(player, &"soul_shards", 0, 0, 3)
 	await frames(300)
 	var cap: int = (player.loadout.get_abilities()[1] as RaiseSummons).get_cap()

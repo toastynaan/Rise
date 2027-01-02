@@ -45,6 +45,13 @@ func _ready() -> void:
 	_main()
 
 
+## True if this part of the file was asked for, as in run_all.sh force:tiers. Without a
+## part every one is.
+func wants(part: String) -> bool:
+	var name_and_part: PackedStringArray = OS.get_cmdline_user_args()[0].split(":")
+	return name_and_part.size() < 2 or name_and_part[1] == part
+
+
 ## Override this in each test file.
 func _run_tests() -> void:
 	pass

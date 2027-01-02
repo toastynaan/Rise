@@ -4,7 +4,7 @@ extends "res://tests/school_slides_harness.gd"
 ## test_school_blows.gd.
 ## Run with: tests/run_all.sh school_slides
 
-const NOVA: StringName = &"frost_nova"
+const NOVA: StringName = &"water_pulse"
 
 var _news: Array[String] = []
 

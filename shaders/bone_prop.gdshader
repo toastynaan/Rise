@@ -1,8 +1,8 @@
 // Bones, spikes, hands and grave dirt. The colour is in the mesh. COLOR.a
-// of the copy is how much violet light it gives off. See MeshPieces.
+// of the copy is how much green light it gives off. See MeshPieces.
 shader_type spatial;
 
-uniform vec3 glow_color : source_color = vec3(0.66, 0.32, 1.0);
+uniform vec3 glow_color : source_color = vec3(0.07, 0.86, 0.55);
 uniform float glow_strength = 2.6;
 // Scales COLOR.a. 0 for a single mesh, which has no colour of its own.
 uniform float shine_strength = 1.0;

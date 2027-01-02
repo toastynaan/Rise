@@ -93,13 +93,27 @@ func _land(summon: Summon) -> void:
 			var place: Vector3 = summon.position + summon.get_forward() * (0.45 + type.radius)
 			StolenCurses.pass_on(_army, summon, summon.aim)
 			_reap(summon, place, radius)
-			Hits.circle(_army, place, radius, hit)
+			if summon.kind == ArmySim.Kind.WARRIOR:
+				_strike_few(place, radius, hit, _army.target_counts[summon.unit])
+			else:
+				Hits.circle(_army, place, radius, hit)
 		SummonType.Attack.RANGED:
 			if summon.aim.is_finite():
 				_reap(summon, summon.aim, _ARROW_REAP)
 			_shoot(summon, hit, radius)
 		SummonType.Attack.SLAM:
 			_slam(summon, hit, radius)
+
+
+## A warrior's sword stops in the first body it meets. Upgrades let it cut through more.
+func _strike_few(place: Vector3, radius: float, hit: HitInfo, count: int) -> void:
+	var struck: Dictionary = {}
+	for n in count:
+		var foe: Foe = LightningTargets.nearest(_army, place, radius, struck)
+		if foe == null:
+			return
+		struck[foe.get_key()] = true
+		foe.strike(hit, foe.get_position() - place)
 
 
 ## A wraith executes the Fading where it strikes.
@@ -122,7 +136,7 @@ func _shoot(summon: Summon, hit: HitInfo, radius: float) -> void:
 	if _army.has_rule(&"black_rain") and _rain.count_shot(hit):
 		return
 	StolenCurses.pass_on(_army, summon, summon.aim)
-	_army.arrows.shoot(from, summon.aim, hit, radius, _army.has_rule(&"piercing_kills"), _army.has_rule(&"blast_arrows"), _army.has_rule(&"pyre_arrows"))
+	_army.arrows.shoot(from, summon.aim, hit, radius, _army.has_rule(&"piercing_kills"), _army.has_rule(&"blast_arrows"), _army.has_rule(&"pyre_arrows"), _army.target_counts[ArmySim.Unit.ARCHER])
 
 
 func _slam(summon: Summon, hit: HitInfo, radius: float) -> void:

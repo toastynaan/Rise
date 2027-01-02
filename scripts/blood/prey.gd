@@ -103,6 +103,14 @@ func get_size() -> float:
 	return _horde.enemy_types[_horde.agents.type_ids[get_index()]].body_scale
 
 
+func get_health() -> float:
+	if not is_alive():
+		return 0.0
+	if is_boss():
+		return _boss.health.get_current_health()
+	return _horde.get_agent_health(get_index())
+
+
 func get_wounds() -> int:
 	if not is_alive():
 		return 0

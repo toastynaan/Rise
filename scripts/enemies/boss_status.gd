@@ -26,6 +26,11 @@ var is_preserved: bool = false
 ## the hit that Corrupted it. And what Void leaves of its speed.
 var corrupt_extra: float = 0.0
 var rift_pace: float = 1.0
+## Set by Electrocution: what a current leaves of its speed.
+var shock_pace: float = 1.0
+## Set by weigh_down(): seconds that gravity makes it heavy, and the speed it has left.
+var _weight_time: float = 0.0
+var _weight_pace: float = 1.0
 ## Open wounds, and the damage they hold. Wounds changes both.
 var wounds: int = 0
 var wound_power: float = 0.0
@@ -94,8 +99,20 @@ func get_damage_scale() -> float:
 ## What the boss's walking speed is multiplied by.
 func get_speed_scale() -> float:
 	if _times[Status.Kind.CHILLED] > 0.0:
-		return minf(1.0 - minf(_powers[Status.Kind.CHILLED], _MAX_SLOW), ice_pace) * rift_pace
-	return ice_pace * rift_pace
+		return minf(1.0 - minf(_powers[Status.Kind.CHILLED], _MAX_SLOW), ice_pace) * rift_pace * shock_pace * _get_weight_pace()
+	return ice_pace * rift_pace * shock_pace * _get_weight_pace()
+
+
+## Gravity Area. A boss loses half as much speed as a normal enemy.
+func weigh_down(seconds: float, pace: float) -> void:
+	_weight_time = seconds
+	_weight_pace = lerpf(pace, 1.0, 0.5)
+
+
+func _get_weight_pace() -> float:
+	if _weight_time <= 0.0:
+		return 1.0
+	return _weight_pace
 
 
 ## Runs the timers. Returns the burn damage the boss takes this tick.
@@ -104,6 +121,7 @@ func step(delta: float) -> float:
 	if _times[Status.Kind.BURNING] > 0.0:
 		burn = _powers[Status.Kind.BURNING] * delta
 	melted_time -= delta
+	_weight_time -= delta
 	for kind in Status.COUNT:
 		if kind == Status.Kind.BURNING and burns_on:
 			continue

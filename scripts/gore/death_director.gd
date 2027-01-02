@@ -28,6 +28,8 @@ extends Node3D
 @export var burst_overkill: float = 2.5
 ## A ragdoll closer than this to a blast is thrown by it, in meters.
 const _RAGDOLL_LIFT: float = 0.5
+## How fast blood leaves the back of a body that was pierced.
+const _BORE_SPRAY: float = 7.0
 
 ## Deaths per tier since the level loaded. Shown by the debug HUD.
 var full_deaths: int = 0
@@ -77,7 +79,7 @@ func show_death(death: DeathInfo) -> void:
 func _on_agent_killed(death: DeathInfo) -> void:
 	if death.vanishes:
 		return
-	if death.iced and IceShatter.show_death(self, death):
+	if (death.iced or death.shatters) and IceShatter.show_death(self, death):
 		cheap_deaths += 1
 		return
 	var kind: BodyKind = BodyKind.of(death.type)
@@ -86,10 +88,12 @@ func _on_agent_killed(death: DeathInfo) -> void:
 	if not death.thrown:
 		death.velocity *= kind.flight
 	var chest: Vector3 = death.position + Vector3.UP * 1.1 * death.body_scale
-	bursts.fire(chest, death.velocity, death.body_scale, kind.blood)
+	# What goes through a body takes the blood out with it, at the back.
+	var spray: Vector3 = death.velocity + death.bore * _BORE_SPRAY
+	bursts.fire(chest, spray, death.body_scale, kind.blood)
 	splats.add(death.position, randf_range(0.8, 1.4) * death.body_scale, kind.blood)
 	Sfx.play(&"kill", -8.0)
-	_spray_wall(chest, death.velocity, death.body_scale, kind.blood)
+	_spray_wall(chest, spray, death.body_scale, kind.blood)
 	if is_burst:
 		bursts.fire(chest, Vector3.UP * 2.0, death.body_scale * 1.6, kind.blood)
 		splats.add(death.position + _random_offset(0.7), randf_range(1.4, 2.2) * death.body_scale, kind.blood)

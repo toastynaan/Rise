@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schools/blood/shared/blood_shed.gd" id="script"]
+[ext_resource type="Script" path="res://schools/shared/shed_batch.gd" id="batch"]
+[ext_resource type="Shader" path="res://schools/blood/shared/drop.gdshader" id="drop"]
+[ext_resource type="Shader" path="res://schools/blood/shared/string.gdshader" id="string"]
+[ext_resource type="Shader" path="res://schools/blood/shared/shard.gdshader" id="shard"]
+
+[sub_resource type="SphereMesh" id="bead"]
+radius = 1.0
+height = 2.0
+radial_segments = 10
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="drop_look"]
+shader = ExtResource("drop")
+
+[sub_resource type="CylinderMesh" id="rope"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 2.0
+radial_segments = 7
+rings = 22
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="string_look"]
+shader = ExtResource("string")
+
+[sub_resource type="ShaderMaterial" id="jet_look"]
+shader = ExtResource("string")
+shader_parameter/body_width = 1.0
+shader_parameter/pointed = 1.0
+shader_parameter/waver = 0.15
+
+[sub_resource type="ShaderMaterial" id="shard_look"]
+shader = ExtResource("shard")
+
+[sub_resource type="MultiMesh" id="drop_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("bead")
+
+[sub_resource type="MultiMesh" id="string_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("rope")
+
+[sub_resource type="MultiMesh" id="jet_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("rope")
+
+[sub_resource type="MultiMesh" id="shard_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("bead")
+
+[node name="BloodShed" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Drops" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("drop_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("drop_batch")
+script = ExtResource("batch")
+most = 900
+life_time = 0.75
+drag = 0.8
+fall = 20.0
+
+[node name="Strings" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("string_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("string_batch")
+script = ExtResource("batch")
+most = 400
+life_time = 0.55
+drag = 1.2
+fall = 19.0
+rope_time = 0.09
+
+[node name="Jets" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("jet_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("jet_batch")
+script = ExtResource("batch")
+most = 240
+life_time = 0.42
+drag = 2.6
+fall = 17.0
+rope_time = 0.2
+
+[node name="Shards" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("shard_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("shard_batch")
+script = ExtResource("batch")
+most = 400
+life_time = 0.5
+drag = 2.2
+fall = 15.0

@@ -22,7 +22,7 @@ func _test_rule() -> void:
 	section("The rule")
 	var team: Array[Summon] = await _raise(8, Vector3(0.0, 0.0, 1.5))
 	_spawn_crowd(OPEN_GROUND + Vector3(0.0, 0.0, -10.0), 16)
-	give(&"telekinetic_grasp", 0, 0, 1)
+	give(&"gravity_throw", 0, 0, 1)
 	await _until(func() -> bool: return army.throws.count_in_air() > 0, 120)
 	silence_abilities()
 	var thrown: Summon = null
@@ -54,7 +54,7 @@ func _test_well() -> void:
 	section("Wells")
 	await _raise(4, Vector3(0.0, 0.0, 2.0))
 	_spawn_crowd(OPEN_GROUND + Vector3(0.0, 0.0, -11.0), 14)
-	give(&"gravity_well", 0, 0, 1)
+	give(&"force_crush", 0, 0, 1)
 	var nearest: float = INF
 	for n in 30:
 		await frames(5)
@@ -74,7 +74,7 @@ func _test_break_ranks() -> void:
 	for form in 2:
 		await _raise(6, Vector3(0.0, 0.0, 1.0))
 		_spawn_crowd(OPEN_GROUND, 14)
-		var ability: Ability = _transform(&"kinetic_explosion", form)
+		var ability: Ability = _transform(&"gravity_pulse", form)
 		check("form %d carries it" % form, ability.is_on("ranks"))
 		var most: int = 0
 		var grips: int = 0
@@ -96,7 +96,7 @@ func _test_break_ranks() -> void:
 
 func _test_bone_belt() -> void:
 	section("Bone Belt")
-	give(&"raise_dead", 0, 0, 1)
+	give(&"raise_warrior", 0, 0, 1)
 	await frames(90)
 	var storm: DebrisStorm = _transform(&"debris_storm", 0) as DebrisStorm
 	player.loadout.get_abilities()[0].set_physics_process(false)

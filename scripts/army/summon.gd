@@ -36,6 +36,8 @@ var position: Vector3
 var previous_position: Vector3
 var yaw: float = 0.0
 var walk_phase: float = 0.0
+## How much it strides, from 0 (stands) to 1. Only for the picture.
+var stride: float = 0.0
 
 var health: float = 1.0
 var max_health: float = 1.0
@@ -94,6 +96,9 @@ var source: StringName = &""
 var march_to: Vector3 = Vector3.INF
 ## True while an ability moves it and ArmyBrain should not.
 var is_led: bool = false
+## True while it slips through the crowd and nobody notices it. Nothing hurts it
+## then. See raise_rogue.gd.
+var is_unseen: bool = false
 ## How its whole body is turned while it is thrown.
 var tumble: Basis = Basis.IDENTITY
 ## Seconds until Force can throw it again, seconds it fights where it

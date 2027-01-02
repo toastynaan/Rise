@@ -1,4 +1,4 @@
-// A warrior's shield of violet light: a rounded outline with a faint
+// A warrior's shield of green light: a rounded outline with a faint
 // middle. INSTANCE_CUSTOM.x flares it when it is struck.
 shader_type spatial;
 render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;

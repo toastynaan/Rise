@@ -13,6 +13,10 @@ extends Node3D
 const _GROUP: StringName = &"impact_fx"
 const _SHADER: Shader = preload("res://shaders/impact.gdshader")
 const _CAPACITY: int = 128
+## Water belongs to the same school as ice and has a mark of its own: a splash, in the
+## paints below (ink, deep, middle, core). It comes after the schools.
+const _WATER_MARK: int = 11
+const _WATER: Array[Color] = [Color("08174f"), Color("0a2ac0"), Color("1c9ff5"), Color("d9f0fa")]
 const _MOST_PER_TICK: int = 7
 ## Side effects never take the last places of a tick.
 const _MOST_SECONDARY: int = 3
@@ -20,6 +24,7 @@ const _MOST_SECONDARY: int = 3
 const _MOST_FORCE: int = 4
 ## Fire already shows on a body that burns, so its mark is a small one.
 const _FIRE_SIZE: float = 0.55
+const _BONE_SIZE: float = 0.66
 const _SECONDS: float = 0.2
 const _KILL_SECONDS: float = 0.28
 
@@ -45,9 +50,11 @@ static func show_hit(source: Node, place: Vector3, direction: Vector3, hit: HitI
 		size *= 0.8
 	if hit.school == Schools.School.FIRE:
 		size *= _FIRE_SIZE
+	elif hit.school == Schools.School.NECROMANCY:
+		size *= _BONE_SIZE
 	if is_kill:
 		size *= 1.35
-	fx._add(place, fx._find_angle(direction, hit), hit.school, size, is_kill)
+	fx._add(place, fx._find_angle(direction, hit), _WATER_MARK if _is_water(hit) else hit.school, size, is_kill)
 
 
 static func pop(source: Node, place: Vector3, school: int, size: float, is_strong: bool = true) -> void:
@@ -64,6 +71,17 @@ static func _find(source: Node) -> ImpactFx:
 	return fx
 
 
+## Water keeps the bodies whole that it kills. Ice never does.
+static func _is_water(hit: HitInfo) -> bool:
+	return hit.school == Schools.School.FROST and hit.keeps_whole
+
+
+static func _with_water(colors: Array[Color], paint: int) -> PackedVector3Array:
+	var all: Array[Color] = colors.duplicate()
+	all.append(_WATER[paint])
+	return SchoolPaint.to_linear(all)
+
+
 func _enter_tree() -> void:
 	add_to_group(_GROUP)
 
@@ -71,10 +89,10 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_material.shader = _SHADER
 	_material.render_priority = 2
-	_material.set_shader_parameter("inks", SchoolPaint.to_linear(SchoolPaint.INK))
-	_material.set_shader_parameter("deeps", SchoolPaint.to_linear(SchoolPaint.DEEP))
-	_material.set_shader_parameter("mids", SchoolPaint.to_linear(SchoolPaint.MID))
-	_material.set_shader_parameter("cores", SchoolPaint.to_linear(SchoolPaint.CORE))
+	_material.set_shader_parameter("inks", _with_water(SchoolPaint.INK, 0))
+	_material.set_shader_parameter("deeps", _with_water(SchoolPaint.DEEP, 1))
+	_material.set_shader_parameter("mids", _with_water(SchoolPaint.MID, 2))
+	_material.set_shader_parameter("cores", _with_water(SchoolPaint.CORE, 3))
 	var card: QuadMesh = QuadMesh.new()
 	card.size = Vector2(2.0, 2.0)
 	_batch = PooledBatch.add_to(self, card, _material, _CAPACITY, false)
@@ -112,7 +130,7 @@ func _add(place: Vector3, angle: float, school: int, size: float, is_strong: boo
 ## A cut lies across the way it went, as the camera sees it, and a blow of
 ## Force points along it. Fire, blood and the marks of the dead stand upright.
 func _find_angle(direction: Vector3, hit: HitInfo) -> float:
-	if hit.school in [Schools.School.FIRE, Schools.School.BLOOD]:
+	if hit.school in [Schools.School.FIRE, Schools.School.BLOOD] or _is_water(hit):
 		return randf_range(-0.35, 0.35)
 	if hit.school == Schools.School.NECROMANCY:
 		return randf_range(0.4, 1.0) * signf(randf() - 0.5)

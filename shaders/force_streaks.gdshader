@@ -5,7 +5,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 
 #include "res://shaders/paint.gdshaderinc"
 
-uniform vec4 tint : source_color = vec4(0.85, 0.72, 0.43, 1.0);
+uniform vec4 tint : source_color = vec4(0.455, 0.518, 1.0, 1.0);
 uniform float opacity = 1.0;
 uniform float speed = 0.9;
 
@@ -27,7 +27,7 @@ void fragment() {
 	float heat = (1.0 - across / max(width, 0.001)) * step(0.4, hash(lane + 11.0));
 	heat *= smoothstep(1.0, 0.8, reach) * smoothstep(0.06, 0.26, reach);
 	heat -= (1.0 - opacity) * 0.8;
-	vec4 done = paint(heat * 0.95, tint.rgb * 0.12, tint.rgb * 0.45, tint.rgb, vec3(1.0, 0.95, 0.8));
+	vec4 done = paint(heat * 0.95, tint.rgb * 0.12, tint.rgb * 0.45, tint.rgb, vec3(0.91, 0.94, 1.0));
 	ALBEDO = done.rgb;
 	ALPHA = done.a;
 	PREMUL_ALPHA_FACTOR = 1.0;

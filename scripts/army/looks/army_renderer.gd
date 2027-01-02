@@ -1,7 +1,6 @@
 class_name ArmyRenderer
 extends Node3D
-## Draws the player's dead: one batch of mannequins for each look in
-## SummonLooks.
+## Draws the player's dead: one batch of bodies for each look in SummonLooks.
 ##
 ## Attach to a Node3D child of Army, named "Renderer".
 ##
@@ -15,8 +14,10 @@ const _PHANTOM_TIME: float = 0.45
 ## How far below the floor a buried body starts, as a share of its height.
 const _BURIED: float = 1.05
 const _BODY_HEIGHT: float = 1.95
+## From this speed on it takes whole strides, in m/s.
+const _FULL_STRIDE: float = 4.0
 const _PASSING_ALPHA: float = 0.25
-## Arms flung up and a violet edge, like one that climbs out of a grave.
+## Arms flung up and a green edge, like one that climbs out of a grave.
 const _THROWN_POSE: float = 1.45
 ## A thrown body turns around this height.
 const _CHEST: float = 1.0
@@ -25,7 +26,7 @@ const _PASSING_THRALL_ALPHA: float = 0.75
 
 var _army: ArmySim
 var _batches: Array[MultiMesh] = []
-## The violet shields of warded warriors.
+## The green shields of warded warriors.
 var _wards: MultiMesh
 var _ward_count: int = 0
 var _written: PackedInt32Array = PackedInt32Array()
@@ -57,6 +58,7 @@ func _process(delta: float) -> void:
 	var fraction: float = Engine.get_physics_interpolation_fraction()
 	for summon in _army.summons:
 		if summon.state != Summon.State.HIDDEN:
+			_ease_stride(summon, delta)
 			_write_summon(summon, fraction)
 	for n in range(_phantoms.size() - 1, -1, -1):
 		var phantom: Dictionary = _phantoms[n]
@@ -68,6 +70,12 @@ func _process(delta: float) -> void:
 	for look in SummonLooks.COUNT:
 		_batches[look].visible_instance_count = _written[look]
 	_wards.visible_instance_count = _ward_count
+
+
+## The legs come to rest when it stops, instead of halting in mid-air.
+func _ease_stride(summon: Summon, delta: float) -> void:
+	var pace: float = summon.position.distance_to(summon.previous_position) * Engine.physics_ticks_per_second
+	summon.stride = move_toward(summon.stride, clampf(pace / _FULL_STRIDE, 0.0, 1.0), delta * 7.0)
 
 
 func _write_summon(summon: Summon, fraction: float) -> void:
@@ -94,7 +102,7 @@ func _write_summon(summon: Summon, fraction: float) -> void:
 		tint = Color(SummonLooks.SHADOW_TINT.srgb_to_linear(), _SHADOW_ALPHA)
 	elif summon.is_passing() and look != SummonLooks.Look.ABOMINATION:
 		tint.a = _PASSING_THRALL_ALPHA if look == SummonLooks.Look.THRALL or look == SummonLooks.Look.EMBER else _PASSING_ALPHA
-	_write(look, place, summon.yaw, summon.size, tint, Color(summon.walk_phase, 1.0, flash, pose))
+	_write(look, place, summon.yaw, summon.size, tint, Color(summon.walk_phase, summon.stride, flash, pose))
 	var is_thrown: bool = summon.state == Summon.State.THROWN
 	if is_thrown:
 		_turn_last(look, summon, place)
@@ -143,13 +151,25 @@ func _write(look: int, place: Vector3, yaw: float, size: float, tint: Color, cus
 
 ## The material of a look, for whoever draws more of that body.
 static func make_material(look: int) -> ShaderMaterial:
+	var uniforms: Dictionary = SummonLooks.UNIFORMS[look]
+	var body: RaisedBodies.Body = SummonLooks.BODIES[look]
+	if body != RaisedBodies.Body.NONE:
+		var fire: Color = SummonLooks.get_glow(look)
+		var more: Dictionary = uniforms.duplicate()
+		more.erase("glow_color")
+		more["fire_color"] = fire
+		more["fire_hot"] = fire.lerp(Color.WHITE, 0.5)
+		return RaisedBodies.make_material(body, more)
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SUMMON_SHADER
-	var uniforms: Dictionary = SummonLooks.UNIFORMS[look]
 	for uniform_name: String in uniforms:
 		material.set_shader_parameter(uniform_name, uniforms[uniform_name])
 	return material
 
 
 func _add_batch(look: int) -> void:
-	_batches.append(PooledBatch.add_to(self, MannequinMesh.build(MannequinSpec.ALL_PARTS), make_material(look), _CAPACITY, true))
+	var body: RaisedBodies.Body = SummonLooks.BODIES[look]
+	var mesh: Mesh = MannequinMesh.build(MannequinSpec.ALL_PARTS)
+	if body != RaisedBodies.Body.NONE:
+		mesh = RaisedBodies.get_mesh(body)
+	_batches.append(PooledBatch.add_to(self, mesh, make_material(look), _CAPACITY, true))

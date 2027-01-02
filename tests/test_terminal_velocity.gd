@@ -152,7 +152,7 @@ func _test_bent_space() -> void:
 	horde.agents.speeds[brute] = 0.0
 	for n in 10:
 		_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -9.0) + _around(n, 10, 1.0))
-	var well: Ability = _take(&"gravity_well", 3, 0, 1)
+	var well: Ability = _take(&"force_crush", 3, 0, 1)
 	for again in 3:
 		check("a point opens", await _wait_for(func() -> bool: return _find_all("BentSpace").size() == 1, 900))
 		var point: BentSpace = _find_all("BentSpace")[0] as BentSpace
@@ -210,8 +210,8 @@ func _test_vise() -> void:
 	knight.queue_free()
 	await _start()
 	_spawn_still(SPOT)
-	_take(&"psychic_bolt", 3, 0, 1)
-	check("Psychic Bolt fires such bolts", await _wait_for(func() -> bool: return _find_all("ForceBolt").any(func(node: Node) -> bool: return (node as ForceBolt).is_vise), 200))
+	_take(&"force_push", 3, 0, 1)
+	check("Force Push fires such bolts", await _wait_for(func() -> bool: return _find_all("ForceBolt").any(func(node: Node) -> bool: return (node as ForceBolt).is_vise), 200))
 
 
 func _test_pillar() -> void:

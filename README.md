@@ -181,9 +181,9 @@ The first script of each row explains the school's rules in its opening comment.
 | School | Leaves on enemies | Start reading at |
 |---|---|---|
 | Blade | Openings on tough enemies | `classes/blade/blade_rules.gd` |
-| Force | Thrown bodies | `horde/force_throws.gd`, `horde/throw_rules.gd` |
+| Gravity | Thrown bodies | `horde/force_throws.gd`, `horde/throw_rules.gd` |
 | Fire | Burning. It jumps on when the enemy dies | `fire/burn_rules.gd` |
-| Frost | Chilled, Frozen, and Brittle on tough enemies | `frost/ice_rules.gd` |
+| Water, as ice | Chilled, Frozen, and Brittle on tough enemies | `frost/ice_rules.gd` |
 | Blood | Wounds. The tenth bursts them all | `blood/wounds.gd` |
 | Necromancy | Nothing. It raises summons for Souls | `army/army_sim.gd` |
 | Lightning | Shocked. The next hit arcs on | `lightning/shock_rules.gd` |

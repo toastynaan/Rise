@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/gravity/horizontal_gravity/horizontal_gravity.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Enemies turned"
+amount = 1.0
+max_steps = 4
+weight = 2.0
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies it falls into"
+amount = 1.0
+max_steps = 5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.5
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_distance"]
+script = ExtResource("up")
+stat = "distance"
+label = "How far they fall"
+amount = 1.5
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="m_bowling"]
+script = ExtResource("ms")
+id = &"bowling"
+tier = 1
+title = "Bowling"
+text = "They fall into three more enemies."
+add = {"pierce": 3.0}
+
+[sub_resource type="Resource" id="m_landslip"]
+script = ExtResource("ms")
+id = &"landslip"
+tier = 2
+title = "Landslip"
+text = "Gravity turns for three more enemies."
+add = {"count": 3.0}
+
+[sub_resource type="Resource" id="m_long_way_down"]
+script = ExtResource("ms")
+id = &"long_way_down"
+tier = 2
+title = "The Long Way Down"
+text = "They fall 80% further and hit 60% harder."
+scale = {"distance": 1.8, "damage": 1.6}
+
+[sub_resource type="Resource" id="m_the_wall_is_the_floor"]
+script = ExtResource("ms")
+id = &"the_wall_is_the_floor"
+tier = 3
+title = "The Wall Is the Floor"
+text = "Whoever falls against a wall, a rock or a tree lands there. It hurts everyone within 2.5 m three times as hard."
+assign = {"wall": 3.0}
+
+[sub_resource type="Resource" id="m_tilted_world"]
+script = ExtResource("ms")
+id = &"tilted_world"
+tier = 4
+title = "Tilted World"
+text = "Gravity turns for ten more enemies, and all of them fall the same way."
+add = {"count": 10.0}
+assign = {"one_way": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"horizontal_gravity"
+display_name = "Horizontal Gravity"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([3, 2, 0])
+summary = "Turns gravity sideways for the nearest enemy. It falls away from you, into whoever is behind it."
+base_values = {"cooldown": 2.8, "count": 1.0, "pierce": 1.0, "damage": 18.0, "distance": 10.0, "range": 9.0, "wall": 0.0, "one_way": 0.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_pierce"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_distance")])
+milestones = Array[ExtResource("ms")]([SubResource("m_bowling"), SubResource("m_landslip"), SubResource("m_long_way_down"), SubResource("m_the_wall_is_the_floor"), SubResource("m_tilted_world")])

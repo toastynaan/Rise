@@ -1,5 +1,5 @@
 extends "res://scripts/abilities/force/debris_storm.gd"
-## Maelstrom (Force): Debris Storm and Gravity Well in one. Running pulls
+## Maelstrom (Force): Debris Storm and Force Crush in one. Running pulls
 ## boulders off the floor, which circle the player. When enough have gathered,
 ## a well opens under the thickest group, and every boulder rolls into it.
 ##

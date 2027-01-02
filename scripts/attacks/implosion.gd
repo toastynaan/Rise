@@ -4,7 +4,7 @@ extends Node3D
 ## (Implode). The one in the middle stays its owner's to burst: it does so
 ## when `crushed` is emitted.
 ##
-## Made in code by Hemorrhage: set the values below, then add it to the
+## Made in code by Blood Burst: set the values below, then add it to the
 ## level.
 
 ## The bodies have met. Emitted just before the crush lands.

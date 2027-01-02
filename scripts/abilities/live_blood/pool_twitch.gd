@@ -1,10 +1,10 @@
 class_name PoolTwitch
 extends Node3D
-## Twitching Pool, what Crimson Pool becomes with Live Blood. Each time
+## Twitching Pool, what Blood Pool becomes with Live Blood. Each time
 ## lightning strikes in the pool, everything in it jerks toward the middle.
 ## The pool also counts as spilled blood, so it carries strikes.
 ##
-## A child of the CrimsonPoolZone, which adds it.
+## A child of the BloodPoolZone, which adds it.
 
 const _REST: float = 0.4
 const _MOST: int = 40
@@ -17,7 +17,7 @@ const _JOLT_TICKS: int = 16
 ## Counted for tests.
 var jerk_count: int = 0
 
-var _zone: CrimsonPoolZone
+var _zone: BloodPoolZone
 var _horde: HordeSim
 var _is_struck: bool = false
 var _rest: float = 0.0
@@ -25,7 +25,7 @@ var _wet_wait: float = 0.0
 
 
 func _ready() -> void:
-	_zone = get_parent() as CrimsonPoolZone
+	_zone = get_parent() as BloodPoolZone
 	_horde = HordeSim.find(self)
 	_horde.status.shock.struck.connect(func(place: Vector3, _hit: HitInfo) -> void: _note(place))
 	_horde.status.shock.landed.connect(_note)
@@ -38,7 +38,7 @@ func _note(place: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	_rest -= delta
 	_wet_wait -= delta
-	if _wet_wait <= 0.0:
+	if _wet_wait <= 0.0 and _zone.radius > 0.5:
 		_wet_wait = _WET_GAP
 		SpilledBlood.of(self).spill(global_position, _zone.radius * 0.9)
 	if _is_struck and _rest <= 0.0:

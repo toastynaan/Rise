@@ -85,7 +85,7 @@ func _test_storm_fence() -> void:
 	await _reset()
 	for n in 14:
 		_spawn_still(OPEN_GROUND + Vector3(n % 2 * 0.8 - 0.4, 0.0, -4.0 - n * 0.4))
-	_take(&"glacier_breaker", 3)
+	_take(&"water_wave", 3)
 	await _until(func() -> bool: return _find("StormFence") != null, 200)
 	silence_abilities()
 	check("lightning runs along the row", _find("StormFence") != null)
@@ -101,7 +101,7 @@ func _test_storm_fence() -> void:
 func _test_pinball() -> void:
 	section("Pinball")
 	await _reset()
-	TrainingBuild.set_ability(player, &"ball_lightning", 3, 1, 0, true)
+	TrainingBuild.set_ability(player, &"lightning_ball", 3, 1, 0, true)
 	_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -9.0))
 	await _until(func() -> bool: return not LightningBall.get_all(self).is_empty(), 200)
 	silence_abilities()
@@ -132,8 +132,8 @@ func _test_frozen_bolt() -> void:
 	var foes: Array[Foe] = []
 	for n in 8:
 		foes.append(_foe(_spawn_still(OPEN_GROUND + Vector3(n * 1.5 - 5.0, 0.0, -6.0))))
-	_take(&"lightning_bolt", 3)
-	raise(&"lightning_bolt", "cooldown", 0)
+	_take(&"lightning_strike", 3)
+	raise(&"lightning_strike", "cooldown", 0)
 	await _until(func() -> bool: return IceTrees.count(self) > 0, 200)
 	check("a bolt stands as a tree", IceTrees.count(self) > 0 and IceTrees.count(self) <= IceTrees.MOST)
 	await frames(100)

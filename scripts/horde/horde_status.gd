@@ -123,12 +123,17 @@ func react(index: int, hit: HitInfo) -> float:
 	if flags & _CORRUPTED:
 		scale *= 1.0 + rift.get_share(index)
 	if not hit.is_secondary:
-		if flags & _SHOCKED:
+		if flags & _SHOCKED and shock.arcs.is_open and hit.slow <= 0.0:
 			shock.discharge(index, hit)
 		if thermal != null and thermal.react(index, hit):
 			return scale
 	if hit.school == Schools.School.LIGHTNING:
-		shock.jolt(index)
+		if hit.slow > 0.0:
+			shock.currents.slow(Foe.from_swarm(_sim, index), hit)
+		else:
+			shock.jolt(index)
+		if hit.stun_time > 0.0:
+			shock.currents.take(Foe.from_swarm(_sim, index), hit)
 		if shock.edge != null:
 			shock.edge.note_lightning(agents.serials[index])
 	if hit.school == Schools.School.FIRE:
@@ -256,5 +261,6 @@ func _refresh_slow(agents: HordeAgents, index: int) -> void:
 	else:
 		agents.slows[index] = 1.0
 	agents.slows[index] = minf(agents.slows[index], ice.get_pace(index))
+	agents.slows[index] *= shock.currents.get_pace(agents.serials[index])
 	if agents.wounds[index] >= _sim.wounds.rules.open_from:
 		agents.slows[index] *= _sim.wounds.rules.open_pace

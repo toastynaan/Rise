@@ -3,7 +3,7 @@ extends Node3D
 ## Every patch of ice, frost and snow on the floor of the level. Frost and
 ## its Fusions share it.
 ##
-##   var sheet: IceSheet = IceSheets.lay(self, place, 1.5, 3.0, &"frost_nova")
+##   var sheet: IceSheet = IceSheets.lay(self, place, 1.5, 3.0, &"water_pulse")
 ##   var sheets: IceSheets = IceSheets.find(self)
 ##   sheets.find_near(place, 8.0)        every sheet in reach
 ##   sheets.find_nearest(place, 2.0)     the closest one, or null

@@ -140,7 +140,7 @@ func _test_hell_lance() -> void:
 	section("Hell Lance")
 	await _start()
 	TrainingBuild.unlock_fusion(player, &"hellfire")
-	var lance: Ability = player.loadout.add(player.ability_pool.find(&"blood_lance"))
+	var lance: Ability = player.loadout.add(player.ability_pool.find(&"blood_spear"))
 	lance.choose_milestone(lance.definition.find_milestone(&"hell_lance"))
 	for n in 6:
 		_dummy(_SPOT + Vector3(3.0 + n, 0.0, 0.0))

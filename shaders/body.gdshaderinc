@@ -2,7 +2,8 @@
 // wounds, lost limbs, open armor, fire, ice and the marks of the Soul school.
 //
 // Included by mannequin.gdshader (the plain body) and enemy_body.gdshader
-// (painted bodies with ink shadows, which define INK first).
+// (painted bodies with ink shadows, which define INK first). For the dead there is
+// enemy_body_pierced.gdshader, which defines PIERCED: a hole through the chest.
 //
 // Used by the horde's MultiMeshes, the cheap death pieces, ragdoll parts and
 // bosses. A painted body has its colours in COLOR, and the tint of the
@@ -83,6 +84,18 @@ const float NIGHT_SHADE = 0.45;
 const float DAY_PAINT = 2.1;
 uniform float ink_edge = 0.08;
 uniform float lit_strength = 0.75;
+#endif
+
+#ifdef PIERCED
+// The middle of the chest, in the same space as the piece, and the radius of a hole.
+uniform vec3 hole_middle = vec3(0.0);
+uniform float hole_size = 0.12;
+// Which way the hole goes: 0 for none, else 1 + its angle around the up axis. In a
+// MultiMesh it is INSTANCE_CUSTOM.x, as the dead do not walk.
+uniform float single_hole = 0.0;
+// How much its edge still glows.
+uniform float hole_heat = 0.45;
+varying flat float hole;
 #endif
 
 varying float flash;
@@ -214,6 +227,9 @@ void vertex() {
 	faded = float(max(soul - 1, 0)) * 0.5;
 	is_head = float(part == 2);
 	rest = VERTEX + piece_origin;
+#ifdef PIERCED
+	hole = part == 1 ? (use_single_tint ? single_hole : INSTANCE_CUSTOM.x) : 0.0;
+#endif
 
 #ifndef RIG
 	move_body(part, float(code == 7), fract(UV2.y), INSTANCE_CUSTOM.x, mod(INSTANCE_CUSTOM.y, 2.0), strike, flash, VERTEX, NORMAL);
@@ -253,6 +269,21 @@ float opening() {
 }
 
 void fragment() {
+#ifdef PIERCED
+	// How far from the edge of the hole, in times its size. Below 0 is the hole.
+	float off_hole = 100.0;
+	if (hole > 0.0) {
+		vec3 way = vec3(sin(hole - 1.0), 0.0, cos(hole - 1.0));
+		vec3 from = rest - hole_middle;
+		off_hole = length(from - way * dot(from, way)) / hole_size - 1.0;
+		off_hole += (noise(rest * 26.0 + seed) - 0.5) * 0.45;
+		if (off_hole < 0.0) {
+			discard;
+		}
+	} else if (!FRONT_FACING) {
+		discard;
+	}
+#endif
 	vec3 tint = COLOR.rgb;
 	if (use_single_tint) {
 		tint *= single_tint;
@@ -355,6 +386,23 @@ void fragment() {
 		SPECULAR = mix(SPECULAR, 0.05, faded);
 		EMISSION = mix(EMISSION, EMISSION * 0.25, faded) + vec3(0.012, 0.016, 0.017) * faded + soul_color * rim * 0.12 * faded + light * lit * 0.25;
 	}
+#ifdef PIERCED
+	if (hole > 0.0) {
+		// Black around the hole, and a few burns that run out from it.
+		float soot = 1.0 - smoothstep(0.5, 1.9, off_hole + (noise(rest * 11.0 + seed) - 0.5) * 1.3);
+		float ember = exp(-off_hole * off_hole / 0.016);
+		float vein = 1.0 - smoothstep(0.0, 0.05, abs(noise(rest * 15.0 + seed) - 0.5));
+		ember += vein * soot * 0.22;
+		if (!FRONT_FACING) {
+			soot = 1.0;
+			ember *= 0.5;
+		}
+		ember *= hole_heat * (0.8 + 0.2 * sin(TIME * 5.0 + rest.y * 20.0 + seed));
+		ALBEDO = mix(ALBEDO, vec3(0.012, 0.01, 0.01), soot * 0.94);
+		ROUGHNESS = mix(ROUGHNESS, 1.0, soot);
+		EMISSION = EMISSION * (1.0 - soot) + vec3(1.0, 0.27, 0.04) * ember * 1.7;
+	}
+#endif
 #ifdef OUTLINE
 	// Only for the pictures of tests/run_looks.sh.
 	ALBEDO = vec3(0.0);

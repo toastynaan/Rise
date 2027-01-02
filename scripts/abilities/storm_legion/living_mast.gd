@@ -1,6 +1,6 @@
 class_name LivingMast
 extends RefCounted
-## Living Mast, what Bone Colossus becomes with Storm Legion. Lightning Bolt
+## Living Mast, what Bone Colossus becomes with Storm Legion. Lightning Strike
 ## strikes a Colossus that holds somebody. It takes no harm, and the current
 ## runs down its arms into every enemy it holds.
 ##

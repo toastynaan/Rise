@@ -6,7 +6,7 @@ render_mode unshaded, blend_premul_alpha, cull_back, depth_draw_never, shadows_d
 
 #include "res://shaders/paint.gdshaderinc"
 
-uniform vec4 tint : source_color = vec4(0.85, 0.72, 0.43, 1.0);
+uniform vec4 tint : source_color = vec4(0.455, 0.518, 1.0, 1.0);
 uniform float opacity = 1.0;
 // 1 fades toward the end of the cylinder, 0 keeps it even.
 uniform float taper = 1.0;

@@ -4,7 +4,7 @@ extends RefCounted
 ## fan of shards at the enemies below, ahead of the flight. The normal volley
 ## keeps its own time.
 ##
-##   WhiteFeathers.throw(ice_shards, place, way)
+##   WhiteFeathers.throw(water_bolt, place, way)
 
 const _EXTRA: int = 4
 const _SPREAD: float = 0.24

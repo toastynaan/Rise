@@ -28,6 +28,14 @@ amount = -0.06
 max_steps = 6
 unit = " s"
 
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies pierced"
+amount = 1.0
+max_steps = 5
+weight = 1.5
+
 [sub_resource type="Resource" id="u_stabs"]
 script = ExtResource("up")
 stat = "stabs"
@@ -42,7 +50,7 @@ script = ExtResource("ms")
 id = &"sharp_point"
 tier = 1
 title = "Sharp Point"
-text = "The far end of the stab hits 60% harder."
+text = "Enemies at the far end of its reach are hit 60% harder."
 assign = {"point": 0.6}
 
 [sub_resource type="Resource" id="m_hundred_stabs"]
@@ -61,9 +69,10 @@ script = ExtResource("ms")
 id = &"long_lance"
 tier = 2
 title = "Long Lance"
-text = "The stab is half again as long and broad, and hits 60% harder.
+text = "The stab is half again as long and broad, pierces two more enemies and hits 60% harder.
 It comes 20% slower."
 scale = {"damage": 1.6, "length": 1.5, "width": 1.5, "cooldown": 1.2}
+add = {"pierce": 2.0}
 grades = Array[int]([3, 1, 0])
 
 [sub_resource type="Resource" id="m_pinned"]
@@ -79,7 +88,7 @@ script = ExtResource("ms")
 id = &"vanishing_point"
 tier = 4
 title = "Vanishing Point"
-text = "Every eighth stab is 18 m long, twice as broad, and hits three times as hard."
+text = "Every eighth stab is 18 m long and twice as broad. It pierces everyone in its line and hits three times as hard."
 assign = {"far_every": 8.0, "far_length": 18.0, "far_damage": 3.0}
 
 [resource]
@@ -90,7 +99,7 @@ school = 0
 kind = 0
 behaviour = ExtResource("2")
 grades = Array[int]([2, 2, 0])
-summary = "A fast, long stab at the nearest enemy. It goes through everyone in its line."
-base_values = {"damage": 7.0, "cooldown": 0.95, "length": 5.5, "width": 0.55, "stabs": 1.0}
-upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_length"), SubResource("u_cooldown"), SubResource("u_stabs")])
+summary = "A fast, slim stab that pierces the nearest enemy."
+base_values = {"damage": 7.0, "cooldown": 0.95, "length": 5.5, "width": 0.45, "pierce": 1.0, "stabs": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_length"), SubResource("u_cooldown"), SubResource("u_pierce"), SubResource("u_stabs")])
 milestones = Array[ExtResource("ms")]([SubResource("m_sharp_point"), SubResource("m_hundred_stabs"), SubResource("m_long_lance"), SubResource("m_pinned"), SubResource("m_vanishing_point")])

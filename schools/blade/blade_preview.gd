@@ -21,8 +21,7 @@ const _COLORS: Array[int] = [
 const _SLOW: float = 0.08
 ## Where the swords of a barrage hang on this stage.
 const _SHOULDER: Vector3 = Vector3(0.75, 1.75, 0.0)
-const _ORBIT_RADIUS: float = 2.4
-const _ORBIT_SPEED: float = 3.2
+const _ORBIT_RADIUS: float = 2.6
 
 ## Seconds between two strokes.
 @export var pause: float = 1.3
@@ -33,12 +32,12 @@ var move: Move = Move.SEVERING_SLASH
 var view: View = View.GAME
 var school: int = Schools.School.BLADE
 var count: int = 1
+## Which way the next Severing Slash leans.
+var _strokes: int = 0
 
 var _wait: float = 0.3
 var _turn: float = 1.0
-var _angle: float = 0.0
 var _is_dark: bool = false
-var _orbit: Array[OrbitBlade] = []
 var _guards: Array[GuardSword] = []
 var _barrage: Array[BarrageSword] = []
 
@@ -83,10 +82,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func show_move(its_move: Move) -> void:
 	move = its_move
 	_wait = 0.3
-	for sword: Node in _orbit + _guards + _barrage:
+	for sword: Node in _guards + _barrage:
 		if is_instance_valid(sword):
 			sword.queue_free()
-	_orbit.clear()
 	_guards.clear()
 	_barrage.clear()
 
@@ -121,8 +119,6 @@ func _physics_process(delta: float) -> void:
 	if is_due:
 		_wait = pause
 	match move:
-		Move.BLADE_ORBIT:
-			_show_orbit(delta)
 		Move.FLYING_SWORD:
 			_show_guards(delta, is_due)
 		Move.BLADE_BARRAGE:
@@ -136,12 +132,19 @@ func _show_stroke() -> void:
 	_turn = -_turn
 	match move:
 		Move.SEVERING_SLASH:
-			var sweep: SeveringSweep = SeveringSweep.new()
-			sweep.turn = _turn
-			sweep.lean = 0.12 * _turn
-			sweep.school = school
-			_hero.add_child(sweep)
-			sweep.start(Vector3.FORWARD, 1.0, _make_hit())
+			_strokes += 1
+			for n in count:
+				var wave: SlashWave = SlashWave.new()
+				wave.speed = 32.0
+				wave.half_width = 1.8
+				wave.max_distance = 13.0
+				wave.school = school
+				wave.lean = [0.0, 1.0, 0.0, -1.0][_strokes % 4]
+				add_child(wave)
+				wave.launch(Vector3.UP, Vector3.FORWARD.rotated(Vector3.UP, 0.32 * (n - (count - 1) * 0.5)), _make_hit())
+		Move.BLADE_ORBIT:
+			for n in count:
+				get_tree().create_timer(n * 0.14, false).timeout.connect(_sweep.bind(n))
 		Move.CRESCENT_SLASH:
 			for n in count:
 				var strike: CrescentStrike = CrescentStrike.new()
@@ -157,7 +160,6 @@ func _show_stroke() -> void:
 		Move.SWORD_RAIN:
 			for n in count:
 				var sword: RainSword = RainSword.new()
-				sword.shape = (n + int(_turn + 1.0)) % 4 as SwordForge.Shape
 				sword.school = school
 				sword.hit = _make_hit()
 				add_child(sword)
@@ -169,17 +171,15 @@ func _get_mark(n: int) -> Vector3:
 	return Vector3(0.0, 0.0, -3.0) + Vector3.FORWARD.rotated(Vector3.UP, n * 2.4) * 1.3 * sqrt(n)
 
 
-func _show_orbit(delta: float) -> void:
-	while _orbit.size() < count:
-		var blade: OrbitBlade = OrbitBlade.new()
-		blade.school = school
-		add_child(blade)
-		blade.grow(0.25)
-		_orbit.append(blade)
-	_angle += _ORBIT_SPEED * delta
-	for n in _orbit.size():
-		_orbit[n].span = minf(TAU / count * 0.94, 5.3)
-		_orbit[n].ride(Vector3.UP, _ORBIT_RADIUS, _angle + TAU * n / count, 1.0)
+func _sweep(n: int) -> void:
+	var sweep: BladeSweep = BladeSweep.new()
+	sweep.radius = _ORBIT_RADIUS
+	sweep.half_angle = PI
+	sweep.school = school
+	sweep.lean = 0.1 * (1.0 - 2.0 * (n % 2))
+	_hero.add_child(sweep)
+	sweep.position = Vector3.UP
+	sweep.start(Vector3.FORWARD.rotated(Vector3.UP, TAU * n / count), _make_hit())
 
 
 func _show_guards(delta: float, is_due: bool) -> void:

@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/blood_bolt/blood_bolt.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Bolt speed"
+amount = 4.0
+max_steps = 4
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.035
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 1.6
+max_steps = 17
+
+[sub_resource type="Resource" id="u_bolts"]
+script = ExtResource("up")
+stat = "bolts"
+label = "Bolts"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="m_taste"]
+script = ExtResource("ms")
+id = &"taste"
+tier = 1
+title = "Taste of Blood"
+text = "Each bolt that hits brings a drop back to you and heals you a little."
+assign = {"heal": 0.12}
+
+[sub_resource type="Resource" id="m_bloodhound"]
+script = ExtResource("ms")
+id = &"bloodhound"
+tier = 2
+title = "Bloodhound"
+text = "A bolt goes through its target, turns around and hits it once more."
+assign = {"passes": 1.0}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_clot"]
+script = ExtResource("ms")
+id = &"clot"
+tier = 2
+title = "Clot"
+text = "Heavy bolts. They hit 60% harder, open two wounds and splash on those close by."
+scale = {"damage": 1.6, "cooldown": 1.3}
+assign = {"clot": 1.5, "wounds": 2.0}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_salt"]
+script = ExtResource("ms")
+id = &"salt"
+tier = 3
+title = "Salt"
+text = "It hits 10% harder for each wound its target has."
+assign = {"deepens": 0.1}
+
+[sub_resource type="Resource" id="m_red_fountain"]
+script = ExtResource("ms")
+id = &"red_fountain"
+tier = 4
+title = "Red Fountain"
+text = "When a target dies or its wounds burst, six bolts fly out of it at those around."
+assign = {"fountain": 6.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blood_bolt"
+display_name = "Blood Bolt"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 3, 1])
+summary = "Quick drops that all go for the enemy that bleeds the most, until its wounds burst."
+base_values = {"damage": 6.5, "cooldown": 0.6, "range": 13.0, "speed": 34.0, "bolts": 1.0, "wounds": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_speed"), SubResource("u_cooldown"), SubResource("u_damage"), SubResource("u_bolts")])
+milestones = Array[ExtResource("ms")]([SubResource("m_taste"), SubResource("m_bloodhound"), SubResource("m_clot"), SubResource("m_salt"), SubResource("m_red_fountain")])

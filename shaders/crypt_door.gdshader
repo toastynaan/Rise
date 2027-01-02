@@ -1,9 +1,9 @@
-// The dark inside a crypt gate: black, with violet mist that drifts out.
+// The dark inside a crypt gate: black, with green mist that drifts out.
 // Used by CryptGate.
 shader_type spatial;
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
-uniform vec3 color : source_color = vec3(0.6, 0.28, 1.0);
+uniform vec3 color : source_color = vec3(0.07, 0.86, 0.55);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);

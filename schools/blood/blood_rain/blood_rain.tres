@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/blood_rain/blood_rain.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.35
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.16
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each second"
+amount = 1.5
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.35
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="m_slick"]
+script = ExtResource("ms")
+id = &"slick"
+tier = 1
+title = "Slick"
+text = "Enemies slip on the wet floor below it and stumble."
+assign = {"slips": 1.0}
+
+[sub_resource type="Resource" id="m_red_cloud"]
+script = ExtResource("ms")
+id = &"red_cloud"
+tier = 2
+title = "Red Cloud"
+text = "The rain follows the crowd and lasts a second longer."
+add = {"duration": 1.0}
+assign = {"follows": 1.0}
+grades = Array[int]([1, 2, 3])
+
+[sub_resource type="Resource" id="m_downpour"]
+script = ExtResource("ms")
+id = &"downpour"
+tier = 2
+title = "Downpour"
+text = "It rains over an area a third wider, and harder."
+scale = {"radius": 1.35, "damage": 1.3}
+grades = Array[int]([2, 1, 3])
+
+[sub_resource type="Resource" id="m_hard_rain"]
+script = ExtResource("ms")
+id = &"hard_rain"
+tier = 3
+title = "Hard Rain"
+text = "Twice a second three drops go hard, strike the toughest enemies below and nail them to the floor for a moment."
+assign = {"hard": 1.6}
+
+[sub_resource type="Resource" id="m_red_storm"]
+script = ExtResource("ms")
+id = &"red_storm"
+tier = 4
+title = "Red Storm"
+text = "Every enemy that dies in the rain feeds it. It lasts longer and grows wider, up to twenty times."
+assign = {"storm": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blood_rain"
+display_name = "Blood Rain"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
+can_start_run = false
+summary = "A pool of blood opens in the air over the thickest group and rains on it for four seconds. It opens two wounds a second in everyone below and wets the floor."
+base_values = {"damage": 7.0, "cooldown": 8.5, "radius": 2.8, "duration": 4.0, "range": 15.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_duration"), SubResource("u_radius"), SubResource("u_damage"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_slick"), SubResource("m_red_cloud"), SubResource("m_downpour"), SubResource("m_hard_rain"), SubResource("m_red_storm")])

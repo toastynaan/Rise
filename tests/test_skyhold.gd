@@ -83,7 +83,7 @@ func _test_updraft() -> void:
 		_spawn_still(OPEN_GROUND + Vector3.FORWARD.rotated(Vector3.UP, n) * (1.0 + n * 0.06))
 	var brute: int = _spawn_brute(OPEN_GROUND + Vector3(1.6, 0.0, 0.0))
 	var brute_serial: int = horde.agents.serials[brute]
-	TrainingBuild.set_ability(player, &"kinetic_explosion", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"gravity_pulse", 3, 0, 0, true)
 	check("the crowd goes up, fifteen at most", await _wait_for(func() -> bool: return _count_up(3.0) >= 12, 300), "%d up" % _count_up(3.0))
 	for ability: Ability in player.loadout.get_abilities():
 		ability.set_physics_process(false)
@@ -121,7 +121,7 @@ func _test_rising_ball() -> void:
 	await _reset()
 	for n in 12:
 		_spawn_still(OPEN_GROUND + Vector3(0.3 * (n % 3 - 1), 0.0, -5.0 - n * 0.5))
-	TrainingBuild.set_ability(player, &"ball_lightning", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"lightning_ball", 3, 0, 0, true)
 	await _wait_for(func() -> bool: return not LightningBall.get_all(player).is_empty(), 200)
 	remove_abilities()
 	var ball: LightningBall = LightningBall.get_all(player)[0]

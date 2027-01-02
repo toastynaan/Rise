@@ -84,7 +84,7 @@ func _test_cold_muster() -> void:
 	plates.wear(guard)
 	_spawn_still(OPEN_GROUND + Vector3(1.0, 0.0, 0.0))
 	var beside: int = _spawn_still(Vector3(1.2, 0.0, -9.0))
-	_take(&"frost_nova", 3)
+	_take(&"water_pulse", 3)
 	await _until(func() -> bool: return ice.is_frozen(beside), 300)
 	check("the ring also comes from a summon in a plate", ice.is_frozen(beside))
 	check("which keeps it", plates.has(guard))
@@ -245,7 +245,7 @@ func _reset() -> void:
 
 
 func _raise(at: Vector3) -> Summon:
-	var summon: Summon = army.raise_passing(at, 60.0, &"raise_dead")
+	var summon: Summon = army.raise_passing(at, 60.0, &"raise_warrior")
 	summon.set_state(Summon.State.STANDING)
 	await physics_frame
 	return summon

@@ -1,6 +1,6 @@
 class_name FingerMark
 extends Node3D
-## Pointing Finger, Shadow Assassin's Epic tier: a shadow that stays on an
+## Pointing Finger, Raise Rogue's Epic tier: a shadow that stays on an
 ## enemy for four seconds. Every archer shoots at it and the giants walk
 ## toward it, because ArmySim.finger points here.
 ##

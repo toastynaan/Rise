@@ -151,7 +151,7 @@ func _test_row() -> void:
 	section("Row of Swords")
 	await _reset()
 	_spawn_still(SPOT)
-	TrainingBuild.set_ability(player, &"glacier_breaker", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"water_wave", 3, 0, 0, true)
 	await _wait_for(func() -> bool: return not arena.find_children("*", "IceRow", false, false).is_empty(), 200)
 	await frames(30)
 	remove_abilities()

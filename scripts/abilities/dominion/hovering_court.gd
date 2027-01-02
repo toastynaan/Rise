@@ -4,8 +4,8 @@ extends RefCounted
 ## shoulders, points forward, and fly one after another at whoever lies on
 ## the floor. With nobody down they go for a boss in reach.
 ##
-## Made by blade_orbit.gd, which calls step() on every tick that the blades
-## are neither at a well nor in a Steel Blossom.
+## Made by blade_orbit.gd, which calls step() on every tick with the number of
+## blades there should be. `make_cut` gives the hit of one blade.
 
 ## One cut of a blade that flies out replaces several of a circling one.
 const DAMAGE_SCALE: float = 2.6
@@ -26,29 +26,57 @@ const _START_RADIUS: float = 2.2
 ## A blade leaves this often at a spin of 1.
 const _LAUNCH_GAP: float = 0.9
 const _LOOK_AGAIN: float = 0.1
+const _GROW_TIME: float = 0.25
 ## Nobody is sent a second blade within this time.
 const _SAME_TARGET_TICKS: int = 45
 
 var _player: PlayerController
+var _orbit: Ability
+var _make_cut: Callable
+var _blades: Array[OrbitBlade] = []
 var _launch_wait: float = 0.0
 ## The tick each enemy was last sent a blade on, by serial.
 var _sent: Dictionary = {}
 var _time: float = 0.0
 
 
-func _init(player: PlayerController) -> void:
+func _init(player: PlayerController, orbit: Ability, make_cut: Callable) -> void:
 	_player = player
+	_orbit = orbit
+	_make_cut = make_cut
 
 
-func step(blades: Array[OrbitBlade], spin: float, radius: float, delta: float) -> void:
+func step(count: int, spin: float, radius: float, delta: float) -> void:
+	_set_count(count)
+	if count == 0:
+		return
 	_time += delta
-	for n in blades.size():
-		blades[n].rest(_get_slot(n), delta)
+	for n in _blades.size():
+		_blades[n].rest(_get_slot(n), delta)
+	_send_one(spin, radius, delta)
+	for blade in _blades:
+		if not blade.is_riding():
+			blade.fly(delta, _make_cut)
+
+
+func _set_count(count: int) -> void:
+	while _blades.size() > count:
+		_blades.pop_back().queue_free()
+	while _blades.size() < count:
+		var blade: OrbitBlade = OrbitBlade.new()
+		blade.school = BladePaint.of(_orbit)
+		_orbit.add_child(blade)
+		blade.global_position = _player.global_position + Vector3.UP
+		blade.grow(_GROW_TIME)
+		_blades.append(blade)
+
+
+func _send_one(spin: float, radius: float, delta: float) -> void:
 	_launch_wait -= delta
 	if _launch_wait > 0.0:
 		return
 	_launch_wait = _LOOK_AGAIN
-	for blade in blades:
+	for blade in _blades:
 		if blade.is_riding():
 			var target: Vector3 = _find_target(_RANGE + (radius - _START_RADIUS) * _RANGE_PER_RADIUS)
 			if Targeting.found(target):

@@ -40,8 +40,9 @@ script = ExtResource("ms")
 id = &"archers_first"
 tier = 1
 title = "Archers First"
-text = "Fists go for archers and mages first, and stop the attack they are preparing."
+text = "Fists go for archers and mages first, punch through two enemies on the way, and stop the attack they are preparing."
 assign = {"hunts_shooters": 1.0}
+add = {"pierce": 2.0}
 
 [sub_resource type="Resource" id="m_barrage"]
 script = ExtResource("ms")
@@ -101,7 +102,7 @@ display_name = "Spirit Fists"
 school = 8
 kind = 0
 behaviour = ExtResource("2")
-summary = "Two ghost fists fly at enemies further away. Each punches through two enemies and knocks them back."
-base_values = {"damage": 9.0, "cooldown": 1.5, "bolts": 2.0, "pierce": 2.0, "range": 12.0, "force": 11.0, "speed": 17.0, "size": 1.0}
+summary = "A ghost fist flies at an enemy further away and knocks it back."
+base_values = {"damage": 18.0, "cooldown": 1.5, "bolts": 1.0, "pierce": 1.0, "range": 12.0, "force": 11.0, "speed": 17.0, "size": 1.0}
 upgrades = Array[ExtResource("up")]([SubResource("u_bolts"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_pierce")])
 milestones = Array[ExtResource("ms")]([SubResource("m_archers_first"), SubResource("m_barrage"), SubResource("m_comet_fist"), SubResource("m_same_line"), SubResource("m_heavens_palm"), SubResource("m_drumroll"), SubResource("m_collar_hands")])

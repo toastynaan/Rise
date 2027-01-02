@@ -6,7 +6,7 @@ extends "res://tests/test_harness.gd"
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
 const FAR_AWAY: Vector3 = Vector3(-30.0, 0.0, 30.0)
-const ABILITIES: Array[StringName] = [&"ice_shards", &"frost_nova", &"glacier_breaker", &"ice_prison", &"blizzard"]
+const ABILITIES: Array[StringName] = [&"water_bolt", &"water_pulse", &"water_wave", &"ice_prison", &"blizzard"]
 const PASSIVES: Array[StringName] = [&"shatter", &"black_ice", &"cold_skin"]
 const BIG_ENEMY: PackedScene = preload("res://scenes/enemies/knight.tscn")
 const FROZEN: int = Status.Kind.FROZEN
@@ -136,19 +136,19 @@ func _test_shards() -> void:
 	for n in 5:
 		horde.bodies.hold(spawn_tough(Vector3(0.0, 0.0, -2.0 - n * 0.9)), 9.0)
 	ice.freeze(0, 5.0)
-	_use(&"ice_shards", 3, 0, 1)
+	_use(&"water_bolt", 3, 0, 1)
 	var shards: FrostShards = FrostShards.find(self)
-	check("spent shards stick in the floor", await _wait_for(func() -> bool: return shards.count_stuck(&"ice_shards") >= 2, 200))
+	check("spent shards stick in the floor", await _wait_for(func() -> bool: return shards.count_stuck(&"water_bolt") >= 1, 200))
 	for n in 5:
 		horde.bodies.hold(spawn_tough(Vector3(-3.0, 0.0, -9.0) + _around(n, 5, 0.8)), 9.0)
 	var hit: HitInfo = _make_hit(5.0)
-	hit.source = &"ice_shards"
+	hit.source = &"water_bolt"
 	silence_abilities()
-	check("and fly again", shards.call_back(&"ice_shards", hit) >= 2)
+	check("and fly again", shards.call_back(&"water_bolt", hit) >= 1)
 
 	await _reset()
 	await _hold_crowd(Vector3(0.0, 0.0, -5.0), 10, 1.0)
-	var ability: Ability = _use(&"ice_shards", 4, 0, 1)
+	var ability: Ability = _use(&"water_bolt", 4, 0, 1)
 	ability.set("_volleys", 4)
 	var before: float = _get_total_loss()
 	await frames(50)
@@ -162,10 +162,10 @@ func _test_nova() -> void:
 	section("Frost Nova")
 	await _reset()
 	await _hold_crowd(OPEN_GROUND, 10, 2.4)
-	_use(&"frost_nova", 4, 0, 1)
+	_use(&"water_pulse", 4, 0, 1)
 	check("it freezes the front rank", await _wait_for(func() -> bool: return ice.count_frozen() >= 10, 60))
 	silence_abilities()
-	check("and the floor", IceSheets.find(self).is_on(OPEN_GROUND, &"frost_nova"))
+	check("and the floor", IceSheets.find(self).is_on(OPEN_GROUND, &"water_pulse"))
 	# Someone walks into the first of them from outside the ring.
 	var late: int = spawn_tough(horde.get_agent_position(0) + (horde.get_agent_position(0) - OPEN_GROUND).normalized() * 0.8)
 	check("the cold is catching", await _wait_for(func() -> bool: return ice.is_frozen(late), 60))
@@ -178,7 +178,7 @@ func _test_glacier() -> void:
 	await _reset()
 	await _hold_crowd(Vector3(0.0, 0.0, -3.0), 8, 1.0)
 	ice.freeze(0, 5.0)
-	var ability: Ability = _use(&"glacier_breaker", 3, 0, 1)
+	var ability: Ability = _use(&"water_wave", 3, 0, 1)
 	var most: int = 0
 	for n in 30:
 		await physics_frame
@@ -188,7 +188,7 @@ func _test_glacier() -> void:
 
 	await _reset()
 	await _hold_crowd(Vector3(0.0, 0.0, -2.0), 12, 1.2)
-	ability = _use(&"glacier_breaker", 5, 0, 1)
+	ability = _use(&"water_wave", 5, 0, 1)
 	ability.set("_casts", 3)
 	await frames(12)
 	silence_abilities()

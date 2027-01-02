@@ -1,11 +1,11 @@
 class_name SpeedBag
 extends Node3D
-## Speed Bag (Ball Lightning with Galvanic Fist). The ball hangs at arm's
+## Speed Bag (Lightning Ball with Galvanic Fist). The ball hangs at arm's
 ## length in front of the player. Each of their punches knocks it into the
 ## crowd, and it snaps back. Whoever it passes, both ways, is hurt a little
 ## and left Shocked. It sets no charge off.
 ##
-## Made by ball_lightning.gd, which sets the values.
+## Made by lightning_ball.gd, which sets the values.
 
 const _ARM: float = 1.5
 ## To the right, so that the player's own body does not hide it.

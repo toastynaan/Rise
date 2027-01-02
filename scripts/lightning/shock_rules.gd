@@ -18,8 +18,13 @@ extends RefCounted
 ## discharge_foe().
 ##
 ## The rules:
-##   Any hit that is not a side effect discharges a Shocked enemy. An arc
-##   leaves it, and what the arc hits is Shocked. See ShockArcs.
+##   Lightning holds whoever it strikes for a moment and burns them. See
+##   Electrocution.
+##   Arcs are closed at first: then nothing jumps from one enemy to another. A
+##   Lightning class, a Fusion with Lightning, Conductor or Last Spark opens
+##   them (`arcs.is_open`). See LightningRules.
+##   With open arcs, any hit that is not a side effect discharges a Shocked
+##   enemy. An arc leaves it, and what the arc hits is Shocked. See ShockArcs.
 ##   A discharged enemy goes numb for a moment: its touch does no harm and
 ##   the player runs through it. Not again for a while. A heavy one still
 ##   blocks and hurts half as much. A boss never goes numb.
@@ -40,10 +45,14 @@ const HEAVY_NUMB_HARM: float = 0.5
 const _SHOCKED: int = 1 << Status.Kind.SHOCKED
 const _CHAR_COLOR: Color = Color(0.045, 0.04, 0.045)
 const _CHAR_SHARE: float = 0.82
+## A body with a hole in it is burnt around the hole, not all over.
+const _BORED_CHAR_SHARE: float = 0.2
 
 ## Made anew every tick. An enemy may have died since: check its health.
 var shocked: PackedInt32Array = PackedInt32Array()
 var arcs: ShockArcs
+## Whom a current holds and burns.
+var currents: Electrocution
 ## Storm Edge, or null. It sends a cut along with its arc.
 var edge: StormEdgeRule
 ## Last Spark: the dying throw their charge at the toughest enemy near.
@@ -71,6 +80,7 @@ func _init(sim: HordeSim, status: HordeStatus) -> void:
 	_sim = sim
 	_status = status
 	arcs = ShockArcs.new(sim, self)
+	currents = Electrocution.new(sim, self)
 	_jolts = BodyJolts.new(sim)
 
 
@@ -210,13 +220,14 @@ func on_death(index: int, death: DeathInfo) -> void:
 	if throws_sparks and power > 0.0:
 		arcs.book_spark(death.position, power)
 	if death.school == Schools.School.LIGHTNING and not death.iced:
-		death.tint = death.tint.lerp(_CHAR_COLOR, _CHAR_SHARE)
+		death.tint = death.tint.lerp(_CHAR_COLOR, _CHAR_SHARE if death.bore == Vector3.ZERO else _BORED_CHAR_SHARE)
 		CharredBodies.of(_sim).add(death.position, death.body_scale)
 
 
 func step() -> void:
 	_just_spent.clear()
 	_sort_enemies()
+	currents.step()
 	_jolts.step()
 	arcs.step()
 	if Engine.get_physics_frames() % 60 == 0:

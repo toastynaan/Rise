@@ -8,7 +8,7 @@ extends Node
 ## Press T in the arena to change the build. See TrainingMenu.
 
 ## Ability ids from resources/abilities/, and the tier each starts at.
-@export var abilities: Array[StringName] = [&"severing_slash", &"psychic_bolt", &"raise_dead"]
+@export var abilities: Array[StringName] = [&"severing_slash", &"force_push", &"raise_warrior"]
 @export var tier: AbilityTier.Tier = AbilityTier.Tier.UNCOMMON
 @export var class_id: StringName = &"severer"
 

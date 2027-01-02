@@ -76,6 +76,8 @@ func _test_blood_blades() -> void:
 	check("kills add blades, six at most", most > 0 and most <= BloodBlades.MOST, "%d" % most)
 	await clear_horde()
 	var tough: int = spawn_tough(OPEN_GROUND + Vector3(1.0, 0.0, 0.0))
+	# Three that are spread out. Three next to one another may not pass in time.
+	blood.clear()
 	for n in 3:
 		blood.add()
 	await frames(60)
@@ -90,7 +92,7 @@ func _test_thousand_needles() -> void:
 	await _reset()
 	for n in 10:
 		spawn_tough(OPEN_GROUND + Vector3(-5.0 + n, 0.0, -9.0))
-	_take(&"blood_lance", 3)
+	_take(&"blood_spear", 3)
 	var most: int = 0
 	for n in 100:
 		await physics_frame

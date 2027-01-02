@@ -3,7 +3,7 @@ extends Node3D
 ## One heavy enemy, or a ball of light ones, swung around the player as if
 ## on a chain. It throws what it hits. Every blow wears the bodies in it.
 ##
-## Made in code by Telekinetic Grasp: set the values below, then add it to
+## Made in code by Gravity Throw: set the values below, then add it to
 ## the level. It frees itself when it is let go or worn out.
 
 const _RADIUS: float = 4.2

@@ -4,7 +4,7 @@ extends Node3D
 ## balls of a Newton's cradle. Bodies along the way are knocked down. The
 ## last in each line is thrown across the room.
 ##
-## Made in code by Kinetic Explosion: set `hit`, add it to the level where
+## Made in code by Pulse: set `hit`, add it to the level where
 ## the blow starts, then call reach_out().
 
 ## Bodies this close pass the blow on, in meters.

@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/necromancy/raise_rogue/raise_rogue.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Stab damage"
+amount = 0.2
+max_steps = 11
+as_percent = true
+
+[sub_resource type="Resource" id="u_strike_every"]
+script = ExtResource("up")
+stat = "strike_every"
+label = "Time between strikes"
+amount = -0.2
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Reach"
+amount = 1.0
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_behind"]
+script = ExtResource("up")
+stat = "behind"
+label = "Extra damage from behind"
+amount = 0.15
+max_steps = 6
+as_percent = true
+
+[sub_resource type="Resource" id="m_interrupts"]
+script = ExtResource("ms")
+id = &"interrupts"
+tier = 1
+title = "Cut Short"
+text = "The stab interrupts: a heavy enemy staggers and loses its attack. Bosses do not."
+assign = {"interrupts": 1.0}
+
+[sub_resource type="Resource" id="m_crossed_knives"]
+script = ExtResource("ms")
+id = &"crossed_knives"
+tier = 2
+title = "Crossed Knives"
+text = "A second rogue. Both strike the same target from opposite sides."
+add = {"count": 1.0}
+
+[sub_resource type="Resource" id="m_silent_blade"]
+script = ExtResource("ms")
+id = &"silent_blade"
+tier = 2
+title = "Silent Blade"
+text = "It hits twice as hard. When it kills, it strikes again at once, up to three times."
+scale = {"damage": 2.0}
+assign = {"silent_blade": 1.0}
+
+[sub_resource type="Resource" id="m_pointing_finger"]
+script = ExtResource("ms")
+id = &"pointing_finger"
+tier = 3
+title = "Pointing Finger"
+text = "A shadow stays on the target for four seconds. Every archer shoots at it, and the Colossus walks toward it."
+assign = {"pointing_finger": 1.0}
+
+[sub_resource type="Resource" id="m_thousand_shadows"]
+script = ExtResource("ms")
+id = &"thousand_shadows"
+tier = 4
+title = "Thousand Shadows"
+text = "Every fifth strike, ten shadows split off and stab ten other enemies at the same moment."
+assign = {"thousand_shadows": 1.0}
+
+[sub_resource type="Resource" id="m_blade_in_the_back"]
+script = ExtResource("ms")
+id = &"blade_in_the_back"
+tier = 3
+fusion = &"deathblade"
+title = "Blade in the Back"
+text = "After its stab the rogue stays behind the target for two seconds and copies your cuts from there."
+assign = {"stays_behind": 1.0}
+
+[sub_resource type="Resource" id="m_thunder_knife"]
+script = ExtResource("ms")
+id = &"thunder_knife"
+tier = 3
+fusion = &"storm_legion"
+title = "Thunder Knife"
+text = "The rogue travels as a bolt. On its way to the toughest enemy it goes through up to four Shocked ones and stabs each."
+assign = {"thunder_knife": 1.0}
+
+[sub_resource type="Resource" id="m_stolen_shadow"]
+script = ExtResource("ms")
+id = &"stolen_shadow"
+tier = 3
+fusion = &"death_dominion"
+title = "Stolen Shadow"
+text = "The stab cuts the shadow of its target loose. The shadow stands up and fights its owner for six seconds. One at a time."
+assign = {"steals_shadow": 1.0}
+
+[sub_resource type="Resource" id="m_sworn_knife"]
+script = ExtResource("ms")
+id = &"sworn_knife"
+tier = 3
+fusion = &"deathwatch"
+title = "Sworn Knife"
+text = "It stops choosing the toughest enemy. It appears at once behind whoever strikes your barrier, at most once every two seconds."
+assign = {"sworn_knife": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"raise_rogue"
+display_name = "Raise Rogue"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+can_start_run = false
+summary = "A skeleton with a burning face stalks beside you, and no enemy notices it. Every 4 seconds it vanishes in black smoke, stabs the toughest enemy within 14 m in the back and returns. Raised again for 6 Souls."
+base_values = {"unit": 3.0, "count": 1.0, "cooldown": 1.5, "cost": 6.0, "health": 1.0, "damage": 1.0, "rate": 1.0, "area": 1.0, "strike_every": 4.0, "reach": 14.0, "behind": 0.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_strike_every"), SubResource("u_reach"), SubResource("u_behind")])
+milestones = Array[ExtResource("ms")]([SubResource("m_interrupts"), SubResource("m_crossed_knives"), SubResource("m_silent_blade"), SubResource("m_pointing_finger"), SubResource("m_thousand_shadows"), SubResource("m_blade_in_the_back"), SubResource("m_thunder_knife"), SubResource("m_stolen_shadow"), SubResource("m_sworn_knife")])

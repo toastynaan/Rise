@@ -52,7 +52,7 @@ You can play a whole run: six floors, one build carried through, a win at the co
 | **The Risen** | Built and animated |
 | **Enemies** | 36 types in six roles, for six floors, each with its own body. The training arena has a button for each floor's crowd: press T |
 | **Bosses** | Six, one for each floor, each with five or six moves and a second half. The rivals are still placeholder dummies |
-| **Schools** | 11 built, with a Fusion for all 55 pairs. **Only Fire, Frost, Blood, Blade and Force appear in a run** |
+| **Schools** | 11 built, with a Fusion for all 55 pairs. **Only Fire, Water (once called Frost), Blood, Blade and Gravity (once called Force) appear in a run** |
 | **Classes** | 85, over six rarities. The first comes at level 10 |
 | **Looks of the attacks** | One painted style for all 11 schools, the 5 merged moves, the 55 Fusions and the class skills. Every hit leaves a mark in the shape of its school. **The Fireball is the first move of a new round:** a comet of cracked, glowing plates that is shot at the nearest enemy, as fast and straight as a bullet, and bursts on whatever it touches. The rest of Fire follows, one move at a time |
 | **Finds** | 12 simple passives, 20 trophies, shrines, graves, a forge, an altar, the Heart Tree |
@@ -142,10 +142,10 @@ In the forest, rules 2 and 3 change. By day the player and the enemies are the d
 | School | A hit leaves | School | A hit leaves |
 |---|---|---|---|
 | Blade | A crossed glint of steel | Void | Petals that fold inward |
-| Force | A bow of gold air and a star | Soul | Curled wisps |
+| Gravity | A bow of blue air and a star | Soul | Curled wisps |
 | Necromancy | The marks of claws | Ki | An open brush circle |
 | Fire | A burst of flame | Blood | A splash with drops |
-| Frost | A star of ice | Aegis | A broken hexagon |
+| Water | Round drops. As ice, a star | Aegis | A broken hexagon |
 | Lightning | A jagged fork | | |
 
 Limits: 60 frames a second with 400 enemies. Spell effects are the brightest thing after the player. Blood stays readable on the ground.
@@ -203,7 +203,7 @@ There are six floors now. Floor 1 has 13 minutes and the others 9 each, so a run
 **To decide:** is close to an hour right for one run? Does the older list still hold?
 
 ### 6. Which schools come next?
-Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Nature and Earth are drafts that the designer has not reviewed: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). **To decide:** open more schools, or make the five better first?
+Void, Soul, Ki and Aegis work in the training arena, but do not follow the build system yet. Lightning has six new moves since 2027-01-01 and Necromancy eight, in green and black. The designer has not judged them yet: [`schools/lightning/README.md`](schools/lightning/README.md), [`schools/necromancy/README.md`](schools/necromancy/README.md). Nature and Earth are drafts that the designer has not reviewed: [`designs/school_nature.md`](designs/school_nature.md), [`designs/school_earth.md`](designs/school_earth.md). The eight attacks of a new Void are decided, but not built: [`designs/school_void.md`](designs/school_void.md). **To decide:** open more schools, or make the five better first?
 
 ### Smaller questions
 - **Danger colour:** hot magenta `#FF2E86` is in use, but not confirmed.
@@ -219,9 +219,8 @@ Necromancy, Lightning, Void, Soul, Ki and Aegis work in the training arena, but 
 | A 1 m bump right in front of the start circle slows a slide from 16 to 10 m/s | `tools/forest_hills.gd` |
 | The camera still jumps closer now and then on floor 6, about 29 times a minute in fast slides. It was 112 | `scripts/player/camera_arm.gd` |
 | Slides still lose the ground for a moment 3 to 19 times a minute, most of all on floors 1 and 3. It was 18 to 88 | `scripts/player/ground_grip.gd`, measured with `tests/run_move_probe.sh` |
-| The test `grave_tide` fails, cause unknown. It belongs to Necromancy and Force, which no run can reach today | `tests/test_grave_tide.gd` |
-| Mass Hemorrhage says three enemies and bursts four | `resources/abilities/hemorrhage.tres` |
-| The Raise Dead card says a warrior holds one enemy. It holds three | `resources/abilities/raise_dead.tres`, `resources/summons/warrior.tres` |
+| The test `grave_tide` fails, cause unknown. It belongs to Necromancy and Gravity, which no run can reach today | `tests/test_grave_tide.gd` |
+| The test `rebound` fails one check, "an image plays the ball on to the player", cause unknown. It belongs to Ki, which no run can reach today | `tests/test_rebound.gd` |
 | Three effects still tear a dummy-shaped soul out of a Goblin: Last Light, Spirit Dance and Stolen Shadow | `last_light.gd`, `spirit_dance.gd`, `stolen_shadow.gd`. Hand `SoulFx.tear()` the body, as `mark_rules.gd` does |
 | Jumps in the air puff dust from the ground | `scripts/risen/risen_dust.gd` |
 | Head hop, wall kick and extra jump play the normal jump animation | Needs new clips in `art_source/the_risen_crewneck/` |

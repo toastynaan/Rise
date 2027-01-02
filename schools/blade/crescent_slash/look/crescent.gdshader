@@ -47,7 +47,8 @@ void fragment() {
 	strand = mix(strand, -1.0, step(lane, 0.0) + step(1.0, lane));
 
 	float edge = max(blade, strand);
-	edge = min(edge, drawn * 1.6);
+	// While it comes down its edge runs ahead, so that it has a point.
+	edge = min(edge, (drawn - deepness * 0.9) * 1.1 + smoothstep(0.9, 1.0, head) * deepness);
 	// It goes from the top on.
 	float bristle = paint_noise(vec2(x * 5.0 + seed, deepness * 48.0));
 	edge = min(edge, (x - gone * 1.1 + 0.03 - 0.2 * bristle * step(0.001, gone)) * 1.5);

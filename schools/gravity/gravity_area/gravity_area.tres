@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/gravity/gravity_area/gravity_area.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 0.8
+max_steps = 13
+
+[sub_resource type="Resource" id="u_slow"]
+script = ExtResource("up")
+stat = "slow"
+label = "Slow"
+amount = 0.05
+max_steps = 5
+as_percent = true
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Circle size"
+amount = 0.3
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Time between pulls"
+amount = -0.03
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="m_deep_core"]
+script = ExtResource("ms")
+id = &"deep_core"
+tier = 1
+title = "Deep Core"
+text = "In the inner half of the circle it hurts twice as hard."
+assign = {"core": 2.0}
+
+[sub_resource type="Resource" id="m_wide_field"]
+script = ExtResource("ms")
+id = &"wide_field"
+tier = 2
+title = "Wide Field"
+text = "The circle is 30% larger and slows a third more.\nIt hurts 20% less."
+scale = {"radius": 1.3, "slow": 1.33, "damage": 0.8}
+
+[sub_resource type="Resource" id="m_crushing_depth"]
+script = ExtResource("ms")
+id = &"crushing_depth"
+tier = 2
+title = "Crushing Depth"
+text = "It hurts 80% more.\nThe circle is 15% smaller."
+scale = {"damage": 1.8, "radius": 0.85}
+
+[sub_resource type="Resource" id="m_on_your_knees"]
+script = ExtResource("ms")
+id = &"on_your_knees"
+tier = 3
+title = "On Your Knees"
+text = "Every sixth pull throws the light enemies in the circle on their backs."
+assign = {"floors": 6.0}
+
+[sub_resource type="Resource" id="m_dead_weight"]
+script = ExtResource("ms")
+id = &"dead_weight"
+tier = 4
+title = "Growing Weight"
+text = "The longer an enemy stays in the circle, the harder each pull hurts it, up to four times as hard."
+assign = {"grows": 4.0}
+
+[resource]
+script = ExtResource("1")
+id = &"gravity_area"
+display_name = "Gravity Area"
+school = 1
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([0, 2, 3])
+can_start_run = false
+summary = "The ground around you pulls hard. Everyone in the circle is slowed and hurt."
+base_values = {"damage": 2.5, "cooldown": 0.5, "radius": 3.2, "slow": 0.35}
+upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_slow"), SubResource("u_radius"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_deep_core"), SubResource("m_wide_field"), SubResource("m_crushing_depth"), SubResource("m_on_your_knees"), SubResource("m_dead_weight")])

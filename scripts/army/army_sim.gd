@@ -47,7 +47,7 @@ const UNIT_COUNT: int = 4
 const MAX_STANDING: int = 36
 const MAX_BODIES: int = 50
 ## The ability each kind of summon's damage is counted under.
-const SOURCES: Array[StringName] = [&"raise_dead", &"shadow_archer", &"bone_colossus", &"shadow_assassin"]
+const SOURCES: Array[StringName] = [&"raise_warrior", &"raise_archer", &"bone_colossus", &"raise_rogue"]
 ## Ticks between two looks for the thickest group.
 const _CROWD_TICKS: int = 30
 const _CROWD_RANGE: float = 14.0
@@ -67,6 +67,8 @@ var health_scales: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 var damage_scales: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 var rate_scales: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 var area_scales: PackedFloat32Array = PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
+## How many enemies one blow or one arrow hits. A slam hits everyone in reach.
+var target_counts: PackedInt32Array = PackedInt32Array([1, 1, 1, 1])
 
 ## The middle of the thickest group near the player, looked up twice a
 ## second. INF when there is none.
@@ -186,7 +188,7 @@ func get_warriors() -> Array[Summon]:
 	return result
 
 
-## How a summon looks now. Warriors carry wards once Raise Dead has them.
+## How a summon looks now. Warriors carry wards once Raise Warrior has them.
 ## The passing dead never do.
 func get_look(summon: Summon) -> SummonLooks.Look:
 	if summon.is_wraith:
@@ -204,12 +206,12 @@ func get_look(summon: Summon) -> SummonLooks.Look:
 	return summon.type.look
 
 
-## True for a warrior of Raise Dead once that has Blood Thralls.
+## True for a warrior of Raise Warrior once that has Blood Thralls.
 func is_thrall(summon: Summon) -> bool:
 	return summon.unit == Unit.WARRIOR and not summon.is_passing() and has_rule(&"blood_thralls")
 
 
-## True for a warrior of Raise Dead once that has Ember Guard.
+## True for a warrior of Raise Warrior once that has Ember Guard.
 func is_ember_guard(summon: Summon) -> bool:
 	return summon.unit == Unit.WARRIOR and not summon.is_passing() and has_rule(&"ember_guard")
 
@@ -311,7 +313,7 @@ func add_free_raises(unit: Unit, amount: int) -> void:
 
 ## `striker` is the enemy that struck, where it is known.
 func hurt(summon: Summon, damage: float, striker: Foe = null) -> void:
-	if not summon.is_up() or damage <= 0.0:
+	if not summon.is_up() or summon.is_unseen or damage <= 0.0:
 		return
 	for guard in guards:
 		if guard.call(summon, striker):
@@ -477,6 +479,7 @@ func _show_rising(summon: Summon) -> void:
 	var size: float = summon.type.body_scale
 	sprouts.hands(summon.position, 0.45 * size, 3 if size < 1.5 else 7, 0.2, 0.75 * sqrt(size))
 	bones.dirt(summon.position, int(7.0 * size), 4.0 + size, 0.4 * size)
+	NecroFx.rise(self, summon.position, size)
 	Sfx.play(&"raise", -8.0)
 
 

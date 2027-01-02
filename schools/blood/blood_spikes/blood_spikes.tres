@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/blood_spikes/blood_spikes.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_spikes"]
+script = ExtResource("up")
+stat = "spikes"
+label = "Spikes"
+amount = 1.0
+max_steps = 4
+rank_gap = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Size"
+amount = 0.08
+max_steps = 6
+unit = " m"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.3
+max_steps = 15
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.13
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="m_hoisted"]
+script = ExtResource("ms")
+id = &"hoisted"
+tier = 1
+title = "Hoisted"
+text = "Light enemies are lifted off their feet and hang on the spikes."
+assign = {"hoists": 1.0}
+
+[sub_resource type="Resource" id="m_great_spike"]
+script = ExtResource("ms")
+id = &"great_spike"
+tier = 2
+title = "Great Spike"
+text = "Bigger spikes that go for the toughest enemies and hit 60% harder."
+scale = {"damage": 1.6, "radius": 1.2}
+assign = {"great": 1.0, "size": 1.35}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_thicket"]
+script = ExtResource("ms")
+id = &"thicket"
+tier = 2
+title = "Thicket"
+text = "Three more spikes."
+add = {"spikes": 3.0}
+scale = {"damage": 0.85}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_red_roots"]
+script = ExtResource("ms")
+id = &"red_roots"
+tier = 3
+title = "Red Roots"
+text = "Blood on the floor answers: up to five more rise out of it where enemies stand."
+assign = {"rooted": 5.0}
+
+[sub_resource type="Resource" id="m_glass_garden"]
+script = ExtResource("ms")
+id = &"glass_garden"
+tier = 4
+title = "Glass Garden"
+text = "When the spikes break, their splinters cut everyone around for 80% of the damage."
+assign = {"shatters": 0.8}
+
+[resource]
+script = ExtResource("1")
+id = &"blood_spikes"
+fusion = &"bloodstone"
+display_name = "Blood Spikes"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+summary = "Spikes of hard blood shoot up under the three nearest enemies and through everyone beside them."
+base_values = {"damage": 13.0, "cooldown": 2.6, "range": 12.0, "spikes": 3.0, "radius": 1.0, "size": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_spikes"), SubResource("u_radius"), SubResource("u_damage"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_hoisted"), SubResource("m_great_spike"), SubResource("m_thicket"), SubResource("m_red_roots"), SubResource("m_glass_garden")])

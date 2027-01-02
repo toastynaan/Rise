@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/lightning/lightning_strike/lightning_strike.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_strikes"]
+script = ExtResource("up")
+stat = "strikes"
+label = "Strikes"
+amount = 1.0
+max_steps = 5
+weight = 2.0
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.0
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.05
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_burst"]
+script = ExtResource("up")
+stat = "burst"
+label = "Strike size"
+amount = 0.35
+max_steps = 5
+unit = " m"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.0
+max_steps = 6
+
+[sub_resource type="Resource" id="u_stun"]
+script = ExtResource("up")
+stat = "stun"
+label = "Stun"
+amount = 0.1
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="m_live_floor"]
+script = ExtResource("ms")
+id = &"live_floor"
+tier = 1
+title = "Live Floor"
+text = "The floor stays live for a second where a bolt lands. Whoever steps on it is Shocked."
+assign = {"live": 1.0}
+
+[sub_resource type="Resource" id="m_forked"]
+script = ExtResource("ms")
+id = &"forked"
+tier = 2
+title = "Forked"
+text = "Twice as many strikes.\nEach deals 35% less."
+scale = {"strikes": 2.0, "damage": 0.65}
+
+[sub_resource type="Resource" id="m_thunderclap"]
+script = ExtResource("ms")
+id = &"thunderclap"
+tier = 2
+title = "Thunderclap"
+text = "Each strike also hits everyone within 2 m of its target, and 30% harder.\nThey come 20% slower."
+add = {"burst": 2.0}
+scale = {"damage": 1.3, "cooldown": 1.2}
+
+[sub_resource type="Resource" id="m_strikes_twice"]
+script = ExtResource("ms")
+id = &"strikes_twice"
+tier = 3
+title = "Strikes Twice"
+text = "Each bolt leaves a glowing mark. A second later another bolt hits the same spot."
+assign = {"twice": 1.0}
+
+[sub_resource type="Resource" id="m_thunderstorm"]
+script = ExtResource("ms")
+id = &"thunderstorm"
+tier = 4
+title = "Thunderstorm"
+text = "Every sixth strike brings a storm. For three seconds lightning falls on the thickest group of enemies, again and again."
+assign = {"storm": 6.0, "storm_time": 3.0}
+
+[sub_resource type="Resource" id="m_walking_bolt"]
+script = ExtResource("ms")
+id = &"walking_bolt"
+tier = 5
+title = "Walking Bolt"
+text = "Every fifth bolt stays lit and walks through the crowd for three seconds. One at a time."
+assign = {"walks": 5.0}
+
+[sub_resource type="Resource" id="m_swordfall"]
+script = ExtResource("ms")
+id = &"swordfall"
+tier = 3
+fusion = &"storm_edge"
+title = "Swordfall"
+text = "Each bolt is a falling sword. It cuts, then stands in the floor for four seconds, up to eight at once. Run past one and it flies at the closest enemy behind you."
+assign = {"swords": 4.0}
+
+[sub_resource type="Resource" id="m_frozen_bolt"]
+script = ExtResource("ms")
+id = &"frozen_bolt"
+tier = 3
+fusion = &"absolute_storm"
+title = "Frozen Bolt"
+text = "A bolt freezes as it lands and stands for three seconds as a tree of ice. The next bolt strikes the tree, and its branches hit the six nearest enemies. At most four trees."
+assign = {"tree": 3.0}
+
+[sub_resource type="Resource" id="m_waking_storm"]
+script = ExtResource("ms")
+id = &"waking_storm"
+tier = 3
+fusion = &"storm_legion"
+title = "Waking Storm"
+text = "Every sixth strike brings a storm over the most graves. Every second bolt hits a grave and wakes it."
+assign = {"storm": 6.0, "storm_time": 3.0, "wakes": 1.0}
+
+[sub_resource type="Resource" id="m_storm_below"]
+script = ExtResource("ms")
+id = &"storm_below"
+tier = 3
+fusion = &"dimensional_storm"
+title = "Storm Below"
+text = "Every sixth strike brings a storm. Its bolts go through the floor and come up under the second thickest group at 70% strength. One storm strikes two crowds."
+assign = {"storm": 6.0, "storm_time": 4.0, "below": 0.7}
+
+[sub_resource type="Resource" id="m_call_and_answer"]
+script = ExtResource("ms")
+id = &"call_and_answer"
+tier = 3
+fusion = &"galvanic_fist"
+title = "Call and Answer"
+text = "Every sixth strike brings a storm that holds its bolts until you land a heavy blow. Then they fall as one on the biggest enemy beneath it, and that enemy throws a wide punch at everyone around it. At most once a second."
+assign = {"storm": 6.0, "storm_time": 5.0, "answers": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"lightning_strike"
+display_name = "Lightning Strike"
+school = 5
+kind = 0
+behaviour = ExtResource("2")
+status = 3
+summary = "A bolt from the sky strikes the nearest enemy. It cannot move for a moment, and it burns."
+base_values = {"damage": 13.0, "cooldown": 1.0, "strikes": 1.0, "burst": 0.0, "range": 12.0, "stun": 0.7, "status_time": 2.5, "status_power": 3.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_strikes"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_burst"), SubResource("u_status_power"), SubResource("u_stun")])
+milestones = Array[ExtResource("ms")]([SubResource("m_live_floor"), SubResource("m_forked"), SubResource("m_thunderclap"), SubResource("m_strikes_twice"), SubResource("m_thunderstorm"), SubResource("m_walking_bolt"), SubResource("m_swordfall"), SubResource("m_frozen_bolt"), SubResource("m_waking_storm"), SubResource("m_storm_below"), SubResource("m_call_and_answer")])

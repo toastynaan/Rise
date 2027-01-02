@@ -93,7 +93,7 @@ func _run_tests() -> void:
 		if argument.begins_with("cast="):
 			_use_cast(int(argument.trim_prefix("cast=")))
 	# A build from late in the first floor.
-	for id: StringName in [&"severing_slash", &"psychic_bolt", &"blade_orbit", &"telekinetic_grasp", &"gravity_well"]:
+	for id: StringName in [&"severing_slash", &"force_push", &"blade_orbit", &"gravity_throw", &"force_crush"]:
 		give(id)
 		upgrade(id, 10)
 	_turning = true
@@ -148,7 +148,7 @@ func _keep_army_full() -> void:
 			for n in ARMY[unit] - army.count_of(unit):
 				army.raise(unit, player.global_position + Vector3(randf_range(-4.0, 4.0), 0.0, randf_range(-4.0, 4.0)))
 		for n in ArmySim.MAX_BODIES - army.get_count():
-			army.raise_passing(player.global_position + Vector3(randf_range(-6.0, 6.0), 0.0, randf_range(-6.0, 6.0)), 6.0, &"raise_dead")
+			army.raise_passing(player.global_position + Vector3(randf_range(-6.0, 6.0), 0.0, randf_range(-6.0, 6.0)), 6.0, &"raise_warrior")
 		await get_tree().create_timer(1.0).timeout
 
 

@@ -10,6 +10,7 @@ extends Node3D
 ##
 ##   army.bones.burst(place, 14, Vector3.UP * 5.0)   a skeleton falls apart
 ##   army.bones.dirt(place, 10)                      something digs
+##   army.bones.chips(place, 6, way)                 a bone breaks
 
 enum Bit { BONE, RIB, SKULL, CLOD }
 
@@ -58,6 +59,13 @@ func burst(place: Vector3, amount: int, velocity: Vector3, size: float = 1.0) ->
 			kind = Bit.SKULL
 		var spread: Vector3 = Vector3(randf_range(-1.0, 1.0), randf_range(-0.2, 1.0), randf_range(-1.0, 1.0)) * 3.6
 		_add(kind, place + Vector3(0.0, randf_range(0.2, 1.6), 0.0) * size, velocity + spread, size)
+
+
+## Splinters without a skull, for a bone that breaks.
+func chips(place: Vector3, amount: int, velocity: Vector3, size: float = 0.7) -> void:
+	for n in amount:
+		var spread: Vector3 = Vector3(randf_range(-1.0, 1.0), randf_range(0.0, 1.2), randf_range(-1.0, 1.0)) * 3.2
+		_add(Bit.BONE if n % 2 == 0 else Bit.RIB, place, velocity * randf_range(0.3, 1.0) + spread, size * randf_range(0.6, 1.1))
 
 
 ## Earth thrown up from a hole.

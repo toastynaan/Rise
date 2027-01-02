@@ -1,0 +1,95 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/blood_whip/blood_whip.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_reach"]
+script = ExtResource("up")
+stat = "reach"
+label = "Length"
+amount = 0.25
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.08
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 2.6
+max_steps = 15
+
+[sub_resource type="Resource" id="u_tip_wounds"]
+script = ExtResource("up")
+stat = "tip_wounds"
+label = "Wounds from its end"
+amount = 1.0
+max_steps = 2
+rank_gap = 6
+weight = 1.5
+
+[sub_resource type="Resource" id="m_red_ink"]
+script = ExtResource("ms")
+id = &"red_ink"
+tier = 1
+title = "Red Ink"
+text = "Its end draws a line of spilled blood across the floor."
+assign = {"spills": 1.0}
+
+[sub_resource type="Resource" id="m_backlash"]
+script = ExtResource("ms")
+id = &"backlash"
+tier = 2
+title = "Backlash"
+text = "It swings back at once and hits everyone again."
+scale = {"damage": 0.8}
+assign = {"twins": 1.0}
+grades = Array[int]([1, 3, 1])
+
+[sub_resource type="Resource" id="m_hooked_lash"]
+script = ExtResource("ms")
+id = &"hooked_lash"
+tier = 2
+title = "Hooked Lash"
+text = "It hooks into those it hits and drags them toward you."
+scale = {"damage": 1.3}
+assign = {"hooks": 1.0}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_long_reach"]
+script = ExtResource("ms")
+id = &"long_reach"
+tier = 3
+title = "Full Circle"
+text = "It swings all the way around you."
+assign = {"swing": 3.0}
+
+[sub_resource type="Resource" id="m_hydra"]
+script = ExtResource("ms")
+id = &"hydra"
+tier = 4
+title = "Hydra"
+text = "Three whips lash out at once, to all sides."
+assign = {"heads": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"blood_whip"
+display_name = "Blood Whip"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+summary = "A long lash that sweeps in front of you. Its end hits twice as hard and opens two wounds."
+base_values = {"damage": 10.0, "cooldown": 1.5, "reach": 5.2, "swing": 1.35, "tip": 2.0, "tip_wounds": 2.0, "heads": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_reach"), SubResource("u_cooldown"), SubResource("u_damage"), SubResource("u_tip_wounds")])
+milestones = Array[ExtResource("ms")]([SubResource("m_red_ink"), SubResource("m_backlash"), SubResource("m_hooked_lash"), SubResource("m_long_reach"), SubResource("m_hydra")])

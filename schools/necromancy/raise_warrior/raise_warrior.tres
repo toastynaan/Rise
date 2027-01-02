@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/necromancy/raise_warrior/raise_warrior.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_count"]
+script = ExtResource("up")
+stat = "count"
+label = "Warriors"
+amount = 1.0
+max_steps = 11
+rank_gap = 3
+weight = 3.0
+
+[sub_resource type="Resource" id="u_targets"]
+script = ExtResource("up")
+stat = "targets"
+label = "Enemies one blow cuts"
+amount = 1.0
+max_steps = 2
+rank_gap = 6
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Warrior damage"
+amount = 0.2
+max_steps = 14
+as_percent = true
+
+[sub_resource type="Resource" id="u_health"]
+script = ExtResource("up")
+stat = "health"
+label = "Warrior health"
+amount = 0.2
+max_steps = 8
+as_percent = true
+
+[sub_resource type="Resource" id="u_rate"]
+script = ExtResource("up")
+stat = "rate"
+label = "Strike speed"
+amount = 0.08
+max_steps = 6
+as_percent = true
+
+[sub_resource type="Resource" id="m_shields"]
+script = ExtResource("ms")
+id = &"shields"
+tier = 1
+title = "Grave Wards"
+text = "Warriors carry wards of green light. Each holds one more enemy."
+assign = {"shields": 1.0}
+
+[sub_resource type="Resource" id="m_legion"]
+script = ExtResource("ms")
+id = &"legion"
+tier = 2
+title = "Legion"
+text = "2 more warriors, then 30% more warriors on top of the total."
+add = {"count": 2.0}
+scale = {"count": 1.3}
+
+[sub_resource type="Resource" id="m_death_guard"]
+script = ExtResource("ms")
+id = &"death_guard"
+tier = 2
+title = "Death Guard"
+text = "Warriors have 70% more health, hit 30% harder and never leave your side."
+scale = {"health": 1.7, "damage": 1.3}
+assign = {"death_guard": 1.0}
+
+[sub_resource type="Resource" id="m_shield_wall"]
+script = ExtResource("ms")
+id = &"shield_wall"
+tier = 3
+title = "Shield Wall"
+text = "When the crowd closes in from one side, the warriors form a line there. The line turns as you run."
+assign = {"shield_wall": 1.0}
+
+[sub_resource type="Resource" id="m_they_rise"]
+script = ExtResource("ms")
+id = &"they_rise"
+tier = 4
+title = "They Rise Again"
+text = "Every 20 seconds, every summon with an open grave climbs out at once, for free."
+assign = {"they_rise": 1.0}
+
+[sub_resource type="Resource" id="m_grave_commander"]
+script = ExtResource("ms")
+id = &"grave_commander"
+tier = 5
+title = "Grave Commander"
+text = "One warrior becomes a giant. Every 15 seconds it leads the others in a wedge straight through the thickest group and back, cutting all in the way."
+assign = {"grave_commander": 1.0}
+
+[sub_resource type="Resource" id="m_blood_thralls"]
+script = ExtResource("ms")
+id = &"blood_thralls"
+tier = 3
+fusion = &"bloodbound"
+title = "Blood Thralls"
+text = "Warriors are soaked in blood. Every strike opens a wound, and every kill heals you."
+assign = {"blood_thralls": 1.0}
+
+[sub_resource type="Resource" id="m_ember_guard"]
+script = ExtResource("ms")
+id = &"ember_guard"
+tier = 3
+fusion = &"infernal_legion"
+title = "Ember Guard"
+text = "Warriors burn what they strike, and explode when they fall."
+assign = {"ember_guard": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"raise_warrior"
+display_name = "Raise Warrior"
+school = 2
+kind = 0
+behaviour = ExtResource("2")
+summary = "A horned skeleton climbs out of the ground and fights in front of you. It cuts one enemy at a time and holds up to three in place. When it falls it is raised again for 3 Souls. Kills give Souls."
+base_values = {"unit": 0.0, "count": 1.0, "cooldown": 0.4, "cost": 3.0, "health": 1.0, "damage": 1.0, "rate": 1.0, "area": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_count"), SubResource("u_targets"), SubResource("u_damage"), SubResource("u_health"), SubResource("u_rate")])
+milestones = Array[ExtResource("ms")]([SubResource("m_shields"), SubResource("m_legion"), SubResource("m_death_guard"), SubResource("m_shield_wall"), SubResource("m_they_rise"), SubResource("m_grave_commander"), SubResource("m_blood_thralls"), SubResource("m_ember_guard")])

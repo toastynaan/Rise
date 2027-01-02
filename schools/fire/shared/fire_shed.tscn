@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://schools/fire/shared/fire_shed.gd" id="script"]
-[ext_resource type="Script" path="res://schools/fire/shared/shed_batch.gd" id="batch"]
+[ext_resource type="Script" path="res://schools/shared/shed_batch.gd" id="batch"]
 [ext_resource type="Shader" path="res://schools/fire/shared/cinder.gdshader" id="cinder"]
 [ext_resource type="Shader" path="res://schools/fire/shared/ember_rope.gdshader" id="ropes"]
 [ext_resource type="Shader" path="res://schools/fire/shared/fleck.gdshader" id="fleck"]

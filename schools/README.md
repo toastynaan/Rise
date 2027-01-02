@@ -5,6 +5,12 @@ One folder for each school, one folder for each move. Everything a move is made 
 ```text
 schools/
 ├── blade/                           seven moves. See blade/README.md
+├── blood/                           nine moves. See blood/README.md
+├── lightning/                       six moves. See lightning/README.md
+├── gravity/                         eight moves. See gravity/README.md
+├── necromancy/                      eight moves. See necromancy/README.md
+├── water/                           seven moves that can turn to ice. See water/README.md
+├── shared/                          what every school may use: loose pieces that fly off
 └── fire/
     ├── shared/                      what all Fire moves are painted with
     ├── ember_shot/  flame_lance/  cinder_spray/  fireburst/  flame_wave/
@@ -19,6 +25,12 @@ schools/
             ├── fireball_look.tscn     the ball itself: glowing body and hot air
             └── *.gdshader             how each part is painted
 ```
+
+## What a move starts with
+
+In its base form a move has **one projectile, and it pierces one enemy**. More of both comes from upgrades and forms. So `base_values` has 1 for the count and 1 for `pierce`, and there is an upgrade for each. Water Bolt counts the enemies it flies on through, so there it is 0.
+
+An area is no projectile: a ring, a pool, a rain or a burst still hurts everyone in it.
 
 ## Testing one school
 

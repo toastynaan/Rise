@@ -23,6 +23,8 @@ var missing: int = 0
 ## How far past zero the last hit went, as a share of its full health. A
 ## body hit far too hard comes apart.
 var overkill: float = 0.0
+## Which way the hit went through the chest, or zero. See HitInfo.bore.
+var bore: Vector3 = Vector3.ZERO
 ## Copied from the hit. See HitInfo.
 var source: StringName = &""
 var school: int = Schools.School.BLADE
@@ -35,6 +37,9 @@ var vanishes: bool = false
 var is_heavy_blow: bool = false
 ## True if it died Frozen or Brittle: a statue that shatters. See IceShatter.
 var iced: bool = false
+## True if a blow of hard ice breaks the body apart, though it was not Frozen. Only
+## how it looks: what listens for the Frozen does not count it.
+var shatters: bool = false
 var xp_value: int = 1
 ## The statuses the enemy had when it died, as Status flags. 0 for none.
 var statuses: int = 0
@@ -42,3 +47,12 @@ var statuses: int = 0
 var mark_power: float = 0.0
 ## The kind of swarm enemy that died. Null for bosses and summons.
 var type: EnemyType
+
+
+## The same as one number for the body shader: 0 for no hole, else 1 + the angle
+## of the hole around the body's own up axis.
+func get_bore_turn() -> float:
+	if bore == Vector3.ZERO:
+		return 0.0
+	var way: Vector3 = bore.rotated(Vector3.UP, -yaw)
+	return 1.0 + fposmod(atan2(way.x, way.z), TAU)

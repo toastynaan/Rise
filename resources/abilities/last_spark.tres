@@ -8,4 +8,4 @@ id = &"last_spark"
 display_name = "Last Spark"
 school = 5
 kind = 1
-summary = "An enemy that dies Shocked throws its charge at the toughest enemy within 8 m."
+summary = "A hit on a Shocked enemy sends an arc to the next one. Whoever dies Shocked throws the charge at the toughest enemy within 8 m."

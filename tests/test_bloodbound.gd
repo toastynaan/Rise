@@ -38,7 +38,7 @@ func _test_shared_wounds() -> void:
 func _test_raised_with_health() -> void:
 	section("Raised with health")
 	await _reset()
-	give(&"raise_dead")
+	give(&"raise_warrior")
 	await frames(80)
 	player.souls.current = 1
 	army.summons[0].health = 0.0
@@ -55,7 +55,7 @@ func _test_raised_with_health() -> void:
 func _test_blood_thralls() -> void:
 	section("Blood Thralls")
 	await _reset()
-	_set_fusion_ability(&"raise_dead")
+	_set_fusion_ability(&"raise_warrior")
 	var enemy: int = spawn_tough(OPEN_GROUND + AHEAD * 2.5)
 	horde.agents.speeds[enemy] = 0.0
 	check("their strikes open wounds", await _wait_for(func() -> bool: return horde.get_count() > 0 and horde.wounds.get_count(0) > 0, 300))
@@ -87,12 +87,11 @@ func _test_flesh_colossus() -> void:
 func _test_red_grave() -> void:
 	section("Red Grave")
 	await _reset()
-	_set_fusion_ability(&"crimson_pool")
-	spawn_tough(OPEN_GROUND + AHEAD * 5.0)
-	var pools: Callable = func() -> bool: return _find_child(CrimsonPoolZone) != null
-	await _wait_for(pools, 200)
+	_set_fusion_ability(&"blood_pool")
+	horde.bodies.hold(spawn_tough(OPEN_GROUND + AHEAD * 2.0), 60.0)
+	var pool: BloodPoolZone = arena.find_children("*", "BloodPoolZone", true, false)[0]
+	await _wait_for(func() -> bool: return pool.is_open(), 200)
 	silence_abilities()
-	var pool: CrimsonPoolZone = _find_child(CrimsonPoolZone) as CrimsonPoolZone
 	for n in 21:
 		if n == 9:
 			await frames(3)

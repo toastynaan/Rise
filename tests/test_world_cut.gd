@@ -150,14 +150,11 @@ func _test_two_circles() -> void:
 	horde.agents.speeds[brute] = 0.0
 	_take(&"blade_orbit", 3, 0, 0)
 	await frames(200)
-	check("blades cut a brute 13 m away", _loss(brute) > 10.0, "%.0f damage" % _loss(brute))
+	check("a slash cuts a brute 13 m away", _loss(brute) > 10.0, "%.0f damage" % _loss(brute))
 	var serial: int = horde.agents.serials[brute]
 	horde.agents.healths[brute] = 1.0
 	await _wait_for(func() -> bool: return horde.agents.find(serial) == -1, 200)
-	await frames(60)
-	var blades: Array[Node] = _find_all("OrbitBlade")
-	var are_home: bool = blades.all(func(blade: Node) -> bool: return RiftSpots.flat_distance((blade as OrbitBlade).global_position, player.global_position) < 8.0)
-	check("with nobody left they all come home", are_home and not blades.is_empty())
+	check("with nobody left there is nowhere to go", not Targeting.found(TwoCircles.find(player)))
 
 
 func _test_armory() -> void:

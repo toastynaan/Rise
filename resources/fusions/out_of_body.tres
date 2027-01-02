@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"out_of_body"
 display_name = "Out of Body"
 schools = Array[int]([7, 1])
-rule = "When Force pushes a Marked enemy, its soul flies and the body stays. The soul goes back up to 8 m, hurts and Marks everyone it passes through, then snaps home and hurts its own body. Until then the body stands empty: it cannot attack, and you can run through it. If the body dies first, the soul leaves as a loosed soul."
+rule = "When Gravity pushes a Marked enemy, its soul flies and the body stays. The soul goes back up to 8 m, hurts and Marks everyone it passes through, then snaps home and hurts its own body. Until then the body stands empty: it cannot attack, and you can run through it. If the body dies first, the soul leaves as a loosed soul."

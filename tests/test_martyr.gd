@@ -13,7 +13,6 @@ func _run_tests() -> void:
 	await _test_break()
 	await _test_font()
 	await _test_weeping()
-	await _test_penitent()
 	await _test_ring()
 	await _test_crown()
 	await _test_class_steps()
@@ -27,7 +26,7 @@ func _fused(id: StringName, rank: int = 1) -> Ability:
 
 func _start(id: StringName = &"", tier: int = 0) -> void:
 	await _begin(id, tier)
-	for kind in ["CrimsonPoolZone", "ThornHedge", "BloodRingWave"]:
+	for kind in ["BloodPoolZone", "ThornHedge", "BloodRingWave"]:
 		for node in _find_all(kind):
 			node.free()
 	SpilledBlood.of(self).drink(HERE, 100.0)
@@ -82,8 +81,8 @@ func _test_break() -> void:
 	check("but later again", _wound_count(near) >= 3 or _wound_count(near) == 0, str(_wound_count(near)))
 
 
-func _pool() -> CrimsonPoolZone:
-	var zone: CrimsonPoolZone = CrimsonPoolZone.new()
+func _pool() -> BloodPoolZone:
+	var zone: BloodPoolZone = BloodPoolZone.new()
 	zone.player = player
 	zone.hit = _make_hit(0.0, Schools.School.BLOOD)
 	zone.font = 2.0
@@ -116,10 +115,10 @@ func _test_font() -> void:
 	_pool()
 	await frames(60)
 	check("a full barrier takes no blood", health.get_current_health() == full)
-	var ability: Ability = _fused(&"crimson_pool", 1)
+	var ability: Ability = _fused(&"blood_pool", 1)
 	check("the transformation is there", ability.value("font") == 2.0)
 	_stand(Vector3(0.0, 0.0, -2.0))
-	check("and its pool has it", await _wait_for(func() -> bool: return _find_all("CrimsonPoolZone").any(func(z: Node) -> bool: return (z as CrimsonPoolZone).hit.source == &"crimson_pool" and (z as CrimsonPoolZone).font == 2.0), 200))
+	check("and its pool has it", await _wait_for(func() -> bool: return _find_all("BloodPoolZone").any(func(z: Node) -> bool: return (z as BloodPoolZone).hit.source == &"blood_pool" and (z as BloodPoolZone).font == 2.0), 200))
 
 
 func _test_weeping() -> void:
@@ -136,27 +135,6 @@ func _test_weeping() -> void:
 		check("it catches the blow", barrier.get_share() > 0.99)
 		await frames(40)
 		check("and bleeds on the floor", SpilledBlood.of(self).get_count() > 0, str(SpilledBlood.of(self).get_count()))
-
-
-func _test_penitent() -> void:
-	section("Penitent Rite")
-	for n in 3:
-		await _start()
-		var edge: int = _stand(Vector3(3.2, 0.0, 0.0))
-		var close: int = _stand(Vector3(0.0, 0.0, -1.5))
-		var rite: Ability = _fused(&"blood_rite", 1)
-		await _wait_for(func() -> bool: return _wound_count(close) > 0, 100)
-		rite.set_physics_process(false)
-		await frames(16)
-		check("the ring reaches beyond three meters", _wound_count(edge) == 1, str(_wound_count(edge)))
-		barrier.break_now(&"test", false)
-		await frames(20)
-		var after: int = _wound_count(edge)
-		check("a break sends it out again", after == 4, str(after))
-		_fresh_barrier()
-		barrier.break_now(&"test", false)
-		await frames(20)
-		check("only once", _wound_count(edge) == after, str(_wound_count(edge)))
 
 
 func _test_ring() -> void:

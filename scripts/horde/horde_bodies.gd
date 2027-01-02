@@ -14,6 +14,7 @@ extends RefCounted
 ##   Hanging   Held in the air by something. It drops when that ends.
 ##   Held      Cannot leave its place: grappled, pinned or caught.
 ##   Dragging  Hauls the bones of a dead skeleton along at half speed.
+##   Weighed   Made heavy by Gravity Area, and slower for it.
 ##
 ##   Standing  Already dead (no health), but kept on its feet for a moment
 ##             so that it blocks the way. See stand().
@@ -48,6 +49,7 @@ enum Flag {
 	LEANING = 64,
 	STANDING = 128,
 	DRAGGING = 512,
+	WEIGHED = 1024,
 	## Any state in which the enemy cannot act. For tests of `body_flags`.
 	HELPLESS = 4 | 8 | 16 | 128,
 }
@@ -104,6 +106,8 @@ var _gore: DeathDirector
 ## The hit and direction that killed each standing body, by serial.
 var _standing: Dictionary = {}
 var _standing_now: PackedInt32Array = PackedInt32Array()
+## Seconds left and the pace that is left, for each enemy made heavy, by serial.
+var _weights: Dictionary = {}
 
 
 func _init(sim: HordeSim) -> void:
@@ -311,6 +315,26 @@ func drag(index: int, seconds: float) -> void:
 	_add_flag(index, Flag.DRAGGING)
 
 
+## Makes an enemy heavy for a time. `pace` is the share of its speed that is left. A
+## big one loses half as much.
+func weigh_down(index: int, seconds: float, pace: float) -> void:
+	if _sim.is_agent_heavy(index):
+		pace = lerpf(pace, 1.0, 0.5)
+	_weights[_sim.agents.serials[index]] = Vector2(seconds, pace)
+	_add_flag(index, Flag.WEIGHED)
+
+
+func _step_weights(delta: float) -> void:
+	for serial: int in _weights.keys():
+		_weights[serial].x -= delta
+		var index: int = _sim.agents.find(serial)
+		if index != -1 and _weights[serial].x > 0.0:
+			continue
+		_weights.erase(serial)
+		if index != -1:
+			_remove_flag(index, Flag.WEIGHED)
+
+
 ## Runs the timers and works out what each enemy can still do.
 func step(delta: float) -> void:
 	var agents: HordeAgents = _sim.agents
@@ -318,6 +342,7 @@ func step(delta: float) -> void:
 	var bled_out: PackedInt32Array = PackedInt32Array()
 	_standing_now.clear()
 	force.step(delta)
+	_step_weights(delta)
 	for i in agents.count:
 		if agents.down_guards[i] > 0.0:
 			agents.down_guards[i] -= delta
@@ -461,6 +486,8 @@ func _refresh(index: int) -> void:
 		pace = CRAWL_SPEED
 	if flags & Flag.DRAGGING:
 		pace *= DRAG_SPEED
+	if flags & Flag.WEIGHED:
+		pace *= _weights.get(agents.serials[index], Vector2.ONE).y
 	if flags & (Flag.HELPLESS | Flag.HELD):
 		pace = 0.0
 		harm = 0.0

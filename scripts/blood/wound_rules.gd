@@ -1,6 +1,6 @@
 class_name WoundRules
 extends RefCounted
-## The numbers about wounds that passives, classes and Blood Rite change.
+## The numbers about wounds that passives, classes and Blood Nova change.
 ##
 ## Owned by Wounds (`horde.wounds.rules`). Whoever changes a number puts it
 ## back when the rule ends.

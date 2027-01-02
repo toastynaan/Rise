@@ -1,6 +1,6 @@
 class_name Thresher
 extends Node3D
-## A Gravity Well that turns (Sword Dominion). Three rows of swords stand
+## A Force Crush that turns (Sword Dominion). Three rows of swords stand
 ## in it like the spokes of a wheel, and every light enemy it holds is swung
 ## around the middle, through them. Heavy enemies and bosses inside are not
 ## swung, but the swords cut them twice a second.

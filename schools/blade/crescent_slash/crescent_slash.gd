@@ -19,8 +19,11 @@ extends Ability
 
 const _CUT_FORCE: float = 6.0
 const _BURST_FORCE: float = 5.0
-## The crescent comes down this much across the way to its target, in radians.
-const _ASLANT: float = 1.0
+## The crescent comes down from the swordsman toward the enemy. It is turned aside by
+## this much, in radians, so that one sees its curve. Every fourth falls across.
+const _ASLANT: float = 0.3
+const _ACROSS: float = 1.0
+const _ACROSS_EVERY: int = 4
 const _GAP: float = 0.09
 const _MARCH_STEP: float = 2.3
 const _MARCH_SHARE: float = 0.5
@@ -28,6 +31,7 @@ const _SPREAD: float = 1.6
 const _MOON_DISTANCE: float = 4.2
 
 var _slash_count: int = 0
+var _drop_count: int = 0
 
 
 ## Extra projectiles are further crescents.
@@ -65,7 +69,11 @@ func _get_way(place: Vector3) -> Vector3:
 
 ## One crescent at `place`, and all that its forms add.
 func _strike(place: Vector3, way: Vector3, delay: float) -> void:
-	var lean: float = BladeTargets.get_seen_side(self, way, _ASLANT) * _ASLANT
+	_drop_count += 1
+	var aside: float = _ASLANT
+	if _drop_count % _ACROSS_EVERY == 0:
+		aside = _ACROSS
+	var lean: float = BladeTargets.get_seen_side(self, way, aside) * aside
 	_drop(place, way.rotated(Vector3.UP, lean), way, delay)
 	if is_on("crossed"):
 		_drop(place, way.rotated(Vector3.UP, lean + PI * 0.5 * -signf(lean)), way, delay + _GAP)

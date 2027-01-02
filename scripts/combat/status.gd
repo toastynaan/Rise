@@ -9,9 +9,10 @@ extends RefCounted
 ##   Frozen     Frost      Cannot move or attack, and takes half again as
 ##                         much damage from every hit. Heavy enemies and
 ##                         bosses turn Brittle instead. See IceRules.
-##   Shocked    Lightning  The next hit on it sends an arc to the nearest
-##                         other enemy, which becomes Shocked in turn. It
-##                         goes numb for a moment. See ShockRules.
+##   Shocked    Lightning  The current burns it, and holds it still at first.
+##                         See Electrocution. Once the player's arcs are open,
+##                         the next hit on it sends an arc to the nearest other
+##                         enemy, which becomes Shocked in turn. See ShockRules.
 ##   Corrupted  Void       Takes more damage from every hit.
 ##   Marked     Soul       When it dies the player gains a Soul and a
 ##                         little health. Low on health it is Fading: grey,
@@ -36,7 +37,7 @@ enum Kind { NONE = -1, BURNING, CHILLED, FROZEN, SHOCKED, CORRUPTED, MARKED, RUP
 
 const COUNT: int = 9
 const NAMES: Array[String] = ["Burning", "Chilled", "Frozen", "Shocked", "Corrupted", "Marked", "Ruptured", "Bleeding", "Branded"]
-const COLORS: Array[Color] = [Color("ff7a2e"), Color("9fdcf5"), Color("d8f4ff"), Color("f7ee6b"), Color("a34be0"), Color("63e0b0"), Color("6fb0ff"), Color("c0122c"), Color("fff0c2")]
+const COLORS: Array[Color] = [Color("ff7a2e"), Color("9fdcf5"), Color("d8f4ff"), Color("6f9dff"), Color("a34be0"), Color("63e0b0"), Color("6fb0ff"), Color("c0122c"), Color("fff0c2")]
 ## The order statuses are shown in when an enemy has several: the first
 ## one it has gives it its colour. Bleeding is not here: it shows as blood
 ## on the body.

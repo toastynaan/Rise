@@ -14,22 +14,24 @@ const _RING: Shader = preload("res://schools/blade/piercing_thrust/look/air_ring
 ## from beside the shoulder and ends in the middle of its line. Seen from behind it
 ## so crosses the screen at a slant. Straight away from the camera nobody would see
 ## how long it is.
-const _SHOULDER: Vector3 = Vector3(1.15, 1.3, 0.7)
+const _SHOULDER: Vector3 = Vector3(0.8, 1.2, 0.4)
 const _END_HEIGHT: float = 0.95
 const _OUT_TIME: float = 0.06
 const _HOLD_TIME: float = 0.06
 const _GO_TIME: float = 0.24
-## The needle is drawn this much wider than the line it cuts.
-const _BROAD: float = 1.7
+## How wide the needle is drawn, as a share of the line it cuts.
+const _BROAD: float = 0.62
 ## It is drawn this much longer, because its point is too fine to be seen.
-const _LONG: float = 1.35
+const _LONG: float = 1.2
 const _FIRST_SHOWN: float = 0.35
 const _RING_TIME: float = 0.3
 ## Where the rings are along the stab, and how big each is.
-const _RINGS: Array[Vector2] = [Vector2(0.45, 0.8), Vector2(0.85, 0.5)]
-## How far the sword goes, and how long its blade is, as shares of the stab.
-const _SWORD_REACH: float = 0.5
-const _SWORD_LENGTH: float = 0.42
+const _RINGS: Array[Vector2] = [Vector2(0.8, 0.5)]
+## How far the sword goes, and how long its blade is, as shares of the stab. However
+## short the stab is, the sword is at least this long.
+const _SWORD_REACH: float = 0.45
+const _SWORD_LENGTH: float = 0.28
+const _SHORTEST_SWORD: float = 1.25
 
 static var _card: QuadMesh
 
@@ -70,7 +72,7 @@ func _ready() -> void:
 	tween.tween_callback(queue_free)
 	_send_sword()
 	for ring in _RINGS:
-		_add_ring(ring.x, _half_width * 1.5 * ring.y)
+		_add_ring(ring.x, _half_width * ring.y)
 
 
 func _show_progress(progress: float) -> void:
@@ -80,10 +82,11 @@ func _show_progress(progress: float) -> void:
 
 ## The sword itself: out with the stab, back a little, and gone.
 func _send_sword() -> void:
-	var sword: SpiritSword = SpiritSword.make(SwordForge.Shape.LEAF, _length * _SWORD_LENGTH, _school)
+	var blade: float = maxf(_length * _SWORD_LENGTH, _SHORTEST_SWORD)
+	var sword: SpiritSword = SpiritSword.make(blade, _school)
 	add_child(sword)
 	sword.flash(0.16)
-	var reach: float = -_length * _SWORD_REACH
+	var reach: float = -maxf(minf(_length * _SWORD_REACH, _length - blade), 0.4)
 	sword.position.z = reach * 0.3
 	var tween: Tween = create_tween()
 	tween.tween_property(sword, "position:z", reach, _OUT_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -112,5 +115,5 @@ func _add_ring(share: float, radius: float) -> void:
 
 
 func _burst_at_point() -> void:
-	SteelShards.burst(self, global_position + _way * _length * 0.94, _way, 0.45, 13.0, 0.6, 10, _school)
-	SteelShards.fly(self, global_position + _way * _length, _way, 1.9, _school, SteelShards.Kind.GLINT, 0.22)
+	SteelShards.burst(self, global_position + _way * _length * 0.94, _way, 0.3, 11.0, 0.35, 6, _school)
+	SteelShards.fly(self, global_position + _way * _length, _way, 1.0, _school, SteelShards.Kind.GLINT, 0.22)

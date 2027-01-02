@@ -5,7 +5,7 @@ extends Node3D
 ## thrown and starts to bleed. At the end the string is let go and they fly
 ## on.
 ##
-## Made in code by Telekinetic Grasp: set the values below, then add it to
+## Made in code by Gravity Throw: set the values below, then add it to
 ## the level.
 
 const _GATHER_TIME: float = 0.28

@@ -1,12 +1,12 @@
 extends Ability
-## Flame Lance: a white-hot spear at the toughest enemy nearby. It flies through
-## everyone in its line, so it is at its best when many stand one behind another.
+## Flame Lance: a white-hot spear at the toughest enemy nearby. In base it stops in the
+## first enemy it hits. Upgrades let it go through more.
 ##
 ##   flame_lance.tres    its numbers, upgrades and forms
 ##   lance_shot.gd       one lance: how it flies, whom it hits, how it looks
 ##
 ## Values read from the data file: damage, cooldown, range, speed, width (half
-## the width of its line), force, lances, sears (seconds its line burns), skewers
+## the width of its line), force, lances, pierce (enemies it goes through), sears (seconds its line burns), skewers
 ## (1: it takes light enemies along), grows (White Point: how much harder it
 ## hits for each enemy it has gone through), breaks (share of its damage that
 ## bursts out of its target), drinks (Sunspear: how much harder it hits for
@@ -109,6 +109,7 @@ func _throw(foe: Foe) -> void:
 	lance.half_width = scaled_area(value("width", 0.7))
 	lance.visual_radius = scaled_area(0.16) * (1.0 + _DRUNK_SIZE * _drunk)
 	lance.grows = value("grows")
+	lance.pierce = maxi(int(value("pierce", 1.0)), 1)
 	lance.target_distance = way.length()
 	if value("sears") > 0.0:
 		lance.sear_time = value("sears") * player.stats.get_duration_multiplier()

@@ -7,7 +7,7 @@ extends RefCounted
 
 const LIGHT: Color = Color(1.0, 0.2, 0.16)
 const MIST: Color = Color(0.5, 0.02, 0.035)
-const _LIQUID: Shader = preload("res://shaders/blood_liquid.gdshader")
+const _LIQUID: Shader = preload("res://schools/blood/shared/liquid.gdshader")
 
 static var _drop: SphereMesh
 static var _leech: ArrayMesh
@@ -44,15 +44,10 @@ static func get_drop() -> SphereMesh:
 	return _drop
 
 
-## A spear of blood that points along -Z: a long head, and a tail that
-## thins out behind it. About 2 m long and 0.2 m thick.
+## A spear of hard blood that points along -Z, about 2 m long. BloodSpearLook is the
+## same with a tail, for one that flies.
 static func make_lance() -> Node3D:
-	var lance: Node3D = Node3D.new()
-	var material: ShaderMaterial = liquid(0.012, 0.0, 0.3)
-	lance.add_child(_make_cone(0.13, 1.1, -0.55, -1.0, material))
-	lance.add_child(_make_cone(0.13, 1.5, 0.75, 1.0, material))
-	lance.add_child(ShotTrail.make(Schools.School.BLOOD, 0.34, 3.4))
-	return lance
+	return BloodSpearLook.make_spear()
 
 
 ## A fat worm 1 m long that lies along -Z, thick near its head.
@@ -60,20 +55,6 @@ static func get_leech() -> ArrayMesh:
 	if _leech == null:
 		_leech = _build_leech()
 	return _leech
-
-
-static func _make_cone(width: float, length: float, z: float, way: float, material: Material) -> MeshInstance3D:
-	var cone: CylinderMesh = CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = width
-	cone.height = length
-	cone.radial_segments = 10
-	cone.rings = 8
-	cone.cap_bottom = false
-	var visual: MeshInstance3D = make_visual(cone, material)
-	visual.rotation.x = PI * 0.5 * way
-	visual.position.z = z
-	return visual
 
 
 ## The leech runs along Y while it is built, which is the way the shader

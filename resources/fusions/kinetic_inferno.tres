@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"kinetic_inferno"
 display_name = "Kinetic Inferno"
 schools = Array[int]([3, 1])
-rule = "Fire has weight. Wells drag burning floor and fireballs in with the bodies. A body that Force throws off burning floor takes the fire along, and whatever is thrown while Burning sets fire to where it lands."
+rule = "Fire has weight. Wells drag burning floor and fireballs in with the bodies. A body that Gravity throws off burning floor takes the fire along, and whatever is thrown while Burning sets fire to where it lands."

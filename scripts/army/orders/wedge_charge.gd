@@ -1,6 +1,6 @@
 class_name WedgeCharge
 extends ArmyOrder
-## Grave Commander, Raise Dead's Mythic tier. One warrior becomes a giant
+## Grave Commander, Raise Warrior's Mythic tier. One warrior becomes a giant
 ## in dark iron. Every 15 seconds it leads the other warriors in a wedge
 ## straight through the thickest group and back, cutting all in the way.
 ##

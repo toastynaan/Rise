@@ -133,7 +133,7 @@ func _test_white_feathers() -> void:
 	var ahead: Array[Foe] = []
 	for n in 5:
 		ahead.append(_spawn_still(OPEN_GROUND + _way() * 5.0 + _way().cross(Vector3.UP) * (n - 2.0)))
-	var shards: Ability = await _take(&"ice_shards", 3)
+	var shards: Ability = await _take(&"water_bolt", 3)
 	shards.set_physics_process(false)
 	for n in 3:
 		await place(OPEN_GROUND)

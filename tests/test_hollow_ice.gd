@@ -107,8 +107,10 @@ func _test_fringe() -> void:
 		await _start()
 		var foe: int = _stand(Vector3(0.0, 0.0, -4.0))
 		var behind: int = _stand(Vector3(0.0, 0.0, -6.5))
-		var shards: Ability = _fused(&"ice_shards", 3)
-		var fringe: Callable = func() -> int: return (shards.get("_fringe") as IcicleFringe).count if shards.get("_fringe") != null else 0
+		var shards: Ability = _fused(&"water_bolt", 3)
+		var fringe: Callable = func() -> int: 
+			var hung: IcicleFringe = (shards.get("_ice") as IceVolley).get("_fringe")
+			return hung.count if hung != null else 0
 		await _wait_for(func() -> bool: return fringe.call() >= 5, 600)
 		shards.set_physics_process(false)
 		var waiting: int = fringe.call()

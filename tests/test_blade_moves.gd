@@ -36,32 +36,32 @@ func _test_beginnings() -> void:
 func _test_severing_slash() -> void:
 	section("Severing Slash")
 	await _reset()
-	for n in 5:
-		spawn_tough(OPEN_GROUND + Vector3(-1.2 + 0.6 * n, 0.0, -1.8))
-	var far: int = _spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -9.0))
+	for n in 6:
+		_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -4.0 - n))
 	give(&"severing_slash")
-	await frames(FIRST_STROKE)
-	check("it cuts everyone close by", _count_hurt() == 5, "%d of 5" % _count_hurt())
-	check("and nobody far away", horde.get_agent_health(far) == TOUGH)
+	await frames(FIRST_STROKE + 15)
+	check("it flies out and cuts the first one only", _count_hurt() == 1, "%d of 6" % _count_hurt())
 	remove_abilities()
 
 	await _reset()
-	horde.agents.healths[_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -1.8))] = 1.0
-	_spawn_still(OPEN_GROUND + Vector3(0.6, 0.0, -1.8))
+	for n in 8:
+		horde.agents.healths[_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -4.0 - n))] = 1.0
 	give(&"severing_slash", 1)
-	check("Follow Through: a kill brings a second slash", await _count_sweeps(50) == 2)
+	await frames(FIRST_STROKE + 15)
+	silence_abilities()
+	check("Follow Through: a kill lets it fly on", horde.get_count() == 6, "%d of 8 left" % horde.get_count())
 	remove_abilities()
 
 	await _reset()
 	for n in 5:
-		_spawn_still(OPEN_GROUND + Vector3(-1.2 + 0.6 * n, 0.0, -1.8))
-	give(&"severing_slash", 3, 0, 26)
-	await frames(240)
+		spawn_tough(Vector3(0.0, 0.0, -2.0 - n))
+	give(&"severing_slash", 4, 0, 26)
+	await frames(100)
 	check("Ankle Cut fells healthy enemies", _count_flag(HordeBodies.Flag.FELLED) > 0, "%d felled" % _count_flag(HordeBodies.Flag.FELLED))
 	remove_abilities()
 
 	await _reset()
-	_spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -8.0))
+	spawn_tough(Vector3(0.0, 0.0, -2.0))
 	give(&"severing_slash", 5)
 	await frames(60)
 	var endless: int = get_tree().get_nodes_in_group(SlashWave.ENDLESS_GROUP).size()
@@ -71,10 +71,29 @@ func _test_severing_slash() -> void:
 
 func _test_blade_orbit() -> void:
 	section("Blade Orbit")
+	# The slashes of Endless Edge have to land first.
+	await frames(270)
 	await _reset()
-	await frames(150)
+	for n in 8:
+		_spawn_still(OPEN_GROUND + Vector3.FORWARD.rotated(Vector3.UP, TAU * n / 8.0) * 2.2)
+	var far: int = _spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -7.0))
+	give(&"blade_orbit")
+	await frames(FIRST_STROKE)
+	check("one slash cuts everyone round the player", _count_hurt() == 8, "%d of 8" % _count_hurt())
+	check("and nobody outside the circle", horde.get_agent_health(far) == TOUGH)
+	check("no sword is seen", _get_move().find_children("*", "SpiritSword", true, false).is_empty())
+	remove_abilities()
+
+	await _reset()
+	var away: int = _spawn_still(OPEN_GROUND + Vector3(0.0, 0.0, -9.0))
+	give(&"blade_orbit", 3)
+	await frames(FIRST_STROKE)
+	check("Homing Steel goes round somebody far away", horde.get_agent_health(away) < TOUGH)
+	remove_abilities()
+
+	await _reset()
 	for n in 6:
-		spawn_tough(Vector3(6.0 * cos(n), 0.0, 3.0 + 6.0 * sin(n)))
+		_spawn_still(Vector3(6.0 * cos(n), 0.0, 3.0 + 6.0 * sin(n)))
 	give(&"blade_orbit", 4)
 	await frames(130)
 	check("Steel Blossom takes arms and legs", _count_flag(HordeBodies.Flag.FELLED) >= 5, "%d of 6 felled" % _count_flag(HordeBodies.Flag.FELLED))
@@ -91,7 +110,10 @@ func _test_piercing_thrust() -> void:
 	var beside: int = _spawn_still(OPEN_GROUND + Vector3(2.5, 0.0, -3.0))
 	give(&"piercing_thrust")
 	await frames(FIRST_STROKE)
-	check("it goes through everyone in its line", _count_hurt() == 4, "%d of 4" % _count_hurt())
+	check("it pierces one enemy, the nearest", _count_hurt() == 1 and horde.get_agent_health(0) < TOUGH, "%d of 4" % _count_hurt())
+	raise(&"piercing_thrust", "pierce", 3)
+	await frames(FIRST_STROKE)
+	check("more pierce, and it goes through the line", _count_hurt() == 4, "%d of 4" % _count_hurt())
 	check("and nobody beside it", horde.get_agent_health(beside) == TOUGH)
 	remove_abilities()
 
@@ -160,14 +182,3 @@ func _count_most(type: String, ticks: int) -> int:
 		await physics_frame
 		most = maxi(most, _find_swords(type).size())
 	return most
-
-
-## How many slashes begin within so many ticks.
-func _count_sweeps(ticks: int) -> int:
-	var seen: Dictionary = {}
-	for n in ticks:
-		await physics_frame
-		for node in _get_move().get_children():
-			if node is SeveringSweep:
-				seen[node.get_instance_id()] = true
-	return seen.size()

@@ -42,17 +42,22 @@ func _ready() -> void:
 
 
 func add(place: Vector3, body_scale: float) -> void:
+	if smoke(place + Vector3.UP * 0.25, body_scale, _SMOKE_TIME) and _twitching.size() < _MAX_TWITCHES:
+		_twitching.append([place, 0.45, 3])
+
+
+## A wisp of smoke. False if there has been enough of it lately.
+func smoke(place: Vector3, body_scale: float, seconds: float = 0.5) -> bool:
 	if _allowance < 1.0:
-		return
+		return false
 	_allowance -= 1.0
 	var emitter: GPUParticles3D = _emitters[_next]
-	emitter.global_position = place + Vector3.UP * 0.25
+	emitter.global_position = place
 	emitter.scale = Vector3.ONE * body_scale
 	emitter.emitting = true
-	_ends[_next] = _SMOKE_TIME
+	_ends[_next] = seconds
 	_next = (_next + 1) % _EMITTERS
-	if _twitching.size() < _MAX_TWITCHES:
-		_twitching.append([place, 0.45, 3])
+	return true
 
 
 func _process(delta: float) -> void:

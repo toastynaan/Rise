@@ -48,7 +48,7 @@ var _clock: float = randf() * 9.0
 
 func _ready() -> void:
 	top_level = true
-	_sword = SpiritSword.make(SwordForge.Shape.LEAF, length, school)
+	_sword = SpiritSword.make(length, school)
 	add_child(_sword)
 	_ribbon = SwordRibbon.make(school)
 	add_child(_ribbon)

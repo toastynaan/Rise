@@ -7,7 +7,7 @@ extends Node3D
 ##   shards.fly(from, direction, hit)      then set pierce, range_left, ...
 ##   shards.hang(from, over, hit, 1.0)     flies up, hangs, falls after 1 s
 ##   shards.drop(place, hit, 2.0, 1.8)     a block 2 m wide falls, hurts 1.8 m
-##   shards.call_back(&"ice_shards", hit)  the stuck ones fly again
+##   shards.call_back(&"water_bolt", hit)  the stuck ones fly again
 ##
 ## At most CAPACITY exist at once. New ones are then left out (null).
 ## FrostShardsView draws them.
@@ -117,6 +117,7 @@ static func weaken(hit: HitInfo, share: float) -> HitInfo:
 	weaker.school = hit.school
 	weaker.kind = hit.kind
 	weaker.force = hit.force * share
+	weaker.is_ice = hit.is_ice
 	weaker.status = hit.status
 	weaker.status_time = hit.status_time
 	weaker.status_power = hit.status_power
@@ -165,18 +166,23 @@ func _fly_on(shard: FrostShard, delta: float) -> bool:
 	shard.position += shard.direction * step
 	shard.range_left -= step
 	if _strike_along(shard, from):
-		FrostFx.chips(self, shard.position)
-		return true
+		return _leave(shard)
 	if shard.range_left > 0.001 and _horde.nav.is_walkable_at(shard.position):
 		return false
 	shard.position = from
 	if shard.fetch != null and shard.fetch.turn(shard):
 		return false
-	if not shard.sticks or count_stuck(shard.hit.source) >= MAX_STUCK:
-		FrostFx.chips(self, from)
-		return true
-	_stick(shard)
-	return false
+	return _leave(shard)
+
+
+## It is spent. It breaks, or stays in the floor for the next volley (Ice Garden).
+## Returns true when it is gone.
+func _leave(shard: FrostShard) -> bool:
+	if shard.sticks and count_stuck(shard.hit.source) < MAX_STUCK:
+		_stick(shard)
+		return false
+	FrostFx.chips(self, shard.position)
+	return true
 
 
 ## Hits what it passes. Returns true when it can pass through no more.
@@ -255,11 +261,7 @@ func _fall(shard: FrostShard, delta: float) -> bool:
 		GameEvents.camera_shake_requested.emit(0.12)
 		Sfx.play(&"impact", -5.0)
 		return true
-	FrostFx.chips(self, shard.position)
-	if shard.sticks and count_stuck(shard.hit.source) < MAX_STUCK:
-		_stick(shard)
-		return false
-	return true
+	return _leave(shard)
 
 
 func _get_floor(place: Vector3) -> float:

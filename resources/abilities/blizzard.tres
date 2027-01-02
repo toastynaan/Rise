@@ -101,7 +101,7 @@ id = &"the_rink"
 tier = 3
 fusion = &"glacial_cataclysm"
 title = "The Rink"
-text = "The storm leaves smooth ice for four seconds. Enemies on it slide when Force pushes them, Frozen or not."
+text = "The storm leaves smooth ice for four seconds. Enemies on it slide when Gravity pushes them, Frozen or not."
 assign = {"rink": 4.0}
 
 [sub_resource type="Resource" id="m_march_in_white"]

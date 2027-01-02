@@ -6,7 +6,7 @@ extends TraitRule
 ##   The dead rise     an enemy that dies Burning gets up as a burning
 ##                     skeleton. See BurningDead. Those their explosions kill
 ##                     stay down
-##   Ember Guard       with Raise Dead's form, a warrior that falls explodes.
+##   Ember Guard       with Raise Warrior's form, a warrior that falls explodes.
 ##                     That its blows burn is in ArmySim.make_hit()
 
 const _GUARD_STRENGTH: float = 1.3

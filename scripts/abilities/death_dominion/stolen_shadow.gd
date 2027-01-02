@@ -1,6 +1,6 @@
 class_name StolenShadow
 extends RefCounted
-## Stolen Shadow, what Death Dominion makes of the Shadow Assassin. The stab
+## Stolen Shadow, what Death Dominion makes of the Raise Rogue. The stab
 ## cuts the target's shadow loose. It stands up and fights its owner for six
 ## seconds. One at a time. The shadow of a heavy enemy or a boss is as strong
 ## as an Undead Knight, never stronger.

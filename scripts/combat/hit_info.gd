@@ -44,6 +44,14 @@ var finds_gap: bool = false
 var opens_both: bool = false
 ## A normal enemy it kills comes apart at every joint.
 var shreds: bool = false
+## A body it kills stays in one piece, however hard the hit was.
+var keeps_whole: bool = false
+## Hard ice struck. About half of those it kills break apart, even if they were only
+## Chilled. Whoever is Frozen always does. See IceShatter.
+var is_ice: bool = false
+## Which way it goes through a body that it kills: that leaves a burnt hole in the
+## chest. Zero leaves none. Flat and normalized. Lightning Spear.
+var bore: Vector3 = Vector3.ZERO
 ## The cut lands a second time at once (Whetstone).
 var strikes_twice: bool = false
 ## The cut lands again from the other side (Untouched). That last cut
@@ -74,6 +82,13 @@ var status_time: float = 0.0
 ## What the status needs: burn damage per second, the share of speed a
 ## chill takes, arc damage, and so on. See HordeStatus.apply().
 var status_power: float = 0.0
+## Lightning: seconds that the current holds its target still. It also burns, for
+## `status_time` at `status_power` damage a second. See Electrocution.
+var stun_time: float = 0.0
+## Lightning: the share of its speed that the target loses, for `status_time`. A hit
+## with this is a steady current. It lights the body up, but the body does not jerk,
+## and a charge on it is not set off.
+var slow: float = 0.0
 ## True for a freeze that ignores how many may be Frozen at once.
 var freezes_all: bool = false
 ## How many wounds it opens on a target that survives. See Wounds.

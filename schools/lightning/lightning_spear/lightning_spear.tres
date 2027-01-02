@@ -1,0 +1,106 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/lightning/lightning_spear/lightning_spear.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_shots"]
+script = ExtResource("up")
+stat = "shots"
+label = "Thunderbolts"
+amount = 1.0
+max_steps = 2
+rank_gap = 9
+weight = 1.5
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies it goes through"
+amount = 1.0
+max_steps = 2
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.5
+max_steps = 12
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.07
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Speed"
+amount = 4.0
+max_steps = 4
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.2
+max_steps = 6
+
+[sub_resource type="Resource" id="m_barbed"]
+script = ExtResource("ms")
+id = &"barbed"
+tier = 1
+title = "Barbed"
+text = "The thunderbolt goes through the first enemy and hits one more."
+add = {"pierce": 1.0}
+
+[sub_resource type="Resource" id="m_both_hands"]
+script = ExtResource("ms")
+id = &"both_hands"
+tier = 2
+title = "Both Hands"
+text = "Throws a second thunderbolt at another enemy.\nEach deals 15% less."
+add = {"shots": 1.0}
+scale = {"damage": 0.85}
+
+[sub_resource type="Resource" id="m_heavy_bolt"]
+script = ExtResource("ms")
+id = &"heavy_bolt"
+tier = 2
+title = "Heavy Bolt"
+text = "Hits 70% harder and stuns half as long again.\nIt comes 20% slower."
+scale = {"damage": 1.7, "stun": 1.5, "cooldown": 1.2}
+
+[sub_resource type="Resource" id="m_white_hot"]
+script = ExtResource("ms")
+id = &"white_hot"
+tier = 3
+title = "White-Hot"
+text = "Whoever it hits burns twice as hot."
+scale = {"status_power": 2.0}
+
+[sub_resource type="Resource" id="m_wrath"]
+script = ExtResource("ms")
+id = &"wrath"
+tier = 4
+title = "Wrath"
+text = "Every fourth throw is a great thunderbolt. It hits twice as hard, and everyone within 2.6 m with it."
+assign = {"great": 4.0, "great_reach": 2.6}
+
+[resource]
+script = ExtResource("1")
+id = &"lightning_spear"
+display_name = "Lightning Spear"
+school = 5
+kind = 0
+behaviour = ExtResource("2")
+status = 3
+summary = "Throws a thunderbolt at the nearest enemy. It flies very fast and straight, stuns the one it hits and burns it."
+base_values = {"damage": 17.0, "cooldown": 1.25, "range": 16.0, "speed": 46.0, "shots": 1.0, "pierce": 1.0, "stun": 0.8, "status_time": 3.0, "status_power": 3.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_shots"), SubResource("u_pierce"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_speed"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_barbed"), SubResource("m_both_hands"), SubResource("m_heavy_bolt"), SubResource("m_white_hot"), SubResource("m_wrath")])

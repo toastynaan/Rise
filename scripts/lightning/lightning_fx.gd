@@ -5,6 +5,7 @@ extends Node3D
 ##   LightningFx.strike(self, place, radius)  a bolt from the sky
 ##   LightningFx.strike(self, place, radius, 2.0)  a huge one
 ##   LightningFx.burst(self, place, radius)   a ring over the floor and sparks
+##   LightningFx.impact(self, place)          where a bolt hits a body
 ##   LightningFx.sparks(self, place)          a spray of sparks
 ##   LightningFx.flash(self, place, reach)    a short light, if one is due
 ##
@@ -25,7 +26,9 @@ const _RING_TIME: float = 0.3
 const _EMITTERS: int = 16
 const _SPARKS_PER_SECOND: float = 30.0
 const _SKY: float = 15.0
-const _LIGHT_COLOR: Color = Color(1.0, 0.93, 0.68)
+const _LIGHT_COLOR: Color = Color(0.5, 0.72, 1.0)
+## A strike wider than this also shows a ring.
+const _RING_FROM: float = 1.5
 
 var _rings: Array[MeshInstance3D] = []
 var _emitters: Array[GPUParticles3D] = []
@@ -48,15 +51,34 @@ static func strike(source: Node, at: Vector3, radius: float, size: float = 1.0) 
 	var is_big: bool = size > 1.4
 	if is_big or fx._bright_allowance >= 1.0:
 		fx._bright_allowance -= 1.0
-		LightningBolts.draw(source, sky, at, 0.55 * size, 0.2 + 0.06 * size, 0.75)
-		if is_big:
-			LightningBolts.draw(source, sky + Vector3(1.5, 0.0, -1.0), at, 0.4 * size, 0.3, 1.0)
-		fx._show_ring(at, maxf(radius, 0.8))
+		LightningBolts.draw(source, sky, at, 0.5 * size, 0.28 + 0.06 * size, 1.0)
+		LightningBolts.draw(source, sky + Vector3(1.5, 0.0, -1.0), at, 0.3 * size, 0.2, 0.7)
+		ElectricGlows.add(source, at + Vector3.UP * 0.25, (1.0 + radius * 0.4) * size, 0.2)
+		ElectricGlows.add(source, at, (1.5 + radius * 0.7) * size, 0.34, true)
+		splay(source, at + Vector3.UP * 0.08, (1.5 + radius * 0.6) * size, 6)
+		if radius > _RING_FROM:
+			fx._show_ring(at, radius)
 		fx._show_flash(at, 5.0 + radius * 2.0, minf(size, 1.7))
 	else:
 		LightningBolts.draw(source, sky, at, 0.26, 0.13, 0.35)
 	fx._show_sparks(at + Vector3.UP * 0.2)
 	FloorCharges.of(source).burn(at, clampf(radius, 0.7, 3.5))
+
+
+## Short arcs that shoot out of a place, up and to all sides.
+static func splay(source: Node, at: Vector3, reach: float, count: int) -> void:
+	var turn: float = randf() * TAU
+	for n in count:
+		var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, turn + TAU * (n + randf_range(-0.3, 0.3)) / count)
+		var out: Vector3 = way * reach * randf_range(0.5, 1.1) + Vector3.UP * reach * randf_range(0.05, 0.75)
+		LightningBolts.draw(source, at, at + out, randf_range(0.13, 0.24), randf_range(0.16, 0.3), 0.5)
+
+
+## Where a bolt hits a body, in the air.
+static func impact(source: Node, at: Vector3, size: float = 1.0, arcs: int = 4) -> void:
+	ElectricGlows.add(source, at, 0.85 * size, 0.18)
+	splay(source, at, 1.05 * size, arcs)
+	_find(source)._show_sparks(at)
 
 
 static func burst(source: Node, at: Vector3, radius: float) -> void:
@@ -171,18 +193,18 @@ func _restart(visual: Node3D) -> Tween:
 func _make_emitter() -> GPUParticles3D:
 	var process: ParticleProcessMaterial = ParticleProcessMaterial.new()
 	process.direction = Vector3.UP
-	process.spread = 85.0
+	process.spread = 70.0
 	process.initial_velocity_min = 3.0
-	process.initial_velocity_max = 10.0
+	process.initial_velocity_max = 11.0
 	process.gravity = Vector3(0.0, -20.0, 0.0)
 	process.scale_min = 0.5
 	process.scale_max = 1.2
 	process.scale_curve = FrostLook.shrink_over_life()
 	var spark: BoxMesh = BoxMesh.new()
-	spark.size = Vector3(0.032, 0.26, 0.032)
+	spark.size = Vector3(0.011, 0.24, 0.011)
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = SchoolPaint.MID[Schools.School.LIGHTNING]
+	material.albedo_color = Color(0.9, 1.5, 2.4)
 	spark.material = material
 	var emitter: GPUParticles3D = GPUParticles3D.new()
 	emitter.process_material = process

@@ -67,7 +67,7 @@ func _test_limits() -> void:
 	check("twenty at most", burning.get_count() == BurningDead.MOST, "%d" % burning.get_count())
 	await _reset()
 	for n in 44:
-		army.raise_passing(Vector3(n % 8 - 4.0, 0.0, 6.0 + n / 8), 30.0, &"raise_dead")
+		army.raise_passing(Vector3(n % 8 - 4.0, 0.0, 6.0 + n / 8), 30.0, &"raise_warrior")
 	for n in 12:
 		_kill(Vector3(n % 6 - 3.0, 0.0, -4.0), true)
 	check("never past the army's limit, and nobody is pushed out", army.get_count() == ArmySim.MAX_BODIES and burning.get_count() == 6, "%d burning of %d" % [burning.get_count(), army.get_count()])
@@ -76,7 +76,7 @@ func _test_limits() -> void:
 func _test_ember_guard() -> void:
 	section("Ember Guard")
 	await _reset()
-	_take(&"raise_dead", 3)
+	_take(&"raise_warrior", 3)
 	await _until(func() -> bool: return army.count_of(ArmySim.Unit.WARRIOR) >= 1, 120)
 	await frames(60)
 	var warrior: Summon = army.get_warriors()[0]
@@ -94,7 +94,7 @@ func _test_ember_guard() -> void:
 func _test_pyre_archers() -> void:
 	section("Pyre Archers")
 	await _reset()
-	_take(&"shadow_archer", 3)
+	_take(&"raise_archer", 3)
 	for n in 9:
 		_spawn_still(Vector3(n % 3 * 1.1 - 1.1, 0.0, -2.0 - n / 3 * 1.1))
 	await _until(func() -> bool: return _count_burning() >= 1, 900)
@@ -126,7 +126,7 @@ func _test_funeral_pyre() -> void:
 	check("it burns those near it", await _wait(func() -> bool: return _count_burning() >= 3, 120))
 	pyre.free()
 	await _reset()
-	_take(&"raise_dead", 0)
+	_take(&"raise_warrior", 0)
 	await _until(func() -> bool: return army.count_of(ArmySim.Unit.WARRIOR) >= 1, 120)
 	await frames(60)
 	silence_abilities()

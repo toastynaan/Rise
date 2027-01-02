@@ -173,7 +173,7 @@ func _test_sworn_knife() -> void:
 	await _begin_pair(&"tomb_templar")
 	for n in 3:
 		await _ready_up()
-		var ability: Ability = _use_form(&"shadow_assassin")
+		var ability: Ability = _use_form(&"raise_rogue")
 		if not await _wait_for(func() -> bool: return army.count_of(ArmySim.Unit.ASSASSIN) > 0, 300):
 			_raise(player.global_position + Vector3(0.0, 0.0, 1.0), ArmySim.Unit.ASSASSIN)
 		await frames(100)

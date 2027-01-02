@@ -114,7 +114,7 @@ func _test_rally() -> void:
 		await _start()
 		health.invulnerable = true
 		await _hold_crowd(player.global_position + Vector3(0.0, 0.0, -6.0), 8, 1.0)
-		var ability: Ability = _fused(&"ball_lightning", 1)
+		var ability: Ability = _fused(&"lightning_ball", 1)
 		await _wait_for(func() -> bool: return not _find_all("LightningBall").is_empty(), 60)
 		ability.set_physics_process(false)
 		var ball: LightningBall = _find_all("LightningBall")[0]
@@ -131,7 +131,7 @@ func _test_rally() -> void:
 	await _hold_crowd(player.global_position + Vector3(0.0, 0.0, -6.0), 8, 1.0)
 	barrier.break_now(&"test")
 	barrier.set("_broken_left", 9.0)
-	var last: Ability = _fused(&"ball_lightning", 1)
+	var last: Ability = _fused(&"lightning_ball", 1)
 	await _wait_for(func() -> bool: return not _find_all("LightningBall").is_empty(), 60)
 	last.set_physics_process(false)
 	await frames(200)
@@ -143,7 +143,7 @@ func _test_pulse() -> void:
 	section("Second Pulse")
 	for n in 3:
 		await _start()
-		var field: Ability = _fused(&"electric_field", 1)
+		var field: Ability = _fused(&"lightning_area", 1)
 		field.set("_cooldown_left", 1000.0)
 		var edge: int = _stand(Vector3(5.8, 0.0, -2.0))
 		var through: int = await _run_lane(3, 25)

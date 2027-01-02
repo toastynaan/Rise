@@ -64,7 +64,7 @@ Why it is not Glacier Breaker: that is one row of ice toward one group. This is 
 | Legendary | **Millstone:** a boulder that has finished its roll comes to the player and grinds around them in a wide circle for five seconds. One at a time. |
 
 Ranks raise: damage, cooldown, distance, size, speed.
-Why it is not Telekinetic Grasp: nothing is lifted or thrown at a target. The player aims it by choosing where to run.
+Why it is not Gravity Throw: nothing is lifted or thrown at a target. The player aims it by choosing where to run.
 **Limit:** bosses stop a boulder and take its damage.
 
 ### Quake
@@ -280,7 +280,7 @@ All five below are new (N), except the abilities being transformed, which keep t
 
 | Piece | What it does |
 |---|---|
-| Shadow Archer → Tower Watch | Up to two archers climb each tomb. From up there they shoot twice as far, and the swarm cannot touch them |
+| Raise Archer → Tower Watch | Up to two archers climb each tomb. From up there they shoot twice as far, and the swarm cannot touch them |
 | Bone Colossus → Tomb Bearer | The Colossus carries a tomb on its back, so one piece of the city walks with the army. It counts as one of the three and falls when the Colossus does |
 | Rampart → Catacomb Wall | Up to six passing dead stand in niches in the wall and stab whoever presses against it. When the wall falls, they step out and fight on for eight seconds |
 | New: **Pallbearers** | Every 16 s, six of the passing dead lift a huge stone coffin and carry it 15 m straight through the thickest group, trampling light enemies. Where they set it down, it becomes a tomb if there is room for one. Otherwise it breaks into three loose stones |

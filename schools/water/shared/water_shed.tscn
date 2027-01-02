@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schools/water/shared/water_shed.gd" id="script"]
+[ext_resource type="Script" path="res://schools/shared/shed_batch.gd" id="batch"]
+[ext_resource type="Shader" path="res://schools/water/shared/drop.gdshader" id="drop"]
+[ext_resource type="Shader" path="res://schools/water/shared/jet.gdshader" id="jet"]
+
+[sub_resource type="SphereMesh" id="bead"]
+radius = 1.0
+height = 2.0
+radial_segments = 8
+rings = 5
+
+[sub_resource type="CylinderMesh" id="rope"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 2.0
+radial_segments = 6
+rings = 16
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="drop_look"]
+shader = ExtResource("drop")
+
+[sub_resource type="ShaderMaterial" id="jet_look"]
+shader = ExtResource("jet")
+
+[sub_resource type="ShaderMaterial" id="dark_drop_look"]
+shader = ExtResource("drop")
+shader_parameter/dark = 1.0
+
+[sub_resource type="ShaderMaterial" id="dark_jet_look"]
+shader = ExtResource("jet")
+shader_parameter/dark = 1.0
+
+[sub_resource type="MultiMesh" id="drop_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("bead")
+
+[sub_resource type="MultiMesh" id="jet_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("rope")
+
+[sub_resource type="MultiMesh" id="dark_drop_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("bead")
+
+[sub_resource type="MultiMesh" id="dark_jet_batch"]
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("rope")
+
+[node name="WaterShed" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Drops" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("drop_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("drop_batch")
+script = ExtResource("batch")
+most = 900
+life_time = 0.6
+drag = 0.9
+fall = 19.0
+
+[node name="Jets" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("jet_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("jet_batch")
+script = ExtResource("batch")
+most = 320
+life_time = 0.4
+drag = 2.4
+fall = 15.0
+rope_time = 0.13
+
+[node name="DarkDrops" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("dark_drop_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("dark_drop_batch")
+script = ExtResource("batch")
+most = 260
+life_time = 0.6
+drag = 0.9
+fall = 19.0
+
+[node name="DarkJets" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("dark_jet_look")
+cast_shadow = 0
+extra_cull_margin = 16384.0
+multimesh = SubResource("dark_jet_batch")
+script = ExtResource("batch")
+most = 120
+life_time = 0.4
+drag = 2.4
+fall = 15.0
+rope_time = 0.13

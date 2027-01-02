@@ -53,11 +53,11 @@ func _test_thrown_bodies() -> void:
 		for n in 4:
 			spawn_tough(Vector3(1.2, 0.0, -6.0 - n))
 		if is_flat:
-			TrainingBuild.set_ability(player, &"telekinetic_grasp", 3, 0, 1, true)
-			horde.bodies.force.flight.flat_source = &"telekinetic_grasp"
+			TrainingBuild.set_ability(player, &"gravity_throw", 3, 0, 1, true)
+			horde.bodies.force.flight.flat_source = &"gravity_throw"
 			silence_abilities()
 		var body: int = spawn_tough(Vector3(0.0, 0.0, -4.0))
-		horde.bodies.force.lob(body, Vector3(0.0, 0.0, -14.0), 10.0, 0.1, &"telekinetic_grasp")
+		horde.bodies.force.lob(body, Vector3(0.0, 0.0, -14.0), 10.0, 0.1, &"gravity_throw")
 		await frames(20)
 		if is_flat:
 			check("Spinning Throw reaches 1.5 m to the side", _count_hurt() >= 4, "%d hurt" % _count_hurt())
@@ -73,9 +73,9 @@ func _test_thrown_bodies() -> void:
 	for n in 6:
 		spawn_tough(Vector3(-1.0 + n % 3, 0.0, -9.0))
 	horde.bodies.force.flight.flat_source = &""
-	TrainingBuild.set_ability(player, &"telekinetic_grasp", 3, 0, 0, true)
+	TrainingBuild.set_ability(player, &"gravity_throw", 3, 0, 0, true)
 	await frames(80)
-	check("Telekinetic Grasp throws them so by itself", horde.bodies.force.flight.flat_source == &"telekinetic_grasp" and player.damage_log.get_amount(&"telekinetic_grasp") > 0.0)
+	check("Gravity Throw throws them so by itself", horde.bodies.force.flight.flat_source == &"gravity_throw" and player.damage_log.get_amount(&"gravity_throw") > 0.0)
 	remove_abilities()
 
 
@@ -131,7 +131,7 @@ func _test_thresher() -> void:
 	var brute: int = horde.get_count() - 1
 	horde.agents.healths[brute] = TOUGH
 	horde.agents.max_healths[brute] = TOUGH
-	var ability: Ability = TrainingBuild.set_ability(player, &"gravity_well", 3, 0, 0, true)
+	var ability: Ability = TrainingBuild.set_ability(player, &"force_crush", 3, 0, 0, true)
 	ability.set("_cooldown_left", 0.0)
 	await frames(45)
 	var before: Vector3 = horde.get_agent_position(0)
@@ -150,13 +150,13 @@ func _test_thresher() -> void:
 	await _reset()
 	for n in 10:
 		spawn_tough(Vector3(0.0, 0.0, -6.0) + Vector3(cos(n), 0.0, sin(n)))
-	ability = TrainingBuild.set_ability(player, &"gravity_well", 4, 1, 0, true)
+	ability = TrainingBuild.set_ability(player, &"force_crush", 4, 1, 0, true)
 	ability.set("_cooldown_left", 0.0)
 	await frames(60)
 	silence_abilities()
 	await frames(420)
 	remove_abilities()
-	check("at Legendary it still ends in a Falling Sky", player.damage_log.get_amount(&"gravity_well") > 0.0)
+	check("at Legendary it still ends in a Falling Sky", player.damage_log.get_amount(&"force_crush") > 0.0)
 
 
 func _test_heaven_sword() -> void:

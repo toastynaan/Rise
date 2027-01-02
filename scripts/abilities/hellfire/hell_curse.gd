@@ -4,7 +4,7 @@ extends RefCounted
 ## bleeds at once is Cursed. The fire on it drains its life into the player.
 ##
 ## The healing goes through PlayerBlood, so it obeys the same limit as every
-## other Blood power. Blood Lance calls step() on every tick.
+## other Blood power. Blood Spear calls step() on every tick.
 
 const _BEAT: float = 0.5
 const _RANGE: float = 18.0

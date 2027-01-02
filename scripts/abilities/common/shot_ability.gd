@@ -1,5 +1,5 @@
 extends Ability
-## Fires bolts that burst on the first enemy they reach. Psychic Bolt,
+## Fires bolts that burst on the first enemy they reach. Force Push,
 ## Fireball, Ice Shards and Soul Shards are this script
 ## with different numbers. The ability's school gives the bolts their colour, and its
 ## status (if it has one) rides on every burst.

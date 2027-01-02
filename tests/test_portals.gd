@@ -82,17 +82,13 @@ func _test_enemies() -> void:
 
 func _test_shots() -> void:
 	section("Shots")
-	for id: StringName in [&"severing_slash", &"blade_barrage", &"psychic_bolt", &"fireball", &"soul_shards", &"ice_shards", &"void_orb", &"blood_lance"]:
+	for id: StringName in [&"severing_slash", &"blade_barrage", &"force_push", &"fireball", &"soul_shards", &"water_bolt", &"void_orb", &"blood_spear"]:
 		await _reset()
 		_open()
 		await _hold_crowd(FAR, 12, 2.4)
-		var tier: int = 0
-		if id == &"severing_slash":
-			# Only from Legendary on does its edge fly.
-			tier = AbilityTier.Tier.LEGENDARY
-		_use(id, tier, 0, 1)
+		_use(id, 0, 0, 1)
 		check("%s goes through" % id, await _wait_for(func() -> bool: return player.damage_log.get_amount(id) > 0.0 and _get_loss_at(FAR, 6.0) > 0.0, 420))
-	for id: StringName in [&"lightning_bolt", &"chain_lightning"]:
+	for id: StringName in [&"lightning_strike", &"chain_lightning"]:
 		await _reset()
 		_open()
 		await _hold_crowd(FAR, 8, 2.0)
@@ -153,7 +149,7 @@ func _test_summons() -> void:
 	await _reset()
 	_open()
 	await _hold_crowd(FAR, 12, 2.5)
-	var warrior: Summon = army.raise_passing(NEAR + Vector3(1.5, 0.0, 1.0), 20.0, &"raise_dead")
+	var warrior: Summon = army.raise_passing(NEAR + Vector3(1.5, 0.0, 1.0), 20.0, &"raise_warrior")
 	check("one with nobody to fight takes the short way", await _wait_for(func() -> bool: return warrior.position.distance_to(FAR) < 4.0, 300), "%s" % warrior.position)
 	army.dismiss(warrior)
 

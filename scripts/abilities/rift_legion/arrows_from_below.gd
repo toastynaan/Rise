@@ -4,7 +4,7 @@ extends RefCounted
 ## grave close by. The arrow flies up out of the grave with the most enemies
 ## around it. Each arrow does this once.
 ##
-## Owned by the Shadow Archer ability, which calls step() every tick.
+## Owned by the Raise Archer ability, which calls step() every tick.
 ## ArmyCombat asks shoot() before each shot.
 
 const _NEAR: float = 11.0

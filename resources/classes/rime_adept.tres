@@ -42,5 +42,5 @@ passives = Array[StringName]([&"strong", &"vast", &"lasting"])
 primary_skill = &"sheer_ice"
 movement_skill = &""
 steps = Array[ExtResource("2")]([SubResource("s0"), SubResource("s1"), SubResource("s2")])
-replaces = {&"psychic_bolt": &"bank_shot", &"ice_shards": &"break_shot"}
+replaces = {&"force_push": &"bank_shot", &"water_bolt": &"break_shot"}
 merged_ability = &"glacier_heart"

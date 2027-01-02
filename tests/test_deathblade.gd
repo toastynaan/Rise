@@ -117,7 +117,7 @@ func _test_two_executioners() -> void:
 func _test_blade_in_the_back() -> void:
 	section("Blade in the Back")
 	await _reset()
-	_set_fusion_ability(&"shadow_assassin")
+	_set_fusion_ability(&"raise_rogue")
 	var enemy: int = spawn_tough(OPEN_GROUND + Vector3(0.0, 0.0, -5.0))
 	horde.agents.speeds[enemy] = 0.0
 	var ticks_up: int = 0
@@ -128,13 +128,13 @@ func _test_blade_in_the_back() -> void:
 		if n % 30 == 0:
 			player.offense.report_cut(AHEAD)
 		for summon in army.summons:
-			if summon.is_up() and summon.unit == ArmySim.Unit.ASSASSIN:
+			if summon.is_up() and not summon.is_unseen and summon.unit == ArmySim.Unit.ASSASSIN:
 				ticks_up += 1
 				was_behind = was_behind or summon.position.z < OPEN_GROUND.z - 5.5
 				last_copy = maxi(last_copy, summon.copied_at)
 	check("the assassin stays behind its target", ticks_up > 110 and was_behind, "%d ticks" % ticks_up)
 	check("it copies the player's cut from there", last_copy > 0)
-	check("and hides again", _count_up(ArmySim.Unit.ASSASSIN) == 0 or ticks_up < 260)
+	check("and is unseen again after", ticks_up < 300, "%d ticks" % ticks_up)
 
 
 func _test_field_of_swords() -> void:

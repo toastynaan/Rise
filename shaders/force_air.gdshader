@@ -7,7 +7,7 @@ render_mode unshaded, cull_back, depth_draw_never, shadows_disabled;
 #include "res://shaders/paint.gdshaderinc"
 
 uniform sampler2D screen : hint_screen_texture, filter_linear;
-uniform vec4 tint : source_color = vec4(0.85, 0.72, 0.43, 1.0);
+uniform vec4 tint : source_color = vec4(0.455, 0.518, 1.0, 1.0);
 uniform float bend = 0.03;
 uniform float glow = 0.5;
 // How sharp the glowing rim is.
@@ -25,6 +25,6 @@ void fragment() {
 	float band = hard(0.66 + (1.0 - opacity) * 0.2 + ripple, away);
 	float line = hard(0.82 + ripple, away);
 	vec3 color = mix(behind, mix(behind, tint.rgb, 0.45), band * strong);
-	ALBEDO = mix(color, mix(tint.rgb, vec3(1.0, 0.97, 0.85), 0.55), line * strong);
+	ALBEDO = mix(color, mix(tint.rgb, vec3(0.93, 0.95, 1.0), 0.55), line * strong);
 	ALPHA = clamp(opacity * 1.5, 0.0, 1.0) * step(0.02, 1.0 - away);
 }

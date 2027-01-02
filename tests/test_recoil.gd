@@ -226,7 +226,7 @@ func _count_hanging(ability: Ability) -> int:
 func _test_back_blast() -> void:
 	section("Back Blast")
 	await _begin_pair(&"recoil_knight")
-	var ability: Ability = _use_form(&"kinetic_explosion")
+	var ability: Ability = _use_form(&"gravity_pulse")
 	for n in 3:
 		await _ready_up()
 		_stop(ability)

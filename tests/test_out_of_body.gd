@@ -125,7 +125,7 @@ func _test_straight_through() -> void:
 		for m in 8:
 			_spawn_marked(GROUND + Vector3(0.0, 0.0, -3.0 - m * 1.5))
 		remove_abilities()
-		TrainingBuild.set_ability(player, &"psychic_bolt", 3, 0, 1, true)
+		TrainingBuild.set_ability(player, &"force_push", 3, 0, 1, true)
 		var ability: Ability = player.loadout.get_abilities()[0]
 		ability._cooldown_left = 0.0
 		var count: int = rule.knock_count

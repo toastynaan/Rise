@@ -17,8 +17,8 @@ const _OPEN: float = 0.12
 const _CLOSED: float = 1.25
 const _THUMB: int = 4
 ## Darker than small bones: so much of it would glare.
-const _PALE: Color = Color(0.5, 0.44, 0.33)
-const _DARK: Color = Color(0.38, 0.32, 0.24)
+const _PALE: Color = Color("2c3634")
+const _DARK: Color = Color("171d1d")
 
 var _upper: MeshInstance3D
 var _fore: MeshInstance3D

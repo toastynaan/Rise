@@ -1,15 +1,15 @@
 class_name BloodBlades
 extends RefCounted
-## Blade Orbit's Crimson Edge form. Each enemy the circle kills adds a
-## blade of its blood to the circle, for a few seconds and up to six. They
-## stand between the steel ones, cut as they do, and open wounds.
+## Blade Orbit's Crimson Edge form. Each enemy the circle kills adds a slash of
+## its blood that goes on circling, for a few seconds and up to six. They open
+## wounds.
 ##
 ## Made by blade_orbit.gd, which calls step() on every tick.
 
 const MOST: int = 6
 const LIFETIME: float = 5.0
 const _HEIGHT: float = 1.0
-## The blades of blood turn this much faster than the steel ones.
+## They turn this much faster than the pace they are given.
 const _PACE: float = 1.25
 const _GROW_TIME: float = 0.18
 
@@ -45,9 +45,8 @@ func get_count() -> int:
 	return MOST - _blades.count(null)
 
 
-## `cut_along(angle)` cuts from the player out to the circle. It is not
-## called while `is_busy`, when the circle cuts in another way.
-func step(center: Vector3, radius: float, spin: float, reach: float, is_busy: bool, delta: float, cut_along: Callable) -> void:
+## `cut_along(angle)` cuts from the player out to the circle.
+func step(center: Vector3, radius: float, spin: float, reach: float, delta: float, cut_along: Callable) -> void:
 	_angle += spin * _PACE * delta
 	for n in MOST:
 		if _blades[n] == null:
@@ -59,7 +58,7 @@ func step(center: Vector3, radius: float, spin: float, reach: float, is_busy: bo
 		var angle: float = _angle + TAU * n / MOST
 		_blades[n].ride(center + Vector3.UP * _HEIGHT, radius, angle, 1.0)
 		_blades[n].cut_wait -= delta
-		if _blades[n].cut_wait <= 0.0 and not is_busy:
+		if _blades[n].cut_wait <= 0.0:
 			_blades[n].cut_wait = 2.0 * reach / maxf(spin * _PACE * radius, 1.0)
 			cut_along.call(angle)
 

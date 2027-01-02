@@ -1,7 +1,7 @@
 class_name WalkingBolt
 extends Node3D
 ## A bolt that stays lit and walks through the crowd, from one enemy to the
-## next. Made by Lightning Bolt from Legendary: create it, set the values,
+## next. Made by Lightning Strike at Mythic: create it, set the values,
 ## add it to the level.
 
 const _SPEED: float = 6.5
@@ -27,7 +27,7 @@ func _ready() -> void:
 	_struck.again_after = _AGAIN_AFTER
 	_sky = global_position + Vector3.UP * _SKY
 	_light = OmniLight3D.new()
-	_light.light_color = Color(1.0, 0.88, 0.5)
+	_light.light_color = Color(0.45, 0.68, 1.0)
 	_light.light_energy = 1.0
 	_light.omni_range = 5.0
 	_light.position.y = 1.5

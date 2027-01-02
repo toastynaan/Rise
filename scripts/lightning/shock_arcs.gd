@@ -26,6 +26,8 @@ const _FAR_PER_SECOND: float = 40.0
 const _SIGHT: float = 36.0
 const _SIGHT_SAMPLES: int = 12
 
+## False: a hit on a Shocked enemy sends no arc. Set by LightningRules.
+var is_open: bool = false
 ## How far an arc jumps, in meters.
 var reach: float = RANGE
 ## Long Arc: it goes to the farthest enemy, and hits up to twice as hard.

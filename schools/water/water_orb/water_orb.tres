@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/water/water_orb/water_orb.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_orbs"]
+script = ExtResource("up")
+stat = "orbs"
+label = "Orbs"
+amount = 1.0
+max_steps = 2
+weight = 1.5
+rank_gap = 6
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 4.6
+max_steps = 12
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Burst size"
+amount = 0.13
+max_steps = 7
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.13
+max_steps = 8
+unit = " s"
+
+[sub_resource type="Resource" id="m_pull"]
+script = ExtResource("ms")
+id = &"pull"
+tier = 1
+title = "Pull"
+text = "The orb draws light enemies near its way in."
+assign = {"pulls": 1.0}
+
+[sub_resource type="Resource" id="m_frozen_orb"]
+script = ExtResource("ms")
+id = &"frozen_orb"
+tier = 2
+title = "Frozen Orb"
+text = "The orb turns to ice. It flies slowly through the crowd, throws shards to all sides, and freezes everyone around the place where it ends."
+assign = {"iced": 2.0, "status_time": 2.0, "shards": 9.0}
+grades = Array[int]([1, 2, 2])
+
+[sub_resource type="Resource" id="m_great_orb"]
+script = ExtResource("ms")
+id = &"great_orb"
+tier = 2
+title = "Great Orb"
+text = "It stays water and is half again as big. It takes up to eight light enemies along inside and bursts at the end of its way."
+scale = {"radius": 1.5, "damage": 1.3}
+assign = {"swallows": 8.0}
+grades = Array[int]([3, 1, 1])
+
+[sub_resource type="Resource" id="m_hailstorm"]
+script = ExtResource("ms")
+id = &"hailstorm"
+tier = 3
+needs = &"frozen_orb"
+title = "Hailstorm"
+text = "It throws twice as many shards."
+scale = {"shards": 2.0}
+
+[sub_resource type="Resource" id="m_three_streams"]
+script = ExtResource("ms")
+id = &"three_streams"
+tier = 3
+needs = &"great_orb"
+title = "Three Streams"
+text = "Three small orbs fly on from its burst, each at another enemy."
+assign = {"splits": 3.0}
+
+[sub_resource type="Resource" id="m_still_winter"]
+script = ExtResource("ms")
+id = &"still_winter"
+tier = 4
+needs = &"frozen_orb"
+title = "Still Winter"
+text = "It hangs at the end of its way for two seconds and keeps throwing."
+assign = {"hangs": 2.0}
+
+[sub_resource type="Resource" id="m_whirlpool"]
+script = ExtResource("ms")
+id = &"whirlpool"
+tier = 4
+needs = &"great_orb"
+title = "Whirlpool"
+text = "Where it bursts, a whirlpool turns for two seconds. It drags light enemies in and hurts everyone in it."
+assign = {"whirlpool": 2.0}
+
+[resource]
+script = ExtResource("1")
+id = &"water_orb"
+display_name = "Water Orb"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+summary = "A big, slow ball of water. It bursts on the first enemy it touches and hurts everyone close."
+base_values = {"damage": 18.0, "cooldown": 2.3, "orbs": 1.0, "radius": 1.5, "range": 12.0, "speed": 11.0, "force": 6.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_orbs"), SubResource("u_damage"), SubResource("u_radius"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_pull"), SubResource("m_frozen_orb"), SubResource("m_great_orb"), SubResource("m_hailstorm"), SubResource("m_three_streams"), SubResource("m_still_winter"), SubResource("m_whirlpool")])

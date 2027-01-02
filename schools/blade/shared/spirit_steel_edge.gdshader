@@ -13,7 +13,7 @@ void vertex() {
 	rest = VERTEX;
 	float size = max(length(MODEL_MATRIX[2].xyz), 0.001);
 	float away = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	VERTEX += (COLOR.rgb * 2.0 - 1.0) * clamp(away * 0.0026, 0.01, 0.06) / size;
+	VERTEX += (COLOR.rgb * 2.0 - 1.0) * clamp(away * 0.0012, 0.004, 0.03) / size;
 }
 
 void fragment() {

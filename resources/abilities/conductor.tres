@@ -8,4 +8,4 @@ id = &"conductor"
 display_name = "Conductor"
 school = 5
 kind = 1
-summary = "A shock arc strikes two enemies, not one."
+summary = "A hit on a Shocked enemy sends arcs to two others, which are Shocked in turn."

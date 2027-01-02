@@ -122,7 +122,7 @@ func _test_break_shot() -> void:
 	await frames(2)
 	var shot: Array = slides.find_shot(Vector3.ZERO, 13.0)
 	check("it finds the way into the most others", not shot.is_empty() and absf((shot[1] as Vector3).x) > 0.8, str(shot[1]))
-	_take(&"ice_shards", 3)
+	_take(&"water_bolt", 3)
 	await _until(func() -> bool: return slides.slide_count >= 3, 240)
 	check("the shard breaks the group up", slides.slide_count >= 3, "%d slid" % slides.slide_count)
 
@@ -151,12 +151,12 @@ func _test_bank_shot() -> void:
 	section("Bank Shot")
 	await _reset()
 	var slides: IceSlides = IceSlides.of(self)
-	_take(&"psychic_bolt", 3)
+	_take(&"force_push", 3)
 	silence_abilities()
 	var side: Vector3 = _find_wall()
 	var body: int = _spawn_frozen(OPEN_GROUND + side * (_wall_distance - 2.5))
 	var push: HitInfo = _make_push()
-	push.source = &"psychic_bolt"
+	push.source = &"force_push"
 	horde.damage_agent(body, push, side)
 	await _until(func() -> bool: return slides.bounce_count >= 1, 60)
 	await frames(12)

@@ -1,6 +1,6 @@
 extends Ability
 ## Opens a well at the thickest group of enemies and drags them
-## together. Gravity Well (Force) is built on it.
+## together. Force Crush (Force) is built on it.
 ##
 ## Values read from the data file: cooldown, radius, duration, range,
 ## crush (damage when it closes), release (damage of the outward blast

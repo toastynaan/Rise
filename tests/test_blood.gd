@@ -5,7 +5,7 @@ extends "res://tests/test_harness.gd"
 ## Run with: tests/run_all.sh blood
 
 const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
-const ABILITIES: Array[StringName] = [&"blood_lance", &"leech_swarm", &"crimson_pool", &"hemorrhage", &"blood_rite"]
+const ABILITIES: Array[StringName] = [&"blood_spear", &"leech_swarm", &"blood_pool", &"blood_burst", &"blood_bolt", &"blood_whip", &"blood_spikes", &"crimson_chains", &"blood_scythe", &"blood_rain"]
 
 
 func _run_tests() -> void:
@@ -125,7 +125,7 @@ func _test_tiers() -> void:
 	await frames(120)
 	SpilledBlood.of(self).drink(Vector3.ZERO, 200.0)
 	spawn_tough(Vector3(0.0, 0.0, -9.0))
-	give(&"blood_lance", 1)
+	give(&"blood_spear", 1)
 	await frames(65)
 	check("Red Line wets the floor", SpilledBlood.of(self).get_count() > 5)
 	remove_abilities()
@@ -134,7 +134,7 @@ func _test_tiers() -> void:
 	spawn_tough(Vector3(0.0, 0.0, -2.0))
 	horde.spawn(1, Vector3(0.0, 0.0, -6.0))
 	horde.agents.healths[1] = TOUGH * 2.0
-	give(&"blood_lance", 2, 0)
+	give(&"blood_spear", 2, 0)
 	await frames(70)
 	check("Impale pins the toughest", horde.bodies.has(1, HordeBodies.Flag.HELD) and not horde.bodies.has(0, HordeBodies.Flag.HELD))
 	remove_abilities()
@@ -142,11 +142,11 @@ func _test_tiers() -> void:
 	await _reset()
 	for n in 6:
 		spawn_tough(Vector3(6.0 * cos(n), 0.0, -2.0 + 5.0 * sin(n)))
-	give(&"blood_lance", 5, 1)
+	give(&"blood_spear", 5, 1)
 	var hunters: int = 0
 	for n in 200:
 		await physics_frame
-		hunters = maxi(hunters, get_tree().get_nodes_in_group(BloodLanceShot.HUNTER_GROUP).size())
+		hunters = maxi(hunters, get_tree().get_nodes_in_group(BloodSpearShot.HUNTER_GROUP).size())
 	check("Heartseeker hunts, at most three at once", hunters > 0 and hunters <= 3, "%d" % hunters)
 	remove_abilities()
 
@@ -168,19 +168,26 @@ func _test_tiers() -> void:
 
 	await _reset()
 	for n in 8:
-		spawn_tough(Vector3(-1.5 + 0.8 * (n % 4), 0.0, -5.0 - (n / 4)))
-	give(&"crimson_pool", 4, 0)
-	await frames(100)
-	silence_abilities()
-	var sunk: int = 0
-	for index in horde.get_count():
-		sunk += int(horde.get_agent_position(index).y < -0.2 and horde.agents.slows[index] < 0.2)
-	check("Deep Pool: they sink and barely move", sunk >= 4, "%d of 8" % sunk)
+		spawn_tough(OPEN_GROUND + Vector3(-1.5 + 0.8 * (n % 4), 0.0, -0.8 - 0.8 * (n / 4)))
+	give(&"blood_pool", 4, 0)
+	await frames(40)
 	var had_tide: bool = false
 	for n in 420:
 		await physics_frame
 		had_tide = had_tide or arena.get_children().any(func(node: Node) -> bool: return node is RedTide)
-	check("Red Tide rises when it ends", had_tide)
+	check("Red Tide rises out of the pool", had_tide)
+	# It leaves a pool where the player was, once they are far enough away.
+	await place(OPEN_GROUND)
+	await frames(5)
+	await place(OPEN_GROUND + Vector3(6.0, 0.0, 0.0))
+	await frames(35)
+	var sunk: int = 0
+	for index in horde.get_count():
+		sunk += int(horde.get_agent_position(index).y < -0.2 and horde.agents.slows[index] < 0.2)
+	check("Deep Pool: they sink and barely move", sunk >= 4, "%d of 8" % sunk)
+	await frames(260)
+	remove_abilities()
+	await frames(3)
 	var slowed: int = 0
 	for index in horde.get_count():
 		slowed += int(horde.agents.slows[index] < 0.99)
@@ -192,9 +199,9 @@ func _test_tiers() -> void:
 	horde.wounds.open(0, 9, 5.0)
 	var beside: int = spawn_tough(Vector3(1.5, 0.0, -4.0))
 	horde.wounds.open(beside, 3, 5.0)
-	give(&"hemorrhage", 4, 1)
-	raise(&"hemorrhage", "damage", 2)
-	await frames(45)
+	give(&"blood_burst", 4, 1)
+	raise(&"blood_burst", "damage", 2)
+	await frames(75)
 	check("Bursting Heart sets off the one beside", horde.get_count() == 1 and horde.get_agent_health(0) < TOUGH - 20.0)
 	remove_abilities()
 
@@ -202,26 +209,10 @@ func _test_tiers() -> void:
 	horde.spawn(1, Vector3(0.0, 0.0, -4.0))
 	horde.agents.healths[0] = TOUGH
 	horde.wounds.open(0, 4, 5.0)
-	give(&"hemorrhage", 3, 0)
+	give(&"blood_burst", 3, 0)
 	await frames(200)
 	check("Slow Death keeps it bleeding", horde.wounds.get_count(0) >= 4, "%d wounds" % horde.wounds.get_count(0))
 	remove_abilities()
-
-	await _reset()
-	_set_health(100.0)
-	spawn_tough(Vector3(1.0, 0.0, 2.0))
-	give(&"blood_rite", 5, 0)
-	await frames(50)
-	check("Blood Rite costs health", health.get_current_health() < 95.0, "%.1f left" % health.get_current_health())
-	check("Blood Moon doubles every wound", horde.wounds.rules.weight == 2)
-	var before: float = horde.get_agent_health(0)
-	silence_abilities()
-	horde.wounds.open(0, 1, 1.0)
-	_hurt(12.0)
-	check("Red Communion shares the player's pain", before - horde.get_agent_health(0) >= 12.0)
-	remove_abilities()
-	await frames(2)
-	check("the moon goes with the ability", horde.wounds.rules.weight == 1)
 
 
 func _test_passives() -> void:
@@ -336,7 +327,7 @@ func _test_reaper() -> void:
 	player.skills.get_skill(SkillSlots.Slot.PRIMARY).make_ready()
 	player.skills.press(SkillSlots.Slot.PRIMARY)
 	await frames(45)
-	check("Blood Returned sends lances out", arena.get_children().any(func(node: Node) -> bool: return node is BloodLanceShot))
+	check("Blood Returned sends lances out", arena.get_children().any(func(node: Node) -> bool: return node is BloodSpearShot))
 	TrainingBuild.clear_class(player)
 	await frames(3)
 	check("losing the class puts the rules back", not horde.wounds.rules.is_ripe and not horde.wounds.rules.thins_blood and health.shell == 0.0)
@@ -441,3 +432,7 @@ func _reset() -> void:
 	await clear_horde()
 	await place(OPEN_GROUND)
 	player.blood.set("_healing", 0.0)
+	# What the last move left behind would wound the next enemies too.
+	for node in arena.get_children():
+		if node is RainCloud or node is ChainHook:
+			node.queue_free()

@@ -29,9 +29,14 @@ const _KNOCKBACK_SHARE: float = 0.7
 const _STAGGER_SPEED: float = 2.0
 const _STAGGER_CUT_BONUS: float = 1.5
 ## Overkill of a death that must come apart. Above DeathDirector's limit.
+## How many of those that hard ice kills break apart. The others fall as they are.
+const _ICE_BREAKS: float = 0.5
 const _SHRED_OVERKILL: float = 5.0
 ## A pulled enemy this close to the centre of the pull stops, in meters.
 const _PULL_REST_DISTANCE: float = 0.4
+## Whether the hit that kills also leaves its mark and its sparks on the body. Off
+## for now: only blood and the body itself show a death.
+const MARKS_DEATHS: bool = false
 
 var _sim: HordeSim
 var _dead: PackedInt32Array = PackedInt32Array()
@@ -92,12 +97,10 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 	health -= damage
 	# Fire or snow on a body only flickers, or the whole crowd looks white.
 	var is_lick: bool = (hit_info.school == Schools.School.FIRE or hit_info.school == Schools.School.FROST) and hit_info.force <= 0.0
-	# Lightning strikes too often for a full flash each time.
-	is_lick = is_lick or hit_info.school == Schools.School.LIGHTNING
+	# Lightning strikes too often for a full flash each time. So does Gravity Area.
+	is_lick = is_lick or hit_info.school == Schools.School.LIGHTNING or hit_info.source == &"gravity_area"
 	agents.flash_times[index] = maxf(agents.flash_times[index], MannequinSpec.FLASH_TIME * (0.3 if is_lick else 1.0))
 	agents.flash_schools[index] = hit_info.school + 1
-	if hit_info.kind == HitInfo.Kind.CUT and hit_info.school == Schools.School.BLADE and not hit_info.is_secondary:
-		SteelSparks.fire(_sim, agents.positions[index] + Vector3.UP * type.body_scale, direction)
 
 	var steel: ColdSteelRule = _sim.status.ice.steel
 	if steel != null and hit_info.kind == HitInfo.Kind.CUT and steel.note_cut(index, hit_info, direction, damage):
@@ -114,8 +117,8 @@ func _strike(index: int, hit_info: HitInfo, direction: Vector3) -> void:
 			_record(hit_info.source, health_before)
 			return
 	_record(hit_info.source, health_before - maxf(health, 0.0))
-	if not is_lick or health <= 0.0:
-		ImpactFx.show_hit(_sim, agents.positions[index] + Vector3.UP * type.body_scale * 1.05, direction, hit_info, health <= 0.0)
+	if health > 0.0 or MARKS_DEATHS:
+		_mark(index, hit_info, direction, health <= 0.0, is_lick)
 	if health > 0.0:
 		if not is_lick:
 			_sim.voices.yelp(index)
@@ -181,6 +184,17 @@ func pull(targets: PackedInt32Array, center: Vector3, speed: float) -> void:
 
 
 ## Counts the health an enemy actually lost, for the damage breakdown.
+## What the hit leaves on the body: a mark in the shape of its school, and sparks
+## where steel bites.
+func _mark(index: int, hit_info: HitInfo, direction: Vector3, is_kill: bool, is_lick: bool) -> void:
+	var chest: float = _sim.enemy_types[_sim.agents.type_ids[index]].body_scale
+	var place: Vector3 = _sim.agents.positions[index]
+	if hit_info.kind == HitInfo.Kind.CUT and hit_info.school == Schools.School.BLADE and not hit_info.is_secondary:
+		SteelSparks.fire(_sim, place + Vector3.UP * chest, direction)
+	if not is_lick or is_kill:
+		ImpactFx.show_hit(_sim, place + Vector3.UP * chest * 1.05, direction, hit_info, is_kill)
+
+
 func _record(source: StringName, amount: float) -> void:
 	if not _has_looked_for_log:
 		_has_looked_for_log = true
@@ -219,6 +233,10 @@ func _describe_death(index: int, type: EnemyType, hit_info: HitInfo, direction: 
 	death.overkill = overkill
 	if hit_info.shreds and not type.is_heavy:
 		death.overkill = maxf(overkill, _SHRED_OVERKILL)
+	if hit_info.keeps_whole:
+		death.overkill = 0.0
+	death.shatters = hit_info.is_ice and randf() < _ICE_BREAKS
+	death.bore = hit_info.bore
 	death.cut_height = hit_info.cut_height
 	death.cut_diagonal = hit_info.cut_diagonal
 	if _sim.status.marks.warrant != null and _sim.status.marks.warrant.beheaded_index == index:

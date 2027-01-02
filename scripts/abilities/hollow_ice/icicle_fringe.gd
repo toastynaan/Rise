@@ -1,9 +1,9 @@
 class_name IcicleFringe
 extends Node3D
-## Icicle Fringe, what Ice Shards becomes with Hollow Ice. The shards wait on
+## Icicle Fringe, what Water Bolt becomes with Hollow Ice. The shards wait on
 ## the edge of the barrier, points outward. Each blow fires three of them
 ## through whoever struck and into those behind. When the barrier breaks, the
-## rest fly out by themselves. Made by ice_shards.gd as its child.
+## rest fly out by themselves. Made by ice_volley.gd as a child of Water Bolt.
 ##
 ##   fringe.add(2, 12, hit, 13.0)    false if there is no room for any
 

@@ -69,7 +69,8 @@ func _test_chain() -> void:
 	for n in 3:
 		souls.add(_ahead(7.5 + n * 3.5), 0.0, 1.0, null)
 	var far: Foe = _still(_ahead(18.0))
-	_use(&"chain_lightning", 0, 0, 1)
+	# With its first jump.
+	_use(&"chain_lightning", 0, 0, 2)
 	check("it crosses a gap over three souls", await _wait_for(func() -> bool: return _is_hurt(far), 120))
 	remove_abilities()
 	var first: float = TOUGH - horde.agents.healths[near.get_index()]
@@ -142,7 +143,7 @@ func _test_ghost_ball() -> void:
 		souls.add(_ahead(3.5) + _around(n, 8, 1.4), 0.0, 1.0, null)
 	_still(_ahead(9.0))
 	# The Great Ball: a Scatter ball breaks into three when it is hit.
-	_use_fusion(&"ball_lightning", 1)
+	_use_fusion(&"lightning_ball", 1)
 	await _wait_for(func() -> bool: return not LightningBall.get_all(self).is_empty(), 60)
 	remove_abilities()
 	var ball: LightningBall = LightningBall.get_all(self)[0]

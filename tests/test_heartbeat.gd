@@ -13,7 +13,6 @@ func _run_tests() -> void:
 	await _test_rule()
 	await _test_racing_fists()
 	await _test_drumroll()
-	await _test_double_beat()
 	await _test_hundred_pulse()
 	await _test_second_heart()
 	await _test_class_line()
@@ -104,27 +103,6 @@ func _test_drumroll() -> void:
 		check("a beat sends one", drum.waiting == waiting - 1)
 	await frames(90)
 	check("they strike", _lost(foe) > 0.0)
-
-
-func _test_double_beat() -> void:
-	section("Double Beat")
-	for n in 3:
-		await _reset()
-		var out: Foe = _spawn_still(OPEN_GROUND + Vector3(2.0, 0.0, 0.0))
-		var late: Foe = _spawn_still(OPEN_GROUND + Vector3(12.0, 0.0, 0.0))
-		var rite: Ability = await _take(&"blood_rite", 3)
-		_rule().set_physics_process(false)
-		rite.set_physics_process(false)
-		rite.call("_activate")
-		await frames(20)
-		var first: float = _lost(out)
-		check("the ring hits on its way out", first > 0.0 and _lost(late) == 0.0)
-		horde.agents.positions[late.get_index()] = OPEN_GROUND + Vector3(-2.0, 0.0, 0.0)
-		horde.agents.previous_positions[late.get_index()] = OPEN_GROUND + Vector3(-2.0, 0.0, 0.0)
-		await frames(45)
-		check("one that ran in is hit on its return", _lost(late) > 0.0)
-		check("nobody is hit twice by it", absf(_lost(out) - first) < first * 0.5, "%.1f %.1f" % [first, _lost(out)])
-		_rule().set_physics_process(true)
 
 
 func _test_hundred_pulse() -> void:

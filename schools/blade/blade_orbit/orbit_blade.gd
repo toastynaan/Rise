@@ -1,11 +1,11 @@
 class_name OrbitBlade
 extends Node3D
-## One blade of Blade Orbit. It rides the circle, or flies out to an enemy,
-## cuts it and comes back. While it rides it draws a ring of liquid steel behind
-## it. See look/orbit_ring.gdshader.
+## What two Fusion forms of Blade Orbit are made of. In the Hovering Court it is a
+## sword that rests beside the player, flies out to an enemy, cuts it and comes
+## back. With Blood Blades it rides the circle as a slash of blood, and no sword is
+## seen. See look/orbit_ring.gdshader.
 ##
-## Made by blade_orbit.gd, which calls ride() every tick with the blade's
-## place on the circle. A blade that is away finds its own way.
+## HoveringCourt calls rest() on every tick, BloodBlades calls ride().
 
 enum State { RIDING, FLYING_OUT, COMING_BACK }
 
@@ -21,13 +21,11 @@ const _GLIDE: float = 22.0
 var is_blood: bool = false
 ## The school whose colours it has. See BladePaint.
 var school: int = Schools.School.BLADE
-## How much of the circle its ring covers, in radians.
-var span: float = 5.2
+## How much of the circle a slash covers, in radians.
+var span: float = 1.0
 
 ## Seconds until it cuts again.
 var cut_wait: float = 0.0
-## Seconds until it can cut another arrow.
-var arrow_wait: float = 0.0
 
 var _state: State = State.RIDING
 var _target: Vector3 = Vector3.ZERO
@@ -40,7 +38,7 @@ func _ready() -> void:
 	top_level = true
 	if is_blood:
 		school = Schools.School.BLOOD
-	_sword = SpiritSword.make(SwordForge.Shape.LEAF, _LENGTH, school)
+	_sword = SpiritSword.make(_LENGTH, school)
 	# Its middle is on the circle, not its guard.
 	_sword.position.z = _LENGTH * 0.4
 	add_child(_sword)
@@ -51,15 +49,6 @@ func _ready() -> void:
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_ring.custom_aabb = AABB(Vector3(-1.4, -0.5, -1.4), Vector3(2.8, 1.0, 2.8))
 	add_child(_ring)
-
-
-## Gives it the colours of another school. See BladePaint.
-func paint(its_school: int) -> void:
-	if its_school == school or is_blood:
-		return
-	school = its_school
-	_ring.material_override = BladePaint.make(_RING_SHADER, school)
-	_sword.repaint(school)
 
 
 ## Lets a new blade grow to its size.
@@ -81,6 +70,7 @@ func ride(center: Vector3, radius: float, angle: float, turn: float) -> void:
 	if _state != State.RIDING:
 		return
 	_ring.visible = true
+	_sword.visible = false
 	var heading: Vector3 = Vector3(-outward.z, 0.0, outward.x) * turn
 	# The flat of the blade leans outward, so its edge catches the light.
 	global_transform = Transform3D(Basis.looking_at(heading, (Vector3.UP + outward * 0.6).normalized()), place)
@@ -96,6 +86,7 @@ func rest(place: Transform3D, delta: float) -> void:
 	if _state != State.RIDING:
 		return
 	_ring.visible = false
+	_sword.visible = true
 	var goal: Transform3D = Transform3D(place.basis.scaled(global_basis.get_scale()), place.origin)
 	global_transform = global_transform.interpolate_with(goal, 1.0 - exp(-_GLIDE * delta))
 

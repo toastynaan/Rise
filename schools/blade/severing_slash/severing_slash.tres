@@ -1,58 +1,63 @@
-[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+[gd_resource type="Resource" script_class="AbilityDefinition" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
 [ext_resource type="Script" path="res://schools/blade/severing_slash/severing_slash.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
 [ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
 
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies cut"
+amount = 1.0
+max_steps = 6
+weight = 2.0
+
 [sub_resource type="Resource" id="u_damage"]
 script = ExtResource("up")
 stat = "damage"
 label = "Damage"
-amount = 2.0
-max_steps = 18
+amount = 2.5
+max_steps = 19
 
-[sub_resource type="Resource" id="u_reach"]
+[sub_resource type="Resource" id="u_waves"]
 script = ExtResource("up")
-stat = "reach"
-label = "Reach"
-amount = 0.2
-max_steps = 6
-unit = " m"
-weight = 1.5
+stat = "waves"
+label = "Slashes"
+amount = 1.0
+max_steps = 4
 
 [sub_resource type="Resource" id="u_cooldown"]
 script = ExtResource("up")
 stat = "cooldown"
 label = "Cooldown"
-amount = -0.09
-max_steps = 6
+amount = -0.1
+max_steps = 5
 unit = " s"
 
-[sub_resource type="Resource" id="u_slashes"]
+[sub_resource type="Resource" id="u_size"]
 script = ExtResource("up")
-stat = "slashes"
-label = "Slashes"
-amount = 1.0
-max_steps = 2
-rank_gap = 9
-weight = 1.5
+stat = "size"
+label = "Width"
+amount = 0.12
+max_steps = 5
+as_percent = true
 
 [sub_resource type="Resource" id="m_follow_through"]
 script = ExtResource("ms")
 id = &"follow_through"
 tier = 1
 title = "Follow Through"
-text = "A slash that kills is followed at once by another from the other side, at 60% of its strength."
-assign = {"follows": 0.6}
+text = "The first enemy a slash kills does not count, so it flies on."
+assign = {"free_kills": 1.0}
 
 [sub_resource type="Resource" id="m_crosscut"]
 script = ExtResource("ms")
 id = &"crosscut"
 tier = 2
 title = "Crosscut"
-text = "Every slash goes all the way round you."
-assign = {"full_turn": 1.0}
+text = "The same slashes also fly out behind you."
+assign = {"rear": 1.0}
 grades = Array[int]([1, 3, 0])
 
 [sub_resource type="Resource" id="m_heavy_edge"]
@@ -60,10 +65,9 @@ script = ExtResource("ms")
 id = &"heavy_edge"
 tier = 2
 title = "Heavy Edge"
-text = "The slash hits 60% harder and reaches 30% further.
-It comes 25% slower."
-scale = {"damage": 1.6, "reach": 1.3, "cooldown": 1.25}
-assign = {"broad": 1.35}
+text = "Slashes hit 60% harder and are half again as wide.
+They come 25% slower."
+scale = {"damage": 1.6, "size": 1.5, "cooldown": 1.25}
 grades = Array[int]([3, 1, 0])
 
 [sub_resource type="Resource" id="m_ankle_cut"]
@@ -71,24 +75,24 @@ script = ExtResource("ms")
 id = &"ankle_cut"
 tier = 3
 title = "Ankle Cut"
-text = "Every third slash goes low. A normal enemy that survives it loses a leg, whatever its health."
-assign = {"low_slash": 1.0}
+text = "Every third slash skims the floor. A normal enemy that survives it loses a leg, whatever its health."
+assign = {"low_wave": 1.0}
 
 [sub_resource type="Resource" id="m_severance"]
 script = ExtResource("ms")
 id = &"severance"
 tier = 4
 title = "Severance"
-text = "The edge of the slash flies on as a wave. It cuts everything in its path and slices marked walls."
-assign = {"throws": 1.0, "pierce": 999.0, "cuts_walls": 1.0}
+text = "The slash cuts everything in its path and slices marked walls."
+assign = {"pierce": 999.0, "cuts_walls": 1.0}
 
 [sub_resource type="Resource" id="m_endless_edge"]
 script = ExtResource("ms")
 id = &"endless_edge"
 tier = 5
 title = "Endless Edge"
-text = "A wave that meets a wall it cannot slice turns and comes back. It crosses the room three times.
-Six such waves fly at once."
+text = "A slash that meets a wall it cannot slice turns and comes back. It crosses the room three times.
+Six such slashes fly at once."
 assign = {"crossings": 3.0}
 
 [sub_resource type="Resource" id="m_red_crescent"]
@@ -98,8 +102,8 @@ tier = 3
 fusion = &"crimson_edge"
 mixes = true
 title = "Red Crescent"
-text = "The edge of the slash flies on as a wave of blood. It grows wider with every body it slices, up to three times as wide."
-assign = {"throws": 1.0, "grows": 0.35}
+text = "The slash is made of blood. It grows wider with every body it slices, up to three times as wide."
+assign = {"grows": 0.35}
 
 [sub_resource type="Resource" id="m_closing_walls"]
 script = ExtResource("ms")
@@ -107,8 +111,8 @@ id = &"closing_walls"
 tier = 3
 fusion = &"searing_edge"
 title = "Closing Walls"
-text = "The edge of the slash flies on and leaves a line along both sides of its path. When they ignite, the two walls of fire snap shut on whatever is between them."
-assign = {"throws": 1.0, "walls": 1.0}
+text = "Each slash leaves a line along both sides of its path. When they ignite, the two walls of fire snap shut on whatever is between them."
+assign = {"walls": 1.0}
 
 [sub_resource type="Resource" id="m_from_both_sides"]
 script = ExtResource("ms")
@@ -116,8 +120,8 @@ id = &"from_both_sides"
 tier = 3
 fusion = &"world_cut"
 title = "From Both Sides"
-text = "The edge of the slash flies on. A second wave at half strength comes out of a tear behind the crowd and flies home. They meet in the middle."
-assign = {"throws": 1.0, "both_sides": 1.0}
+text = "As a slash leaves you, a second one at half strength comes out of a tear behind the crowd and flies home. They meet in the middle."
+assign = {"both_sides": 1.0}
 
 [resource]
 script = ExtResource("1")
@@ -127,7 +131,7 @@ school = 0
 kind = 0
 behaviour = ExtResource("2")
 grades = Array[int]([2, 2, 0])
-summary = "One wide sweep round you. It cuts everyone within reach."
-base_values = {"damage": 7.0, "cooldown": 1.3, "reach": 3.2, "slashes": 1.0, "pierce": 5.0, "range": 13.0, "size": 1.0, "free_kills": 0.0, "cuts_walls": 0.0, "crossings": 1.0}
-upgrades = Array[ExtResource("up")]([SubResource("u_damage"), SubResource("u_reach"), SubResource("u_cooldown"), SubResource("u_slashes")])
+summary = "A wide slash flies at the nearest enemy. It cuts the first one it reaches."
+base_values = {"damage": 10.0, "cooldown": 1.3, "pierce": 1.0, "waves": 1.0, "range": 13.0, "speed": 32.0, "size": 1.0, "free_kills": 0.0, "cuts_walls": 0.0, "crossings": 1.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_pierce"), SubResource("u_damage"), SubResource("u_waves"), SubResource("u_cooldown"), SubResource("u_size")])
 milestones = Array[ExtResource("ms")]([SubResource("m_follow_through"), SubResource("m_crosscut"), SubResource("m_heavy_edge"), SubResource("m_ankle_cut"), SubResource("m_severance"), SubResource("m_endless_edge"), SubResource("m_red_crescent"), SubResource("m_closing_walls"), SubResource("m_from_both_sides")])

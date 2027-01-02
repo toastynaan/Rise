@@ -1,6 +1,6 @@
 class_name StormBelow
 extends Node3D
-## Storm Below, what Thunderstorm becomes with Dimensional Storm. Every bolt
+## Storm Below, what Lightning Strike becomes with Dimensional Storm. Every bolt
 ## of the storm goes through the floor and comes up under the second thickest
 ## group. With only one group about, nothing comes up.
 ##

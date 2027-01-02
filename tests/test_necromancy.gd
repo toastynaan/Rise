@@ -32,7 +32,7 @@ func _test_graves() -> void:
 	army.hurt(warrior, 9999.0)
 	await frames(2)
 	check("a fallen summon leaves a grave", graves.count() == 1 and army.get_count() == 0)
-	give(&"raise_dead")
+	give(&"raise_warrior")
 	await frames(70)
 	check("the next summon climbs out of it", graves.count() == 0 and army.count_of(W) == 1)
 	await _reset()
@@ -66,9 +66,9 @@ func _walk_through(has_line: bool) -> float:
 
 func _test_every_tier() -> void:
 	section("Every ability at every tier")
-	for id: StringName in [&"raise_dead", &"shadow_archer", &"bone_colossus", &"shadow_assassin", &"grave_eruption"]:
+	for id: StringName in [&"raise_warrior", &"raise_archer", &"bone_colossus", &"raise_rogue", &"grave_eruption"]:
 		var top: int = 4
-		if id == &"raise_dead" or id == &"grave_eruption":
+		if id == &"raise_warrior" or id == &"grave_eruption":
 			top = 5
 		var quiet: PackedStringArray = PackedStringArray()
 		for tier in top + 1:
@@ -91,7 +91,7 @@ func _test_every_tier() -> void:
 func _test_boss() -> void:
 	section("Against a boss")
 	var missed: PackedStringArray = PackedStringArray()
-	for id: StringName in [&"raise_dead", &"shadow_archer", &"bone_colossus", &"shadow_assassin", &"grave_eruption"]:
+	for id: StringName in [&"raise_warrior", &"raise_archer", &"bone_colossus", &"raise_rogue", &"grave_eruption"]:
 		await _reset()
 		var boss: BigEnemy = (load("res://scenes/enemies/knight.tscn") as PackedScene).instantiate() as BigEnemy
 		boss.position = OPEN_GROUND + Vector3(0.0, 0.0, -7.0)
@@ -112,7 +112,7 @@ func _test_boss() -> void:
 
 func _test_tiers_do_their_job() -> void:
 	section("What the tiers add")
-	give(&"raise_dead", 4, 0, 0)
+	give(&"raise_warrior", 4, 0, 0)
 	await frames(200)
 	var full: int = army.count_of(W)
 	for n in 5:
@@ -123,7 +123,7 @@ func _test_tiers_do_their_job() -> void:
 	check("They Rise Again brings back all with a grave", army.count_of(W) == full, "%d of %d" % [army.count_of(W), full])
 	await _reset()
 
-	give(&"raise_dead", 5, 0, 0)
+	give(&"raise_warrior", 5, 0, 0)
 	await frames(260)
 	check("one warrior becomes the Grave Commander", army.count_kind(ArmySim.Kind.COMMANDER) == 1)
 	await _reset()
@@ -141,7 +141,7 @@ func _test_tiers_do_their_job() -> void:
 	check("Falling Tower leaves four passing dead", _count_passing() == 4, "%d" % _count_passing())
 	await _reset()
 
-	give(&"shadow_assassin", 4, 0, 0)
+	give(&"raise_rogue", 4, 0, 0)
 	horde.spawn(1, OPEN_GROUND + Vector3(0.0, 0.0, -6.0))
 	horde.agents.healths[0] = TOUGH
 	horde.agents.max_healths[0] = TOUGH
@@ -175,7 +175,7 @@ func _test_tiers_do_their_job() -> void:
 func _test_passives() -> void:
 	section("Passives")
 	give(&"worthy_dead")
-	give(&"raise_dead")
+	give(&"raise_warrior")
 	silence_abilities()
 	horde.spawn(1, OPEN_GROUND + Vector3(3.0, 0.0, 0.0))
 	await _kill_all()
@@ -185,7 +185,7 @@ func _test_passives() -> void:
 	await _reset()
 
 	give(&"grave_walk")
-	give(&"raise_dead")
+	give(&"raise_warrior")
 	await frames(90)
 	silence_abilities()
 	army.hurt(army.summons[0], 9999.0)
@@ -211,7 +211,7 @@ func _test_necromancer() -> void:
 	section("Necromancer")
 	TrainingBuild.set_class(player, &"necromancer", 5)
 	player.experience.level = 20
-	give(&"raise_dead", 0, 0, 1)
+	give(&"raise_warrior", 0, 0, 1)
 	await frames(200)
 	check("Master of the Dead adds three warriors", army.count_of(W) == 4, "%d" % army.count_of(W))
 	check("and halves the cost", army.recruiter.get_cost(W) == 2)

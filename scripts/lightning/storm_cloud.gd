@@ -3,7 +3,7 @@ extends Node3D
 ## A thunderstorm over one patch of ground. Until its time runs out it
 ## strikes the enemies beneath it, every third time the biggest.
 ##
-## Made in code by the Thunderstorm ability: create it, set the values
+## Made in code by Lightning Strike (Thunderstorm): create it, set the values
 ## below, add it to the level at the middle of the storm.
 
 const _BIG_EVERY: int = 3

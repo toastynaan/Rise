@@ -1,0 +1,96 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/blood/crimson_chains/crimson_chains.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_duration"]
+script = ExtResource("up")
+stat = "duration"
+label = "Duration"
+amount = 0.3
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_chains"]
+script = ExtResource("up")
+stat = "chains"
+label = "Chains"
+amount = 1.0
+max_steps = 6
+rank_gap = 4
+weight = 1.5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage each second"
+amount = 1.7
+max_steps = 13
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.2
+max_steps = 6
+unit = " s"
+
+[sub_resource type="Resource" id="m_greedy"]
+script = ExtResource("ms")
+id = &"greedy"
+tier = 1
+title = "Greedy"
+text = "When a chained enemy dies, the chain flies on to the next one."
+assign = {"greedy": 1.0}
+
+[sub_resource type="Resource" id="m_one_flesh"]
+script = ExtResource("ms")
+id = &"one_flesh"
+tier = 2
+title = "One Flesh"
+text = "Two more chains. A fifth of what one enemy on them suffers, the others suffer too."
+assign = {"shares": 0.2}
+add = {"chains": 2.0}
+grades = Array[int]([2, 1, 3])
+
+[sub_resource type="Resource" id="m_short_leash"]
+script = ExtResource("ms")
+id = &"short_leash"
+tier = 2
+title = "Short Leash"
+text = "Two more chains. They pull everyone on them into one spot."
+add = {"chains": 2.0}
+assign = {"leash": 1.0}
+grades = Array[int]([1, 2, 3])
+
+[sub_resource type="Resource" id="m_razor_links"]
+script = ExtResource("ms")
+id = &"razor_links"
+tier = 3
+title = "Razor Links"
+text = "The chains cut everyone who runs into them."
+assign = {"razor": 0.8}
+
+[sub_resource type="Resource" id="m_heartstring"]
+script = ExtResource("ms")
+id = &"heartstring"
+tier = 4
+title = "Heartstring"
+text = "A heart beats over each chained enemy. When the time is up it breaks, tears out the chains and bursts every wound."
+assign = {"bursts": 9.0}
+
+[resource]
+script = ExtResource("1")
+id = &"crimson_chains"
+display_name = "Crimson Chains"
+school = 9
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([1, 1, 3])
+can_start_run = false
+summary = "Shoots a barbed chain at the nearest enemy. It nails them to the ground for three and a half seconds and cuts them twice a second."
+base_values = {"damage": 7.0, "cooldown": 3.2, "range": 13.0, "chains": 1.0, "duration": 3.5}
+upgrades = Array[ExtResource("up")]([SubResource("u_duration"), SubResource("u_chains"), SubResource("u_damage"), SubResource("u_cooldown")])
+milestones = Array[ExtResource("ms")]([SubResource("m_greedy"), SubResource("m_one_flesh"), SubResource("m_short_leash"), SubResource("m_razor_links"), SubResource("m_heartstring")])

@@ -6,6 +6,9 @@ extends BladeRules
 ## named "Traits". A trait listed in LIGHTNING_RULES has a script that lives
 ## here as a child node while the player has it.
 ##
+## Lightning does not jump from enemy to enemy until something opens its arcs: a
+## class or a Fusion with Lightning, or a passive in `_OPENERS`.
+##
 ## Traits that change how arcs behave are passed on to ShockRules:
 ##   last_spark   the dying throw their charge at the toughest enemy near
 ##   long_arc     arcs jump twice as far, to the farthest enemy
@@ -32,6 +35,8 @@ const LIGHTNING_RULES: Dictionary = {
 	&"countercurrent": preload("res://scripts/abilities/countercurrent/countercurrent_rule.gd"),
 }
 const _SHOCK_TIME: float = 4.0
+## Passives that open the arcs.
+const _OPENERS: Array[StringName] = [&"conductor", &"last_spark"]
 
 @export var long_reach: float = 8.0
 
@@ -52,8 +57,18 @@ func _physics_process(_delta: float) -> void:
 	var shock: ShockRules = ShockRules.find(self)
 	if shock == null:
 		return
+	shock.arcs.is_open = _opens_arcs()
 	shock.throws_sparks = _traits.has(&"last_spark")
 	shock.arcs.is_long = _traits.has(&"long_arc")
 	shock.arcs.reach = long_reach if shock.arcs.is_long else ShockArcs.RANGE
 	shock.arcs.carries_states = _traits.has(&"conduction")
 	shock.arcs.is_boundless = _traits.has(&"no_distance")
+
+
+func _opens_arcs() -> bool:
+	if _OPENERS.any(func(passive: StringName) -> bool: return _traits.has(passive)):
+		return true
+	var player: PlayerController = get_parent() as PlayerController
+	if player.classes.current != null and Schools.School.LIGHTNING in player.classes.current.schools:
+		return true
+	return player.fusions.get_held().any(func(id: StringName) -> bool: return Schools.School.LIGHTNING in Fusions.find_definition(id).schools)

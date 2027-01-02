@@ -6,7 +6,7 @@ extends Node3D
 ##   var spikes: RedSpikes = RedSpikes.of(self)     null without the Fusion
 ##   spikes.grow(place)               one patch, for six seconds
 ##   spikes.grow(place, 1.0)          the same, shooting up out of the floor
-##   spikes.grow_along(from, to)      a row of them
+##   left = spikes.grow_along(from, to, left)      a row of them, step by step
 ##   spikes.cover(serials)            spikes on the backs of enemies
 ##   spikes.snow_on(place, 4.0, delta)   every tick: patches here do not melt
 ##   spikes.find_near(place, 5.0)
@@ -25,6 +25,8 @@ const _BACK_REACH: float = 0.95
 const _DAMAGE: float = 7.0
 ## A patch this close to an older one only makes that one last.
 const _SAME_PLACE: float = 0.55
+## How far apart the patches of a row are.
+const _ROW_GAP: float = 0.85
 const _REST_TICKS: int = 60
 ## Every patch and every back looks around once in this many ticks.
 const _BEAT: int = 6
@@ -100,12 +102,13 @@ func grow(place: Vector3, burst: float = 0.0, seconds: float = _SECONDS, maker: 
 	return patch
 
 
-func grow_along(from: Vector3, to: Vector3) -> void:
-	var steps: int = maxi(ceili(from.distance_to(to) / 0.7), 1)
-	for n in steps:
-		var place: Vector3 = from.lerp(to, (n + 1.0) / steps)
-		if all.is_empty() or Vector2(all[-1].place.x - place.x, all[-1].place.z - place.z).length() >= 0.85:
-			grow(place, 0.5)
+## `left` is how far it is to the next patch of this row. Returns how far it is then.
+func grow_along(from: Vector3, to: Vector3, left: float) -> float:
+	var length: float = from.distance_to(to)
+	while left <= length:
+		grow(from.lerp(to, left / maxf(length, 0.001)), 0.5)
+		left += _ROW_GAP
+	return left - length
 
 
 func find_near(place: Vector3, radius: float) -> Array[Patch]:

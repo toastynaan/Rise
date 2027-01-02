@@ -36,6 +36,28 @@ static func nearest(source: Node, origin: Vector3, reach: float, count: int, gap
 	return found
 
 
+## Up to `count` enemies that a cut from `from` to `to` meets, the first one first.
+## For cuts that go through only so many.
+static func in_line(source: Node, from: Vector3, to: Vector3, half_width: float, count: int) -> Array[Foe]:
+	var way: Vector3 = (to - from).slide(Vector3.UP).normalized()
+	# Each entry is how far along the cut it stands, and who it is.
+	var ranked: Array[Array] = []
+	for boss in Hits.get_big_enemies(source):
+		if Hits.distance_to_line(boss.global_position, from, to) <= half_width + boss.radius:
+			ranked.append([(boss.global_position - from).dot(way) - boss.radius, Foe.from_boss(boss)])
+	var horde: HordeSim = HordeSim.find(source)
+	if horde != null:
+		for index in horde.query_circle((from + to) * 0.5, from.distance_to(to) * 0.5 + half_width):
+			var place: Vector3 = horde.get_agent_position(index)
+			if Hits.distance_to_line(place, from, to) <= half_width:
+				ranked.append([(place - from).dot(way), Foe.from_swarm(horde, index)])
+	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var found: Array[Foe] = []
+	for one in ranked.slice(0, count):
+		found.append(one[1])
+	return found
+
+
 ## Which way a cut that goes `way` should lean, 1 or -1, so that the camera sees
 ## its broad side and not its edge. It changes nothing about whom it hits.
 static func get_seen_side(source: Node, way: Vector3, lean: float) -> float:

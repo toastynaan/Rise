@@ -126,7 +126,7 @@ func _test_storm_below() -> void:
 	var second: Array[Foe] = []
 	for n in 9:
 		second.append(_still(Vector3(13.0, 0.0, -9.0) + _around(n, 9, 1.4)))
-	_use_fusion(&"thunderstorm")
+	_use_fusion(&"lightning_strike")
 	await _wait_for(func() -> bool: return not _find_all("StormCloud").is_empty(), 90)
 	remove_abilities()
 	var cloud: StormCloud = _find_all("StormCloud")[0]
@@ -134,8 +134,8 @@ func _test_storm_below() -> void:
 	check("and hurt it", second.filter(_is_hurt).size() >= 2)
 	await _start()
 	await _hold_crowd(Vector3(0.0, 0.0, -6.0), 14, 2.0)
-	_use_fusion(&"thunderstorm")
-	check("with one group the storm still strikes", await _wait_for(func() -> bool: return player.damage_log.get_amount(&"thunderstorm") > 0.0, 240))
+	_use_fusion(&"lightning_strike")
+	check("with one group the storm still strikes", await _wait_for(func() -> bool: return player.damage_log.get_amount(&"lightning_strike") > 0.0, 240))
 
 
 func _test_crossed_skies() -> void:

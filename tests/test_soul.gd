@@ -179,7 +179,7 @@ func _test_with_necromancy() -> void:
 	section("One count for Soul and Necromancy")
 	await _clean()
 	_use(&"soul_drain", 0, 0, 1).set_physics_process(false)
-	_use(&"raise_dead", 0, 0, 3)
+	_use(&"raise_warrior", 0, 0, 3)
 	var army: ArmySim = ArmySim.find(self)
 	var raised: bool = await _wait_for(func() -> bool: return army.get_count() > 0, 300)
 	check("the dead are raised", raised)
@@ -593,7 +593,7 @@ func _test_doubles_of_all() -> void:
 		for n in 3:
 			player.offense.report_fired(ability)
 			await frames(6)
-		if player.global_position != here or player.offense.double_share != 0.0 or player.health.get_current_health() != health:
+		if player.global_position.distance_to(here) > 0.01 or player.offense.double_share != 0.0 or player.health.get_current_health() != health:
 			broken.append(definition.id)
 		await frames(20)
 	check("they all leave the player alone", broken.is_empty(), ", ".join(broken))

@@ -16,7 +16,8 @@ extends Node3D
 ## It takes the shape of whoever died, from their BodyKind.
 ##
 ## Limbs the enemy had already lost are left out. A red stump shows at
-## every open joint, and a body that has been cut leaves a trail of blood.
+## every open joint, and a body that has been cut leaves a trail of blood. A body
+## that was pierced has a burnt hole in its chest, and its edge cools.
 
 const _RAGDOLL_LAYER: int = 1 << 2
 const _WORLD_MASK: int = 1 | 1 << 1 | 1 << 3
@@ -28,6 +29,10 @@ const _TRAIL_TIME: float = 1.6
 const _POOL_AGE: float = 1.3
 ## How much blood is on the skin of the dead, from 0 to 1.
 const _BLOODY: float = 0.35
+## How much the edge of a hole glows at first and in the end, and the seconds between.
+const _HOLE_HOT: float = 1.6
+const _HOLE_COLD: float = 0.12
+const _HOLE_COOLS: float = 4.0
 const _PART_MASS: float = 4.0
 ## Joints twist around their own X axis. This turns that axis to point up.
 const _TWIST_UP: Basis = Basis(Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0))
@@ -55,6 +60,10 @@ var _gore: DeathDirector
 ## What the mannequin is painted with, and other bodies, by BodyKind.
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 var _painted: Dictionary = {}
+## The same for bodies with a hole in the chest.
+var _pierced: Dictionary = {}
+## The paint whose hole still glows, or null.
+var _hot_paint: ShaderMaterial
 
 
 func _ready() -> void:
@@ -78,6 +87,8 @@ func _physics_process(delta: float) -> void:
 		_gore.leave_pool(_bodies[MannequinSpec.Part.PELVIS].global_position, _body_scale, _kind.blood)
 	if _is_cut and age < _TRAIL_TIME:
 		_leave_trail(delta)
+	if _hot_paint != null:
+		_hot_paint.set_shader_parameter("hole_heat", lerpf(_HOLE_COLD, _HOLE_HOT, pow(maxf(1.0 - age / _HOLE_COOLS, 0.0), 2.0)))
 	if time_left < fade_time:
 		var size: Vector3 = Vector3.ONE * _body_scale * (time_left / fade_time)
 		for mesh in _meshes:
@@ -97,7 +108,7 @@ func activate(death: DeathInfo, cut_seams: Array[int]) -> void:
 	set_physics_process(true)
 	_is_cut = not cut_seams.is_empty() or death.missing != 0
 	_take_shape(BodyKind.of(death.type), death.body_scale)
-	_paint(death.tint)
+	_paint(death.tint, death.get_bore_turn())
 	var facing: Basis = Basis(Vector3.UP, death.yaw)
 	var is_cut: bool = not cut_seams.is_empty()
 
@@ -220,17 +231,23 @@ func _take_shape(kind: BodyKind, body_scale: float) -> void:
 			_meshes[part].mesh = MannequinMesh.build([part], kind.get_center(part), kind)
 
 
-func _paint(tint: Color) -> void:
+## `hole` is DeathInfo.get_bore_turn(): 0 for a body without one.
+func _paint(tint: Color, hole: float) -> void:
 	var material: Material = _material
+	_hot_paint = null
 	if _kind.is_plain():
 		_material.albedo_color = tint.lerp(_BLOOD, 0.1)
 	else:
-		if not _painted.has(_kind):
-			_painted[_kind] = _kind.make_material()
-			_painted[_kind].set_shader_parameter("use_single_tint", true)
-			_painted[_kind].set_shader_parameter("single_blood", _BLOODY)
-		material = _painted[_kind]
+		var paints: Dictionary = _pierced if hole > 0.0 else _painted
+		if not paints.has(_kind):
+			paints[_kind] = _kind.make_material(hole > 0.0)
+			paints[_kind].set_shader_parameter("use_single_tint", true)
+			paints[_kind].set_shader_parameter("single_blood", _BLOODY)
+		material = paints[_kind]
 		material.set_shader_parameter("single_tint", tint)
+		if hole > 0.0:
+			_hot_paint = material
+			_hot_paint.set_shader_parameter("single_hole", hole)
 	for mesh in _meshes:
 		mesh.material_override = material
 

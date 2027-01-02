@@ -54,8 +54,6 @@ func _activate() -> bool:
 
 func _drop(place: Vector3, delay: float) -> void:
 	var sword: RainSword = RainSword.new()
-	# No two alike, as if an armory fell.
-	sword.shape = [SwordForge.Shape.WINGED, SwordForge.Shape.GREAT, SwordForge.Shape.KATANA, SwordForge.Shape.LEAF].pick_random()
 	sword.length = scaled_area(value("size", 1.8)) * randf_range(0.9, 1.1)
 	sword.school = BladePaint.of(self)
 	sword.radius = scaled_area(value("radius", 1.4))

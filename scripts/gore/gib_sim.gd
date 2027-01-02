@@ -59,6 +59,8 @@ var _scales: PackedFloat32Array = PackedFloat32Array()
 var _tints: PackedColorArray = PackedColorArray()
 ## Limbs the piece lacks, one bit per MannequinSpec.Part.
 var _missing: PackedInt32Array = PackedInt32Array()
+## The hole in the chest of a whole body. See DeathInfo.get_bore_turn().
+var _holes: PackedFloat32Array = PackedFloat32Array()
 ## Seconds until a flying piece drips again.
 var _drips: PackedFloat32Array = PackedFloat32Array()
 ## -1 while flying, 0 after the bounce, then seconds spent resting.
@@ -73,7 +75,7 @@ var _nav: NavGrid
 
 
 func _ready() -> void:
-	for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _slots, _scales, _tints, _missing, _drips, _rest_ages]:
+	for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _slots, _scales, _tints, _missing, _holes, _drips, _rest_ages]:
 		array.resize(max_pieces)
 	prepare(BodyKind.plain())
 
@@ -109,7 +111,7 @@ func prepare(kind: BodyKind) -> void:
 			origin = kind.get_center(_PIECE_PARTS[piece][0])
 		var parts: Array[int] = []
 		parts.assign(_PIECE_PARTS[piece])
-		_add_batch(kind, MannequinMesh.build(parts, origin, kind), origin)
+		_add_batch(kind, MannequinMesh.build(parts, origin, kind), origin, piece == Piece.WHOLE)
 	if kind.has_carried():
 		_add_batch(kind, MannequinMesh.build_carried(kind), kind.get_carried_center())
 	else:
@@ -151,6 +153,7 @@ func add(piece: Piece, death: DeathInfo, velocity: Vector3) -> void:
 	_missing[i] = death.missing
 	if piece == Piece.CARRIED:
 		_missing[i] = 0
+	_holes[i] = death.get_bore_turn() if piece == Piece.WHOLE else 0.0
 	_drips[i] = randf_range(0.05, 0.15)
 	_rest_ages[i] = -1.0
 
@@ -229,6 +232,7 @@ func _write_piece(i: int) -> void:
 	buffer[offset + 15] = _BLOODY
 	if slot % _PIECE_COUNT == Piece.CARRIED:
 		buffer[offset + 15] = 0.0
+	buffer[offset + 16] = _holes[i]
 	buffer[offset + 19] = float(_missing[i])
 	_written[slot] += 1
 
@@ -236,7 +240,7 @@ func _write_piece(i: int) -> void:
 func _remove(i: int) -> void:
 	var last: int = _count - 1
 	if i != last:
-		for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _slots, _scales, _tints, _missing, _drips, _rest_ages]:
+		for array: Variant in [_positions, _velocities, _axes, _angles, _spins, _slots, _scales, _tints, _missing, _holes, _drips, _rest_ages]:
 			array[i] = array[last]
 	_count = last
 
@@ -250,7 +254,7 @@ func _get_floor_height(position: Vector3) -> float:
 	return _nav.height_at(position)
 
 
-func _add_batch(kind: BodyKind, mesh: ArrayMesh, origin: Vector3) -> void:
+func _add_batch(kind: BodyKind, mesh: ArrayMesh, origin: Vector3, can_have_hole: bool = false) -> void:
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var batch: MultiMesh = MultiMesh.new()
@@ -262,7 +266,8 @@ func _add_batch(kind: BodyKind, mesh: ArrayMesh, origin: Vector3) -> void:
 	batch.visible_instance_count = 0
 	batch.custom_aabb = AABB(Vector3(-500.0, -50.0, -500.0), Vector3(1000.0, 100.0, 1000.0))
 	instance.multimesh = batch
-	var material: ShaderMaterial = kind.make_material()
+	var material: ShaderMaterial = kind.make_material(can_have_hole)
+	material.set_shader_parameter("hole_middle", kind.get_center(MannequinSpec.Part.CHEST))
 	material.set_shader_parameter("piece_origin", origin)
 	instance.material_override = material
 	add_child(instance)

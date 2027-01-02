@@ -112,7 +112,7 @@ func _test_fetch() -> void:
 	section("Fetch")
 	await _reset()
 	var foes: Array[Foe] = _add_row(6)
-	_take(&"ice_shards", 3)
+	_take(&"water_bolt", 3)
 	await _until(func() -> bool: return not _get_fetched().is_empty(), 300)
 	remove_abilities()
 	var shard: FrostShard = _get_fetched()[0]
@@ -122,7 +122,7 @@ func _test_fetch() -> void:
 	check("and ends at the player", _get_fetched().is_empty() and shard.position.distance_to(player.global_position) < 2.5, "%.1f m" % shard.position.distance_to(player.global_position))
 	check("it hurt the crowd", foes.any(func(foe: Foe) -> bool: return foe.get_health_share() < 1.0))
 	SpiritWolf.call_to(player, OPEN_GROUND + Vector3(0.0, 0.0, -9.0))
-	_take(&"ice_shards", 3)
+	_take(&"water_bolt", 3)
 	var caught: Array[bool] = [false]
 	await _until(func() -> bool:
 		for one in _get_fetched():

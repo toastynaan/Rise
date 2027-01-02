@@ -1,7 +1,7 @@
 class_name LanceShot
 extends BoltShot
-## One Flame Lance in flight. It hits everyone in its line once and only stops at
-## a wall, a rock or the end of its range.
+## One Flame Lance in flight. It goes through `pierce` enemies, each once, and then it
+## is spent. A wall, a rock or the end of its range stop it sooner.
 ##
 ## Made in code by flame_lance.gd: set the values of BoltShot and these, then
 ## call launch() and aim_at().
@@ -22,6 +22,8 @@ const _SPARK_GAP: float = 0.32
 const _MOST_SHELL: float = 1.2
 
 var half_width: float = 0.7
+## How many enemies it hits.
+var pierce: int = 1
 var grows: float = 0.0
 ## How far it is to the enemy it is thrown at.
 var target_distance: float = 0.0
@@ -53,10 +55,10 @@ func launch(origin: Vector3, direction: Vector3, hit: HitInfo) -> void:
 func fly(delta: float) -> void:
 	super(delta)
 	_look.fly(get_velocity())
-	_passed += _cuts.strip(self, _place_before, global_position, half_width, _hit, _direction)
+	_passed += _cuts.strip(self, _place_before, global_position, half_width, _hit, _direction, pierce - _passed)
 	if grows > 0.0:
 		_hit.damage = _first_damage * minf(1.0 + grows * _passed, _MOST_GROWTH)
-	if break_hit != null and not _has_broken and _travelled >= target_distance:
+	if break_hit != null and not _has_broken and (_travelled >= target_distance or _passed >= pierce):
 		_has_broken = true
 		Hits.circle(self, global_position, break_radius, break_hit)
 		FireBlast.play(self, global_position, get_velocity() * 0.5, minf(break_radius, _MOST_SHELL))
@@ -93,10 +95,10 @@ func _mark_ground() -> void:
 
 
 func _has_reached_enemy() -> bool:
-	return false
+	return _passed >= pierce
 
 
-## It has run into something solid.
+## It is spent, or has run into something solid.
 func _burst() -> void:
 	BurntGround.burn_line(self, _scorch_from, global_position, _SCORCH_WIDTH, 0.3)
 	var shed: FireShed = FireShed.of(self)

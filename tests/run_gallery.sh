@@ -9,6 +9,7 @@
 #   level=arena   on grey stone instead of in the forest. at=x:z sets the place
 #   near (4)      how close the crowd stands, in meters
 #   crowd (26)    health (4)    settle (8 ticks before it may fire)
+#   rank     1 shows a move as its first card gives it. Without, it has every rank
 #   yaw (0)  pitch (-22)  zoom (1.5)  hold (1 tick on the skill button)
 #   pin=0    lets the player move, for skills that carry them
 #   wait (130)  the most ticks a move may take to fire
@@ -17,14 +18,28 @@
 #   film=4   a video of this many seconds in place of a sheet. Needs ffmpeg
 #   with=    more moves for the build, separated by commas
 # Moves and skills that need one of these have it in HABITS and SKILL_HABITS
-# in tests/test_gallery.gd. The window is off the screen.
+# in tests/test_gallery.gd. The window is off the screen, and no_focus.m keeps
+# Godot from making itself the front app. If a film ever gets there anyway, it is
+# stopped at once.
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 LIMIT="${LIMIT:-240}"
 cd "$(dirname "$0")/.." || exit 1
 log_file="$(mktemp)"
 [ -n "$SKIP_IMPORT" ] || "$GODOT" --headless --import > /dev/null 2>&1
-"$GODOT" --fixed-fps 60 --disable-vsync --audio-driver Dummy --position 4000,4000 -s tests/run_test.gd -- gallery "$@" > "$log_file" 2>&1 &
+quiet="${TMPDIR:-/tmp}/rise_no_focus.dylib"
+if [ ! -f "$quiet" ] || [ tests/no_focus.m -nt "$quiet" ]; then
+	clang -dynamiclib -arch arm64 -arch x86_64 -framework AppKit -framework ApplicationServices -o "$quiet" tests/no_focus.m || exit 1
+fi
+DYLD_INSERT_LIBRARIES="$quiet" "$GODOT" --fixed-fps 60 --disable-vsync --audio-driver Dummy --windowed --resolution 1920x1080 --position 4000,4000 -s tests/run_test.gd -- gallery "$@" > "$log_file" 2>&1 &
 godot_pid=$!
+# The guard.
+(while kill -0 "$godot_pid" 2> /dev/null; do
+	if lsappinfo info -only pid "$(lsappinfo front)" | grep -q "pid = $godot_pid "; then
+		kill "$godot_pid"
+		echo "STOPPED: the film took the focus"
+	fi
+	sleep 0.1
+done) &
 waited=0
 while kill -0 "$godot_pid" 2> /dev/null && [ "$waited" -lt "$LIMIT" ]; do
 	sleep 1

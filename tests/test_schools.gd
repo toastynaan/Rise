@@ -8,9 +8,9 @@ const OPEN_GROUND: Vector3 = Vector3(0.0, 0.0, 3.0)
 const FAR_AWAY: Vector3 = Vector3(9.0, 0.0, 3.0)
 ## Every automatic ability of the six schools.
 const ABILITIES: Array[StringName] = [
-	&"fireball", &"fire_ring", &"burning_ground", &"ice_shards", &"frost_nova", &"glacier_breaker",
-	&"lightning_bolt", &"chain_lightning", &"thunderstorm", &"void_orb", &"spatial_collapse",
-	&"rift_prison", &"soul_drain", &"soul_shards", &"soul_devour", &"electric_field", &"null_field",
+	&"fireball", &"fire_ring", &"burning_ground", &"water_bolt", &"water_pulse", &"water_wave",
+	&"lightning_strike", &"chain_lightning", &"thunder_wave", &"lightning_spear", &"void_orb", &"spatial_collapse",
+	&"rift_prison", &"soul_drain", &"soul_shards", &"soul_devour", &"lightning_area", &"null_field",
 	&"spirit_spiral", &"flurry", &"palm_strike", &"spirit_fists"]
 
 
@@ -61,6 +61,9 @@ func _test_reactions() -> void:
 	await _reset()
 	var first: int = spawn_tough(FAR_AWAY)
 	var second: int = spawn_tough(FAR_AWAY + Vector3(1.5, 0.0, 0.0))
+	# Arcs are closed until something opens them.
+	player.traits.add(&"last_spark")
+	await frames(1)
 	horde.status.apply(first, Status.Kind.SHOCKED, 5.0, 30.0)
 	var hit: HitInfo = HitInfo.new()
 	hit.damage = 1.0
@@ -68,6 +71,7 @@ func _test_reactions() -> void:
 	await frames(3)
 	check("a hit on a Shocked enemy arcs to the next one", is_equal_approx(TOUGH - horde.get_agent_health(second), 30.0), "lost %.0f" % (TOUGH - horde.get_agent_health(second)))
 	check("the shock moves along with the arc", horde.status.has(second, Status.Kind.SHOCKED) and not horde.status.has(first, Status.Kind.SHOCKED))
+	player.traits.remove(&"last_spark")
 
 	await _reset()
 	first = spawn_tough(FAR_AWAY)
@@ -132,7 +136,7 @@ func _test_abilities() -> void:
 	spawn_ring(8, player.global_position, 2.2)
 	for index in horde.get_count():
 		horde.agents.healths[index] = TOUGH
-	give(&"frost_nova")
+	TrainingBuild.set_ability(player, &"water_pulse", AbilityTier.Tier.RARE, 0)
 	await frames(45)
 	var frozen: int = 0
 	for index in horde.get_count():
@@ -150,7 +154,7 @@ func _test_abilities() -> void:
 	for index in horde.get_count():
 		if horde.get_agent_health(index) < TOUGH:
 			struck += 1
-	check("a new Chain Lightning strikes one enemy and jumps to three more", struck == 4, "%d struck" % struck)
+	check("a new Chain Lightning strikes one enemy and does not jump", struck == 1, "%d struck" % struck)
 
 	await _reset()
 	remove_abilities()
@@ -174,8 +178,8 @@ func _test_cards() -> void:
 			schools[(option.payload as AbilityDefinition).school] = true
 	check("the core's first offer reaches every school", schools.size() == Schools.NAMES.size(), "%d of %d schools" % [schools.size(), Schools.NAMES.size()])
 	give(&"fireball")
-	give(&"ice_shards")
-	give(&"lightning_bolt")
+	give(&"water_bolt")
+	give(&"lightning_strike")
 	var strays: int = 0
 	for n in 60:
 		for option in level_up.dealer.deal(3):

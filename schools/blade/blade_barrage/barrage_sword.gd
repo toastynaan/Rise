@@ -47,7 +47,7 @@ var _cuts: CutOnce = CutOnce.new()
 
 
 func _ready() -> void:
-	_sword = SpiritSword.make(SwordForge.Shape.WINGED, length, school)
+	_sword = SpiritSword.make(length, school)
 	_sword.position.z = length * 0.5
 	add_child(_sword)
 	_sword.appear(0.22)

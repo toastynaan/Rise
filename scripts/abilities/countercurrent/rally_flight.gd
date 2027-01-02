@@ -1,6 +1,6 @@
 class_name RallyFlight
 extends RefCounted
-## Rally, what Ball Lightning becomes with Countercurrent. The ball comes back to
+## Rally, what Lightning Ball becomes with Countercurrent. The ball comes back to
 ## the player by itself and bounces off the barrier toward the thickest group,
 ## faster each time. While the barrier is Broken it flies past and turns around
 ## behind the player. LightningBall asks this once a tick where to fly.

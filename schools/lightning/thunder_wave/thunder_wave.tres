@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/lightning/thunder_wave/thunder_wave.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_pierce"]
+script = ExtResource("up")
+stat = "pierce"
+label = "Enemies it takes"
+amount = 1.0
+max_steps = 3
+weight = 1.5
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 3.0
+max_steps = 10
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.14
+max_steps = 5
+unit = " s"
+
+[sub_resource type="Resource" id="u_half_width"]
+script = ExtResource("up")
+stat = "half_width"
+label = "Wave size"
+amount = 0.15
+max_steps = 4
+unit = " m"
+
+[sub_resource type="Resource" id="u_speed"]
+script = ExtResource("up")
+stat = "speed"
+label = "Wave speed"
+amount = 1.5
+max_steps = 3
+unit = " m/s"
+
+[sub_resource type="Resource" id="u_status_power"]
+script = ExtResource("up")
+stat = "status_power"
+label = "Burn damage a second"
+amount = 1.5
+max_steps = 6
+
+[sub_resource type="Resource" id="m_rolling_thunder"]
+script = ExtResource("ms")
+id = &"rolling_thunder"
+tier = 1
+title = "Rolling Thunder"
+text = "The wave runs on through the first enemy and takes two more."
+add = {"pierce": 2.0}
+
+[sub_resource type="Resource" id="m_wide_front"]
+script = ExtResource("ms")
+id = &"wide_front"
+tier = 2
+title = "Wide Front"
+text = "The wave is twice as wide and takes two more enemies."
+scale = {"half_width": 2.0}
+add = {"pierce": 2.0}
+
+[sub_resource type="Resource" id="m_deep_current"]
+script = ExtResource("ms")
+id = &"deep_current"
+tier = 2
+title = "Deep Current"
+text = "It burns twice as hot and holds them half as long again."
+scale = {"status_power": 2.0, "stun": 1.5}
+
+[sub_resource type="Resource" id="m_long_way"]
+script = ExtResource("ms")
+id = &"long_way"
+tier = 3
+title = "The Long Way"
+text = "The wave runs 60% further and takes three more enemies."
+scale = {"range": 1.6}
+add = {"pierce": 3.0}
+
+[sub_resource type="Resource" id="m_three_fronts"]
+script = ExtResource("ms")
+id = &"three_fronts"
+tier = 4
+title = "Three Fronts"
+text = "Three waves run out side by side."
+assign = {"waves": 3.0}
+
+[resource]
+script = ExtResource("1")
+id = &"thunder_wave"
+display_name = "Thunder Wave"
+school = 5
+kind = 0
+behaviour = ExtResource("2")
+status = 3
+summary = "Lightning runs over the ground at the nearest enemy, climbs up it, holds it for a long time and burns it."
+base_values = {"damage": 8.0, "cooldown": 2.4, "range": 11.0, "speed": 15.0, "half_width": 0.8, "waves": 1.0, "pierce": 1.0, "stun": 1.6, "status_time": 4.0, "status_power": 5.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_pierce"), SubResource("u_damage"), SubResource("u_cooldown"), SubResource("u_half_width"), SubResource("u_speed"), SubResource("u_status_power")])
+milestones = Array[ExtResource("ms")]([SubResource("m_rolling_thunder"), SubResource("m_wide_front"), SubResource("m_deep_current"), SubResource("m_long_way"), SubResource("m_three_fronts")])

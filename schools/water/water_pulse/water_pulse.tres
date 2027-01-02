@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="AbilityDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/abilities/ability_definition.gd" id="1"]
+[ext_resource type="Script" path="res://schools/water/water_pulse/water_pulse.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_upgrade.gd" id="up"]
+[ext_resource type="Script" path="res://scripts/abilities/ability_milestone.gd" id="ms"]
+
+[sub_resource type="Resource" id="u_radius"]
+script = ExtResource("up")
+stat = "radius"
+label = "Ring size"
+amount = 0.3
+max_steps = 8
+unit = " m"
+
+[sub_resource type="Resource" id="u_cooldown"]
+script = ExtResource("up")
+stat = "cooldown"
+label = "Cooldown"
+amount = -0.25
+max_steps = 7
+unit = " s"
+
+[sub_resource type="Resource" id="u_damage"]
+script = ExtResource("up")
+stat = "damage"
+label = "Damage"
+amount = 8.6
+max_steps = 14
+
+[sub_resource type="Resource" id="m_frozen_floor"]
+script = ExtResource("ms")
+id = &"frozen_floor"
+tier = 1
+title = "Wet Ground"
+text = "The ring leaves shallow water for two seconds that pushes enemies outward.\nAs ice it leaves frost, and whoever steps on it is Chilled."
+assign = {"frost": 2.0}
+
+[sub_resource type="Resource" id="m_frost_nova"]
+script = ExtResource("ms")
+id = &"frost_nova"
+tier = 2
+title = "Frost Nova"
+text = "The ring turns to ice. It no longer pushes: it freezes everyone it reaches for two seconds."
+scale = {"damage": 1.15}
+assign = {"iced": 2.0, "status_time": 2.0}
+grades = Array[int]([2, 1, 3])
+
+[sub_resource type="Resource" id="m_high_tide"]
+script = ExtResource("ms")
+id = &"high_tide"
+tier = 2
+title = "High Tide"
+text = "It stays water. A second, wider ring follows the first, and light enemies are thrown off their feet."
+assign = {"pulses": 2.0, "throws": 1.0}
+grades = Array[int]([2, 3, 1])
+
+[sub_resource type="Resource" id="m_catching_cold"]
+script = ExtResource("ms")
+id = &"catching_cold"
+tier = 3
+needs = &"frost_nova"
+title = "Catching Cold"
+text = "An enemy that bumps into one the ring froze is Frozen too, for half as long. It goes no further than that."
+assign = {"catching": 1.0}
+
+[sub_resource type="Resource" id="m_three_drops"]
+script = ExtResource("ms")
+id = &"three_drops"
+tier = 3
+needs = &"high_tide"
+title = "Three Drops"
+text = "Three balls of water circle you between the pulses. They hurt whom they touch and push them away."
+assign = {"orbs": 3.0}
+
+[sub_resource type="Resource" id="m_undertow"]
+script = ExtResource("ms")
+id = &"undertow"
+tier = 4
+needs = &"frost_nova"
+title = "Undertow"
+text = "After two seconds the ring rushes back to you. Frozen normal enemies below half health die, and Brittle ice breaks at once."
+assign = {"undertow": 2.0}
+
+[sub_resource type="Resource" id="m_flood"]
+script = ExtResource("ms")
+id = &"flood"
+tier = 4
+needs = &"high_tide"
+title = "Flood"
+text = "Every third pulse goes twice as far."
+assign = {"flood": 3.0}
+
+[sub_resource type="Resource" id="m_cold_muster"]
+script = ExtResource("ms")
+id = &"cold_muster"
+tier = 3
+fusion = &"frozen_legion"
+title = "Cold Muster"
+text = "Your ring is ice. It also comes from the army. Up to eight summons in a plate of ice send out a small ring of their own, and keep the plate."
+assign = {"iced": 2.0, "status_time": 2.0, "muster": 8.0}
+
+[sub_resource type="Resource" id="m_red_rime"]
+script = ExtResource("ms")
+id = &"red_rime"
+tier = 3
+fusion = &"red_ice"
+title = "Red Rime"
+text = "Your ring is ice. Bleeding enemies it freezes grow spikes of red ice. The next enemy to run into one takes three wounds and breaks them."
+scale = {"damage": 2.0}
+assign = {"iced": 2.0, "status_time": 2.0, "red_rime": 1.0}
+
+[resource]
+script = ExtResource("1")
+id = &"water_pulse"
+display_name = "Water Pulse"
+school = 4
+kind = 0
+behaviour = ExtResource("2")
+grades = Array[int]([2, 2, 1])
+can_start_run = false
+summary = "A ring of water bursts from you when enemies are close. It hurts them and pushes them back."
+base_values = {"damage": 20.0, "cooldown": 3.6, "radius": 3.2, "force": 12.0}
+upgrades = Array[ExtResource("up")]([SubResource("u_radius"), SubResource("u_cooldown"), SubResource("u_damage")])
+milestones = Array[ExtResource("ms")]([SubResource("m_frozen_floor"), SubResource("m_frost_nova"), SubResource("m_high_tide"), SubResource("m_catching_cold"), SubResource("m_three_drops"), SubResource("m_undertow"), SubResource("m_flood"), SubResource("m_cold_muster"), SubResource("m_red_rime")])
